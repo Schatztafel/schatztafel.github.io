@@ -86,8 +86,9 @@ const FAECHER = [
 ];
 const MATERIAL = [
   {klasse:2, fach:'mathe', titel:'Geld', info:'Euro und Cent · 10 Stunden passend zum Heft · mit Einkaufskorb', icon:'geld', url:'geld.html'},
-  {klasse:2, fach:'mathe', titel:'Blitzrechnen', info:'Plus, Minus, Mal, Geteilt und gemischt · mit und ohne Zehnerübergang · Ergebnis zur Kontrolle', icon:'blitz', url:'blitzrechnen.html'},
-  {klasse:2, fach:'deutsch', titel:'Blitzlesen', info:'4 Stufen von kurzen Wörtern bis zu Sätzen · Silben bunt · mit Aktionskarten', icon:'blitz', url:'blitzlesen.html'}
+  {klasse:2, fach:'mathe', titel:'Blitzrechnen', info:'Plus, Minus, Mal, Geteilt · Verliebte Zahlen · Hunderterfreunde · Verdoppeln · Nachbarzahlen · Zehner und Einer · Blitzblick', icon:'blitz', url:'blitzrechnen.html'},
+  {klasse:2, fach:'deutsch', titel:'Blitzlesen', info:'4 Stufen von kurzen Wörtern bis zu Sätzen · Silben bunt · mit Aktionskarten', icon:'blitz', url:'blitzlesen.html'},
+  {klasse:2, fach:'deutsch', titel:'Satz des Tages', info:'Zufallssatz, eigener Satz oder Fehlersatz · Wortarten, Proben, Satzart, Strategien', icon:'satz', url:'satz-des-tages.html'}
 ];
 /* ===================================================== */
 
@@ -98,6 +99,7 @@ const ICON = {
   buch:'<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M8 18c12-4 22-2 32 6 10-8 20-10 32-6v46c-12-4-22-2-32 6-10-8-20-10-32-6z" fill="#fff" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M40 24v46" stroke="currentColor" stroke-width="4"/></svg>',
   natur:'<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 72V36" stroke="#5a7d2a" stroke-width="5" stroke-linecap="round"/><path d="M40 44c-14 0-22-8-22-22 14 0 22 8 22 22zM40 38c0-14 8-22 22-22 0 14-8 22-22 22z" fill="#7fb23a"/></svg>',
   blitz:'<svg viewBox="0 0 80 80" aria-hidden="true"><rect x="6" y="12" width="68" height="56" rx="12" fill="#1f5a43"/><path d="M45 17 30 44h12l-7 20 20-30H43l8-17z" fill="#ffd23f"/></svg>',
+  satz:'<svg viewBox="0 0 80 80" aria-hidden="true"><rect x="6" y="14" width="68" height="52" rx="10" fill="#fffdf8" stroke="#1f2328" stroke-width="4"/><path d="M18 14v52" stroke="#e7a3a3" stroke-width="3"/><path d="M26 34h20" stroke="#1f5fbf" stroke-width="6" stroke-linecap="round"/><path d="M50 34h14" stroke="#c8362e" stroke-width="6" stroke-linecap="round"/><path d="M26 50h26" stroke="#2f9e4f" stroke-width="6" stroke-linecap="round"/></svg>',
   blatt:'<svg viewBox="0 0 80 80" aria-hidden="true"><rect x="16" y="8" width="48" height="64" rx="6" fill="#fff" stroke="currentColor" stroke-width="4"/><path d="M26 26h28M26 38h28M26 50h18" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>'
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

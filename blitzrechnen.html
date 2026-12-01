@@ -54,6 +54,19 @@ button{font:inherit;color:inherit}
 .txt .s1{color:var(--blue)}.txt .s2{color:var(--red)}
 .txt .eq{color:var(--green)}
 .txt .q{color:#b9b4aa}
+.feld{display:block;margin:0 auto;max-width:100%}
+.feld.z20{width:min(86vw,1250px)}
+.feld.h100{height:min(56vh,600px);width:auto}
+.feld.klein.z20{width:min(70vw,900px)}
+.feld.klein.h100{height:min(38vh,420px)}
+.txt .bz{font-size:min(16vh,150px);margin-top:1vh}
+.feld.dienes{height:min(56vh,600px);width:auto}
+.feld.dienes.klein{height:min(38vh,420px)}
+.nbl{font-size:.32em;color:var(--soft,#6b6459);margin-bottom:.25em}
+.nbr{display:flex;gap:.3em;justify-content:center}
+.nbx{min-width:2.1em;padding:.06em .2em;border:.06em solid #c9c4ba;border-radius:.18em;background:#fff}
+.nbx.mid{border-color:#1f2328}
+.nbx.eq{border-color:var(--green)}
 .card.flash{animation:flash .35s ease-out}
 @keyframes flash{from{transform:scale(.92);box-shadow:0 0 0 18px var(--yellow),0 20px 50px rgba(0,0,0,.3)}}
 .card.blank .txt{visibility:hidden}
@@ -115,12 +128,10 @@ button{font:inherit;color:inherit}
 {
 const MODE='rechnen';
 /* ===== Inhalte ===== */
-const WORT={
- 1:{n:'Stufe 1',d:'Kurze Wörter, einfache Silben',w:['Ma-ma','O-ma','O-pa','So-fa','Ro-se','Ho-se','Na-se','Do-se','Ha-se','La-ma','Ki-no','Li-mo','Ra-be','Hu-pe','Tü-te','Mö-we','Bu-de','Sa-lat','Ka-mel','Ba-na-ne','To-ma-te','Me-lo-ne','Ro-bo-ter','I-gel','E-sel','O-fen','Ta-fel','Na-del','Re-gen','Ku-gel','Fe-der','Mo-tor','Hut','Tor','Rad','Bus','Wal']},
- 2:{n:'Stufe 2',d:'Mit ei, au, eu, ie, sch, ch, ck, tz …',w:['Haus','Maus','Baum','Ei-mer','Stein','Schu-le','Schu-he','Fisch','Tisch','Bie-ne','Brief','Spie-gel','Stie-fel','Kü-che','Buch','Ku-chen','Kat-ze','Müt-ze','He-cke','Zu-cker','Sche-re','Schaf','Eu-le','Feu-er','Mäu-se','Pup-pe','Son-ne','Tas-se','Was-ser','Blu-me','Frosch','Kro-ne','Brot','Ap-fel','Pin-sel','Spin-ne','Stern','Ker-ze']},
- 3:{n:'Stufe 3',d:'Lange Wörter',w:['Schmet-ter-ling','Fahr-rad','Spiel-platz','Erd-bee-re','Zahn-bürs-te','Scho-ko-la-de','Son-nen-blu-me','Ta-schen-lam-pe','Ge-burts-tag','Re-gen-bo-gen','Kin-der-gar-ten','Feu-er-wehr','Ku-schel-tier','Schnee-mann','Eich-hörn-chen','Kro-ko-dil','Hub-schrau-ber','Klet-ter-ge-rüst','Bil-der-buch','Haus-auf-ga-ben','Fe-der-mäpp-chen','Was-ser-fla-sche','Sand-kas-ten','Pau-sen-brot','Mar-me-la-de','Tram-po-lin','E-le-fant','Gi-raf-fe','Te-le-fon','Ba-de-wan-ne','Schul-ran-zen','Lö-wen-zahn','Raum-schiff','Le-se-buch','Weih-nachts-baum','Ap-fel-baum']},
- 4:{n:'Stufe 4',d:'Kleine Sätze',w:['Der Hund bellt.','Die Kat-ze schläft.','Ma-ma kocht Sup-pe.','Ich spie-le Fuß-ball.','Der Ball ist rot.','Wir ge-hen in den Zoo.','Die Son-ne scheint.','Tim liest ein Buch.','Heu-te reg-net es.','Der I-gel ist klein.','Ich mag Eis.','O-ma backt Ku-chen.','Das Au-to ist schnell.','Die Maus frisst Kä-se.','Wir ma-len ein Bild.','Der Vo-gel singt.','Le-a hat ei-nen Ha-sen.','Der Baum ist groß.','Ich trin-ke Was-ser.','Pa-pa liest die Zei-tung.','Der Frosch springt.','Wir spie-len drau-ßen.','Die Blu-me ist gelb.','Ben hat Durst.','Der Bus ist voll.']}
-};
+const WL=[["ab","F",1],["a-ber","F",1],["als","F",1],["al-so","F",1],["am","F",1],["an","F",1],["auch","F",2],["auf","F",2],["aus","F",2],["bald","F",1],["bei","F",2],["bin","F",1],["bis","F",1],["bist","F",1],["da","F",1],["das","F",1],["dass","F",2],["dein","F",2],["dei-ne","F",2],["dei-ner","F",2],["dem","F",1],["den","F",1],["denn","F",2],["der","F",1],["des","F",1],["dich","F",2],["die","F",2],["dies","F",2],["die-se","F",2],["die-ser","F",2],["dir","F",1],["doch","F",2],["dort","F",1],["du","F",1],["durch","F",2],["ein","F",2],["ei-ne","F",2],["ei-ner","F",2],["er","F",1],["es","F",1],["et-was","F",1],["euch","F",2],["eu-er","F",2],["eu-re","F",2],["für","F",1],["ganz","F",1],["gan-ze","F",1],["gan-zer","F",1],["ge-gen","F",1],["her","F",1],["hier","F",2],["hin","F",1],["hin-ter","F",1],["ich","F",2],["ihm","F",2],["ihn","F",2],["ih-nen","F",2],["ihr","F",2],["ih-re","F",2],["im","F",1],["in","F",1],["ins","F",1],["ist","F",1],["ja","F",1],["je-de","F",1],["je-der","F",1],["je-des","F",1],["kein","F",2],["kei-ne","F",2],["kei-ner","F",2],["mehr","F",2],["mein","F",2],["mei-ne","F",2],["mei-ner","F",2],["mich","F",2],["mir","F",1],["mit","F",1],["nach","F",2],["nein","F",2],["nicht","F",2],["nichts","F",2],["nie","F",2],["noch","F",2],["nun","F",1],["nur","F",1],["ob","F",1],["o-der","F",1],["oft","F",1],["oh-ne","F",2],["schon","F",2],["sehr","F",2],["sein","F",2],["sei-ne","F",2],["sei-ner","F",2],["seit","F",2],["sich","F",2],["sie","F",2],["sind","F",1],["so","F",1],["ü-ber","F",1],["um","F",1],["und","F",1],["uns","F",1],["un-se-re","F",3],["un-ser","F",1],["un-ten","F",1],["un-ter","F",1],["viel","F",2],["vom","F",2],["von","F",2],["vor","F",2],["wann","F",2],["wa-rum","F",1],["was","F",1],["weil","F",2],["wei-ter","F",2],["wel-che","F",2],["wel-cher","F",2],["wem","F",1],["wen","F",1],["we-nig","F",1],["wenn","F",2],["wer","F",1],["wie","F",2],["wie-der","F",2],["wir","F",1],["wo","F",1],["zu","F",1],["zum","F",1],["zur","F",1],["al-le","F",2],["ges-tern","F",1],["hal-lo","F",2],["heu-te","F",2],["lei-der","F",2],["mor-gen","F",1],["vie-le","F",2],["A-bend","N",1],["Af-fe","N",2],["Am-pel","N",1],["Ap-fel","N",2],["A-pril","N",1],["Arm","N",1],["Ast","N",1],["Auf-ga-be","N",3],["Au-ge","N",2],["Au-gust","N",2],["Au-to","N",2],["Bad","N",1],["Ball","N",2],["Bank","N",2],["Bär","N",1],["Bein","N",2],["Berg","N",1],["Bie-ne","N",2],["Bild","N",1],["Bir-ne","N",1],["Blatt","N",2],["Blu-me","N",1],["Blü-te","N",1],["Brief","N",2],["Brot","N",1],["Bru-der","N",1],["Buch","N",2],["Bus","N",1],["Busch","N",2],["But-ter","N",2],["Cent","N",1],["Com-pu-ter","N",3],["De-zem-ber","N",3],["Diens-tag","N",2],["Don-ners-tag","N",3],["Ei","N",2],["El-tern","N",1],["En-de","N",1],["En-te","N",1],["Er-de","N",1],["Eu-le","N",2],["Eu-ro","N",2],["Fach","N",2],["Fa-mi-li-e","N",3],["Far-be","N",1],["Feb-ru-ar","N",3],["Feld","N",1],["Fens-ter","N",1],["Fe-ri-en","N",3],["Fin-ger","N",2],["Frau","N",2],["Frei-tag","N",2],["Freu-de","N",2],["Freund","N",2],["Frucht","N",2],["Früh-ling","N",2],["Fül-ler","N",2],["Fuß","N",2],["Gar-ten","N",1],["Geld","N",1],["Ge-mü-se","N",3],["Ge-sicht","N",2],["Gras","N",1],["Haa-re","N",2],["Hals","N",1],["Hand","N",1],["Ha-se","N",1],["Haus","N",2],["Heft","N",1],["Hemd","N",1],["Herbst","N",1],["Herr","N",2],["He-xe","N",2],["Him-mel","N",2],["Ho-se","N",1],["Hund","N",1],["I-gel","N",1],["Jahr","N",2],["Ja-nu-ar","N",3],["Ju-li","N",1],["Jun-ge","N",2],["Ju-ni","N",1],["Kä-fer","N",1],["Ka-len-der","N",3],["Kä-se","N",1],["Kat-ze","N",2],["Kind","N",1],["Klas-se","N",2],["Kleid","N",2],["Kö-nig","N",1],["Kopf","N",2],["Kör-per","N",1],["Kreis","N",2],["Kü-che","N",2],["Ku-chen","N",2],["Kuh","N",2],["Leu-te","N",2],["Licht","N",2],["Li-ter","N",1],["Mäd-chen","N",2],["Mai","N",2],["Mann","N",2],["März","N",1],["Milch","N",2],["Mi-nu-te","N",3],["Mitt-woch","N",2],["Mo-nat","N",1],["Mon-tag","N",1],["Mund","N",1],["Mu-sik","N",1],["Mut-ter","N",2],["Nacht","N",2],["Na-me","N",1],["Na-se","N",1],["Ne-bel","N",1],["No-vem-ber","N",3],["Obst","N",1],["Ohr","N",2],["Ok-to-ber","N",3],["On-kel","N",2],["Os-tern","N",1],["Pa-pier","N",2],["Pferd","N",2],["Pflau-me","N",2],["Piz-za","N",1],["Platz","N",2],["Pom-mes","N",2],["Po-ny","N",2],["Pup-pe","N",2],["Quark","N",2],["Quad-rat","N",2],["Quatsch","N",2],["Rad","N",1],["Rau-pe","N",2],["Re-gen","N",1],["Ring","N",2],["Rock","N",2],["Rü-cken","N",2],["Saft","N",1],["Salz","N",1],["Sams-tag","N",1],["Sand","N",1],["Satz","N",2],["Schatz","N",2],["Sche-re","N",2],["Schiff","N",2],["Schlan-ge","N",2],["Schnee","N",2],["Schrank","N",2],["Schrift","N",2],["Schuh","N",2],["Schu-le","N",2],["Schwes-ter","N",2],["Sei-fe","N",2],["Se-kun-de","N",3],["Sep-tem-ber","N",3],["Sohn","N",2],["Som-mer","N",2],["Son-ne","N",2],["Sonn-tag","N",2],["Spin-ne","N",2],["Sport","N",2],["Stein","N",2],["Stern","N",2],["Stift","N",2],["Stim-me","N",2],["Strauch","N",2],["Stun-de","N",2],["Tag","N",1],["Tan-te","N",1],["Ta-sche","N",2],["Ted-dy","N",2],["Tee","N",2],["Te-le-fon","N",3],["Tier","N",2],["Toch-ter","N",2],["Uhr","N",2],["Ur-laub","N",2],["Va-ter","N",2],["Ver-kehr","N",2],["Vo-gel","N",2],["Wald","N",1],["Was-ser","N",2],["Weg","N",1],["Weih-nach-ten","N",3],["Welt","N",1],["Wet-ter","N",2],["Wie-se","N",2],["Wind","N",1],["Win-ter","N",1],["Wo-che","N",2],["Wort","N",1],["Wurst","N",1],["Wur-zel","N",1],["Zahl","N",2],["Zahn","N",2],["Zeh","N",2],["Zeit","N",2],["Zim-mer","N",2],["Zoo","N",2],["Zu-cker","N",2],["Ma-ma","N",1],["O-ma","N",1],["O-pa","N",1],["So-fa","N",1],["Ro-se","N",1],["Na-del","N",1],["Do-se","N",1],["La-ma","N",1],["Ki-no","N",1],["Li-mo","N",1],["Ra-be","N",1],["Hu-pe","N",1],["Tü-te","N",1],["Mö-we","N",1],["Sa-lat","N",1],["Ka-mel","N",1],["Ba-na-ne","N",3],["To-ma-te","N",3],["Me-lo-ne","N",3],["Ro-bo-ter","N",3],["E-sel","N",1],["O-fen","N",1],["Ta-fel","N",1],["Ku-gel","N",1],["Fe-der","N",1],["Mo-tor","N",1],["Hut","N",1],["Tor","N",1],["Wal","N",1],["Baum","N",2],["Maus","N",2],["Ei-mer","N",2],["Schu-he","N",2],["Fisch","N",2],["Tisch","N",2],["Spie-gel","N",2],["Stie-fel","N",2],["Müt-ze","N",2],["He-cke","N",2],["Schaf","N",2],["Feu-er","N",2],["Mäu-se","N",2],["Tas-se","N",2],["Frosch","N",2],["Kro-ne","N",1],["Pin-sel","N",1],["Ker-ze","N",1],["Schmet-ter-ling","N",3],["Fahr-rad","N",2],["Spiel-platz","N",2],["Erd-bee-re","N",3],["Zahn-bürs-te","N",3],["Scho-ko-la-de","N",3],["Son-nen-blu-me","N",3],["Ta-schen-lam-pe","N",3],["Ge-burts-tag","N",3],["Re-gen-bo-gen","N",3],["Kin-der-gar-ten","N",3],["Feu-er-wehr","N",3],["Ku-schel-tier","N",3],["Schnee-mann","N",2],["Eich-hörn-chen","N",3],["Kro-ko-dil","N",3],["Hub-schrau-ber","N",3],["Klet-ter-ge-rüst","N",3],["Bil-der-buch","N",3],["Haus-auf-ga-ben","N",3],["Fe-der-mäpp-chen","N",3],["Was-ser-fla-sche","N",3],["Sand-kas-ten","N",3],["Pau-sen-brot","N",3],["Mar-me-la-de","N",3],["Tram-po-lin","N",3],["E-le-fant","N",3],["Gi-raf-fe","N",3],["Ba-de-wan-ne","N",3],["Schul-ran-zen","N",3],["Lö-wen-zahn","N",3],["Raum-schiff","N",2],["Le-se-buch","N",3],["Weih-nachts-baum","N",3],["Ap-fel-baum","N",3],["ant-wor-ten","V",3],["ar-bei-ten","V",3],["auf-wa-chen","V",3],["bau-en","V",2],["be-we-gen","V",3],["be-zah-len","V",3],["blei-ben","V",2],["blü-hen","V",2],["brau-chen","V",2],["brin-gen","V",2],["dan-ken","V",2],["den-ken","V",2],["es-sen","V",2],["fah-ren","V",2],["fal-len","V",2],["fan-gen","V",2],["fin-den","V",1],["flie-gen","V",2],["fra-gen","V",1],["freu-en","V",2],["ge-ben","V",1],["ge-hen","V",2],["ha-ben","V",1],["hal-ten","V",1],["hei-ßen","V",2],["hel-fen","V",1],["ho-len","V",1],["hö-ren","V",1],["kau-fen","V",2],["kle-ben","V",1],["ko-chen","V",2],["kom-men","V",2],["kön-nen","V",2],["la-chen","V",2],["lau-fen","V",2],["le-ben","V",1],["le-gen","V",1],["ler-nen","V",1],["le-sen","V",1],["lie-gen","V",2],["ma-chen","V",2],["ma-len","V",1],["müs-sen","V",2],["neh-men","V",2],["pflan-zen","V",2],["pfle-gen","V",2],["put-zen","V",2],["qua-ken","V",2],["rech-nen","V",2],["re-den","V",1],["rei-sen","V",2],["ren-nen","V",2],["rol-len","V",2],["ru-fen","V",1],["sa-gen","V",1],["schau-en","V",2],["schei-nen","V",2],["schen-ken","V",2],["schla-fen","V",2],["schla-gen","V",2],["schnei-den","V",2],["schrei-ben","V",2],["schrei-en","V",2],["se-hen","V",2],["sin-gen","V",2],["sit-zen","V",2],["sol-len","V",2],["spa-ren","V",2],["spie-len","V",2],["spre-chen","V",2],["sprin-gen","V",2],["ste-hen","V",2],["stel-len","V",2],["su-chen","V",2],["tra-gen","V",1],["trin-ken","V",2],["tur-nen","V",1],["ü-ben","V",1],["war-ten","V",1],["wa-schen","V",2],["wer-den","V",1],["woh-nen","V",2],["wol-len","V",2],["wün-schen","V",2],["zei-gen","V",2],["alt","A",1],["blau","A",2],["bö-se","A",1],["braun","A",2],["breit","A",2],["bunt","A",1],["dun-kel","A",2],["eng","A",2],["fein","A",2],["fremd","A",1],["frisch","A",2],["früh","A",2],["gelb","A",1],["ge-sund","A",1],["gleich","A",2],["groß","A",2],["grün","A",1],["gut","A",1],["hart","A",1],["heiß","A",2],["hell","A",2],["kalt","A",1],["klein","A",2],["krank","A",2],["kurz","A",1],["laut","A",2],["le-cker","A",2],["leicht","A",2],["lei-se","A",2],["lieb","A",2],["mu-tig","A",1],["nett","A",2],["neu","A",2],["reich","A",2],["rot","A",1],["rund","A",1],["schnell","A",2],["schön","A",2],["schwarz","A",2],["schwer","A",2],["still","A",2],["toll","A",2],["warm","A",1],["weiß","A",2],["weit","A",2]];
+const SAETZE=['Der Hund bellt.','Die Kat-ze schläft.','Ma-ma kocht Sup-pe.','Ich spie-le Fuß-ball.','Der Ball ist rot.','Wir ge-hen in den Zoo.','Die Son-ne scheint.','Tim liest ein Buch.','Heu-te reg-net es.','Der I-gel ist klein.','Ich mag Eis.','O-ma backt Ku-chen.','Das Au-to ist schnell.','Die Maus frisst Kä-se.','Wir ma-len ein Bild.','Der Vo-gel singt.','Le-a hat ei-nen Ha-sen.','Der Baum ist groß.','Ich trin-ke Was-ser.','Pa-pa liest die Zei-tung.','Der Frosch springt.','Wir spie-len drau-ßen.','Die Blu-me ist gelb.','Ben hat Durst.','Der Bus ist voll.'];
+const STUFEN={1:['Stufe 1','Kurze Wörter, lautgetreu'],2:['Stufe 2','Mit ei, au, ie, sch, ch, Doppelbuchstaben …'],3:['Stufe 3','Lange Wörter, ab 3 Silben'],4:['Stufe 4','Kleine Sätze']};
+const WA={N:['Nomen','Haus, Blume'],V:['Verben','laufen, lesen'],A:['Adjektive','groß, schnell'],F:['Kleine Wörter','und, mit, ist, nicht']};
 const AKT={
  geist:{e:'👻',t:'Huuuuu!',bg:'#3b3f73',ink:'#fff',n:'Geist: Huuu!'},
  klatschen:{e:'👏',t:'Klatschen!',bg:'#ffd23f',n:'Klatschen'},
@@ -131,16 +142,17 @@ const AKT={
  frosch:{e:'🐸',t:'Hüpf wie ein Frosch!',bg:'#8ed27c',n:'Frosch: Hüpfen'},
  stampfen:{e:'🐘',t:'Stampf wie ein Elefant!',bg:'#c3ccd6',n:'Elefant: Stampfen'}
 };
-const ARTEN={plus:'Plus',minus:'Minus',pm:'Plus und Minus',mal:'Mal',geteilt:'Geteilt',mg:'Mal und Geteilt',alle:'Alles gemischt'};
+const ARTEN={plus:'Plus',minus:'Minus',pm:'Plus und Minus',mal:'Mal',geteilt:'Geteilt',mg:'Mal und Geteilt',alle:'Alles gemischt',verliebt:'Verliebte Zahlen',ergaenzen:'Bis zum Zehner, Hunderterfreunde',doppel:'Verdoppeln und Halbieren',nachbar:'Nachbarzahlen',ze:'Zehner und Einer',blick:'Blitzblick'};
 const RAUM={r20:['bis 20',''],r100:['bis 100 leicht','z. B. 46 + 7, 46 + 30'],r100s:['bis 100 schwer','z. B. 46 + 27']};
 const ZUE={ohne:'ohne Zehnerübergang',mit:'mit Zehnerübergang',gem:'gemischt'};
 const ZEITEN=[1,1.5,2,2.5,3,4,5,6,8,10];
 
 /* ===== Einstellungen ===== */
-const DEF=MODE==='lesen'?{stufen:[1],silben:true,t:3,auto:'auto',anzahl:20,aktion:'manchmal',akts:Object.keys(AKT)}
-  :{art:'plus',raum:'r20',zue:'gem',reihen:[2,5,10],t:4,auto:'auto',anzahl:20,aktion:'manchmal',akts:Object.keys(AKT)};
+const DEF=MODE==='lesen'?{stufen:[1],wortarten:['N','V','A','F'],silben:true,t:3,auto:'auto',anzahl:20,aktion:'manchmal',akts:Object.keys(AKT)}
+  :{art:'plus',raum:'r20',zue:'gem',reihen:[2,5,10],dart:'beides',draum:'r20',feld:'z20',erg:['h10','zehner'],zeart:['bild','zahl'],nb:['zahl','zehner'],t:4,auto:'auto',anzahl:20,aktion:'manchmal',akts:Object.keys(AKT)};
 let S=Object.assign({},DEF);
 try{const x=JSON.parse(localStorage.getItem('blitz-'+MODE)||'null');if(x)S=Object.assign(S,x);}catch(e){}
+if(MODE==='rechnen'&&!(S.art in ARTEN))S.art=DEF.art;
 const save=()=>{try{localStorage.setItem('blitz-'+MODE,JSON.stringify(S));}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -153,12 +165,21 @@ const chipHTML=(k,v,label,sub)=>`<button class="chip" data-v="${v}" aria-pressed
 function buildOpts(){
   let h='';
   if(MODE==='lesen'){
-    h+=`<div class="grp"><h2>Was lesen wir? (mehrere möglich = gemischt)</h2><div class="chips" data-k="stufen">${[1,2,3,4].map(i=>chipHTML('stufen',i,WORT[i].n,WORT[i].d)).join('')}</div></div>`;
+    h+=`<div class="grp"><h2>Was lesen wir? (mehrere möglich = gemischt)</h2><div class="chips" data-k="stufen">${[1,2,3,4].map(i=>chipHTML('stufen',i,STUFEN[i][0],STUFEN[i][1])).join('')}</div></div>`;
+    h+=`<div class="grp" id="gWA"><h2>Welche Wörter? (für Stufe 1 bis 3)</h2><div class="chips" data-k="wortarten">${Object.entries(WA).map(([k,v])=>chipHTML('wortarten',k,v[0],v[1])).join('')}</div><p class="note">Grundlage: Funktionswörter und Modellwörter 1/2 aus dem Grundwortschatz Hessen, dazu weitere Wörter für Klasse 2.</p></div>`;
     h+=`<div class="grp"><h2>Silben färben</h2><div class="chips" data-k="silben" data-one>${chipHTML('silben','true','<span style="color:var(--blue)">Sil</span><span style="color:var(--red)">ben</span> bunt')}${chipHTML('silben','false','Schwarz')}</div></div>`;
   }else{
     h+=`<div class="grp"><h2>Rechenart</h2><div class="chips" data-k="art" data-one>${Object.entries(ARTEN).map(([k,v])=>chipHTML('art',k,v)).join('')}</div></div>`;
     h+=`<div class="sec" id="secPM"><div class="grp"><h2>Plus und Minus: Zahlenraum</h2><div class="chips" data-k="raum" data-one>${Object.entries(RAUM).map(([k,v])=>chipHTML('raum',k,v[0],v[1])).join('')}</div></div>
       <div class="grp"><h2>Zehnerübergang</h2><div class="chips" data-k="zue" data-one>${Object.entries(ZUE).map(([k,v])=>chipHTML('zue',k,v)).join('')}</div></div></div>`;
+    h+=`<div class="sec" id="secDOP"><div class="grp"><h2>Verdoppeln und Halbieren</h2><div class="chips" data-k="dart" data-one>${chipHTML('dart','beides','Beides gemischt')}${chipHTML('dart','doppel','Nur Verdoppeln')}${chipHTML('dart','halb','Nur Halbieren')}</div></div>
+      <div class="grp"><h2>Zahlenraum</h2><div class="chips" data-k="draum" data-one>${chipHTML('draum','r20','bis 20','Doppelte von 1 bis 10')}${chipHTML('draum','r100','bis 100','auch 13, 25, 40 …')}</div></div></div>`;
+    h+=`<div class="sec" id="secBLICK"><div class="grp"><h2>Blitzblick: Welches Feld?</h2><div class="chips" data-k="feld" data-one>${chipHTML('feld','z20','Zwanzigerfeld','bis 20')}${chipHTML('feld','h100','Hunderterfeld','bis 100')}</div></div>
+      <p class="note">Tipp: Stell die Zeit kurz ein (1 bis 2 Sekunden). Dann können die Kinder nicht abzählen, sondern müssen Fünfer und Zehner sehen. Danach kommt das Ergebnis.</p></div>`;
+    h+=`<div class="sec" id="secERG"><div class="grp"><h2>Welche Aufgaben? (mehrere möglich = gemischt)</h2><div class="chips" data-k="erg">${chipHTML('erg','zehner','Bis zum nächsten Zehner','z. B. 34 + ? = 40')}${chipHTML('erg','h10','Hunderterfreunde mit Zehnern','z. B. 30 + ? = 100')}${chipHTML('erg','h1','Hunderterfreunde mit allen Zahlen','z. B. 34 + ? = 100')}</div></div></div>`;
+    h+=`<div class="sec" id="secNB"><div class="grp"><h2>Welche Nachbarn? (Zahlenraum bis 100)</h2><div class="chips" data-k="nb">${chipHTML('nb','zahl','Nachbarzahlen','46 · 47 · 48')}${chipHTML('nb','zehner','Nachbarzehner','40 · 47 · 50')}</div></div></div>`;
+    h+=`<div class="sec" id="secZE"><div class="grp"><h2>Welche Aufgaben? (mehrere möglich = gemischt)</h2><div class="chips" data-k="zeart">${chipHTML('zeart','bild','Bild: Stangen und Würfel','Zahl nennen')}${chipHTML('zeart','zahl','Zehner und Einer zur Zahl','4 Z 7 E = ?, manchmal 7 E 4 Z')}${chipHTML('zeart','zerl','Zahl zerlegen','47 = ? Z ? E')}</div></div>
+      <p class="note">Beim Bild gilt dasselbe wie beim Blitzblick: kurze Zeit einstellen, damit die Kinder Zehner und Einer auf einen Blick sehen.</p></div>`;
     h+=`<div class="sec" id="secMG"><div class="grp"><h2>Mal und Geteilt: Welche Reihen?</h2><div class="chips" data-k="reihen">${[1,2,3,4,5,6,7,8,9,10].map(r=>chipHTML('reihen',r,r+'er')).join('')}</div></div></div>`;
   }
   $('opts').innerHTML=h;
@@ -181,16 +202,20 @@ function paint(){
   $('tOut').textContent=String(S.t).replace('.',',')+' s';
   $('aktwahl').hidden=S.aktion==='aus';
   if(MODE==='rechnen'){const pm=['plus','minus','pm','alle'].includes(S.art),mg=['mal','geteilt','mg','alle'].includes(S.art);
-    $('secPM').hidden=!pm;$('secMG').hidden=!mg;
+    $('secPM').hidden=!pm;$('secMG').hidden=!mg;$('secDOP').hidden=S.art!=='doppel';$('secBLICK').hidden=S.art!=='blick';$('secERG').hidden=S.art!=='ergaenzen';$('secNB').hidden=S.art!=='nachbar';$('secZE').hidden=S.art!=='ze';
     const zr=document.querySelector('[data-k=zue]');zr.querySelectorAll('.chip').forEach(c=>c.disabled=false);}
   let msg='';
   if(MODE==='lesen'&&!S.stufen.length)msg='Wähle mindestens eine Stufe.';
+  else if(MODE==='lesen'&&!lesePool().length)msg='Für diese Auswahl gibt es keine Wörter. Wähle mehr Wortarten oder Stufen.';
+  if(MODE==='lesen')$('gWA').hidden=!S.stufen.some(x=>x<4);
   if(MODE==='rechnen'&&['mal','geteilt','mg','alle'].includes(S.art)&&!S.reihen.length)msg='Wähle mindestens eine Reihe.';
+  if(MODE==='rechnen'&&({ergaenzen:'erg',nachbar:'nb',ze:'zeart'}[S.art])&&!S[{ergaenzen:'erg',nachbar:'nb',ze:'zeart'}[S.art]].length)msg='Wähle mindestens eine Aufgabenform.';
   if(S.aktion!=='aus'&&!S.akts.length)msg='Wähle mindestens eine Aktion oder stelle die Aktionskarten aus.';
   $('snote').textContent=msg;$('start').disabled=!!msg;
 }
 
 /* ===== Karten erzeugen ===== */
+const lesePool=()=>[...WL.filter(x=>S.stufen.includes(x[2])&&S.wortarten.includes(x[1])).map(x=>x[0]),...(S.stufen.includes(4)?SAETZE:[])];
 const rnd=n=>Math.floor(Math.random()*n);
 const ri=(a,b)=>a+rnd(b-a+1);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
@@ -216,13 +241,31 @@ function plusAufgabe(op){
 function malAufgabe(op){const r=S.reihen[rnd(S.reihen.length)],b=ri(1,10);
   if(op==='·')return Math.random()<.5?{q:`${b} · ${r}`,r:b*r}:{q:`${r} · ${b}`,r:b*r};
   return {q:`${r*b} : ${r}`,r:b};}
-function rechenKarte(){const ops={plus:['+'],minus:['-'],pm:['+','-'],mal:['·'],geteilt:[':'],mg:['·',':'],alle:['+','-','·',':']}[S.art];
+function verliebt(){const a=ri(1,9),f=rnd(3);return {tpl:f===0?`${a} + ? = 10`:f===1?`? + ${a} = 10`:`10 = ${a} + ?`,r:10-a};}
+function doppel(){const d=S.dart==='beides'?(Math.random()<.5?'doppel':'halb'):S.dart,gross=S.draum==='r100';
+  if(d==='doppel'){const n=gross?pick([ri(1,10),ri(11,25),ri(11,25),ri(1,5)*10,25,50]):ri(1,10);return {tpl:`Das Doppelte von ${n} ist ?`,r:2*n};}
+  const n=gross?pick([ri(1,10)*2,ri(11,25)*2,ri(1,10)*10,ri(11,25)*2]):ri(1,10)*2;return {tpl:`Die Hälfte von ${n} ist ?`,r:n/2};}
+function blick(){const n=S.feld==='h100'?ri(11,100):ri(3,20);return {blick:n,feld:S.feld,r:n};}
+const glFmt=(a,z)=>{const f=rnd(4);return f<2?`${a} + ? = ${z}`:f===2?`? + ${a} = ${z}`:`${z} = ${a} + ?`;};
+function ergaenzen(){const t=pick(S.erg);
+  if(t==='zehner'){let a;do{a=ri(11,99);}while(a%10===0);const z=Math.ceil(a/10)*10;return {tpl:glFmt(a,z),r:z-a};}
+  if(t==='h10'){const a=ri(1,9)*10;return {tpl:glFmt(a,100),r:100-a};}
+  let a;do{a=ri(11,89);}while(a%10===0);return {tpl:glFmt(a,100),r:100-a};}
+function nachbar(){const t=pick(S.nb);let n;
+  if(t==='zahl'){n=Math.random()<.3?ri(1,9)*10+pick([0,9]):ri(2,99);if(n>99)n=99;return {nb:'zahl',n,r:[n-1,n+1]};}
+  do{n=ri(11,99);}while(n%10===0);return {nb:'zehner',n,r:[Math.floor(n/10)*10,Math.ceil(n/10)*10]};}
+function zehnerEiner(){const t=pick(S.zeart),n=ri(11,99),z=Math.floor(n/10),e=n%10;
+  if(t==='bild')return {dienes:n,r:n};
+  if(t==='zahl')return {tpl:Math.random()<.25?`${e} E ${z} Z = ?`:`${z} Z ${e} E = ?`,r:n};
+  return {tpl:`${n} = ? Z ? E`,r:[z,e]};}
+const pick=a=>a[rnd(a.length)];
+function rechenKarte(){if(S.art==='verliebt')return verliebt();if(S.art==='ergaenzen')return ergaenzen();if(S.art==='nachbar')return nachbar();if(S.art==='ze')return zehnerEiner();if(S.art==='doppel')return doppel();if(S.art==='blick')return blick();const ops={plus:['+'],minus:['-'],pm:['+','-'],mal:['·'],geteilt:[':'],mg:['·',':'],alle:['+','-','·',':']}[S.art];
   const op=ops[rnd(ops.length)];return op==='+'||op==='-'?plusAufgabe(op):malAufgabe(op);}
 function karten(){
   const out=[];
-  if(MODE==='lesen'){const pool=S.stufen.flatMap(s=>WORT[s].w);let bag=[];
+  if(MODE==='lesen'){const pool=lesePool();let bag=[];
     for(let i=0;i<S.anzahl;i++){if(!bag.length)bag=shuffle(pool);let w=bag.pop();if(out.length&&out[out.length-1].w===w&&bag.length)w=bag.pop();out.push({w});}}
-  else{for(let i=0;i<S.anzahl;i++){let k,t=0;do{k=rechenKarte();t++;}while(t<20&&out.length&&out[out.length-1].q===k.q);out.push(k);}}
+  else{for(let i=0;i<S.anzahl;i++){let k,t=0;const key=x=>JSON.stringify(x);do{k=rechenKarte();t++;}while(t<20&&out.length&&key(out[out.length-1])===key(k));out.push(k);}}
   if(S.aktion!=='aus'&&S.akts.length){const [lo,hi]=S.aktion==='oft'?[3,5]:[6,9];let next=ri(lo,hi),last=null;const res=[];
     out.forEach((c,i)=>{res.push(c);if(i+1===next&&i<out.length-1){let a;do{a=S.akts[rnd(S.akts.length)];}while(S.akts.length>1&&a===last);last=a;res.push({akt:a});next+=ri(lo,hi);}});
     return res;}
@@ -239,6 +282,24 @@ function runBar(ms){bar.style.transition='none';bar.style.transform='scaleX(1)';
 function stopBar(){const m=getComputedStyle(bar).transform;bar.style.transition='none';bar.style.transform=m;}
 function schedule(ms,fn){clearTimeout(timer);tDur=ms;tEnd=Date.now()+ms;if(S.auto==='auto'){runBar(ms);timer=setTimeout(fn,ms);}else{bar.style.transition='none';bar.style.transform='scaleX(0)';}}
 const zaehl=()=>deck.slice(0,pos+1).filter(c=>!c.akt).length,gesamt=()=>deck.filter(c=>!c.akt).length;
+function feldSVG(c,klein){const h=c.feld==='h100',rows=h?10:2,R=26,G=60,gap=h?26:30;
+  const W=10*G+gap+20,H=rows*G+(h?gap:0)+20;let d='';
+  for(let r=0;r<rows;r++)for(let k=0;k<10;k++){const i=r*10+k,x=10+k*G+(k>4?gap:0)+G/2,y=10+r*G+(h&&r>4?gap:0)+G/2;
+    d+=i<c.blick?`<circle cx="${x}" cy="${y}" r="${R}" fill="#c8362e"/>`:`<circle cx="${x}" cy="${y}" r="${R-3}" fill="none" stroke="#c9c4ba" stroke-width="4"/>`;}
+  return `<svg class="feld ${h?'h100':'z20'}${klein?' klein':''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Punktefeld"><rect x="2" y="2" width="${W-4}" height="${H-4}" rx="14" fill="#fff" stroke="#8b8478" stroke-width="4"/>${d}</svg>`;}
+function dienesSVG(c,klein){const z=Math.floor(c.dienes/10),e=c.dienes%10,Q=40,gz=16,ge=6;let d='',x=20;
+  const wuerfel=(x,y)=>`<rect x="${x}" y="${y}" width="${Q}" height="${Q}" rx="3" fill="#9cc9ee" stroke="#2d5f8a" stroke-width="3"/>`;
+  for(let i=0;i<z;i++){d+=`<rect x="${x}" y="20" width="${Q}" height="${Q*10}" rx="4" fill="#9cc9ee" stroke="#2d5f8a" stroke-width="3.5"/>`;
+    for(let k=1;k<10;k++)d+=`<line x1="${x}" y1="${20+k*Q}" x2="${x+Q}" y2="${20+k*Q}" stroke="#2d5f8a" stroke-width="2"/>`;x+=Q+gz;}
+  if(e){x+=50-gz;const y0=20+Q*10;for(let k=0;k<e;k++){const col=k%5,row=Math.floor(k/5);d+=wuerfel(x+col*(Q+ge),y0-(row+1)*Q-row*ge);}x+=5*(Q+ge)-ge;}
+  const W=Math.max(x+20,160),H=Q*10+40;
+  return `<svg class="feld dienes${klein?' klein':''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Zehnerstangen und Einerwürfel"><rect x="2" y="2" width="${W-4}" height="${H-4}" rx="14" fill="#fff" stroke="#8b8478" stroke-width="4"/>${d}</svg>`;}
+const bild=c=>c.blick!==undefined?feldSVG:dienesSVG;
+const isBild=c=>c.blick!==undefined||c.dienes!==undefined;
+const fillQ=(tpl,r,cls)=>{const a=[].concat(r);let i=0;return esc(tpl).replace(/\?/g,()=>`<span class="${cls}">${cls==='q'?'?':a[i++]}</span>`);};
+function nbHTML(c,los){const b=(v,k)=>`<span class="nbx ${k}">${v}</span>`;
+  return `<div class="nbl">${c.nb==='zahl'?'Nachbarzahlen':'Nachbarzehner'}</div><div class="nbr">${b(los?c.r[0]:'?',los?'eq':'q')}${b(c.n,'mid')}${b(los?c.r[1]:'?',los?'eq':'q')}</div>`;}
+const lenOf=c=>c.nb?13:c.tpl?c.tpl.length+1:(c.q+' = '+c.r).length;
 function show(){
   clearTimeout(timer);
   if(pos>=deck.length)return ende();
@@ -250,10 +311,15 @@ function show(){
   void card.offsetWidth;card.classList.add('flash');
   if(MODE==='lesen'){fit(plain(c.w).length);txt.innerHTML=silbig(c.w);phase=0;$('hint').textContent=S.auto==='auto'?'':'Tippe für die nächste Karte';
     schedule(S.t*1000,()=>{card.classList.add('blank');timer=setTimeout(next,450);});}
-  else{fit((c.q+' = '+c.r).length);txt.innerHTML=`${esc(c.q)} <span class="q">= ?</span>`;phase=1;$('hint').textContent=S.auto==='auto'?'':'Tippe für das Ergebnis';
+  else if(isBild(c)){txt.style.removeProperty('--fs');txt.innerHTML=bild(c)(c);phase=1;$('hint').textContent=S.auto==='auto'?'':'Tippe für das Ergebnis';schedule(S.t*1000,loesung);}
+  else{fit(lenOf(c));txt.innerHTML=c.nb?nbHTML(c,false):c.tpl?fillQ(c.tpl,c.r,'q'):`${esc(c.q)} <span class="q">= ?</span>`;phase=1;$('hint').textContent=S.auto==='auto'?'':'Tippe für das Ergebnis';
     schedule(S.t*1000,loesung);}
 }
-function loesung(){const c=deck[pos];txt.innerHTML=`${esc(c.q)} <span class="eq">= ${c.r}</span>`;phase=2;$('hint').textContent=S.auto==='auto'?'':'Tippe für die nächste Karte';
+function loesung(){const c=deck[pos];
+  if(isBild(c)){txt.style.removeProperty('--fs');txt.innerHTML=bild(c)(c,true)+`<div class="eq bz">${c.r}</div>`;}
+  else if(c.nb){fit(lenOf(c));txt.innerHTML=nbHTML(c,true);}
+  else if(c.tpl){fit(lenOf(c));txt.innerHTML=fillQ(c.tpl,c.r,'eq');}
+  else txt.innerHTML=`${esc(c.q)} <span class="eq">= ${c.r}</span>`;phase=2;$('hint').textContent=S.auto==='auto'?'':'Tippe für die nächste Karte';
   schedule(Math.max(1800,Math.min(3000,S.t*700)),next);}
 function next(){clearTimeout(timer);pos++;show();}
 function step(){if(paused)return togglePause();if(MODE==='rechnen'&&phase===1)return loesung();next();}
@@ -278,7 +344,7 @@ addEventListener('keydown',e=>{if($('play').hidden)return;
   if(e.key===' '){e.preventDefault();S.auto==='auto'&&!paused?togglePause():step();}
   if(e.key==='ArrowRight'&&phase!==-1){paused=false;step();}
   if(e.key==='Escape')stop();});
-addEventListener('resize',()=>{const c=deck[pos];if(!$('play').hidden&&c&&!c.akt)fit(MODE==='lesen'?plain(c.w).length:(c.q+' = '+c.r).length);});
+addEventListener('resize',()=>{const c=deck[pos];if(!$('play').hidden&&c&&!c.akt&&(MODE==='lesen'||!isBild(c)))fit(MODE==='lesen'?plain(c.w).length:lenOf(c));});
 buildOpts();paint();
 }
 </script>
