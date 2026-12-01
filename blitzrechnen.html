@@ -142,14 +142,14 @@ const AKT={
  frosch:{e:'🐸',t:'Hüpf wie ein Frosch!',bg:'#8ed27c',n:'Frosch: Hüpfen'},
  stampfen:{e:'🐘',t:'Stampf wie ein Elefant!',bg:'#c3ccd6',n:'Elefant: Stampfen'}
 };
-const ARTEN={plus:'Plus',minus:'Minus',pm:'Plus und Minus',mal:'Mal',geteilt:'Geteilt',mg:'Mal und Geteilt',alle:'Alles gemischt',verliebt:'Verliebte Zahlen',ergaenzen:'Bis zum Zehner, Hunderterfreunde',doppel:'Verdoppeln und Halbieren',nachbar:'Nachbarzahlen',ze:'Zehner und Einer',blick:'Blitzblick'};
+const ARTEN={plus:'Plus',minus:'Minus',pm:'Plus und Minus',mal:'Mal',geteilt:'Geteilt',mg:'Mal und Geteilt',alle:'Alles gemischt',verliebt:'Verliebte Zahlen',ergaenzen:'Zum Zehner, Hunderterfreunde',doppel:'Verdoppeln und Halbieren',nachbar:'Nachbarzahlen',ze:'Zehner und Einer',blick:'Blitzblick'};
 const RAUM={r20:['bis 20',''],r100:['bis 100 leicht','z. B. 46 + 7, 46 + 30'],r100s:['bis 100 schwer','z. B. 46 + 27']};
 const ZUE={ohne:'ohne Zehnerübergang',mit:'mit Zehnerübergang',gem:'gemischt'};
 const ZEITEN=[1,1.5,2,2.5,3,4,5,6,8,10];
 
 /* ===== Einstellungen ===== */
 const DEF=MODE==='lesen'?{stufen:[1],wortarten:['N','V','A','F'],silben:true,t:3,auto:'auto',anzahl:20,aktion:'manchmal',akts:Object.keys(AKT)}
-  :{art:'plus',raum:'r20',zue:'gem',reihen:[2,5,10],dart:'beides',draum:'r20',feld:'z20',erg:['h10','zehner'],zeart:['bild','zahl'],nb:['zahl','zehner'],t:4,auto:'auto',anzahl:20,aktion:'manchmal',akts:Object.keys(AKT)};
+  :{art:'plus',raum:'r20',zue:'gem',reihen:[2,5,10],dart:'beides',draum:'r20',feld:'z20',erg:['h10','zehner'],ergop:'gem',zeart:['bild','zahl'],nb:['zahl','zehner'],t:4,auto:'auto',anzahl:20,aktion:'manchmal',akts:Object.keys(AKT)};
 let S=Object.assign({},DEF);
 try{const x=JSON.parse(localStorage.getItem('blitz-'+MODE)||'null');if(x)S=Object.assign(S,x);}catch(e){}
 if(MODE==='rechnen'&&!(S.art in ARTEN))S.art=DEF.art;
@@ -176,7 +176,8 @@ function buildOpts(){
       <div class="grp"><h2>Zahlenraum</h2><div class="chips" data-k="draum" data-one>${chipHTML('draum','r20','bis 20','Doppelte von 1 bis 10')}${chipHTML('draum','r100','bis 100','auch 13, 25, 40 …')}</div></div></div>`;
     h+=`<div class="sec" id="secBLICK"><div class="grp"><h2>Blitzblick: Welches Feld?</h2><div class="chips" data-k="feld" data-one>${chipHTML('feld','z20','Zwanzigerfeld','bis 20')}${chipHTML('feld','h100','Hunderterfeld','bis 100')}</div></div>
       <p class="note">Tipp: Stell die Zeit kurz ein (1 bis 2 Sekunden). Dann können die Kinder nicht abzählen, sondern müssen Fünfer und Zehner sehen. Danach kommt das Ergebnis.</p></div>`;
-    h+=`<div class="sec" id="secERG"><div class="grp"><h2>Welche Aufgaben? (mehrere möglich = gemischt)</h2><div class="chips" data-k="erg">${chipHTML('erg','zehner','Bis zum nächsten Zehner','z. B. 34 + ? = 40')}${chipHTML('erg','h10','Hunderterfreunde mit Zehnern','z. B. 30 + ? = 100')}${chipHTML('erg','h1','Hunderterfreunde mit allen Zahlen','z. B. 34 + ? = 100')}</div></div></div>`;
+    h+=`<div class="sec" id="secERG"><div class="grp"><h2>Welche Aufgaben? (mehrere möglich = gemischt)</h2><div class="chips" data-k="erg">${chipHTML('erg','zehner','Zum Zehner','34 + ? = 40 · 34 − ? = 30')}${chipHTML('erg','h10','Hunderterfreunde mit Zehnern','30 + ? = 100 · 100 − 30 = ?')}${chipHTML('erg','h1','Hunderterfreunde mit allen Zahlen','34 + ? = 100 · 100 − 34 = ?')}</div></div>
+      <div class="grp"><h2>Plus oder Minus?</h2><div class="chips" data-k="ergop" data-one>${chipHTML('ergop','plus','Nur Plus','bis zum nächsten Zehner')}${chipHTML('ergop','minus','Nur Minus','zurück zum Zehner')}${chipHTML('ergop','gem','Gemischt')}</div></div></div>`;
     h+=`<div class="sec" id="secNB"><div class="grp"><h2>Welche Nachbarn? (Zahlenraum bis 100)</h2><div class="chips" data-k="nb">${chipHTML('nb','zahl','Nachbarzahlen','46 · 47 · 48')}${chipHTML('nb','zehner','Nachbarzehner','40 · 47 · 50')}</div></div></div>`;
     h+=`<div class="sec" id="secZE"><div class="grp"><h2>Welche Aufgaben? (mehrere möglich = gemischt)</h2><div class="chips" data-k="zeart">${chipHTML('zeart','bild','Bild: Stangen und Würfel','Zahl nennen')}${chipHTML('zeart','zahl','Zehner und Einer zur Zahl','4 Z 7 E = ?, manchmal 7 E 4 Z')}${chipHTML('zeart','zerl','Zahl zerlegen','47 = ? Z ? E')}</div></div>
       <p class="note">Beim Bild gilt dasselbe wie beim Blitzblick: kurze Zeit einstellen, damit die Kinder Zehner und Einer auf einen Blick sehen.</p></div>`;
@@ -247,10 +248,13 @@ function doppel(){const d=S.dart==='beides'?(Math.random()<.5?'doppel':'halb'):S
   const n=gross?pick([ri(1,10)*2,ri(11,25)*2,ri(1,10)*10,ri(11,25)*2]):ri(1,10)*2;return {tpl:`Die Hälfte von ${n} ist ?`,r:n/2};}
 function blick(){const n=S.feld==='h100'?ri(11,100):ri(3,20);return {blick:n,feld:S.feld,r:n};}
 const glFmt=(a,z)=>{const f=rnd(4);return f<2?`${a} + ? = ${z}`:f===2?`? + ${a} = ${z}`:`${z} = ${a} + ?`;};
-function ergaenzen(){const t=pick(S.erg);
-  if(t==='zehner'){let a;do{a=ri(11,99);}while(a%10===0);const z=Math.ceil(a/10)*10;return {tpl:glFmt(a,z),r:z-a};}
-  if(t==='h10'){const a=ri(1,9)*10;return {tpl:glFmt(a,100),r:100-a};}
-  let a;do{a=ri(11,89);}while(a%10===0);return {tpl:glFmt(a,100),r:100-a};}
+function ergaenzen(){const t=pick(S.erg),minus=S.ergop==='minus'||(S.ergop==='gem'&&Math.random()<.5);let a;
+  if(t==='zehner'){do{a=ri(11,99);}while(a%10===0);
+    if(!minus){const z=Math.ceil(a/10)*10;return {tpl:glFmt(a,z),r:z-a};}
+    const z=Math.floor(a/10)*10;return {tpl:Math.random()<.75?`${a} − ? = ${z}`:`${z} = ${a} − ?`,r:a-z};}
+  if(t==='h10')a=ri(1,9)*10;else do{a=ri(11,89);}while(a%10===0);
+  if(!minus)return {tpl:glFmt(a,100),r:100-a};
+  return Math.random()<.5?{tpl:`100 − ${a} = ?`,r:100-a}:{tpl:`100 − ? = ${100-a}`,r:a};}
 function nachbar(){const t=pick(S.nb);let n;
   if(t==='zahl'){n=Math.random()<.3?ri(1,9)*10+pick([0,9]):ri(2,99);if(n>99)n=99;return {nb:'zahl',n,r:[n-1,n+1]};}
   do{n=ri(11,99);}while(n%10===0);return {nb:'zehner',n,r:[Math.floor(n/10)*10,Math.ceil(n/10)*10]};}
