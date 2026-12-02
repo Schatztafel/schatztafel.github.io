@@ -193,6 +193,16 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 @keyframes roll{50%{transform:rotate(3deg) scale(.97)}}
 .beisp{font-size:36px;font-weight:700;text-align:center;min-height:100px;background:var(--paper);border-radius:22px;padding:14px 20px;width:100%;display:flex;align-items:center;justify-content:center}
 .beisp.leer{color:#b9b4aa;font-weight:400;font-size:28px}
+.wbw{display:flex;flex-direction:column;align-items:center;gap:22px;width:100%;flex:1;justify-content:center}
+.wbtop{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:1300px;font-size:26px;color:var(--soft);font-weight:700}
+.wbwort{font-size:130px;font-weight:700;letter-spacing:.04em;background:#fff;border:6px solid #c9c3b8;border-radius:30px;padding:10px 60px;min-width:700px;text-align:center;line-height:1.2}
+.wbwort.auf{border-color:var(--k);color:var(--k);background:color-mix(in srgb,var(--k) 8%,#fff)}
+.wbbar{width:700px;height:14px;border-radius:7px;background:#ece8e0;overflow:hidden}.wbbar i{display:block;height:100%;width:100%;background:var(--c)}
+.wbprobe{font-size:38px;min-height:56px;text-align:center}.wbprobe .emo{font-size:46px}
+.bew .emo{font-size:36px}
+.qrow{display:flex;gap:28px;justify-content:center}
+.qk{min-width:380px;padding:10px 34px;min-height:250px;border:6px solid var(--k);border-radius:30px;background:color-mix(in srgb,var(--k) 8%,#fff);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;touch-action:manipulation}
+.qk .ql{font-size:28px;font-weight:700;color:var(--k)}.qk .qw{font-size:58px;font-weight:700;white-space:nowrap}.qk small{font-size:20px;color:var(--soft)}
 @media (prefers-reduced-motion:reduce){#fb{transition:none}.sortk.shake,.licht.falsch,.wfeld.roll{animation:none}}
 </style>
 </head>
@@ -231,6 +241,9 @@ function parse(str){const m=str.match(/^(.*?)([.?!])$/),body=m?m[1]:str,end=m?m[
 const plain=s=>s.replace(/:[NVAEW]/g,'');
 const ohneZ=s=>plain(s).replace(/[.?!]$/,'');
 const zeichenVon=s=>{const m=plain(s).match(/[.?!]$/);return m?m[0]:'';};
+const TM=new Set(),IV=new Set();
+const later=(f,ms)=>{const id=setTimeout(()=>{TM.delete(id);f();},ms);TM.add(id);return id;};
+const quiet=()=>{TM.forEach(clearTimeout);TM.clear();IV.forEach(clearInterval);IV.clear();};
 /* ===== Wortarten – Inhalte ===== */
 const FARBE={N:'#1f5fbf',V:'#c8362e',A:'#2f9e4f'};
 const WA={N:{n:'Nomen',c:FARBE.N},V:{n:'Verb',c:FARBE.V},A:{n:'Adjektiv',c:FARBE.A}};
@@ -308,6 +321,25 @@ const gWieIst=n=>take(WIE,n).map(([e,s,a,auch])=>{const o=shuffle([a,...take(ADJ
   return {type:'choose',q:'Wie ist es?',fig:`<div class="fig"><span class="emo">${e}</span><div class="satz">${esc(s)} …</div></div>`,opts:o.map(esc),ok:o.indexOf(a),lob:`${s} ${a}.`};});
 const tblW=`<div class="tbl"><div style="--k:${FARBE.N}"><h3>Nomen</h3><p>Hund · Oma · Ball</p><p style="color:var(--soft);font-size:28px">Probe: der, die, das</p></div><div style="--k:${FARBE.V}"><h3>Verben</h3><p>spielen · lacht</p><p style="color:var(--soft);font-size:28px">Probe: ich … / wir …</p></div><div style="--k:${FARBE.A}"><h3>Adjektive</h3><p>klein · rot · schnell</p><p style="color:var(--soft);font-size:28px">Probe: Wie ist es?</p></div></div>`;
 const farbSatz=t=>t.map(([w,k])=>k?`<span class="wort ${k}">${w}</span>`:w).join(' ');
+/* Spiele */
+const BEW={N:{emo:'🙆',bew:'Hände auf den Kopf'},V:{emo:'🏃',bew:'auf der Stelle laufen'},A:{emo:'👍',bew:'Daumen hoch'}};
+const blitzPool=typen=>{const p=[];
+  if(typen.includes('N'))take(NOMEN,8).forEach(([a,w])=>p.push({t:w,k:'N',p:`${a} ${w}`}));
+  if(typen.includes('V'))take(VERBEN,8).forEach(v=>Math.random()<.5?p.push({t:v[0],k:'V',p:`ich ${v[1]}, wir ${v[0]}`}):p.push({t:v[3],k:'V',p:`er ${v[3]} – ${v[0]}`}));
+  if(typen.includes('A'))take(ADJ_ALLE,8).forEach(a=>p.push({t:a,k:'A',p:`Wie ist es? ${a}`}));
+  return take(p,12);};
+const gWBlitz=w=>{const ts=w.length>1?w:['N','V','A'];const p={type:'wblitz',L:ts.map(k=>Object.assign({k,n:WA[k].n,c:WA[k].c},BEW[k]))};p.neu=()=>{p.items=blitzPool(ts);};p.neu();return [p];};
+const Q_A=['grün','rot','blau','gelb','klein','groß','dick','dünn','lustig','müde','frech','schnell','langsam','laut','leise','nass','alt','wild','fröhlich','traurig','mutig','schlau','dunkel','sauer','hungrig','kitzlig'];
+const Q_N=[['der','Elefant'],['die','Giraffe'],['das','Krokodil'],['der','Hund'],['die','Katze'],['die','Maus'],['das','Pferd'],['die','Kuh'],['das','Schwein'],['die','Ente'],['der','Igel'],['der','Frosch'],
+ ['die','Schnecke'],['der','Pinguin'],['das','Kind'],['die','Oma'],['der','Opa'],['der','Stuhl'],['die','Banane'],['das','Auto'],['der','Schuh'],['der','Kühlschrank'],['die','Tasse'],['das','Gespenst']];
+const Q_V=[['tanzen','tanzt'],['singen','singt'],['lachen','lacht'],['hüpfen','hüpft'],['schlafen','schläft'],['schwimmen','schwimmt'],['turnen','turnt'],['kochen','kocht'],['malen','malt'],['rennen','rennt'],
+ ['niesen','niest'],['gähnen','gähnt'],['schnarchen','schnarcht'],['zaubern','zaubert'],['kichern','kichert'],['lesen','liest'],['rufen','ruft'],['pfeifen','pfeift'],['trommeln','trommelt'],['rechnen','rechnet'],['flüstern','flüstert'],['winken','winkt']];
+const decl=a=>a.endsWith('e')?a:a.endsWith('el')?a.slice(0,-2)+'le':/(au|eu)er$/.test(a)?a.slice(0,-2)+'re':a+'e';
+const gQuatsch=w=>{const ks=[...(w.includes('A')?['A']:[]),'N','V'];
+  return [{type:'quatsch',ks,L:{A:{n:'Adjektiv',c:FARBE.A},N:{n:'Nomen',c:FARBE.N},V:{n:'Verb',c:FARBE.V}},pool:{A:Q_A,N:Q_N,V:Q_V},
+    zeig:{A:a=>a,N:n=>n[0]+' '+n[1],V:v=>v[0]},
+    saetze:c=>{const [art,n]=c.N,[,er]=c.V,a=c.A;
+      return a?[`${cap(art)} ${decl(a)} ${n} ${er}.`,`${cap(art)} ${n} ist ${a} und ${er}.`,`${cap(er)} ${art} ${decl(a)} ${n}?`]:[`${cap(art)} ${n} ${er}.`,`${cap(er)} ${art} ${n}?`];}}];};
 const PR={
  titel:'Wortarten',untertitel:'Wortarten · Klasse 2',farbe:'#1f5fbf',key:'praesi-wortarten',
  wahlText:'Heute dran:',wahlHinweis:'Die Auswahl gilt für die gemischten Übungen. Für „Alle Wortarten“ mindestens zwei wählen.',
@@ -319,7 +351,9 @@ const PR={
    info:[`<div class="merk"><span class="lbl">Das merke ich mir</span>Wörter gehören zu verschiedenen <b>Wortarten</b>.</div>${tblW}`],
    mit:[{q:'Welche Wortart?',fig:'<div class="satz">Der kleine Hund bellt.</div>',steps:[`<span class="wort N">Hund</span> – der Hund: ein <b>Nomen</b>.`,`<span class="wort V">bellt</span> – Was tut der Hund? Ein <b>Verb</b>. (ich belle, wir bellen)`,`<span class="wort A">klein</span> – Wie ist der Hund? Ein <b>Adjektiv</b>.`,farbSatz([['Der'],['kleine','A'],['Hund','N'],['bellt','V']])+'.']}],
    ex:[{b:'Wörter sortieren',type:'sort',icon:'sort',n:12,gen:w=>gSort(w.length>1?w:['N','V','A'],12)},
-    {b:'Welche Wortart?',type:'choose',n:8,gen:w=>gWelche(w,8)}]},
+    {b:'Welche Wortart?',type:'choose',n:8,gen:w=>gWelche(w,8)},
+    {b:'Wortarten-Blitz mit Bewegung',type:'wblitz',icon:'ampel',game:true,gen:gWBlitz},
+    {b:'Quatschsätze würfeln',type:'quatsch',icon:'bild',game:true,gen:gQuatsch}]},
   {t:'Nomen',c:FARBE.N,k:'N',kurz:'Menschen · Tiere · Pflanzen · Dinge',
    impuls:{q:'Wie heißen diese Dinge?',fig:'<div class="fig"><span class="emo">🧒</span><span class="emo">🐕</span><span class="emo">🌷</span><span class="emo">⚽</span></div>'},
    info:[`<div class="merk"><span class="lbl">Das merke ich mir</span><b>Nomen</b> sind Namen für Menschen, Tiere,<br>Pflanzen und Dinge. Ich schreibe sie <b>groß</b>.</div><div class="tbl">${[['Menschen','Kind · Oma · Ben'],['Tiere','Hund · Katze'],['Pflanzen','Baum · Blume'],['Dinge','Ball · Haus']].map(([h,p])=>`<div style="--k:${FARBE.N}"><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>`,
@@ -355,6 +389,8 @@ const PR={
    ex:[{b:'Wörter sortieren',type:'sort',icon:'sort',n:15,gen:w=>gSort(w.length>1?w:['N','V','A'],15)},
     {b:'Wortarten im Satz',type:'tap',n:8,gen:w=>gMixFinden(w,8)},
     {b:'Welche Wortart?',type:'choose',n:8,gen:w=>gWelche(w,8)},
+    {b:'Wortarten-Blitz mit Bewegung',type:'wblitz',icon:'ampel',game:true,gen:gWBlitz},
+    {b:'Quatschsätze würfeln',type:'quatsch',icon:'bild',game:true,gen:gQuatsch},
     {b:'Das kann ich jetzt',type:'choose',icon:'stern',n:8,gen:w=>shuffle([...gWelche(w,3),...gMixFinden(w,2),...(w.includes('N')?gArtikel(1):[]),...(w.includes('V')?gPerson(1):[]),...(w.includes('A')?gGegenteil(1):[])]).slice(0,8)}]}
  ]};
 
@@ -455,19 +491,45 @@ T.ampel=s=>{let k=0,erg=[],bew=false,gesperrt=false;
       $('aBew').onclick=()=>{bew=!bew;$('aBew').setAttribute('aria-pressed',String(bew));$('aBew').textContent=bew?'Bewegung: an':'Mit Bewegung';$('aLeg').hidden=!bew;};
       $('aNeu').onclick=()=>{s.neu&&s.neu();k=0;erg=[];zeige();pkt();say();};
       main.querySelectorAll('.licht').forEach(b=>b.onclick=()=>{const x=s.saetze[k];if(!x||gesperrt)return;const z=zeichenVon(x.s);
-        if(b.dataset.z===z){gesperrt=true;b.classList.add('an');$('aend').textContent=z;if(erg[k]===undefined)erg[k]=true;pkt();say(true,x.warum||'Richtig!');setTimeout(()=>{k++;zeige();say();},1700);}
+        if(b.dataset.z===z){gesperrt=true;b.classList.add('an');$('aend').textContent=z;if(erg[k]===undefined)erg[k]=true;pkt();say(true,x.warum||'Richtig!');later(()=>{k++;zeige();say();},1700);}
         else{erg[k]=false;pkt();b.classList.remove('falsch');void b.offsetWidth;b.classList.add('falsch');say(false,'',x.tipp||'Lies den Satz noch einmal – wie klingt er?');}});},noCheck:true};};
 /* Spiel: Sätze zum Bild */
-T.bild=s=>{let bi=rnd(PR.bilder.length),typ=null,bsp=-1,timer=null;const typen=s.typen;
+T.bild=s=>{let bi=rnd(PR.bilder.length),typ=null,letzte=null,bsp=-1,timer=null;const typen=s.typen;
   const szene=()=>{const b=PR.bilder[bi];$('sz').className='szene sz-'+b.bg;$('sz').innerHTML=b.e.map(([e,x,y,g])=>`<span class="emo" style="left:${x}%;top:${y}%;font-size:${g}px">${e}</span>`).join('');};
   const feld=()=>{const t=typ&&PR.typ[typ];$('wf').className='wfeld'+(t?'':' leer');$('wf').style.setProperty('--wc',t?t.c:'#efece6');
     $('wf').innerHTML=t?`<span class="sym">${t.z}</span>Bilde einen ${t.n}!`:'Tippe auf „Würfeln“.';$('bs').className='beisp leer';$('bs').textContent=t?'Sagt eure Sätze. Dann könnt ihr ein Beispiel ansehen.':'';$('bB').disabled=!t;};
   return {html:`<div class="bildsp"><div class="szene" id="sz"></div><div class="wuerfel"><div class="wfeld" id="wf"></div>
       <button class="btn prim" id="bW">🎲 Würfeln</button><div class="beisp" id="bs"></div><div class="schalter"><button class="btn small" id="bB">Beispiel zeigen</button><button class="btn small" id="bN">Neues Bild</button></div></div></div>`,
     mount(){szene();if(typen.length===1)typ=typen[0];feld();
-      $('bW').onclick=()=>{if(timer)return;let n=0;$('wf').classList.add('roll');timer=setInterval(()=>{typ=pick(typen.length>1?typen.filter(t=>t!==typ):typen);feld();if(++n>8){clearInterval(timer);timer=null;$('wf').classList.remove('roll');bsp=-1;}},110);};
+      $('bW').onclick=()=>{if(timer)return;const vorher=typ||letzte;let n=0;$('wf').classList.add('roll');
+        timer=setInterval(()=>{typ=pick(typen.length>1?typen.filter(t=>t!==typ):typen);feld();
+          if(++n>8){clearInterval(timer);IV.delete(timer);timer=null;if(typen.length>1)typ=pick(typen.filter(t=>t!==vorher));letzte=typ;feld();$('wf').classList.remove('roll');bsp=-1;}},110);IV.add(timer);};
       $('bB').onclick=()=>{const l=PR.bilder[bi].s[typ]||[];if(!l.length)return;bsp=(bsp+1)%l.length;$('bs').className='beisp';$('bs').textContent=l[bsp];};
       $('bN').onclick=()=>{bi=(bi+1+rnd(PR.bilder.length-1))%PR.bilder.length;szene();bsp=-1;if(typen.length>1)typ=null;feld();say();};},noCheck:true};};
+/* Spiel: Wortarten-Blitz mit Bewegung */
+T.wblitz=s=>{let k=0,lauf=false,tempo=1;const ZEIT=[4500,3000,2000];
+  const zeig=()=>{const it=s.items[k];$('wbB').style.transition='none';$('wbB').style.width='100%';
+    if(!it){$('wbW').className='wbwort';$('wbW').textContent='Geschafft! 🎉';$('wbP').innerHTML='';$('wbS').textContent='↺ Neue Runde';lauf=false;return;}
+    $('wbW').className='wbwort';$('wbW').textContent=it.t.toUpperCase();$('wbP').innerHTML='Was machst du?';$('wbN').textContent=`Wort ${k+1} von ${s.items.length}`;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{$('wbB').style.transition=`width ${ZEIT[tempo]}ms linear`;$('wbB').style.width='0%';}));
+    later(()=>{const l=s.L.find(x=>x.k===it.k);$('wbW').className='wbwort auf';$('wbW').style.setProperty('--k',l.c);
+      $('wbP').innerHTML=`<span class="emo">${l.emo}</span> <b style="color:${l.c}">${l.n}</b> · ${esc(it.p)}`;later(()=>{k++;if(lauf)zeig();},2800);},ZEIT[tempo]);};
+  const knopf=()=>{$('wbS').textContent=lauf?'⏸ Pause':k?'▶ Weiter':'▶ Start';};
+  return {html:`<div class="wbw"><div class="wbtop"><span id="wbN"></span><div class="schalter">${['langsam','mittel','schnell'].map((t,i)=>`<button class="wb" data-t="${i}" style="--k:var(--c);height:50px;font-size:22px" aria-pressed="${i===1}"><i></i>${t}</button>`).join('')}</div></div>
+      <div class="wbwort" id="wbW">Bereit?</div><div class="wbbar"><i id="wbB"></i></div><div class="wbprobe" id="wbP">Bei jedem Wort macht ihr die passende Bewegung.</div>
+      <div class="bew">${s.L.map(l=>`<span style="border:4px solid ${l.c}"><span class="emo">${l.emo}</span> <b style="color:${l.c};font-size:30px">${l.n}</b> ${l.bew}</span>`).join('')}</div>
+      <button class="btn prim" id="wbS">▶ Start</button></div>`,
+    mount(){knopf();main.querySelectorAll('.wb[data-t]').forEach(b=>b.onclick=()=>{tempo=+b.dataset.t;main.querySelectorAll('.wb[data-t]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
+      $('wbS').onclick=()=>{if(k>=s.items.length){s.neu();k=0;}if(lauf){lauf=false;quiet();$('wbB').style.transition='none';}else{lauf=true;zeig();}knopf();};},noCheck:true};};
+/* Spiel: Quatschsätze würfeln */
+T.quatsch=s=>{const cur={},ks=s.ks;let bsp=-1;
+  const roll=k=>{cur[k]=pick(s.pool[k].filter(x=>x!==cur[k]));};
+  const draw=()=>{ks.forEach(k=>{$('q'+k).querySelector('.qw').textContent=s.zeig[k](cur[k]);});bsp=-1;$('qB').className='beisp leer';$('qB').textContent='Bildet einen Satz mit allen Wörtern.';};
+  return {html:`<div class="prompt">Würfle Wörter und bilde einen Quatschsatz!</div><div class="qrow">${ks.map(k=>`<button class="qk" id="q${k}" data-k="${k}" style="--k:${s.L[k].c}"><span class="ql">${s.L[k].n}</span><span class="qw"></span><small>antippen: neu würfeln</small></button>`).join('')}</div>
+      <div class="schalter"><button class="btn prim" id="qW">🎲 Alle würfeln</button><button class="btn" id="qZ">Beispiel zeigen</button></div><div class="beisp" id="qB" style="max-width:1200px;font-size:44px"></div>`,
+    mount(){ks.forEach(roll);draw();$('qW').onclick=()=>{ks.forEach(roll);draw();say();};
+      main.querySelectorAll('.qk').forEach(b=>b.onclick=()=>{roll(b.dataset.k);draw();});
+      $('qZ').onclick=()=>{const l=s.saetze(cur);bsp=(bsp+1)%l.length;$('qB').className='beisp';$('qB').style.fontSize='44px';$('qB').textContent=l[bsp];};},noCheck:true};};
 /* ---------- Navigation ---------- */
 const nTxt=x=>x.game?'Spiel · immer neu':`${x.n||''} Aufgaben · immer neu`.trim();
 function showMenu(){ci=-1;closePop(true);$('chap').textContent=PR.untertitel;$('bMenu').hidden=true;page.className='pmenu';page.style.removeProperty('--c');
@@ -492,13 +554,13 @@ function baueSet(k){const th=PR.themen[ci];
   const x=th.ex[k.j];const pages=x.gen(gewaehlt().map(w=>w.k));pages.forEach(p=>{if(!p.type)p.type=x.type;});
   return {title:x.b,icon:x.icon||x.type,pages,key:ci+'-'+k.j,game:x.game};}
 function openPop(k){S=k;vi=0;SET=baueSet(k);pop.classList.add('on');pop.setAttribute('aria-hidden','false');pop.style.setProperty('--c',PR.themen[ci].c);renderPop();$('bClose').focus();}
-function renderPop(){const n=SET.pages.length,s=SET.pages[vi];say();
+function renderPop(){quiet();const n=SET.pages.length,s=SET.pages[vi];say();
   $('ptitle').textContent=SET.title;$('pic').innerHTML=ICON[SET.icon]||'';
   $('pcnt').textContent=n>1?`${SET.key?'Aufgabe':'Seite'} ${vi+1} von ${n}`:'';$('pcnt').hidden=n<2;
   cur=T[s.type](s);main.innerHTML=cur.html;cur.mount&&cur.mount();
   const inter=!!cur.check;$('bCheck').hidden=!inter;$('bSolve').hidden=!(cur.solve);
   $('bPrev').style.visibility=vi>0?'visible':'hidden';$('bNext').textContent=vi<n-1?'▶':'✓';$('bNext').title=vi<n-1?'Weiter':'Fertig';}
-function closePop(silent){if(!pop.classList.contains('on'))return;pop.classList.remove('on');pop.setAttribute('aria-hidden','true');main.innerHTML='';cur=null;S=null;if(!silent&&ci>=0)showThema(ci);}
+function closePop(silent){quiet();if(!pop.classList.contains('on'))return;pop.classList.remove('on');pop.setAttribute('aria-hidden','true');main.innerHTML='';cur=null;S=null;if(!silent&&ci>=0)showThema(ci);}
 $('bClose').onclick=()=>closePop();
 $('bCheck').onclick=()=>{if(!cur||!cur.check)return;const [ok,msg]=cur.check();const n=SET.pages.length;
   if(ok){if(SET.key&&vi===n-1)done[SET.key]=true;say(true,(msg||'Super!')+(vi<n-1?' Weiter mit ▶':''));}else say(false,msg);};
