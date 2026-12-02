@@ -111,7 +111,8 @@ const FAECHER = [
 const FAECHER_ALLE = [
   {id:'mathe', name:'Mathe'},
   {id:'deutsch', name:'Deutsch'},
-  {id:'allgemein', name:'Allgemein'}
+  {id:'allgemein', name:'Allgemein'},
+  {id:'spiele', name:'Spiele'}
 ];
 const MATERIAL = [
   {klasse:2, fach:'mathe', titel:'Geld', info:'Euro und Cent · 10 Stunden passend zum Heft · mit Einkaufskorb', icon:'geld', url:'geld.html'},
@@ -124,11 +125,21 @@ const MATERIAL = [
   {klasse:'alle', stufe:'Klasse 2–4', fach:'deutsch', titel:'Satz des Tages', info:'Zufallssatz, eigener Satz oder Fehlersatz · Wortarten, Proben, Satzart, Strategien, Umstellprobe', icon:'satz', url:'satz-des-tages.html'},
   {klasse:'alle', stufe:'Klasse 1–4', fach:'deutsch', titel:'Lernwörter-Blitz', info:'Merken – Schreiben – Kontrollieren · 15 Listen aus dem Grundwortschatz Hessen · eigene Listen', icon:'blatt', url:'lernwoerter.html'},
   {klasse:1, fach:'deutsch', titel:'Silben-Blitz', info:'Nur die Buchstaben, die die Kinder schon kennen · Silben, Quatschwörter, echte Wörter · Silbenteppich', icon:'silben', url:'silben-blitz.html'},
-  {klasse:'alle', stufe:'Klasse 1–4', fach:'allgemein', titel:'Timer und Arbeitsphasen', info:'Große Zeit-Scheibe · Einzel-, Partner-, Gruppenarbeit, Sitzkreis, Aufräumen … · Lautstärke · Ablauf mit mehreren Phasen', icon:'timer', url:'timer.html'}
+  {klasse:'alle', stufe:'Klasse 1–4', fach:'allgemein', titel:'Timer und Arbeitsphasen', info:'Große Zeit-Scheibe · Einzel-, Partner-, Gruppenarbeit, Sitzkreis, Aufräumen … · Lautstärke · Ablauf mit mehreren Phasen', icon:'timer', url:'timer.html'},
+  {klasse:'alle', fach:'spiele', titel:'Seifenblasen', info:'Blasen antippen und platzen lassen · zum Entspannen', icon:'sp_blasen', url:'pausenspiele.html#blasen'},
+  {klasse:'alle', fach:'spiele', titel:'Tafel-Xylophon', info:'Musik machen · Alle meine Entchen und Hänschen klein lernen', icon:'sp_xylo', url:'pausenspiele.html#xylo'},
+  {klasse:'alle', fach:'spiele', titel:'Zaubermalen', info:'Regenbogen, Glitzer, Stempel · Spiegelbilder und Kaleidoskop', icon:'sp_malen', url:'pausenspiele.html#malen'},
+  {klasse:'alle', fach:'spiele', titel:'Vier gewinnt', info:'Für zwei Kinder oder gegen den Computer', icon:'sp_vier', url:'pausenspiele.html#vier'},
+  {klasse:'alle', fach:'spiele', titel:'Aquarium', info:'Fische füttern und beobachten', icon:'sp_aqua', url:'pausenspiele.html#aqua'}
 ];
 /* ===================================================== */
 
 const ICON = {
+  sp_blasen:'<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="40" cy="55" r="30" fill="#bfe3ff" stroke="#6fb3f2" stroke-width="4"/><circle cx="72" cy="30" r="17" fill="#ffd9f2" stroke="#f08ac9" stroke-width="4"/><path d="M26 44a16 16 0 0 1 12-10" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/></svg>',
+  sp_xylo:'<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="6" y="20" width="10" height="66" rx="3" fill="#e0453a"/><rect x="19" y="23" width="10" height="60" rx="3" fill="#f28c28"/><rect x="32" y="26" width="10" height="54" rx="3" fill="#ffcc33"/><rect x="45" y="29" width="10" height="48" rx="3" fill="#3fae5a"/><rect x="58" y="32" width="10" height="42" rx="3" fill="#1f9e9a"/><rect x="71" y="35" width="10" height="36" rx="3" fill="#2f6fd0"/><rect x="84" y="38" width="10" height="30" rx="3" fill="#7b4fc4"/></svg>',
+  sp_malen:'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 70q20-40 40-10t32-30" fill="none" stroke="#e0453a" stroke-width="10" stroke-linecap="round"/><path d="M14 70q20-40 40-10" fill="none" stroke="#ffcc33" stroke-width="10" stroke-linecap="round"/><path d="M70 74l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#7b4fc4"/></svg>',
+  sp_vier:'<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="8" y="16" width="84" height="72" rx="10" fill="#1f5fbf"/><circle cx="22" cy="30" r="7" fill="#eef4ff"/><circle cx="41" cy="30" r="7" fill="#eef4ff"/><circle cx="60" cy="30" r="7" fill="#eef4ff"/><circle cx="79" cy="30" r="7" fill="#eef4ff"/><circle cx="22" cy="47" r="7" fill="#eef4ff"/><circle cx="41" cy="47" r="7" fill="#eef4ff"/><circle cx="60" cy="47" r="7" fill="#eef4ff"/><circle cx="79" cy="47" r="7" fill="#eef4ff"/><circle cx="22" cy="64" r="7" fill="#eef4ff"/><circle cx="41" cy="64" r="7" fill="#e0453a"/><circle cx="60" cy="64" r="7" fill="#ffcc33"/><circle cx="79" cy="64" r="7" fill="#eef4ff"/><circle cx="22" cy="81" r="7" fill="#e0453a"/><circle cx="41" cy="81" r="7" fill="#e0453a"/><circle cx="60" cy="81" r="7" fill="#e0453a"/><circle cx="79" cy="81" r="7" fill="#ffcc33"/></svg>',
+  sp_aqua:'<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="6" y="14" width="88" height="74" rx="12" fill="#7fd3e6"/><ellipse cx="46" cy="50" rx="20" ry="12" fill="#ff8a3d"/><path d="M64 50l14-10v20z" fill="#ff8a3d"/><circle cx="36" cy="47" r="3" fill="#1f2328"/><path d="M18 88q4-20 0-30M84 88q-5-16 0-26" stroke="#2f9e4f" stroke-width="5" fill="none" stroke-linecap="round"/></svg>',
   timer:'<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="44" r="30" fill="#fff" stroke="currentColor" stroke-width="5"/><path d="M40 44V20A24 24 0 0 1 61 56Z" fill="#2f6fd0"/><path d="M32 8h16" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>',
   stw:'<svg viewBox="0 0 80 80" aria-hidden="true"><rect x="6" y="12" width="68" height="56" rx="8" fill="#fff" stroke="currentColor" stroke-width="4"/><path d="M29 12v56M51 12v56M6 28h68" stroke="currentColor" stroke-width="4"/><circle cx="17.5" cy="40" r="5" fill="#1f2a44"/><circle cx="40" cy="40" r="5" fill="#1f2a44"/><circle cx="40" cy="54" r="5" fill="#1f2a44"/><circle cx="62.5" cy="40" r="5" fill="#1f2a44"/><circle cx="62.5" cy="54" r="5" fill="#1f2a44"/></svg>',
   box:'<svg viewBox="0 0 80 80" aria-hidden="true"><rect x="6" y="16" width="68" height="48" rx="10" fill="#e9cf9f" stroke="#8a6433" stroke-width="4"/><path d="M40 16v48" stroke="#8a6433" stroke-width="4"/><circle cx="19" cy="32" r="6" fill="#d64535"/><circle cx="28" cy="48" r="6" fill="#d64535"/><circle cx="16" cy="52" r="6" fill="#d64535"/><circle cx="55" cy="36" r="6" fill="#1f5fbf"/><circle cx="62" cy="52" r="6" fill="#1f5fbf"/></svg>',
@@ -195,7 +206,7 @@ function ordner(k, fach){
 let lFach='alle',lText='';
 function liste(){
   path.innerHTML='<button id="toShelf">Regal</button><span>›</span><b>Alle Materialien</b>';
-  const FN={mathe:'Mathe',deutsch:'Deutsch',sachunterricht:'Sachunterricht',allgemein:'Allgemein'};
+  const FN={mathe:'Mathe',deutsch:'Deutsch',sachunterricht:'Sachunterricht',allgemein:'Allgemein',spiele:'Spiele'};
   const faecher=Object.keys(FN).filter(f=>MATERIAL.some(m=>m.fach===f));
   const ordnerName=m=>m.klasse==='alle'?'Für alle Klassen':'Klasse '+m.klasse;
   main.innerHTML=`<div class="cls"><h2>Alle Materialien</h2><span>${MATERIAL.length} Materialien</span></div>
