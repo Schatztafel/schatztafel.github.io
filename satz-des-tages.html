@@ -61,6 +61,24 @@ main{flex:1;display:flex;flex-direction:column;gap:14px;padding:14px max(2vw,12p
 .pen[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff)}
 .pen.rad b{background:repeating-linear-gradient(90deg,#bbb 0 6px,#fff 6px 10px)}
 .lsg{margin-left:auto;min-height:56px;border:0;border-radius:16px;padding:0 20px;background:#e3f2ea;color:#1d6b35;font-size:20px;font-weight:700;cursor:pointer}
+/* Umstellprobe */
+.umrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.mb{min-height:52px;border:3px solid var(--line);background:#fff;border-radius:14px;padding:4px 16px;font-size:20px;font-weight:700;cursor:pointer}
+.mb[aria-pressed=true]{border-color:var(--ink);background:#fffbe8}
+.ums{display:flex;flex-wrap:wrap;align-items:center;gap:14px 8px;font-size:clamp(28px,3.4vw,52px);font-weight:700;padding:14px 10px;background:#fbfaf6;border-radius:16px;min-height:2.4em;touch-action:none}
+.blk{display:inline-flex;align-items:center;gap:.18em;border:4px solid #b9c7d8;background:#fff;border-radius:16px;padding:.08em .3em;cursor:grab;user-select:none;-webkit-user-select:none;position:relative}
+.blk.verb{border-color:var(--V)}
+.blk.verb::after{content:'Verb';position:absolute;top:-.62em;left:.5em;font-size:.34em;background:var(--V);color:#fff;border-radius:6px;padding:0 6px;line-height:1.5}
+.blk.zieh{opacity:.55;cursor:grabbing;box-shadow:0 0 0 4px var(--yellow)}
+.ums.bilden .blk{cursor:default}
+.lk,.sc{border:0;cursor:pointer;font-weight:700;border-radius:50%;display:grid;place-items:center;flex:none}
+.lk{width:1.1em;height:1.1em;background:#e3f2ea;color:#1d6b35;font-size:.7em}
+.sc{width:1em;height:1em;background:#fdecea;color:#b0322a;font-size:.52em}
+.endp{font-size:1em;font-weight:700;border:3px dashed #c9c4ba;background:#fff;border-radius:12px;min-width:1.1em;line-height:1.1;cursor:pointer;padding:0 .12em}
+.regel{font-size:20px;font-weight:700;margin:10px 0 0;min-height:1.4em}
+.regel.ok{color:#1d6b35}.regel.no{color:#b55a00}
+.gemerkt{margin:10px 0 0;padding-left:1.4em;font-size:clamp(20px,2.2vw,30px)}
+.gemerkt li{margin:4px 0}
 /* Proben */
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px}
 .pc{border:3px solid var(--line);border-top:8px solid var(--c);border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
@@ -178,7 +196,7 @@ const FEHLER=[
 ];
 const ARTEN={aussage:['.','Aussagesatz'],frage:['?','Fragesatz'],ausruf:['!','Ausrufesatz'],aufford:['!','Aufforderungssatz']};
 const STRAT={schw:'Silbenschwingen',verl:'Verlängern',abl:'Ableiten',merk:'Merkwort'};
-const SCHR={wortarten:'Wortarten',proben:'Proben',satzart:'Satzart',stellen:'Schwierige Stellen'};
+const SCHR={wortarten:'Wortarten',proben:'Proben',satzart:'Satzart',stellen:'Schwierige Stellen',umstellen:'Umstellprobe'};
 const SYM={
  schw:'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26.5" fill="#fff" stroke="#1f2328" stroke-width="5"/><path d="M14 22q0 19 8 19t8-11q0 11 8 11t8-19" fill="none" stroke="#1f2328" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  verl:'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26.5" fill="#fff" stroke="#1f2328" stroke-width="5"/><path d="M14 23q0 16 8 16t8-9h9" fill="none" stroke="#1f2328" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M37 22l11 8-11 8z" fill="#1f2328"/></svg>',
@@ -191,8 +209,9 @@ const EXTRA={gross:'Großschreibung',punkt:'Satzzeichen'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=n=>Math.floor(Math.random()*n);
-let S={quelle:'zufall',laenge:'gemischt',arten:['aussage','frage','ausruf','aufford'],schritte:['wortarten','proben','satzart','stellen'],eigen:''};
+let S={quelle:'zufall',laenge:'gemischt',arten:['aussage','frage','ausruf','aufford'],schritte:['wortarten','proben','satzart','stellen','umstellen'],eigen:'',v:2};
 try{const x=JSON.parse(localStorage.getItem('satz-des-tages')||'null');if(x)S=Object.assign(S,x);}catch(e){}
+if(!S.v||S.v<2){if(!S.schritte.includes('umstellen'))S.schritte=[...S.schritte,'umstellen'];S.v=2;}
 const save=()=>{try{localStorage.setItem('satz-des-tages',JSON.stringify(S));}catch(e){}};
 let SATZ=null,step=null,pen=null,aktiv=-1,lastBank=-1,lastF=-1;
 
@@ -208,7 +227,7 @@ function neuerSatz(){
   else{let pool=BANK.map((b,i)=>i).filter(i=>S.arten.includes(BANK[i][1])&&(S.laenge==='gemischt'||stufe(lenOf(BANK[i][0]))===S.laenge));
     if(!pool.length)pool=BANK.map((b,i)=>i).filter(i=>S.arten.includes(BANK[i][1]));if(!pool.length)pool=BANK.map((b,i)=>i);
     let i;do{i=pool[rnd(pool.length)];}while(pool.length>1&&i===lastBank);lastBank=i;art=BANK[i][1];toks=BANK[i][0].split(' ').map(x=>parseTok(x,true));}
-  SATZ={src,art,fe,toks:toks.map(t=>Object.assign(t,{wa:null,mk:[],st:[],note:'',pb:{}})),satzart:null};
+  SATZ={src,art,fe,toks:toks.map(t=>Object.assign(t,{wa:null,mk:[],st:[],note:'',pb:{}})),satzart:null,um:null};
   aktiv=-1;pen=null;
   const steps=schritte();step=steps[0]||null;
   $('srcLbl').textContent=src==='eigen'?'Eigener Satz':src==='fehler'?'Fehlersatz':'Zufallssatz';
@@ -269,11 +288,70 @@ function renderPanel(){const P=$('panel');const bank=SATZ.src==='zufall';
     <div class="row">${Object.entries(STRAT).map(([k,n])=>`<button class="stb" data-s="${k}" style="--c:var(--${k})">${SYM[k]}${n}</button>`).join('')}</div><div class="notes" id="notes"></div>`;
     P.querySelectorAll('.stb').forEach(wireStrat);renderNotes();
   }
+  else if(step==='umstellen')renderUmstellen();
   else if(step==='fehler'){
     P.innerHTML=`<p class="hint">In diesem Satz stecken Fehler. Findet sie! Tippe auf ein Wort, um es zu verbessern, und bestätige mit Enter.</p><div class="row"><button class="lsg" id="lsg" style="margin-left:0">Lösung zeigen</button></div><div class="fix" id="fix"></div>`;
     $('lsg').onclick=zeigeFehlerLoesung;
   }
 }
+/* ===== Umstellprobe ===== */
+const KLEIN_START=['der','die','das','den','dem','des','ein','eine','einen','einem','einer','ich','du','er','sie','es','wir','ihr','mein','meine','dein','deine','sein','seine','unser','unsere','heute','morgen','gestern','dann','jetzt','hier','dort','im','in','am','an','auf','mit','nach','vor','beim','zum','zur','bei','unter','über','hinter','neben','zwischen','um','oft','immer','manchmal','gern','gerne','schnell','laut','leise'];
+const istVerb=t=>(t.wa||t.tag)==='V';
+const istNomen=t=>(t.wa||t.tag)==='N'||t.name;
+function umInit(){SATZ.um={gl:SATZ.toks.map((t,i)=>[i]),modus:'bilden',gemerkt:[],p:null};}
+function wortForm(i,erstes){const t=SATZ.toks[i];let w=t.w;
+  if(erstes)return w.charAt(0).toUpperCase()+w.slice(1);
+  if(i===0&&!istNomen(t)){const kl=w.charAt(0).toLowerCase()+w.slice(1);if(SATZ.src==='zufall'||KLEIN_START.includes(kl.toLowerCase())||w.charAt(0)===w.charAt(0).toLowerCase())return kl;}
+  return w;}
+const endP=()=>SATZ.toks[SATZ.toks.length-1].p||'';
+const WWORT=['wer','wen','wem','wessen','was','wo','wohin','woher','wann','warum','wieso','weshalb','wie','welche','welcher','welches','welchen','welchem','womit','wofür','worauf','woran','worüber'];
+const verbStelle=gl=>gl.findIndex(g=>g.some(i=>istVerb(SATZ.toks[i])));
+function autoP(gl){const orig=endP().slice(-1)||'.',vi=verbStelle(gl);if(vi<0)return orig;if(orig==='!')return '!';
+  const erstes=SATZ.toks[gl[0][0]].w.toLowerCase();if(vi===0)return '?';if(vi===1)return WWORT.includes(erstes)?'?':'.';return orig;}
+const aktP=()=>SATZ.um&&SATZ.um.p?SATZ.um.p:autoP(SATZ.um?SATZ.um.gl:SATZ.toks.map((t,i)=>[i]));
+function satzText(gl){const ws=gl.flat();return ws.map((i,k)=>wortForm(i,k===0)+(i!==SATZ.toks.length-1&&SATZ.toks[i].p&&!/[.?!]/.test(SATZ.toks[i].p)?SATZ.toks[i].p:'')).join(' ')+aktP();}
+const PRON=['ich','du','er','sie','es','wir','ihr','uns','euch','mich','dich','mir','dir','ihm','ihn','ihnen'];
+function vorschlag(){const T=SATZ.toks,gl=[];let cur=[];const flush=()=>{if(cur.length)gl.push(cur);cur=[];};
+  T.forEach((t,i)=>{const n=T[i+1],nw=n?n.w.toLowerCase():'';
+    if(istVerb(t)){flush();gl.push([i]);return;}
+    if(PRON.includes(t.w.toLowerCase())){cur.push(i);flush();return;}
+    if((t.wa||t.tag)==='A'&&!cur.length&&!(n&&(istNomen(n)||(n.wa||n.tag)==='A'))){gl.push([i]);return;}
+    cur.push(i);if(istNomen(t)&&nw!=='und'&&nw!=='oder')flush();});
+  flush();return gl;}
+function renderUmstellen(){const P=$('panel');if(!SATZ.um)umInit();const U=SATZ.um,bank=SATZ.src==='zufall',hatTags=bank||SATZ.toks.some(t=>t.wa);
+  P.innerHTML=`<p class="hint">${U.modus==='bilden'?'1. Welche Wörter gehören zusammen? Tippe auf ＋, um sie zu einem Satzglied zu verbinden, und auf ✕, um sie wieder zu trennen.':'2. Zieh die Satzglieder an eine andere Stelle. Bleibt der Sinn gleich? Klingt der Satz richtig?'}</p>
+  <div class="umrow"><button class="mb" data-m="bilden" aria-pressed="${U.modus==='bilden'}">1 Satzglieder bilden</button><button class="mb" data-m="umstellen" aria-pressed="${U.modus==='umstellen'}">2 Umstellen</button>
+    ${hatTags?'<button class="mb" id="umVor">Vorschlag zeigen</button>':''}<button class="mb" id="umMerk">Satz aufschreiben</button><button class="mb" id="umReset">Von vorn</button></div>
+  <div class="ums ${U.modus}" id="ums"></div><p class="regel" id="regel"></p>
+  <ol class="gemerkt" id="gemerkt">${U.gemerkt.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`;
+  P.querySelectorAll('.mb[data-m]').forEach(b=>b.onclick=()=>{U.modus=b.dataset.m;renderUmstellen();});
+  if(hatTags)$('umVor').onclick=()=>{U.gl=vorschlag();renderUmstellen();};
+  $('umMerk').onclick=()=>{const t=satzText(U.gl);if(!U.gemerkt.includes(t))U.gemerkt.push(t);renderUmstellen();};
+  $('umReset').onclick=()=>{umInit();renderUmstellen();};
+  zeichneUms();}
+function zeichneUms(){const U=SATZ.um,Z=$('ums');if(!Z)return;let erstes=true;
+  Z.innerHTML=U.gl.map((g,gi)=>{const html=g.map((i,k)=>{const w=wortForm(i,erstes);erstes=false;return (k>0&&U.modus==='bilden'?`<button class="sc" data-g="${gi}" data-k="${k}" aria-label="trennen">✕</button>`:'')+`<span>${esc(w)}</span>`;}).join('');
+    return (gi>0&&U.modus==='bilden'?`<button class="lk" data-l="${gi}" aria-label="verbinden">＋</button>`:'')+`<span class="blk${g.some(i=>istVerb(SATZ.toks[i]))?' verb':''}" data-g="${gi}">${html}</span>`;}).join('')+`<button class="endp" id="endp" title="Satzzeichen antippen zum Ändern">${esc(aktP())}</button>`;
+  $('endp').onclick=()=>{const z=['.','?','!'];U.p=z[(z.indexOf(aktP())+1)%3];zeichneUms();};
+  Z.querySelectorAll('.lk').forEach(b=>b.onclick=()=>{const gi=+b.dataset.l;U.gl.splice(gi-1,2,[...U.gl[gi-1],...U.gl[gi]]);U.p=null;zeichneUms();});
+  Z.querySelectorAll('.sc').forEach(b=>b.onclick=()=>{const gi=+b.dataset.g,k=+b.dataset.k,g=U.gl[gi];U.gl.splice(gi,1,g.slice(0,k),g.slice(k));U.p=null;zeichneUms();});
+  const vi=verbStelle(U.gl),R=$('regel'),pz=aktP(),wfrage=WWORT.includes(SATZ.toks[U.gl[0][0]].w.toLowerCase());
+  if(U.modus!=='umstellen'){R.className='regel';R.textContent='';}
+  else if(vi<0){R.className='regel';R.textContent='Tipp: Markiert im Schritt „Wortarten“ das Verb rot – dann zeigt die Probe, ob es an 2. Stelle steht und welches Satzzeichen passt. Das Satzzeichen könnt ihr antippen und ändern.';}
+  else if(vi===0){R.className='regel ok';R.textContent=pz==='!'?'Verb vorn: So klingt es wie eine Aufforderung oder ein Ausruf.':'Verb vorn: Jetzt ist es ein Fragesatz – darum steht ein Fragezeichen am Ende.';}
+  else if(vi===1){R.className='regel ok';R.textContent=wfrage?'Fragewort vorn, Verb an 2. Stelle: ein Fragesatz mit W-Wort.':'Das Verb steht an 2. Stelle. ✔';}
+  else{R.className='regel no';R.textContent='Hm – klingt das richtig? Im Aussagesatz steht das Verb an 2. Stelle.';}
+  if(U.modus==='umstellen')ziehbar(Z);}
+let umDrag=null;
+function ziehbar(Z){
+  Z.querySelectorAll('.blk').forEach(b=>{b.onpointerdown=e=>{umDrag=+b.dataset.g;b.classList.add('zieh');Z.setPointerCapture(e.pointerId);e.preventDefault();};});
+  Z.onpointermove=e=>{if(umDrag===null)return;const U=SATZ.um;const els=[...Z.querySelectorAll('.blk')];
+    for(const el of els){const gi=+el.dataset.g;if(gi===umDrag)continue;const r=el.getBoundingClientRect();
+      if(e.clientY>=r.top-8&&e.clientY<=r.bottom+8&&e.clientX>=r.left&&e.clientX<=r.right){const nach=e.clientX>r.left+r.width/2;
+        let ziel=gi+(nach?1:0);if(umDrag<ziel)ziel--;if(ziel===umDrag)return;const [g]=U.gl.splice(umDrag,1);U.gl.splice(ziel,0,g);umDrag=ziel;U.p=null;zeichneUms();Z.querySelector(`.blk[data-g="${umDrag}"]`).classList.add('zieh');return;}}};
+  const los=()=>{if(umDrag===null)return;umDrag=null;Z.querySelectorAll('.blk').forEach(b=>b.classList.remove('zieh'));};
+  Z.onpointerup=los;Z.onpointercancel=los;}
+
 function renderNotes(){const N=$('notes');if(!N)return;
   const rows=SATZ.toks.map((t,i)=>[t,i]).filter(([t])=>t.st.length);
   N.innerHTML=rows.length?rows.map(([t,i])=>`<div class="nrow"><span class="ic">${t.st.map(k=>SYM[k]).join('')}</span><b>${esc(t.w)}</b><span class="fld" contenteditable="true" spellcheck="false" data-n="${i}" data-ph="So geht es: z. B. die Hunde">${esc(t.note)}</span></div>`).join(''):'<p class="note">Hier erscheinen die Wörter mit ihren Strategien. Daneben könnt ihr notieren, wie die Probe geht.</p>';
