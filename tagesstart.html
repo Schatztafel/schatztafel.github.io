@@ -113,15 +113,15 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
 .st .nr{position:absolute;top:8px;left:12px;font-size:24px;font-weight:700;opacity:.75}
 .st .emo{font-size:66px}
 .st .fn{font-size:24px;font-weight:700;text-align:center;line-height:1.1;hyphens:manual;overflow-wrap:break-word;max-width:100%}
-.st.pause{flex:.62 1 0;background:#f1ede6!important}.st.pause .emo{font-size:50px}.st.pause .fn{font-size:19px}
+.st.pause{flex:.68 1 0;background:#f1ede6!important;padding:6px 2px}.st.pause .emo{font-size:50px}.st.pause .fn{font-size:17px;overflow-wrap:normal}
 .st.fertig{opacity:.38}.st.fertig::after{content:"✓";position:absolute;right:12px;top:6px;font-size:40px;font-weight:700;color:var(--green);opacity:1}
 .st.aus .fn{text-decoration:line-through}
 .st.geaendert{border-color:#22252a;border-style:dashed}
 #planLeer{font-size:26px;color:var(--soft);display:flex;align-items:center;justify-content:center;width:100%}
 /* Menüs und Einrichten */
-.menue{position:absolute;z-index:30;background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.28);padding:10px;display:flex;flex-direction:column;gap:6px;border:3px solid var(--line)}
+.menue{position:absolute;z-index:60;background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.28);padding:10px;display:flex;flex-direction:column;gap:6px;border:3px solid var(--line)}
 .menue button{height:52px;border:0;border-radius:12px;background:#efece6;font-size:21px;font-weight:700;text-align:left;padding:0 16px;cursor:pointer;white-space:nowrap;color:var(--ink)}
-.palette{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:820px}
+.palette{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:920px}
 .palette button{height:64px;border:3px solid transparent;border-radius:14px;font-size:18px;font-weight:700;display:flex;align-items:center;gap:6px;padding:0 8px;cursor:pointer;color:#22252a;text-align:left;line-height:1.05}
 .palette button .emo{font-size:30px;width:36px;flex:none;display:inline-flex;justify-content:center}
 #ein{position:absolute;inset:0;background:rgba(30,25,15,.45);z-index:40;display:flex;align-items:center;justify-content:center}
@@ -144,7 +144,7 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
 .evt input[type=checkbox]{width:28px;height:28px}
 .hinweis{font-size:19px;color:var(--soft)}
 #einZu{position:absolute;right:18px;top:16px}
-#tipp{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:#22252a;color:#fff;font-size:22px;font-weight:700;padding:12px 24px;border-radius:14px;z-index:50}
+#tipp{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:#22252a;color:#fff;font-size:22px;font-weight:700;padding:12px 24px;border-radius:14px;z-index:70}
 </style>
 </head>
 <body>
@@ -211,7 +211,7 @@ const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','Sept
 const JZ=[['fr','Frühling','🌷'],['so','Sommer','☀️'],['he','Herbst','🍂'],['wi','Winter','⛄']];
 const jzVon=m=>['wi','wi','fr','fr','fr','so','so','so','he','he','he','wi'][m];
 const WETTER=[['sonne','Sonne','☀️'],['wolkig','Sonne und Wolken','⛅'],['wolken','Wolken','☁️'],['regen','Regen','🌧️'],['schnee','Schnee','❄️'],['gewitter','Gewitter','⛈️'],['nebel','Nebel','🌫️'],['wind','Wind','💨']];
-const FAECHER=[['deutsch','Deutsch','📖','#ffd6d2'],['mathe','Mathe','🔢','#d6e6ff'],['sach','Sach\u00adunter\u00adricht','🌱','#d8f2d8'],['englisch','Englisch','💬','#e6dcff'],['religion','Religion','🕊️','#fff0c8'],['ethik','Ethik','🤝','#fff0c8'],['sport','Sport','⚽','#cdeff2'],['schwimmen','Schwimmen','🏊','#cdeff2'],['kunst','Kunst','🎨','#ffe0f0'],['musik','Musik','🎵','#ffe9d0'],['werken','Werken','🔨','#efe4d6'],['plan','Arbeitsplan','📋','#e4ecd4'],['lesen','Lesezeit','📚','#f3e3d3'],['foerder','Förder\u00adstunde','🧩','#e8e2f7'],['klassenrat','Klassenrat','🗣️','#dff1ea'],['medien','Computer','💻','#dde6ee'],['ausflug','Ausflug','🚌','#fff3b0'],['feier','Feier','🎉','#ffe0e6'],['test','Lern\u00adkontrolle','📝','#eceae4'],['fruehstueck','Frühstück','🍎','pause'],['hofpause','Hofpause','🏃','pause']];
+const FAECHER=[['stunde','Unterricht','✏️','#eceef2'],['deutsch','Deutsch','📖','#ffd6d2'],['mathe','Mathe','🔢','#d6e6ff'],['sach','Sach\u00adunter\u00adricht','🌱','#d8f2d8'],['englisch','Englisch','💬','#e6dcff'],['religion','Religion','🕊️','#fff0c8'],['ethik','Ethik','🤝','#fff0c8'],['sport','Sport','⚽','#cdeff2'],['schwimmen','Schwimmen','🏊','#cdeff2'],['kunst','Kunst','🎨','#ffe0f0'],['musik','Musik','🎵','#ffe9d0'],['werken','Werken','🔨','#efe4d6'],['plan','Arbeitsplan','📋','#e4ecd4'],['lesen','Lesezeit','📚','#f3e3d3'],['foerder','Förder\u00adstunde','🧩','#e8e2f7'],['klassenrat','Klassenrat','🗣️','#dff1ea'],['medien','Computer','💻','#dde6ee'],['ausflug','Ausflug','🚌','#fff3b0'],['feier','Feier','🎉','#ffe0e6'],['test','Lern\u00adkontrolle','📝','#eceae4'],['fruehstueck','Frühstück','🍎','pause'],['hofpause','Hofpause','🏃','pause']];
 const F=Object.fromEntries(FAECHER.map(f=>[f[0],f]));
 const istPause=k=>F[k]&&F[k][3]==='pause';
 /* Hessische Ferien (Kultusministerium Hessen, erster und letzter Ferientag) */
@@ -225,9 +225,13 @@ function ostern(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=
 const FEIERTAGE=new Set();for(let y=2026;y<=2030;y++){const o=ostern(y),pl=(n)=>{const d=new Date(o);d.setDate(d.getDate()+n);return iso(d);};
   [`${y}-01-01`,`${y}-05-01`,`${y}-10-03`,`${y}-12-25`,`${y}-12-26`,pl(-2),pl(1),pl(39),pl(50),pl(60)].forEach(t=>FEIERTAGE.add(t));}
 /* ---------- Speicher ---------- */
-const STD_PLAN={1:['deutsch','mathe','fruehstueck','hofpause','sach','sport'],2:['deutsch','mathe','fruehstueck','hofpause','plan','musik'],3:['deutsch','mathe','fruehstueck','hofpause','sach','kunst'],4:['deutsch','mathe','fruehstueck','hofpause','plan','religion'],5:['deutsch','mathe','fruehstueck','hofpause','klassenrat','sport']};
+const GRUND=['stunde','stunde','hofpause','fruehstueck','stunde','stunde','hofpause','stunde','stunde'];
+const STD_PLAN={1:GRUND.slice(),2:GRUND.slice(),3:GRUND.slice(),4:GRUND.slice(),5:GRUND.slice()};
+const ALT_PLAN=JSON.stringify({1:['deutsch','mathe','fruehstueck','hofpause','sach','sport'],2:['deutsch','mathe','fruehstueck','hofpause','plan','musik'],3:['deutsch','mathe','fruehstueck','hofpause','sach','kunst'],4:['deutsch','mathe','fruehstueck','hofpause','plan','religion'],5:['deutsch','mathe','fruehstueck','hofpause','klassenrat','sport']});
 let D=store('tagesstart-v1');
 if(!D||!D.klassen){D={aktiv:'2a',klassen:{'2a':{plan:JSON.parse(JSON.stringify(STD_PLAN)),termine:[],ferien:true}},heute:{}};}
+/* altes Beispiel durch die Grundstruktur ersetzen, solange es nicht verändert wurde */
+for(const k of Object.values(D.klassen))if(JSON.stringify(k.plan)===ALT_PLAN)k.plan=JSON.parse(JSON.stringify(STD_PLAN));
 const K=()=>D.klassen[D.aktiv]||D.klassen[Object.keys(D.klassen)[0]];
 const HEUTE=iso(new Date());
 const H=()=>{const k=D.aktiv;D.heute=D.heute||{};if(!D.heute[k]||D.heute[k].tag!==HEUTE)D.heute[k]={tag:HEUTE,wetter:[],jz:null,mo:null,fertig:[],aend:{}};return D.heute[k];};
@@ -304,7 +308,7 @@ $('bEin').onclick=()=>einrichten('plan');$('einZu').onclick=()=>{$('ein').hidden
 function zeigeEin(){zuMenue();$('einTitel').textContent=`Einrichten – Klasse ${D.aktiv}`;
   $('etabs').innerHTML=[['plan','📅 Stundenplan'],['termine','⏳ Termine'],['klasse','🏫 Klasse']].map(([k,n])=>`<button class="tab" data-t="${k}" aria-pressed="${k===ETAB}">${n}</button>`).join('')+'<span class="hinweis" style="margin-left:12px">Alles wird nur auf diesem Gerät gespeichert.</span>';
   $('etabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{ETAB=b.dataset.t;zeigeEin();});const I=$('einInhalt'),k=K();
-  if(ETAB==='plan'){I.innerHTML=`<p class="hinweis" style="margin:4px 0 8px">Karte antippen, um das Fach zu wählen. ＋ fügt eine Karte an. Frühstück und Hofpause sind Pausen-Karten.</p>`+[1,2,3,4,5].map(w=>`<div class="ezeile"><div class="tag">${TAGE[w]}</div><div class="eslots">${(k.plan[w]||[]).map((f,i)=>{const x=F[f]||['?','?','❔','#eee'];return `<button class="es" data-w="${w}" data-i="${i}" style="background:${x[3]==='pause'?'#f1ede6':x[3]}"><span class="emo">${x[2]}</span>${x[1]}</button>`;}).join('')}<button class="eplus" data-w="${w}" aria-label="Karte anfügen">＋</button></div>${w>1?`<button class="mini ekopie" data-w="${w}">wie ${TAGE[w-1]}</button>`:''}</div>`).join('');
+  if(ETAB==='plan'){I.innerHTML=`<p class="hinweis" style="margin:4px 0 8px">„Unterricht“-Karte antippen → Fach ändern. ＋ fügt eine Karte an. Frühstück und Hofpause sind Pausen-Karten ohne Nummer.</p>`+[1,2,3,4,5].map(w=>`<div class="ezeile"><div class="tag">${TAGE[w]}</div><div class="eslots">${(k.plan[w]||[]).map((f,i)=>{const x=F[f]||['?','?','❔','#eee'];return `<button class="es" data-w="${w}" data-i="${i}" style="background:${x[3]==='pause'?'#f1ede6':x[3]}"><span class="emo">${x[2]}</span>${x[1]}</button>`;}).join('')}<button class="eplus" data-w="${w}" aria-label="Karte anfügen">＋</button></div>${w>1?`<button class="mini ekopie" data-w="${w}">wie ${TAGE[w-1]}</button>`:''}</div>`).join('');
     I.querySelectorAll('.es').forEach(b=>b.onclick=e=>{e.stopPropagation();const w=+b.dataset.w,i=+b.dataset.i;const m=document.createElement('div');m.className='menue';m.innerHTML='<button data-a="f">🔁 Fach ändern</button><button data-a="l">◀ Nach vorn</button><button data-a="r">▶ Nach hinten</button><button data-a="x">✕ Entfernen</button>';
       m.querySelectorAll('button').forEach(x=>x.onclick=()=>{const a=x.dataset.a,p=k.plan[w];zuMenue();if(a==='f'){palette(b,f=>{p[i]=f;sichern();zeigeEin();});return;}
         if(a==='l'&&i>0)[p[i-1],p[i]]=[p[i],p[i-1]];if(a==='r'&&i<p.length-1)[p[i+1],p[i]]=[p[i],p[i+1]];if(a==='x')p.splice(i,1);sichern();zeigeEin();});menuePos(m,b,false);});
