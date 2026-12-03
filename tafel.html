@@ -107,7 +107,7 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
   <button class="wz" id="bZur" title="Rückgängig">↶</button>
   <button class="wz" id="bLeer" title="Seite leeren">🗑</button>
   <span style="flex:1"></span>
-  <button class="wz" id="bVor" aria-label="Vorige Seite">◀</button><span id="seite">1/1</span><button class="wz" id="bNach" aria-label="Nächste Seite">▶</button><button class="wz" id="bNeu" title="Neue Seite">＋</button>
+  <button class="wz" id="bVor" aria-label="Vorige Seite">◀</button><span id="seite">1/1</span><button class="wz" id="bNach" aria-label="Nächste Seite">▶</button><button class="wz" id="bNeu" title="Neue Seite">＋</button><button class="wz" id="bWeg" title="Diese Seite löschen">✕ Seite</button>
   <button class="wz" id="bFull" aria-label="Vollbild">⛶</button>
 </div>
 <div id="bpop" hidden><h2 id="bpTitel">Arbeitsblatt einfügen</h2><p id="bpText"></p><div class="bpk"><button class="wz" id="bpGanz">Ganze Seite</button><button class="wz" id="bpHalb">Groß – in 2 Teilen</button><button class="wz" id="bpAbbr">Abbrechen</button></div></div>
@@ -210,7 +210,7 @@ const CACHE={};let blattNr=0;
 function zeigeBlatt(){const sp=seite(),img=$('blatt'),nr=++blattNr;if(!sp.bild){img.hidden=true;img.removeAttribute('src');return;}
   const setze=u=>{if(nr!==blattNr)return;img.src=u;img.hidden=false;};
   if(CACHE[sp.bild])setze(CACHE[sp.bild]);else IDB.get(sp.bild).then(u=>{if(u){CACHE[sp.bild]=u;setze(u);}else{img.hidden=true;}}).catch(()=>{img.hidden=true;});}
-function zeigeSeite(){zeigeHintergrund();alleZeichnen();$('seite').textContent=`${S.i+1}/${S.seiten.length}`;$('bVor').disabled=S.i===0;$('bNach').disabled=S.i>=S.seiten.length-1;leerReset();}
+function zeigeSeite(){typeof wegReset==='function'&&wegReset();zeigeHintergrund();alleZeichnen();$('seite').textContent=`${S.i+1}/${S.seiten.length}`;$('bVor').disabled=S.i===0;$('bNach').disabled=S.i>=S.seiten.length-1;leerReset();}
 /* Eingabe: mehrere Finger/Stifte gleichzeitig */
 const aktiv=new Map();
 const pos=e=>{const r=$('flaeche').getBoundingClientRect();return [+((e.clientX-r.left)*W/r.width).toFixed(1),+((e.clientY-r.top)*H/r.height).toFixed(1)];};
@@ -243,6 +243,12 @@ $('bLeer').onclick=()=>{if(!seite().z.length)return;if(!leerScharf){leerScharf=t
   seite().z=[];alleZeichnen();speichern();leerReset();};
 $('bVor').onclick=()=>{if(S.i>0){S.i--;zeigeSeite();speichern();}};
 $('bNach').onclick=()=>{if(S.i<S.seiten.length-1){S.i++;zeigeSeite();speichern();}};
+let wegScharf=false,wegT=0;function wegReset(){wegScharf=false;clearTimeout(wegT);$('bWeg').classList.remove('warn');$('bWeg').textContent='✕ Seite';}
+$('bWeg').onclick=()=>{if(!wegScharf){wegScharf=true;$('bWeg').classList.add('warn');$('bWeg').textContent=`Seite ${S.i+1} löschen?`;wegT=setTimeout(wegReset,3000);return;}
+  wegReset();const alt=S.seiten[S.i];if(alt.bild){const id=alt.bild;delete CACHE[id];IDB.del(id).catch(()=>{});}
+  if(S.seiten.length>1){S.seiten.splice(S.i,1);if(S.i>=S.seiten.length)S.i=S.seiten.length-1;}
+  else{const v=store('tafel-hg')||{};S.seiten=[{hg:HG[v.hg]?v.hg:alt.hg==='leer'?'k2':alt.hg,st:alt.st,z:[]}];S.i=0;}
+  zeigeSeite();speichern();melde('Seite gelöscht.',1800);};
 $('bNeu').onclick=()=>{const a=seite();S.seiten.splice(S.i+1,0,{hg:a.hg,st:a.st,z:[]});S.i++;zeigeSeite();speichern();};
 /* Arbeitsblatt laden: Bild oder PDF (pdf.js wird nur bei Bedarf geladen) */
 function melde(t,ms=3500){const m=$('meldung');m.textContent=t;m.hidden=false;clearTimeout(melde.t);if(ms)melde.t=setTimeout(()=>m.hidden=true,ms);}
