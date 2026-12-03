@@ -136,7 +136,7 @@ const MATERIAL = [
   {klasse:1, fach:'deutsch', titel:'Buchstaben lernen', info:'Reihenfolge wie in der Niko-Fibel · Schreibweg im Häuschen · Anlaut hören · Buchstaben finden · Silben und Wörter lesen', icon:'buchst', url:'buchstaben.html'},
   {klasse:'alle', stufe:'Klasse 1–4', fach:'allgemein', titel:'Schreibtafel', info:'Karos oder Lineatur Klasse 1–4 über die ganze Tafel · Größe einstellbar · Stifte, Textmarker, Radierer · mehrere Seiten', icon:'tafel', url:'tafel.html'},
   {klasse:'alle', stufe:'Klasse 1–4', fach:'allgemein', titel:'Timer und Arbeitsphasen', info:'Große Zeit-Scheibe · Einzel-, Partner-, Gruppenarbeit, Sitzkreis, Aufräumen … · Lautstärke · Ablauf mit mehreren Phasen', icon:'timer', url:'timer.html'},
-  {klasse:'alle', stufe:'Klasse 1–4', fach:'spiele', titel:'Weihnachts-Escape-Room', info:'Das Weihnachtsschloss · ganze Klasse an der Tafel · Aufgaben je Klasse 1–4 · Rätselblätter zum Ausdrucken · Probe: 3 von 7 Räumen', icon:'escape', url:'escape.html'},
+  {klasse:'alle', stufe:'Klasse 1–4', fach:'spiele', titel:'Weihnachts-Escape-Room', info:'Das Weihnachtsschloss · ganze Klasse an der Tafel · Aufgaben je Klasse 1–4 · Rätselblätter zum Ausdrucken · 7 Räume, Schatzkammer und Urkunde', icon:'escape', url:'escape.html'},
   {klasse:'alle', fach:'spiele', titel:'Seifenblasen', info:'Blasen antippen und platzen lassen · zum Entspannen', icon:'sp_blasen', url:'pausenspiele.html#blasen'},
   {klasse:'alle', fach:'spiele', titel:'Tafel-Xylophon', info:'Musik machen · Alle meine Entchen und Hänschen klein lernen', icon:'sp_xylo', url:'pausenspiele.html#xylo'},
   {klasse:'alle', fach:'spiele', titel:'Zaubermalen', info:'Regenbogen, Glitzer, Stempel · Spiegelbilder und Kaleidoskop', icon:'sp_malen', url:'pausenspiele.html#malen'},
@@ -258,6 +258,7 @@ function route(){
 addEventListener('hashchange', route);
 route();
 }
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.topic,a.lz');if(a){try{localStorage.setItem('portal-ordner',location.hash||'');}catch(_){}}},true);
 </script>
 </body>
 </html>

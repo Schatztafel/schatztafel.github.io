@@ -16,7 +16,7 @@ button,input{font:inherit;color:inherit}
 :focus-visible{outline:5px solid var(--yellow);outline-offset:3px}
 [hidden]{display:none!important}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
-#stage{position:relative;width:1600px;height:900px;background:var(--bg);transform-origin:center center;overflow:hidden;box-shadow:0 6px 40px rgba(0,0,0,.15)}
+#stage{position:relative;flex:none;width:1600px;height:900px;background:var(--bg);transform-origin:center center;overflow:hidden;box-shadow:0 6px 40px rgba(0,0,0,.15)}
 header{position:absolute;left:0;right:0;top:0;height:92px;background:var(--theme)}
 .hbar{position:absolute;left:22px;right:22px;top:14px;height:64px;display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:0 10px 0 20px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .hbar h1{font-size:30px;margin:0;white-space:nowrap;flex:none;display:flex;align-items:center;gap:10px}
@@ -160,11 +160,22 @@ const L=(y,c=BLAU,w=2,d='')=>`<line x1="0" x2="${W}" y1="${y.toFixed(1)}" y2="${
 function hintergrund(art,st,w=W,h=H){const m=HG[art].m[st];let o='';
   if(art==='karo'){const x0=(w%m)/2,y0=(h%m)/2;for(let x=x0;x<=w;x+=m)o+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="0" y2="${h}" stroke="#b9cde6" stroke-width="1.5"/>`;for(let y=y0;y<=h;y+=m)o+=`<line x1="0" x2="${w}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#b9cde6" stroke-width="1.5"/>`;}
   else if(art==='k1'||art==='k2'||art==='k3'){const zh=3*m,g=art==='k3'?m*0.8:m*1.2;const n=Math.max(1,Math.floor((h-g)/(zh+g)));const lu=(h-n*zh)/(n+1);
-    for(let i=0;i<n;i++){const y=lu+i*(zh+lu);
-      if(art==='k3')o+=`<rect x="0" y="${y+m}" width="${w}" height="${m}" fill="#f4f8ff"/>`+L(y,'#c4d4ea',1.5,'8 8')+L(y+m,DUNKEL,2.5)+L(y+2*m,DUNKEL,2.5)+L(y+3*m,'#c4d4ea',1.5,'8 8');
-      else o+=`<rect x="0" y="${y+m}" width="${w}" height="${m}" fill="${GELB}"/>`+L(y)+L(y+m)+L(y+2*m,DUNKEL,3)+L(y+3*m);}}
+    const haus=art==='k1',hw=haus?Math.round(m*1.5):0,x0=haus?hw+14:0;
+    const Lx=(y,c=BLAU,sw=2,d='')=>`<line x1="${x0}" x2="${w}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${c}" stroke-width="${sw}"${d?` stroke-dasharray="${d}"`:''}/>`;
+    o+=`<rect x="0" y="0" width="${w}" height="${h}" fill="#e6e9ef"/>`;
+    for(let i=0;i<n;i++){const y=lu+i*(zh+lu);o+=`<rect x="${x0}" y="${y}" width="${w-x0}" height="${zh}" fill="#fff"/>`;
+      if(art==='k3')o+=`<rect x="${x0}" y="${y+m}" width="${w-x0}" height="${m}" fill="#f4f8ff"/>`+Lx(y,'#b9cbe4',1.5,'8 8')+Lx(y+m,DUNKEL,2.5)+Lx(y+2*m,DUNKEL,2.5)+Lx(y+3*m,'#b9cbe4',1.5,'8 8');
+      else o+=`<rect x="${x0}" y="${y+m}" width="${w-x0}" height="${m}" fill="${GELB}"/>`+Lx(y)+Lx(y+m)+Lx(y+2*m,DUNKEL,3)+Lx(y+3*m);
+      if(haus)o+=linienhaus(6,y,hw,m);}}
   else if(art==='k4'){const n=Math.floor((h-0.4*m)/m);const y0=(h-(n-1)*m)/2;for(let i=0;i<n;i++)o+=L(y0+i*m,'#8aa6cc',2.5);}
   return o.replace(/x2="1600"/g,`x2="${w}"`);}
+/* Linienhaus (Schreiblernhaus): Dach im Oberband, Wohnung im Mittelband, Keller im Unterband */
+function linienhaus(x,y,b,m){const r=x+b,mx=x+b/2,f=v=>v.toFixed(1);
+  return `<g><rect x="${f(x)}" y="${f(y)}" width="${f(b)}" height="${f(3*m)}" fill="#fff"/>`+
+   `<path d="M${f(x)} ${f(y+m)} L${f(mx)} ${f(y+2)} L${f(r)} ${f(y+m)}Z" fill="#d9483b"/><rect x="${f(x+b*0.66)}" y="${f(y+m*0.18)}" width="${f(b*0.12)}" height="${f(m*0.5)}" fill="#a8342a"/>`+
+   `<rect x="${f(x+b*0.06)}" y="${f(y+m)}" width="${f(b*0.88)}" height="${f(m)}" fill="#ffd86b"/><rect x="${f(x+b*0.18)}" y="${f(y+m*1.22)}" width="${f(b*0.24)}" height="${f(m*0.42)}" fill="#7fb6e8" stroke="#fff" stroke-width="2"/><rect x="${f(x+b*0.56)}" y="${f(y+m*1.3)}" width="${f(b*0.24)}" height="${f(m*0.7)}" rx="3" fill="#a0612e"/>`+
+   `<rect x="${f(x)}" y="${f(y+2*m-3)}" width="${f(b)}" height="6" fill="#4caf50"/>`+
+   `<rect x="${f(x+b*0.06)}" y="${f(y+2*m+3)}" width="${f(b*0.88)}" height="${f(m-3)}" fill="#a98a6a"/><rect x="${f(x+b*0.36)}" y="${f(y+m*2.3)}" width="${f(b*0.28)}" height="${f(m*0.32)}" fill="#6d5338"/></g>`;}
 /* Stifte */
 const FARBEN=[['#22252a','Schwarz'],['#1f5fbf','Blau'],['#c8362e','Rot'],['#2f9e4f','Grün'],['#ee7d00','Orange'],['#f4c400','Gelb'],['#7b3fb5','Lila']];
 const MARKER=[['rgba(255,230,0,.42)','#ffe600','Textmarker gelb'],['rgba(120,230,90,.40)','#78e65a','Textmarker grün'],['rgba(255,110,190,.36)','#ff6ebe','Textmarker pink']];
@@ -229,5 +240,23 @@ markiere();aufloesung();zeigeSeite();
 
 }
 </script>
-</body>
+<script id="portalnav">(()=>{try{const h=location.hostname;if(!(location.protocol==='file:'||/github\.io$/i.test(h)||h==='localhost'||h==='127.0.0.1'))return;
+const F={mathe:'Mathe',deutsch:'Deutsch',sachunterricht:'Sachunterricht',allgemein:'Allgemein',spiele:'Spiele'};
+let o='';try{o=localStorage.getItem('portal-ordner')||'';}catch(e){}
+const name=x=>{let m=x.match(/^#?klasse-([1-4])(?:-([a-z]+))?$/);if(m)return 'Klasse '+m[1]+(m[2]?' · '+(F[m[2]]||m[2]):'');m=x.match(/^#?alle(?:-([a-z]+))?$/);if(m)return 'Für alle Klassen'+(m[1]?' · '+(F[m[1]]||m[1]):'');if(/liste/.test(x))return 'Alle Materialien';return '';};
+const f=document.getElementById('bFull'),sb=document.querySelector('.sbox'),knoepfe=[];
+const neu=()=>{const b=document.createElement('button');b.className='bPortal';b.type='button';b.title='Zurück zum Portal';b.setAttribute('aria-label','Zurück zum Portal');b.textContent='🏠';knoepfe.push(b);return b;};
+if(f){const b=neu();b.className+=' '+f.className.replace(/\bon\b/,'');f.parentNode.insertBefore(b,f);}
+if(sb){const b=neu();if(getComputedStyle(sb).position==='static')sb.style.position='relative';b.style.cssText='position:absolute;right:18px;top:18px;z-index:5;width:56px;height:56px;border-radius:14px;border:0;background:#efece6;font-size:28px;cursor:pointer';sb.appendChild(b);}
+if(!f&&!sb){const b=neu();b.style.cssText='position:fixed;left:10px;top:10px;z-index:99998;width:52px;height:52px;border-radius:14px;border:0;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25);font-size:26px;cursor:pointer';document.body.appendChild(b);}
+const gehe=u=>{location.href=u;};
+knoepfe.forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const l=name(o);if(!l){gehe('index.html');return;}
+  let m=document.getElementById('portalMenue');if(m){m.remove();return;}
+  m=document.createElement('div');m.id='portalMenue';const r=b.getBoundingClientRect(),unten=r.top>innerHeight/2;
+  m.style.cssText='position:fixed;z-index:99999;'+(unten?'bottom:'+Math.round(innerHeight-r.top+8):'top:'+Math.round(r.bottom+8))+'px;'+(r.left>innerWidth/2?'right:'+Math.round(innerWidth-r.right):'left:'+Math.round(r.left))+'px;background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:8px;display:flex;flex-direction:column;gap:6px;font:700 20px AndikaL,Arial,sans-serif;color:#22252a';
+  const k=(t,u)=>{const a=document.createElement('button');a.type='button';a.textContent=t;a.style.cssText='border:0;border-radius:12px;background:#efece6;color:#22252a;padding:14px 20px;text-align:left;font:inherit;cursor:pointer;white-space:nowrap;touch-action:manipulation';a.onclick=ev=>{ev.stopPropagation();gehe(u);};m.appendChild(a);};
+  k('↩ Zurück zu: '+l,'index.html'+(o.charAt(0)==='#'?o:'#'+o));k('🏠 Zur Klassenübersicht','index.html');document.body.appendChild(m);
+  setTimeout(()=>document.addEventListener('click',function z(){m.remove();document.removeEventListener('click',z);}),0);}));
+}catch(e){}})();
+</script></body>
 </html>

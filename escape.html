@@ -16,7 +16,7 @@ button,input{font:inherit;color:inherit}
 :focus-visible{outline:5px solid var(--yellow);outline-offset:3px}
 [hidden]{display:none!important}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
-#stage{position:relative;width:1600px;height:900px;background:var(--bg);transform-origin:center center;overflow:hidden;box-shadow:0 6px 40px rgba(0,0,0,.15)}
+#stage{position:relative;flex:none;width:1600px;height:900px;background:var(--bg);transform-origin:center center;overflow:hidden;box-shadow:0 6px 40px rgba(0,0,0,.15)}
 header{position:absolute;left:0;right:0;top:0;height:92px;background:var(--theme)}
 .hbar{position:absolute;left:22px;right:22px;top:14px;height:64px;display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:0 10px 0 20px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .hbar h1{font-size:30px;margin:0;white-space:nowrap;flex:none;display:flex;align-items:center;gap:10px}
@@ -94,7 +94,7 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
 .tuer{cursor:pointer}
 .tuer.zu{cursor:default}
 .tuer .glanz{opacity:0}
-.tuer.dran .glanz{animation:glimmen 1.6s ease-in-out infinite}
+.tuer.dran .glanz,.glanz2{animation:glimmen 1.6s ease-in-out infinite}
 @keyframes glimmen{0%,100%{opacity:.25}50%{opacity:.9}}
 .pfeil2{animation:schub 1s ease-in-out infinite}
 @keyframes schub{0%,100%{transform:translateX(0)}50%{transform:translateX(12px)}}
@@ -123,7 +123,14 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
 .rad{display:flex;flex-direction:column;align-items:center;background:#fff;border-radius:12px;box-shadow:inset 0 3px 6px rgba(0,0,0,.2)}
 .rad button{width:100%;min-width:62px;height:40px;border:0;background:none;font-size:22px;color:#8a6a20;cursor:pointer;touch-action:manipulation}
 .rad .wert{font-size:52px;font-weight:700;line-height:64px;min-width:62px;text-align:center;color:#22252a;padding:0 8px}
-.rad.opt .wert{font-size:44px}.rad.zeichen .wert{font-size:76px;line-height:64px}.rad.lang .wert{font-size:26px;min-width:150px}
+.rad.wahl .wert{font-size:44px;min-width:72px}.rad.zeichen .wert{min-width:84px}.rad.farbrad{width:78px}.rad.farbrad .wert{min-width:0;width:78px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1;font-size:18px;height:66px}.rad.farbrad .fp{width:40px;height:40px;border-radius:50%;border:3px solid rgba(0,0,0,.2)}.rad.farbrad button{min-width:0;width:78px;height:34px}
+.gruppen:has(.farbrad){gap:8px}.gruppe:has(.farbrad) .glbl{font-size:19px}.gruppe:has(.farbrad) .raeder{padding:4px}
+.brech{display:flex;flex-direction:column;gap:22px;font-size:80px;font-weight:700}.brech div{display:flex;align-items:center;gap:22px}.brech i{font-style:normal;color:#8a6a20}.brech b{color:#c8362e}.brech .emo{font-size:96px}
+.papier{background:#fff;border-radius:18px;padding:22px 34px;box-shadow:0 4px 12px rgba(0,0,0,.12);width:860px;font-size:36px;line-height:1.5;background-image:repeating-linear-gradient(transparent 0 52px,#dbe6f5 52px 54px)}.papier p{margin:0 0 4px}.papier.klein{font-size:30px;line-height:1.55}
+.geheim{display:flex;flex-direction:column;align-items:center;gap:18px}.abc{display:grid;grid-template-columns:repeat(13,1fr);gap:4px;font-size:20px}.abc span{background:#fff;border-radius:8px;padding:2px 6px;display:flex;gap:4px;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.12)}.abc b{color:#c8362e}
+.gw{display:flex;align-items:center;gap:12px;font-size:28px}.gw em{font-style:normal;font-weight:700;width:110px}.gz{width:78px;height:78px;border-radius:14px;background:#fff;border:4px solid #d9a21b;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:700}
+.wbox2{display:flex;flex-direction:column;align-items:center;gap:6px}.wreihe{display:flex;gap:8px;justify-content:center}.wfig{display:flex;flex-direction:column;align-items:center;font-size:22px;margin-top:-10px}.wfig svg{margin-bottom:-14px}
+.hinw{margin:0;padding:10px 26px 10px 46px;background:#fff;border-radius:16px;font-size:26px;line-height:1.35;box-shadow:0 3px 10px rgba(0,0,0,.1);max-width:900px}.rad.zeichen .wert{font-size:76px;line-height:64px}.rad.lang .wert{font-size:26px;min-width:150px}
 .schloss-btns{display:flex;gap:14px;margin-top:22px}
 .quer .gruppen{flex-direction:column;gap:10px}.quer .gruppe{flex-direction:row;gap:14px}.quer .glbl{min-width:80px;justify-content:flex-end}
 .quer .rad{flex-direction:row}.quer .rad button{width:56px;min-width:56px;height:64px}.quer .rad .wert{min-width:230px;font-size:32px}
@@ -142,7 +149,7 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
 .bigb{width:190px;height:220px;border-radius:30px;background:linear-gradient(#ffe38a,#f0b52a);color:#5a3b00;font-size:150px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 0 60px rgba(255,210,80,.8);margin-bottom:28px;animation:auf .7s cubic-bezier(.3,1.6,.5,1)}
 @keyframes auf{from{transform:scale(.2) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
 /* Bilder */
-.bkarten{display:flex;gap:40px}
+.bkarten{display:flex;gap:40px}.bkarten:has(.bkarte:nth-child(4)){gap:16px}.bkarten:has(.bkarte:nth-child(4)) .bkarte{width:164px;height:200px}.bkarten:has(.bkarte:nth-child(4)) .emo{font-size:96px}
 .bkarte{width:230px;height:250px;background:#fff;border-radius:26px;box-shadow:0 6px 16px rgba(0,0,0,.15);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:4px solid #eadcc0}
 .bkarte .emo{font-size:130px}
 .bkarte b{font-size:28px;color:#8a6a20}
@@ -152,6 +159,14 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
 .bf mark{background:#ffe066;border-radius:8px;padding:0 6px}
 .bf .luecke{display:inline-block;width:40px;height:44px;border:4px dashed #c8362e;border-radius:8px;vertical-align:middle;margin-left:6px}
 #rstart{position:absolute;right:24px;bottom:18px}
+/* Schatzkammer */
+#fkopf{position:absolute;left:30px;top:92px;display:flex;align-items:center;gap:14px}#fkopf .nr{background:var(--gold);color:#3a2a00;font-weight:700;font-size:24px;border-radius:12px;padding:6px 14px}#fkopf h2{margin:0;font-size:36px}
+#fwicht{position:absolute;left:40px;top:220px;width:330px;height:486px}
+#fbox{position:absolute;left:400px;top:160px;width:1160px;height:720px;background:#fffaf0;color:#2a2a2a;border-radius:28px;border:5px solid #f1e3c4;box-shadow:0 14px 40px rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;padding:24px}
+#ftext{font-size:32px;text-align:center;margin:0 0 18px;line-height:1.35}
+#fslots{display:flex;gap:12px;margin-bottom:22px}.fslot{width:96px;height:110px;border-radius:16px;border:4px dashed #d9a21b;display:flex;align-items:center;justify-content:center;font-size:70px;font-weight:700;color:#5a3b00}.fslot.da{border:4px solid #fff3c4;background:linear-gradient(#ffe38a,#f0b52a)}
+#fkacheln{display:flex;gap:14px;min-height:110px}.fk{width:96px;height:110px;border:0;border-radius:16px;background:#2f6fd0;color:#fff;font-size:64px;font-weight:700;cursor:pointer;box-shadow:0 6px 0 #1d4e9e;touch-action:manipulation}.fk:disabled{opacity:.15;cursor:default}
+#truhe{width:420px;height:300px;margin-top:6px}#fbtns{display:flex;gap:16px;margin-top:4px}
 /* Druck */
 #druck{display:none}
 @media print{
@@ -166,6 +181,13 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
   .codezeile .k{border:2px solid #000;width:14mm;height:16mm;display:inline-block;margin-right:2mm;border-radius:2mm}
   .codezeile .kl{width:34mm}
   .namen{margin-top:14mm;font-size:13pt;color:#444}
+  .blatt .papier{width:auto;font-size:16pt;line-height:2.4;box-shadow:none;border:1px solid #999;background-image:none}.blatt .papier.klein{font-size:14pt}
+  .blatt .brech{font-size:34pt}.blatt .brech .emo{font-size:40pt}.blatt .bkarte{width:32mm;height:36mm}.blatt .bkarte .emo{font-size:48pt}.blatt .bkarten{gap:4mm}
+  .blatt .abc{font-size:11pt}.blatt .gz{width:13mm;height:13mm;font-size:16pt;border-width:2px}.gzw{display:inline-flex;flex-direction:column;gap:2mm;margin-right:2mm}.gl{display:block;width:13mm;height:13mm;border:2px solid #000;border-radius:2mm}
+  .blatt .wfig svg{width:28mm!important;height:56mm!important}.blatt .hinw{font-size:14pt;box-shadow:none;border:1px solid #999}
+  .strichfeld{height:40mm;border:2px dashed #999;border-radius:4mm}
+  .urkunde{padding:6mm}.urand{border:6mm double #c8362e;border-radius:8mm;padding:12mm;text-align:center;font-size:20pt;line-height:1.5}.urand h1{font-size:46pt;margin:0;color:#c8362e;letter-spacing:4pt}
+  .ugross{font-size:26pt;margin:6mm 0}.ulinie{display:inline-block;min-width:50mm;border-bottom:2px solid #000}.udank{color:#2f8f5b;font-weight:700;margin-top:8mm}.udat{font-size:14pt;color:#555}
   @page{size:A4;margin:12mm}
 }
 </style>
@@ -192,6 +214,14 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
   <svg id="burg" viewBox="0 0 1600 820" aria-label="Schlosskarte"></svg>
   <div id="hinweis-bald" hidden></div>
   <button class="tb" id="neu">↺ Neu starten</button>
+</section>
+<section class="scr" id="s-finale" hidden>
+  <div id="fkopf"><span class="nr">Ziel</span><h2>Die Schatzkammer</h2></div>
+  <svg id="fwicht" viewBox="0 0 380 560" aria-hidden="true"></svg>
+  <div id="fbox"><p id="ftext">Legt das <b>Zauberwort</b>: Tippt die Buchstaben in der richtigen Reihenfolge an!</p>
+    <div id="fslots"></div><div id="fkacheln"></div>
+    <svg id="truhe" viewBox="0 0 420 300" aria-hidden="true"></svg>
+    <div id="fbtns" hidden><button class="tb gold gross" id="bUrkunde">🖨 Urkunde drucken</button><button class="tb" id="bFKarte" style="height:76px;font-size:28px;background:#22325c;color:#fff">🗺 Zur Karte</button></div></div>
 </section>
 <section class="scr" id="s-raum" hidden>
   <div id="rkopf"><span class="nr" id="rnr"></span><h2 id="rname"></h2></div>
@@ -251,10 +281,10 @@ const RAEUME=[
   {id:'tor',name:'Das Schlosstor',b:'W'},
   {id:'post',name:'Die Wichtel-Post',b:'I'},
   {id:'stall',name:'Der Rentierstall',b:'C'},
-  {id:'baeck',name:'Die Plätzchen-Bäckerei',b:'H',bald:1},
-  {id:'werk',name:'Die Geschenke-Werkstatt',b:'T',bald:1},
-  {id:'buch',name:'Die Bücherei',b:'E',bald:1},
-  {id:'turm',name:'Der Sternenturm',b:'L',bald:1}
+  {id:'baeck',name:'Die Plätzchen-Bäckerei',b:'H'},
+  {id:'werk',name:'Die Geschenke-Werkstatt',b:'T'},
+  {id:'buch',name:'Die Bücherei',b:'E'},
+  {id:'turm',name:'Der Sternenturm',b:'L'}
 ];
 const ZAUBERWORT='WICHTEL';
 /* Schloss: felder = Gruppen; z = Anzahl Ziffern (Zahlenrad) oder opt = Auswahl (Zeichenrad); w = richtige Lösung */
@@ -296,6 +326,53 @@ const RAETSEL={
     schloss:[{l:'Alle zusammen',z:3,w:225}],tipp:'Rudolph hüpft 9-mal. Rechnet 25 · 9 = 20 · 9 + 5 · 9.',loes:'25 · 9 = 225'}
  }
 };
+
+/* Räume 4–7: etwas schwieriger, mit Aufgaben auf dem Rätselblatt */
+const FARBEN_W={rot:'#d1312a',grün:'#2f8f5b',blau:'#2f6fd0',gelb:'#f5c542',lila:'#7b3fb5'};
+Object.assign(RAETSEL[1],{
+  baeck:{text:'In der Bäckerei liegen Plätzchen auf dem Blech.<br>Wie viele sind es <b>zusammen</b>? Der Wichtel <b>nascht 3</b>. Wie viele <b>bleiben</b>?',bild:{art:'blech',sterne:4,herzen:5},
+    schloss:[{l:'Zusammen',z:1,w:9},{l:'Bleiben',z:1,w:6}],tipp:'Zählt alle Plätzchen. Dann streicht auf dem Blatt 3 durch.',loes:'4 + 5 = 9, 9 − 3 = 6'},
+  werk:{text:'In der Werkstatt hat jedes Bild eine <b>Zahl</b>.<br>Welche Zahl versteckt sich hinter dem <b>Geschenk</b> und hinter der <b>Glocke</b>?',bild:{art:'bildrechnung',zeilen:[['🎁','+','🎁','=','6'],['🎁','+','🔔','=','5']]},
+    schloss:[{l:'Geschenk',sym:'geschenk',z:1,w:3},{l:'Glocke',sym:'glocke',z:1,w:2}],tipp:'Zwei Geschenke sind 6. Wie viel ist dann ein Geschenk?',loes:'Geschenk = 3, Glocke = 2'},
+  buch:{text:'In der Bücherei liegt ein <b>Geheimwort</b>.<br>Schreibt zu jedem Bild den <b>ersten Buchstaben</b> auf. Wie heißt das Wort?',bild:{art:'bilder',items:[['☀️','Sonne'],['🐯','Tiger'],['🦆','Ente'],['🚀','Rakete'],['👃','Nase']]},
+    schloss:['1','2','3','4','5'].map((n,i)=>({l:'Bild '+n,opt:['A','B','E','I','L','M','N','O','R','S','T','U','W'],w:'STERN'[i]})),tipp:'Sprecht jedes Wort langsam: S-onne, T-iger …',loes:'S T E R N – STERN'},
+  turm:{text:'Auf dem Sternenturm wohnen drei Wichtel. Welche <b>Mütze</b> gehört wem?<br>Malt die Mützen auf dem Blatt an.',bild:{art:'wichtel',namen:['Flocke','Funkel','Zimt'],hinweise:['Funkel hat die grüne Mütze.','Flocke hat keine rote Mütze.']},
+    schloss:[{l:'Flocke',farbe:1,opt:['rot','grün','blau'],w:'blau'},{l:'Funkel',farbe:1,opt:['rot','grün','blau'],w:'grün'},{l:'Zimt',farbe:1,opt:['rot','grün','blau'],w:'rot'}],
+    tipp:'Malt zuerst Funkels Mütze an. Welche Farben sind dann noch übrig?',loes:'Flocke blau, Funkel grün, Zimt rot'}
+});
+Object.assign(RAETSEL[2],{
+  baeck:{text:'Auf dem Blech liegen Plätzchen in <b>Zehnerreihen</b>. Wie viele sind es?<br>Dann backen die Wichtel <b>noch einmal so viele</b> (verdoppeln). Wie viele sind es jetzt?',bild:{art:'blech',reihen:3,einzeln:7},
+    schloss:[{l:'Ein Blech',z:2,w:37},{l:'Verdoppelt',z:2,w:74}],tipp:'Zählt erst die Zehnerreihen, dann die einzelnen. Verdoppeln: 30 + 30 und 7 + 7.',loes:'37 und 74'},
+  werk:{text:'Die Wichtel bauen eine <b>Zahlenmauer</b>. Zwei Steine nebeneinander ergeben zusammen den Stein darüber.<br>Rechnet auf dem Blatt!',bild:{art:'mauer',reihen:[[18,26,17],[null,null],[null]],marke:[[1,0,'A'],[2,0,'B']]},
+    schloss:[{l:'Stein A',z:2,w:44},{l:'Stein B',z:2,w:87}],tipp:'18 + 26 = ? Dann 26 + 17 = ? Zum Schluss beide zusammen.',loes:'A = 44, B = 87 (43 in der Mitte rechts)'},
+  buch:{text:'Der Wichtel hat alles <b>klein</b> geschrieben!<br>Markiert auf dem Blatt die <b>Nomen</b> blau und die <b>Verben</b> rot. Wie viele sind es?',bild:{art:'text',zeilen:['der wichtel backt in der küche plätzchen.','dann schmückt er den baum mit kugeln.']},
+    schloss:[{l:'Nomen',z:1,w:5},{l:'Verben',z:1,w:2}],tipp:'Vor Nomen kann man „der, die, das“ setzen. Verben sagen, was jemand tut.',loes:'Nomen: Wichtel, Küche, Plätzchen, Baum, Kugeln (5) – Verben: backt, schmückt (2)'},
+  turm:{text:'Auf dem Sternenturm wohnen vier Wichtel. Welche <b>Mütze</b> gehört wem?<br>Lest die Hinweise und kreuzt auf dem Blatt an.',bild:{art:'wichtel',namen:['Flocke','Funkel','Zimt','Kringel'],hinweise:['Zimt hat eine gelbe Mütze.','Flocke hat keine rote und keine grüne Mütze.','Funkel hat keine rote Mütze.']},
+    schloss:['Flocke','Funkel','Zimt','Kringel'].map((n,i)=>({l:n,farbe:1,opt:['rot','grün','blau','gelb'],w:['blau','grün','gelb','rot'][i]})),
+    tipp:'Beginnt mit Zimt. Dann Flocke: Welche Farbe bleibt für sie übrig?',loes:'Flocke blau, Funkel grün, Zimt gelb, Kringel rot'}
+});
+Object.assign(RAETSEL[3],{
+  baeck:{text:'Auf ein Blech passen <b>6 Reihen mit je 8</b> Plätzchen. Die Wichtel backen <b>4 Bleche</b>.<br>Danach essen sie <b>37</b> Plätzchen. Wie viele bleiben übrig?',bild:{art:'blech',raster:[6,8],bleche:4},
+    schloss:[{l:'Ein Blech',z:2,w:48},{l:'Am Ende',z:3,w:155}],tipp:'Ein Blech: 6 · 8. Vier Bleche: 4 · 48. Dann minus 37.',loes:'6 · 8 = 48, 4 · 48 = 192, 192 − 37 = 155'},
+  werk:{text:'In der Werkstatt liegt ein <b>Weihnachts-Sudoku</b>. In jeder Zeile, jeder Spalte und jedem Viererkasten stehen die Zahlen 1 bis 4.<br>Welche Zahlen stehen auf den <b>Sternen</b>?',bild:{art:'sudoku',g:[[1,0,0,4],[0,0,1,0],[0,1,0,0],[4,0,2,0]],sterne:[[0,1],[1,1],[2,3]]},
+    schloss:[{l:'Stern 1',z:1,w:2},{l:'Stern 2',z:1,w:4},{l:'Stern 3',z:1,w:3}],tipp:'Sucht eine Zeile, in der nur noch zwei Zahlen fehlen, und prüft die Spalten.',loes:'Stern 1 = 2, Stern 2 = 4, Stern 3 = 3'},
+  buch:{text:'Der Wichtel hat zwei Wörter in <b>Geheimschrift</b> geschrieben: Jede Zahl ist ein Buchstabe (A = 1, B = 2 …).<br>Entschlüsselt die Wörter auf dem Blatt!',bild:{art:'geheim',woerter:[[11,5,18,26,5],[19,20,5,18,14]]},
+    schloss:[{l:'Wort 1',opt:['Kugel','Kerze','Kekse','Krippe'],w:'Kerze'},{l:'Wort 2',opt:['Schnee','Socke','Stern','Schlitten'],w:'Stern'}],tipp:'Schreibt das ABC auf und nummeriert es. K ist der 11. Buchstabe.',loes:'KERZE und STERN'},
+  turm:{text:'Vier Wichtel stehen auf dem Sternenturm <b>in einer Reihe</b>. Welche Mütze trägt wer?<br>Lest die Hinweise und tragt es auf dem Blatt ein.',bild:{art:'wichtel',namen:['Platz 1','Platz 2','Platz 3','Platz 4'],reihe:1,hinweise:['Ganz links steht die rote Mütze.','Die grüne Mütze steht direkt rechts neben der roten.','Die gelbe Mütze steht nicht ganz rechts.']},
+    schloss:['Platz 1','Platz 2','Platz 3','Platz 4'].map((n,i)=>({l:n,farbe:1,opt:['rot','grün','blau','gelb'],w:['rot','grün','gelb','blau'][i]})),
+    tipp:'Platz 1 und 2 sind schnell klar. Wo darf Gelb dann nicht stehen?',loes:'rot – grün – gelb – blau'}
+});
+Object.assign(RAETSEL[4],{
+  baeck:{text:'Für den Weihnachtsmarkt backen die Wichtel <b>8 Bleche mit je 45</b> Plätzchen.<br>Sie packen immer <b>6 Plätzchen in eine Tüte</b>. Wie viele Tüten werden es?',bild:{art:'blech',raster:[5,9],bleche:8},
+    schloss:[{l:'Plätzchen',z:3,w:360},{l:'Tüten',z:2,w:60}],tipp:'8 · 45 = 8 · 40 + 8 · 5. Dann teilt durch 6.',loes:'8 · 45 = 360, 360 : 6 = 60'},
+  werk:{text:'Die Wichtel bauen eine große <b>Zahlenmauer</b>. Zwei Steine nebeneinander ergeben den Stein darüber.<br>Ein Stein unten fehlt! Rechnet auf dem Blatt.',bild:{art:'mauer',reihen:[[120,null,140,95],[null,225,null],[null,null],[null]],marke:[[0,1,'A'],[3,0,'B']]},
+    schloss:[{l:'Stein A',z:2,w:85},{l:'Stein B',z:3,w:890}],tipp:'Stein A: 225 − 140. Dann rechnet die Mauer Reihe für Reihe nach oben.',loes:'A = 85; Reihe 2: 205, 225, 235; Reihe 3: 430, 460; B = 890'},
+  buch:{text:'<b>Fehlerdetektive!</b> Im Brief des Wichtels sind Rechtschreibfehler.<br>Findet und verbessert sie auf dem Blatt. Wie viele <b>Fehler</b> und wie viele <b>Sätze</b> sind es?',bild:{art:'text',klein:1,zeilen:['Liebe kinder, ich habe heute plätzchen gebacken.','Dann bin ich in den keller gegangen und habe die geschenke eingepakt.','Leider ist mir das papier ausgegangen.','Hoffendlich findet ihr den Schlüssel!']},
+    schloss:[{l:'Fehler',z:1,w:7},{l:'Sätze',z:1,w:4}],tipp:'Achtet auf Großschreibung bei Nomen und auf ck und t.',loes:'Kinder, Plätzchen, Keller, Geschenke, eingepackt, Papier, Hoffentlich (7) – 4 Sätze'},
+  turm:{text:'Fünf Wichtel stehen auf dem Sternenturm <b>in einer Reihe</b>. Welche Mütze trägt wer?<br>Lest die Hinweise und tragt es auf dem Blatt ein.',bild:{art:'wichtel',namen:['Platz 1','Platz 2','Platz 3','Platz 4','Platz 5'],reihe:1,hinweise:['Die blaue Mütze steht genau in der Mitte.','Die rote Mütze steht ganz außen, aber nicht links.','Gelb steht direkt neben Rot.','Grün steht direkt links neben Lila.']},
+    schloss:['1','2','3','4','5'].map((n,i)=>({l:'Platz '+n,farbe:1,opt:['rot','grün','blau','gelb','lila'],w:['grün','lila','blau','gelb','rot'][i]})),
+    tipp:'Beginnt mit Blau und Rot. Dann bleiben für Grün und Lila nur noch zwei Plätze.',loes:'grün – lila – blau – gelb – rot'}
+});
 const GESCHICHTE=[
  'Hallo, liebe Kinder! Ich bin <b>Wichtel Flocke</b>.',
  'Oh je, mir ist etwas Dummes passiert: Ich habe im Weihnachtsschloss <b>alle Türen abgeschlossen</b>!',
@@ -322,7 +399,7 @@ const SN=$('schnee').getContext('2d');const flocken=Array.from({length:150},()=>
 (function schnee(){SN.clearRect(0,0,1600,900);SN.fillStyle='rgba(255,255,255,.85)';for(const f of flocken){f.y+=f.v;f.w+=0.01;f.x+=Math.sin(f.w)*0.5;if(f.y>905){f.y=-5;f.x=Math.random()*1600;}SN.beginPath();SN.arc(f.x,f.y,f.r,0,6.3);SN.fill();}requestAnimationFrame(schnee);})();
 /* ---------- Zeichnungen ---------- */
 const sternPfad=(cx,cy,r,ri=r*0.45)=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?ri:r;d+=(i?'L':'M')+(cx+Math.cos(a)*rr).toFixed(1)+' '+(cy+Math.sin(a)*rr).toFixed(1);}return d+'Z';};
-function wichtel(x=0,y=0,s=1){return `<g transform="translate(${x} ${y}) scale(${s})">
+function wichtel(x=0,y=0,s=1,hut='#c8362e',fr=''){return `<g transform="translate(${x} ${y}) scale(${s})">
   <ellipse cx="190" cy="540" rx="120" ry="16" fill="rgba(0,0,0,.25)"/>
   <path d="M120 520 L130 380 Q190 350 250 380 L260 520 Z" fill="#2f8f5b"/><path d="M120 520 L260 520 L262 500 L118 500 Z" fill="#23704a"/>
   <rect x="150" y="430" width="80" height="18" rx="6" fill="#5a3b1a"/><rect x="180" y="426" width="22" height="26" rx="4" fill="#f5c542"/>
@@ -333,7 +410,7 @@ function wichtel(x=0,y=0,s=1){return `<g transform="translate(${x} ${y}) scale($
   <circle cx="162" cy="288" r="9" fill="#2a2a2a"/><circle cx="218" cy="288" r="9" fill="#2a2a2a"/><circle cx="165" cy="285" r="3" fill="#fff"/><circle cx="221" cy="285" r="3" fill="#fff"/>
   <ellipse cx="190" cy="312" rx="16" ry="13" fill="#e8907a"/><ellipse cx="140" cy="312" rx="12" ry="8" fill="#f2a3a3" opacity=".6"/><ellipse cx="240" cy="312" rx="12" ry="8" fill="#f2a3a3" opacity=".6"/>
   <path d="M104 250 Q190 210 276 250 L276 262 Q190 230 104 262Z" fill="#fff"/>
-  <path d="M110 254 Q150 120 240 40 Q300 20 330 60 Q290 60 268 110 Q262 180 270 252 Q190 226 110 254Z" fill="#c8362e"/>
+  <path d="M110 254 Q150 120 240 40 Q300 20 330 60 Q290 60 268 110 Q262 180 270 252 Q190 226 110 254Z" fill="${hut}" stroke="${fr?'#333':'none'}" stroke-width="5"/>${fr}
   <circle cx="334" cy="62" r="22" fill="#fff"/>
   <path d="M104 252 Q190 222 278 252" stroke="#fff" stroke-width="22" stroke-linecap="round" fill="none"/></g>`;}
 function geschenkSVG(f1,f2){return `<svg viewBox="0 0 180 190"><rect x="14" y="70" width="152" height="112" rx="12" fill="${f1}"/><rect x="6" y="50" width="168" height="36" rx="10" fill="${f2}"/>
@@ -378,15 +455,46 @@ function bildHTML(b){
     <path d="M140 170 q30-30 60 0 q30-30 60 0" stroke="#2f8f5b" stroke-width="16" fill="none"/><path d="M640 170 q30-30 60 0 q30-30 60 0" stroke="#2f8f5b" stroke-width="16" fill="none"/></svg>`;
   if(b.art==='bilder')return `<div class="bkarten">${b.items.map(([e],i)=>`<div class="bkarte"><span class="emo">${e}</span><b>Bild ${i+1}</b></div>`).join('')}</div>`;
   if(b.art==='saetze')return `<div class="briefe">${b.items.map((s,i)=>`<div class="bf"><span class="n">${i+1}</span><span>${esc(s).replace(/\*(.+?)\*/g,'<mark>$1</mark>')}${b.luecke?'<span class="luecke"></span>':''}</span></div>`).join('')}</div>`;
-  if(b.art==='rudolph')return rudolph();return '';}
-const SYM={kugel:'<svg viewBox="0 0 30 30"><circle cx="15" cy="17" r="11" fill="#d1312a"/><rect x="11" y="2" width="8" height="6" fill="#d9a21b"/></svg>',stern:`<svg viewBox="0 0 30 30"><path d="${sternPfad(15,16,13)}" fill="#f5c542" stroke="#c88a12" stroke-width="2"/></svg>`,
+  if(b.art==='rudolph')return rudolph();
+  if(b.art==='blech')return blech(b);
+  if(b.art==='bildrechnung')return `<div class="brech">${b.zeilen.map(z=>`<div>${z.map(t=>/^[0-9]+$/.test(t)?`<b>${t}</b>`:/[+=]/.test(t)?`<i>${t}</i>`:`<span class="emo">${t}</span>`).join('')}</div>`).join('')}</div>`;
+  if(b.art==='mauer')return mauer(b);
+  if(b.art==='sudoku')return sudoku(b);
+  if(b.art==='text')return `<div class="papier ${b.klein?'klein':''}">${b.zeilen.map(z=>`<p>${esc(z)}</p>`).join('')}</div>`;
+  if(b.art==='geheim')return `<div class="geheim"><div class="abc">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((c,i)=>`<span><b>${c}</b>${i+1}</span>`).join('')}</div>${b.woerter.map((w,i)=>`<div class="gw"><em>Wort ${i+1}:</em>${w.map(n=>`<span class="gz">${n}</span>`).join('')}</div>`).join('')}</div>`;
+  if(b.art==='wichtel')return wichtelReihe(b,false);
+  return '';}
+function blech(b){let h='<svg viewBox="0 0 900 420" style="width:900px;height:420px">';const kek=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#d9a066" stroke="#b07a3e" stroke-width="3"/><circle cx="${x-r*.3}" cy="${y-r*.2}" r="${r*.12}" fill="#7a4a22"/><circle cx="${x+r*.3}" cy="${y+r*.25}" r="${r*.12}" fill="#7a4a22"/>`;
+  if(b.bleche){for(let i=Math.min(3,b.bleche-1);i>=1;i--)h+=`<rect x="${110+i*14}" y="${40-i*12}" width="640" height="330" rx="26" fill="#9aa1ab" stroke="#6f7680" stroke-width="5"/>`;}
+  h+='<rect x="110" y="40" width="640" height="340" rx="26" fill="#c3c9d1" stroke="#6f7680" stroke-width="6"/><rect x="130" y="60" width="600" height="300" rx="16" fill="#b4bac3"/>';
+  if(b.sterne!==undefined){const items=[...Array(b.sterne).fill('s'),...Array(b.herzen).fill('h')];items.forEach((t,i)=>{const x=200+(i%5)*115,y=130+Math.floor(i/5)*150;
+    h+=t==='s'?`<path d="${sternPfad(x,y,46)}" fill="#e0a95c" stroke="#a8722f" stroke-width="4"/>`:`<path d="M${x} ${y+38} C${x-70} ${y-10} ${x-30} ${y-56} ${x} ${y-22} C${x+30} ${y-56} ${x+70} ${y-10} ${x} ${y+38}Z" fill="#d1684f" stroke="#9c4532" stroke-width="4"/>`;});}
+  else if(b.reihen){for(let r=0;r<b.reihen;r++)for(let c=0;c<10;c++)h+=kek(170+c*58,100+r*66,24);for(let c=0;c<b.einzeln;c++)h+=kek(170+c*58,100+b.reihen*66+12,24);}
+  else if(b.raster){const [R,C]=b.raster,dx=Math.min(64,560/C),dy=Math.min(64,270/R);for(let r=0;r<R;r++)for(let c=0;c<C;c++)h+=kek(430-(C-1)*dx/2+c*dx,210-(R-1)*dy/2+r*dy,Math.min(dx,dy)*0.4);
+    h+=`<rect x="640" y="330" width="200" height="66" rx="18" fill="#c8362e"/><text x="740" y="374" text-anchor="middle" font-size="36" font-weight="700" fill="#fff" style="font-family:AndikaL,Arial">${b.bleche} Bleche</text>`;}
+  return h+'</svg>';}
+function mauer(b){const R=b.reihen,n=R[0].length,W=150,H=72,breite=n*W,x0=10;const sc=Math.min(1.45,400/(R.length*H+20));let h=`<svg viewBox="0 0 ${breite+20} ${R.length*H+20}" style="width:${Math.round((breite+20)*sc)}px;height:${Math.round((R.length*H+20)*sc)}px">`;
+  R.forEach((reihe,r)=>{const y=R.length*H-(r+1)*H+10,off=x0+r*W/2;reihe.forEach((v,i)=>{const x=off+i*W,mk=(b.marke||[]).find(m=>m[0]===r&&m[1]===i);
+    h+=`<rect x="${x+3}" y="${y+3}" width="${W-6}" height="${H-6}" rx="8" fill="${v===null?'#fff':'#f3d7b6'}" stroke="#a8722f" stroke-width="4"/>`;
+    if(v!==null)h+=`<text x="${x+W/2}" y="${y+H/2+14}" text-anchor="middle" font-size="40" font-weight="700" fill="#3a2b1a" style="font-family:AndikaL,Arial">${v}</text>`;
+    if(mk)h+=`<circle cx="${x+W/2}" cy="${y+H/2}" r="22" fill="#f5c542" stroke="#c88a12" stroke-width="3"/><text x="${x+W/2}" y="${y+H/2+10}" text-anchor="middle" font-size="28" font-weight="700" fill="#5a3b00" style="font-family:AndikaL,Arial">${mk[2]}</text>`;});});
+  return h+'</svg>';}
+function sudoku(b,gr=380){const z=gr/4;let h=`<svg viewBox="-6 -6 ${gr+12} ${gr+12}" style="width:${gr}px;height:${gr}px">`;
+  b.g.forEach((row,r)=>row.forEach((v,c)=>{const st=b.sterne.findIndex(([a,d])=>a===r&&d===c);h+=`<rect x="${c*z}" y="${r*z}" width="${z}" height="${z}" fill="${st>=0?'#fff6d1':'#fff'}" stroke="#9aa6c4" stroke-width="2"/>`;
+    if(v)h+=`<text x="${c*z+z/2}" y="${r*z+z/2+16}" text-anchor="middle" font-size="${z*0.5}" font-weight="700" fill="#22252a" style="font-family:AndikaL,Arial">${v}</text>`;
+    if(st>=0)h+=`<path d="${sternPfad(c*z+z*0.78,r*z+z*0.24,z*0.17)}" fill="#f5c542" stroke="#c88a12" stroke-width="2"/><text x="${c*z+z*0.78}" y="${r*z+z*0.29}" text-anchor="middle" font-size="${z*0.16}" font-weight="700" fill="#5a3b00" style="font-family:AndikaL,Arial">${st+1}</text>`;}));
+  h+=`<rect x="0" y="0" width="${gr}" height="${gr}" fill="none" stroke="#22325c" stroke-width="7"/><path d="M${gr/2} 0 V${gr} M0 ${gr/2} H${gr}" stroke="#22325c" stroke-width="6"/></svg>`;return h;}
+function wichtelReihe(b,druck){const n=b.namen.length,bw=Math.min(160,820/n),hut='#c9c2b4';
+  let h=`<div class="wreihe">${b.namen.map(nm=>`<div class="wfig"><svg viewBox="80 0 280 560" style="width:${bw}px;height:${bw*2}px">${wichtel(0,0,1,druck?'#fff':hut,druck?'':'<text x="200" y="190" text-anchor="middle" font-size="90" font-weight="700" fill="#fff" style="font-family:AndikaL,Arial">?</text>')}</svg><b>${esc(nm)}</b></div>`).join('')}</div>`;
+  h+=`<ul class="hinw">${b.hinweise.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;return `<div class="wbox2">${h}</div>`;}
+const SYM={geschenk:'<svg viewBox="0 0 30 30"><rect x="4" y="11" width="22" height="16" rx="2" fill="#c8362e"/><rect x="2" y="7" width="26" height="6" rx="2" fill="#a82820"/><rect x="13" y="7" width="4" height="20" fill="#f5c542"/></svg>',kugel:'<svg viewBox="0 0 30 30"><circle cx="15" cy="17" r="11" fill="#d1312a"/><rect x="11" y="2" width="8" height="6" fill="#d9a21b"/></svg>',stern:`<svg viewBox="0 0 30 30"><path d="${sternPfad(15,16,13)}" fill="#f5c542" stroke="#c88a12" stroke-width="2"/></svg>`,
   huepf:'<svg viewBox="0 0 30 30"><path d="M4 24 Q15 0 26 24" stroke="#8b5a2b" stroke-width="4" fill="none" stroke-dasharray="3 3"/></svg>',glocke:'<svg viewBox="0 0 30 30"><path d="M8 22 Q8 6 15 5 Q22 6 22 22 L25 25 L5 25Z" fill="#f5c542" stroke="#c88a12" stroke-width="2"/></svg>'};
 /* ---------- Zustand ---------- */
 let KL=null,RAUM=null,ST=null;
 const laden=k=>{const s=store('escape-k'+k);return s&&Array.isArray(s.offen)?s:{offen:[],gesehen:false};};
 const sichern=()=>store('escape-k'+KL,ST);
 const nochBald=()=>RAEUME.filter(r=>!r.bald);
-function zeigeScr(id){['s-start','s-story','s-karte','s-raum'].forEach(s=>$(s).hidden=s!==id);$('bKarte').hidden=id!=='s-raum';$('bDruck').hidden=!KL||id==='s-start';$('kl').hidden=!KL||id==='s-start';if(KL)$('kl').textContent='Klasse '+KL;}
+function zeigeScr(id){['s-start','s-story','s-karte','s-raum','s-finale'].forEach(s=>$(s).hidden=s!==id);$('bKarte').hidden=id!=='s-raum'&&id!=='s-finale';$('bDruck').hidden=!KL||id==='s-start';$('kl').hidden=!KL||id==='s-start';if(KL)$('kl').textContent='Klasse '+KL;}
 /* Start */
 const FARB=[['#c8362e','#a82820'],['#2f8f5b','#23704a'],['#2f6fd0','#2457a8'],['#7b3fb5','#61308f']];
 $('klassen').innerHTML=[1,2,3,4].map((k,i)=>`<button class="geschenk" data-k="${k}" aria-label="Klasse ${k}">${geschenkSVG(...FARB[i])}<span>Klasse ${k}</span></button>`).join('');
@@ -427,6 +535,7 @@ function zeigeKarte(){const offen=ST.offen;let h=`<defs><radialGradient id="lich
   RAEUME.forEach((r,i)=>{h+=tuerSVG(r,i,...TPOS[i]);});
   $('burg').innerHTML=h;
   $('burg').querySelectorAll('.tuer').forEach(t=>{if(!t.classList.contains('zu'))t.onclick=()=>{klick();zeigeRaum(t.dataset.id);};});
+  if(alle){const sz=$('schatz');sz.onclick=()=>{klick();zeigeFinale();};sz.insertAdjacentHTML('afterbegin','<path class="glanz2" d="M-90 0 V-60 A90 90 0 0 1 90 -60 V0Z" fill="#ffd56a" filter="url(#weich)"/>');}
   $('wort').innerHTML='<span class="lb">Zauberwort:</span>'+[...ZAUBERWORT].map((c,i)=>`<span class="kachel ${offen.includes(RAEUME[i].id)?'da':''}">${offen.includes(RAEUME[i].id)?c:''}</span>`).join('');
   const fertig=nochBald().every(r=>offen.includes(r.id));$('hinweis-bald').hidden=!fertig||alle;
   $('hinweis-bald').innerHTML='Geschafft! Das ist der Probe-Raum – die Räume 4 bis 7 und die Schatzkammer kommen als Nächstes.';
@@ -442,16 +551,17 @@ function zeigeRaum(id){RAUM=RAEUME.find(r=>r.id===id);const A=RAETSEL[KL][id];co
   if(A.bild.art==='rudolph'){$('bild').insertAdjacentHTML('beforeend','<button class="tb gold" id="rstart" style="font-size:26px;height:60px">▶ Rudolph startet</button>');$('rstart').onclick=()=>rudolphLos(A.bild);}
   const offen=ST.offen.includes(id);RW=A.schloss.map(f=>f.opt?[0]:Array(f.z).fill(0));
   if(offen)RW=A.schloss.map(f=>f.opt?[f.opt.indexOf(f.w)]:String(f.w).padStart(f.z,'0').split('').map(Number));
-  const quer=A.schloss.some(f=>f.opt&&f.opt.some(o=>o.length>2));const H=quer?['◀','▶']:['▲','▼'];
+  const quer=A.schloss.some(f=>!f.farbe&&f.opt&&f.opt.some(o=>o.length>2));const H=quer?['◀','▶']:['▲','▼'];
   $('schlossf').innerHTML=`<div class="schloss ${offen?'offen':''} ${quer?'quer':''}" id="schloss"><svg class="buegel" viewBox="0 0 300 150"><path d="M64 150 V96 A86 86 0 0 1 236 96 V150" stroke="#b9bfc9" stroke-width="34" fill="none"/><path d="M64 150 V96 A86 86 0 0 1 236 96 V150" stroke="#e4e8ee" stroke-width="12" fill="none" transform="translate(-6 -4)"/></svg>
-    <div class="korpus"><div class="gruppen">${A.schloss.map((f,gi)=>`<div class="gruppe"><div class="glbl">${f.sym?SYM[f.sym]:''}${esc(f.l)}</div><div class="raeder">${RW[gi].map((v,ri)=>`<div class="rad ${f.opt?'opt':''} ${f.opt&&f.opt.some(o=>o.length>2)?'lang':''} ${f.opt&&f.opt.every(o=>/^[.?!]$/.test(o))?'zeichen':''}" data-g="${gi}" data-r="${ri}"><button data-d="${quer?-1:1}" aria-label="${quer?'zurück':'hoch'}">${H[0]}</button><div class="wert">${esc(f.opt?f.opt[v]:v)}</div><button data-d="${quer?1:-1}" aria-label="${quer?'weiter':'runter'}">${H[1]}</button></div>`).join('')}</div></div>`).join('')}</div>
+    <div class="korpus"><div class="gruppen">${A.schloss.map((f,gi)=>`<div class="gruppe"><div class="glbl">${f.sym?SYM[f.sym]:''}${esc(f.l)}</div><div class="raeder">${RW[gi].map((v,ri)=>`<div class="rad ${f.opt?'wahl':''} ${f.farbe?'farbrad':''} ${!f.farbe&&f.opt&&f.opt.some(o=>o.length>2)?'lang':''} ${f.opt&&f.opt.every(o=>/^[.?!]$/.test(o))?'zeichen':''}" data-g="${gi}" data-r="${ri}"><button data-d="${quer?-1:1}" aria-label="${quer?'zurück':'hoch'}">${H[0]}</button><div class="wert">${wertHTML(f,v)}</div><button data-d="${quer?1:-1}" aria-label="${quer?'weiter':'runter'}">${H[1]}</button></div>`).join('')}</div></div>`).join('')}</div>
     <div style="font-size:22px;font-weight:700;opacity:.8">${offen?'Offen!':'Dreht die Räder auf euren Code.'}</div></div></div>
     <div class="schloss-btns"><button class="tb" id="bTipp" style="background:rgba(255,255,255,.2);height:66px;font-size:26px">💡 Tipp</button><button class="tb gold gross" id="bAuf">${offen?'Weiter ➜':'🔑 Öffnen'}</button></div><div class="meldung" id="meld"></div>`;
   $('schlossf').querySelectorAll('.rad button').forEach(b=>b.onclick=()=>{const r=b.closest('.rad'),gi=+r.dataset.g,ri=+r.dataset.r,f=A.schloss[gi],n=f.opt?f.opt.length:10;
-    RW[gi][ri]=(RW[gi][ri]+(+b.dataset.d)+n)%n;r.querySelector('.wert').textContent=f.opt?f.opt[RW[gi][ri]]:RW[gi][ri];klick();$('meld').textContent='';});
+    RW[gi][ri]=(RW[gi][ri]+(+b.dataset.d)+n)%n;r.querySelector('.wert').innerHTML=wertHTML(f,RW[gi][ri]);klick();$('meld').textContent='';});
   let tippStufe=0;$('bTipp').onclick=()=>{tippStufe++;$('tipp').hidden=false;$('tipp').innerHTML=`<svg viewBox="0 0 380 560">${wichtel()}</svg><div class="blase">${tippStufe===1?esc(A.tipp):'Lösung für die Lehrkraft: <b>'+esc(A.loes)+'</b>'}<small>${tippStufe===1?'Noch ein Tipp? Nochmal auf 💡 tippen zeigt die Lösung.':'Tippen zum Schließen'}</small></div>`;$('tipp').onclick=()=>{$('tipp').hidden=true;};};
   $('bAuf').onclick=()=>{if(ST.offen.includes(id)){zeigeKarte();return;}pruefen(A);};
   zeigeScr('s-raum');}
+function wertHTML(f,v){if(f.farbe){const n=f.opt[v];return `<span class="fp" style="background:${FARBEN_W[n]}"></span><span class="fn">${esc(n)}</span>`;}return esc(f.opt?f.opt[v]:v);}
 function pruefen(A){const ok=A.schloss.every((f,gi)=>f.opt?f.opt[RW[gi][0]]===f.w:+RW[gi].join('')===+f.w);
   if(!ok){tock();const s=$('schloss');s.classList.remove('wackel');void s.offsetWidth;s.classList.add('wackel');$('meld').textContent=pick(['Das Schloss klemmt noch. Prüft eure Lösung!','Hmm, noch nicht. Rechnet noch einmal nach!','Fast! Schaut euch die Aufgabe noch einmal an.']);return;}
   $('schloss').classList.add('offen');jingle();ST.offen.push(RAUM.id);sichern();stoppRudolph();
@@ -463,9 +573,38 @@ function rudolphLos(b){stoppRudolph();ac();const btn=$('rstart');btn.disabled=tr
   for(let i=0;i<b.huepf;i++){rTimer.push(setTimeout(()=>{boing();r.animate([{transform:'translateY(0)'},{transform:'translateY(-90px)'},{transform:'translateY(0)'}],{duration:620,easing:'ease-in-out'});},t));t+=900;}
   t+=700;for(let i=0;i<(b.kling||0);i++){rTimer.push(setTimeout(()=>{glocke();g.animate([{transform:'rotate(0)'},{transform:'rotate(22deg)'},{transform:'rotate(-22deg)'},{transform:'rotate(0)'}],{duration:700});},t));t+=1000;}
   rTimer.push(setTimeout(()=>{btn.disabled=false;btn.textContent='↻ Nochmal';},t+200));}
+/* ---------- Schatzkammer ---------- */
+function truheSVG(auf){return `<ellipse cx="210" cy="282" rx="170" ry="14" fill="rgba(0,0,0,.25)"/>
+  ${auf?`<g class="gesch">${geschenkMini(120,70,'#c8362e').replace('<g ','<g style="transform-box:fill-box" ')}</g>`:''}
+  <rect x="60" y="150" width="300" height="130" rx="14" fill="#8b5a2b" stroke="#5a3b1a" stroke-width="6"/><rect x="60" y="196" width="300" height="16" fill="#c88a12"/>
+  <g style="transform-origin:60px 150px;transition:transform .9s cubic-bezier(.3,1.4,.5,1);transform:${auf?'rotate(-38deg)':'none'}"><path d="M60 150 V110 Q210 40 360 110 V150Z" fill="#a06a35" stroke="#5a3b1a" stroke-width="6"/><rect x="60" y="128" width="300" height="14" fill="#c88a12"/></g>
+  <rect x="192" y="182" width="36" height="44" rx="6" fill="#f5c542" stroke="#8a5a00" stroke-width="3"/>
+  ${auf?`<g>${[['#c8362e',110,60],['#2f8f5b',180,30],['#2f6fd0',250,56],['#7b3fb5',150,96],['#f5c542',230,100]].map(([c,x,y])=>`<g transform="translate(${x} ${y})"><rect width="56" height="48" rx="6" fill="${c}"/><rect x="24" width="8" height="48" fill="#fff6c8"/><rect y="18" width="56" height="8" fill="#fff6c8"/></g>`).join('')}</g><circle cx="210" cy="120" r="120" fill="#ffd56a" opacity=".25"/>`:''}`;}
+let FPOS=0;
+function zeigeFinale(){stoppRudolph();$('fwicht').innerHTML=wichtel();FPOS=0;const W=[...ZAUBERWORT];
+  $('fslots').innerHTML=W.map(()=>'<span class="fslot"></span>').join('');
+  $('fkacheln').innerHTML=shuffle(W.map((c,i)=>({c,i}))).map(o=>`<button class="fk" data-c="${o.c}">${o.c}</button>`).join('');
+  $('truhe').innerHTML=truheSVG(false);$('fbtns').hidden=true;$('ftext').innerHTML='Legt das <b>Zauberwort</b>: Tippt die Buchstaben in der richtigen Reihenfolge an!';
+  $('fkacheln').querySelectorAll('.fk').forEach(b=>b.onclick=()=>{ac();if(b.dataset.c===W[FPOS]){klick();$('fslots').children[FPOS].textContent=b.dataset.c;$('fslots').children[FPOS].classList.add('da');b.disabled=true;FPOS++;
+      if(FPOS===W.length)setTimeout(geschafft,350);}
+    else{tock();b.classList.remove('wackel');void b.offsetWidth;b.classList.add('wackel');}});
+  zeigeScr('s-finale');}
+function geschafft(){jingle();setTimeout(jingle,900);$('truhe').innerHTML=truheSVG(true);$('ftext').innerHTML='<b>Hurra! Ihr habt die Weihnachtsgeschenke gerettet!</b><br>Ruft alle zusammen ganz laut: „WICHTEL!“ – Frohe Weihnachten!';
+  $('fkacheln').innerHTML='';$('fbtns').hidden=false;const e=$('s-finale');for(let i=0;i<60;i++){const d=document.createElement('div');const dur=Math.random()*1.4+1.6;d.style.cssText=`position:absolute;left:${Math.random()*1600}px;top:-30px;width:16px;height:16px;background:${pick(['#f5c542','#c8362e','#2f8f5b','#fff','#2f6fd0'])};border-radius:${Math.random()<.5?'50%':'3px'};transition:transform ${dur}s linear,opacity ${dur}s;pointer-events:none;z-index:9`;e.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.transform=`translate(${(Math.random()-.5)*240}px,980px) rotate(${Math.random()*720}deg)`;d.style.opacity='.3';}));setTimeout(()=>d.remove(),(dur+.3)*1000);}}
+$('bFKarte').onclick=()=>{klick();zeigeKarte();};
+$('bUrkunde').onclick=()=>{const heute=new Date().toLocaleDateString('de-DE');$('druck').innerHTML=`<div class="urkunde"><div class="urand"><h1>Urkunde</h1><div style="display:flex;justify-content:center"><svg viewBox="0 0 380 560" style="width:42mm;height:62mm">${wichtel()}</svg></div>
+  <p class="ugross">Die Klasse <span class="ulinie">${KL}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></p><p>hat das <b>Weihnachtsschloss</b> befreit<br>und alle <b>Weihnachtsgeschenke</b> gerettet!</p><p>Das Zauberwort war: <b>WICHTEL</b></p>
+  <p class="udank">Danke! Euer Wichtel Flocke</p><p class="udat">${heute}</p></div></div>`;setTimeout(()=>window.print(),100);};
 /* ---------- Rätselblätter ---------- */
-$('bDruck').onclick=()=>{if(!KL)return;$('druck').innerHTML=RAEUME.filter(r=>!r.bald).map((r,i)=>{const A=RAETSEL[KL][r.id];
-  const bild=A.bild.art==='rudolph'?`<p style="font-size:16pt">🦌 Rudolph hüpft an der Tafel${A.bild.kling?' und das Glöckchen klingelt':''} – zählt genau mit!</p>`:bildHTML(A.bild).replace(/width:\d+px;height:\d+px/g,'width:150mm;height:auto').replace(/style="width:\d+px"/,'style="width:120mm"');
+function druckBild(b){
+  if(b.art==='rudolph')return `<p style="font-size:16pt">🦌 Rudolph hüpft an der Tafel${b.kling?' und das Glöckchen klingelt':''} – zählt genau mit! Macht hier Striche:</p><div class="strichfeld"></div>`;
+  if(b.art==='wichtel')return wichtelReihe(b,true);
+  if(b.art==='sudoku')return sudoku(b,300).replace(/width:300px;height:300px/,'width:90mm;height:90mm');
+  if(b.art==='geheim')return bildHTML(b).replace(/<span class="gz">(\d+)<\/span>/g,'<span class="gzw"><span class="gz">$1</span><span class="gl"></span></span>');
+  if(b.art==='mauer')return mauer(b).replace(/style="width:\d+px;height:\d+px"/,'style="width:150mm;height:auto"');
+  return bildHTML(b).replace(/width:\d+px;height:\d+px/g,'width:150mm;height:auto').replace(/style="width:\d+px"/,'style="width:120mm"');}
+$('bDruck').onclick=()=>{if(!KL)return;$('druck').innerHTML=RAEUME.map((r,i)=>{const A=RAETSEL[KL][r.id];
+  const bild=druckBild(A.bild);
   return `<div class="blatt"><h1>🏰 Das Weihnachtsschloss · Raum ${RAEUME.indexOf(r)+1}</h1><h2>${esc(r.name)} · Klasse ${KL}</h2><div class="auf">${A.text}</div><div class="bildd">${bild}</div>
    <div class="codezeile">${A.schloss.map(f=>`<div><div class="kl">${esc(f.l)}</div>${f.opt?'<span class="k" style="width:30mm"></span>':Array(f.z).fill('<span class="k"></span>').join('')}</div>`).join('')}</div>
    <div class="namen">Unsere Gruppe: ________________________________________</div></div>`;}).join('');
@@ -474,5 +613,23 @@ zeigeScr('s-start');
 
 }
 </script>
-</body>
+<script id="portalnav">(()=>{try{const h=location.hostname;if(!(location.protocol==='file:'||/github\.io$/i.test(h)||h==='localhost'||h==='127.0.0.1'))return;
+const F={mathe:'Mathe',deutsch:'Deutsch',sachunterricht:'Sachunterricht',allgemein:'Allgemein',spiele:'Spiele'};
+let o='';try{o=localStorage.getItem('portal-ordner')||'';}catch(e){}
+const name=x=>{let m=x.match(/^#?klasse-([1-4])(?:-([a-z]+))?$/);if(m)return 'Klasse '+m[1]+(m[2]?' · '+(F[m[2]]||m[2]):'');m=x.match(/^#?alle(?:-([a-z]+))?$/);if(m)return 'Für alle Klassen'+(m[1]?' · '+(F[m[1]]||m[1]):'');if(/liste/.test(x))return 'Alle Materialien';return '';};
+const f=document.getElementById('bFull'),sb=document.querySelector('.sbox'),knoepfe=[];
+const neu=()=>{const b=document.createElement('button');b.className='bPortal';b.type='button';b.title='Zurück zum Portal';b.setAttribute('aria-label','Zurück zum Portal');b.textContent='🏠';knoepfe.push(b);return b;};
+if(f){const b=neu();b.className+=' '+f.className.replace(/\bon\b/,'');f.parentNode.insertBefore(b,f);}
+if(sb){const b=neu();if(getComputedStyle(sb).position==='static')sb.style.position='relative';b.style.cssText='position:absolute;right:18px;top:18px;z-index:5;width:56px;height:56px;border-radius:14px;border:0;background:#efece6;font-size:28px;cursor:pointer';sb.appendChild(b);}
+if(!f&&!sb){const b=neu();b.style.cssText='position:fixed;left:10px;top:10px;z-index:99998;width:52px;height:52px;border-radius:14px;border:0;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25);font-size:26px;cursor:pointer';document.body.appendChild(b);}
+const gehe=u=>{location.href=u;};
+knoepfe.forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const l=name(o);if(!l){gehe('index.html');return;}
+  let m=document.getElementById('portalMenue');if(m){m.remove();return;}
+  m=document.createElement('div');m.id='portalMenue';const r=b.getBoundingClientRect(),unten=r.top>innerHeight/2;
+  m.style.cssText='position:fixed;z-index:99999;'+(unten?'bottom:'+Math.round(innerHeight-r.top+8):'top:'+Math.round(r.bottom+8))+'px;'+(r.left>innerWidth/2?'right:'+Math.round(innerWidth-r.right):'left:'+Math.round(r.left))+'px;background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:8px;display:flex;flex-direction:column;gap:6px;font:700 20px AndikaL,Arial,sans-serif;color:#22252a';
+  const k=(t,u)=>{const a=document.createElement('button');a.type='button';a.textContent=t;a.style.cssText='border:0;border-radius:12px;background:#efece6;color:#22252a;padding:14px 20px;text-align:left;font:inherit;cursor:pointer;white-space:nowrap;touch-action:manipulation';a.onclick=ev=>{ev.stopPropagation();gehe(u);};m.appendChild(a);};
+  k('↩ Zurück zu: '+l,'index.html'+(o.charAt(0)==='#'?o:'#'+o));k('🏠 Zur Klassenübersicht','index.html');document.body.appendChild(m);
+  setTimeout(()=>document.addEventListener('click',function z(){m.remove();document.removeEventListener('click',z);}),0);}));
+}catch(e){}})();
+</script></body>
 </html>
