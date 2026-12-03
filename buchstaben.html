@@ -90,6 +90,13 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
 .tz{border-radius:18px;background:#fff;border:3px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:700;cursor:pointer;touch-action:manipulation}
 .tz.an{border-color:var(--theme);box-shadow:0 0 0 4px color-mix(in srgb,var(--theme) 30%,transparent)}
 .s1{color:#1f5fbf}.s2{color:#c8362e}
+/* Buchstabenleiste unten */
+#page{bottom:116px}
+.bleiste{position:absolute;left:24px;right:24px;bottom:12px;display:grid;grid-template-columns:repeat(22,1fr);gap:5px}
+.bleiste button{height:46px;border-radius:12px;border:3px solid var(--line);background:#fff;font-size:22px;font-weight:700;cursor:pointer;padding:0;white-space:nowrap;touch-action:manipulation}
+.bleiste button.bek{background:#fff4e6;border-color:#f1d2b0}
+.bleiste button[aria-pressed=true]{background:var(--theme);border-color:var(--theme);color:#fff}
+.hoer .bild{font-size:170px}.hoer .wort{min-height:80px}.fz{height:84px}
 /* Auswahl-Überlagerung */
 #wahl{position:absolute;inset:0;background:rgba(20,24,30,.45);z-index:30;display:flex;align-items:center;justify-content:center}
 #wahl .box{background:#fff;border-radius:28px;padding:26px 30px;width:1400px}
@@ -108,6 +115,7 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
   <div class="tabs"><button class="tab" data-t="schreiben">✏️ Schreiben</button><button class="tab" data-t="hoeren">👂 Hören</button><button class="tab" data-t="finden">🔍 Finden</button><button class="tab" data-t="lesen">📖 Lesen</button></div>
   <button class="btn small" id="bFull" aria-label="Vollbild">⛶</button></div></header>
 <section id="page"></section>
+<div class="bleiste" id="bleiste" aria-label="Buchstaben auswählen"></div>
 <div id="wahl" hidden><div class="box"><div class="prompt" style="text-align:left">Welcher Buchstabe ist dran?</div><div class="sub" style="text-align:left">Reihenfolge wie in der Niko-Fibel. Beim Lesen nehmen wir alle Buchstaben bis zum gewählten.</div><div class="grid" id="wgrid"></div>
   <div style="text-align:right;margin-top:16px"><button class="btn" id="wZu">Schließen</button></div></div></div>
 </div></div>
@@ -330,7 +338,9 @@ function lesen(){const bek=new Set(KEY.slice(0,IX+1));const kons=[...bek].filter
   document.querySelectorAll('.lesen .chip').forEach(b=>b.onclick=()=>{LE.art=b.dataset.a;lesen();});$('lNeu').onclick=lesen;
   document.querySelectorAll('.tz').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tz').forEach(x=>x.classList.toggle('an',x===b));});}
 /* ---------- Steuerung ---------- */
-function zeig(){stop&&stop();stop=null;kopf();store('buchstaben-ix',IX);store('buchstaben-tab',TAB);({schreiben,hoeren,finden,lesen})[TAB]();}
+function leiste(){$('bleiste').innerHTML=NIKO.map((n,i)=>`<button data-i="${i}" class="${i<IX?'bek':''}" aria-pressed="${i===IX}" title="${esc((n[0]?n[0]+' ':'')+n[1])}">${esc(n[0]?(n[0].length>1?n[0]:n[0]+n[1]):n[1])}</button>`).join('');
+  $('bleiste').querySelectorAll('button').forEach(b=>b.onclick=()=>{IX=+b.dataset.i;zeig();});}
+function zeig(){stop&&stop();stop=null;kopf();leiste();store('buchstaben-ix',IX);store('buchstaben-tab',TAB);({schreiben,hoeren,finden,lesen})[TAB]();}
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{TAB=t.dataset.t;zeig();});
 $('bVor').onclick=()=>{if(IX>0){IX--;zeig();}};$('bNach').onclick=()=>{if(IX<NIKO.length-1){IX++;zeig();}};
 $('bAkt').onclick=()=>{$('wgrid').innerHTML=NIKO.map((n,i)=>`<button data-i="${i}" class="${i<IX?'bek':''}" aria-pressed="${i===IX}">${esc(n[0]||n[1])}<small>${esc(n[0]?n[1]:'')}</small></button>`).join('');
