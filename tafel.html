@@ -61,7 +61,8 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
    LAYOUT: Schreibfläche 1600 × 816 über die volle Breite, Leiste unten (gut erreichbar an der Tafel), Hintergrund-Auswahl als Fenster darüber. */
 :root{--theme:#2f6fd0}
 #flaeche{position:absolute;left:0;top:0;width:1600px;height:816px;background:#fff;overflow:hidden}
-#flaeche svg,#flaeche canvas{position:absolute;left:0;top:0;width:1600px;height:816px}
+#flaeche svg,#flaeche canvas,#blatt{position:absolute;left:0;top:0;width:1600px;height:816px}
+#blatt{object-fit:contain;background:#fff}
 #fang{position:absolute;inset:0;touch-action:none;cursor:crosshair}
 #fang.radier{cursor:cell}
 #bar{position:absolute;left:0;right:0;bottom:0;height:84px;background:#fff;border-top:3px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 14px;box-shadow:0 -4px 14px rgba(0,0,0,.06)}
@@ -88,13 +89,17 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
 .gr{display:flex;align-items:center;gap:14px;margin-top:16px;font-size:22px;font-weight:700}
 .gr .pk{display:flex;gap:8px}.gr .pk i{width:18px;height:18px;border-radius:50%;background:var(--line)}.gr .pk i.an{background:var(--theme)}
 #popZu{position:absolute;right:14px;top:12px}
+#bpop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:760px;background:#fff;border-radius:24px;box-shadow:0 10px 40px rgba(0,0,0,.3);padding:26px 30px;border:3px solid var(--line);z-index:20}
+#bpop h2{margin:0 0 8px;font-size:30px}#bpop p{font-size:22px;color:var(--soft);margin:0 0 18px;line-height:1.4}.bpk{display:flex;gap:12px;flex-wrap:wrap}.bpk .wz{height:64px;font-size:24px}#bpGanz,#bpHalb{background:var(--yellow)}
+#meldung{position:absolute;left:50%;top:24px;transform:translateX(-50%);background:#22252a;color:#fff;font-size:24px;font-weight:700;padding:14px 26px;border-radius:16px;z-index:25;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:1200px;text-align:center}
+#flaeche.drop{outline:8px dashed var(--theme);outline-offset:-8px}
 </style>
 </head>
 <body>
 <div id="wrap"><div id="stage">
-<div id="flaeche"><svg id="bg" viewBox="0 0 1600 816" aria-hidden="true"></svg><canvas id="cm"></canvas><canvas id="cl"></canvas><canvas id="ci"></canvas><div id="fang" aria-label="Schreibfläche"></div></div>
+<div id="flaeche"><svg id="bg" viewBox="0 0 1600 816" aria-hidden="true"></svg><img id="blatt" alt="" hidden><canvas id="cm"></canvas><canvas id="cl"></canvas><canvas id="ci"></canvas><div id="fang" aria-label="Schreibfläche"></div></div>
 <div id="bar" class="unten">
-  <button class="wz" id="bHg" title="Hintergrund und Größe wählen">▦ <span id="hgName">Klasse 2</span></button>
+  <button class="wz" id="bHg" title="Hintergrund und Größe wählen">▦ <span id="hgName">Klasse 2</span></button><button class="wz" id="bBlatt" title="Arbeitsblatt (PDF oder Bild) laden">📄 Blatt</button><input type="file" id="dBlatt" accept="image/*,application/pdf,.pdf" hidden>
   <span class="trenn"></span><span id="farben" style="display:flex;gap:8px"></span>
   <span class="trenn"></span><span id="marker" style="display:flex;gap:6px" title="Textmarker"></span>
   <span class="trenn"></span><span id="dicken" style="display:flex;gap:6px"></span>
@@ -105,7 +110,10 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
   <button class="wz" id="bVor" aria-label="Vorige Seite">◀</button><span id="seite">1/1</span><button class="wz" id="bNach" aria-label="Nächste Seite">▶</button><button class="wz" id="bNeu" title="Neue Seite">＋</button>
   <button class="wz" id="bFull" aria-label="Vollbild">⛶</button>
 </div>
+<div id="bpop" hidden><h2 id="bpTitel">Arbeitsblatt einfügen</h2><p id="bpText"></p><div class="bpk"><button class="wz" id="bpGanz">Ganze Seite</button><button class="wz" id="bpHalb">Groß – in 2 Teilen</button><button class="wz" id="bpAbbr">Abbrechen</button></div></div>
+<div id="meldung" hidden></div>
 <div id="pop" hidden><button class="wz" id="popZu" aria-label="Schließen">✕</button><h2>Hintergrund</h2><div class="hg" id="hgw"></div>
+  <button class="wz" id="bBlattWeg" hidden style="margin-top:14px">✕ Arbeitsblatt von dieser Seite entfernen</button>
   <div class="gr"><span>Größe</span><button class="wz" id="gMinus" aria-label="Kleiner">−</button><span class="pk" id="gPk"></span><button class="wz" id="gPlus" aria-label="Größer">+</button></div></div>
 </div></div>
 <script>
@@ -185,14 +193,23 @@ let werkzeug={art:'pen',c:FARBEN[0][0],w:DICKEN[1]},letzteFarbe=werkzeug.c;
 let S=store('tafel-v1');if(!S||!Array.isArray(S.seiten)||!S.seiten.length){const v=store('tafel-hg')||{};S={seiten:[{hg:HG[v.hg]?v.hg:'k2',st:v.st>=0&&v.st<=4?v.st:2,z:[]}],i:0};}
 if(!(S.i>=0&&S.i<S.seiten.length))S.i=0;
 const seite=()=>S.seiten[S.i];
-let speicherT=0;const speichern=()=>{clearTimeout(speicherT);speicherT=setTimeout(()=>{try{const t=JSON.stringify(S);if(t.length<4.5e6)localStorage.setItem('tafel-v1',t);}catch(e){}},400);};
+let speicherT=0;const jetztSpeichern=()=>{clearTimeout(speicherT);try{const t=JSON.stringify(S);if(t.length<4.5e6)localStorage.setItem('tafel-v1',t);}catch(e){}};const speichern=()=>{clearTimeout(speicherT);speicherT=setTimeout(jetztSpeichern,400);};
+addEventListener('pagehide',jetztSpeichern);document.addEventListener('visibilitychange',()=>{if(document.hidden)jetztSpeichern();});
 /* Leinwände */
 const CM=$('cm'),CL=$('cl'),CI=$('ci'),xm=CM.getContext('2d'),xl=CL.getContext('2d'),xi=CI.getContext('2d');let K=1;
 function aufloesung(){const r=STAGE.getBoundingClientRect();const sc=r.width/1600;K=Math.min(3,Math.max(1,sc*(devicePixelRatio||1)));[CM,CL,CI].forEach(c=>{c.width=Math.round(W*K);c.height=Math.round(H*K);});[xm,xl,xi].forEach(x=>x.setTransform(K,0,0,K,0,0));alleZeichnen();}
 function strich(x,s,modus){x.save();x.lineCap='round';x.lineJoin='round';x.lineWidth=s.w;x.strokeStyle=modus==='weg'?'#000':s.c;x.globalCompositeOperation=modus==='weg'?'destination-out':'source-over';
   const p=s.p;x.beginPath();x.moveTo(p[0][0],p[0][1]);if(p.length<3){const q=p[p.length-1];x.lineTo(q[0]+0.1,q[1]+0.1);}else{for(let i=1;i<p.length-1;i++){x.quadraticCurveTo(p[i][0],p[i][1],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2);}const q=p[p.length-1];x.lineTo(q[0],q[1]);}x.stroke();x.restore();}
 function alleZeichnen(){[xm,xi,xl].forEach(x=>x.clearRect(0,0,W,H));for(const s of seite().z){if(s.t==='mark')strich(xm,s);else if(s.t==='pen')strich(xi,s);else{strich(xm,s,'weg');strich(xi,s,'weg');}}}
-function zeigeHintergrund(){const sp=seite();$('bg').innerHTML=hintergrund(sp.hg,sp.st);$('hgName').textContent=HG[sp.hg].n;}
+function zeigeHintergrund(){const sp=seite();$('bg').innerHTML=hintergrund(sp.hg,sp.st);$('hgName').textContent=sp.bild?'Linien':HG[sp.hg].n;zeigeBlatt();}
+/* Arbeitsblätter: Bilder liegen in IndexedDB (zu groß für localStorage) */
+const IDB=(()=>{let db=null;const auf=()=>db?Promise.resolve(db):new Promise((ok,nein)=>{try{const r=indexedDB.open('schreibtafel',1);r.onupgradeneeded=()=>r.result.createObjectStore('bilder');r.onsuccess=()=>{db=r.result;ok(db);};r.onerror=()=>nein(r.error);}catch(e){nein(e);}});
+  const tx=(m,f)=>auf().then(d=>new Promise((ok,nein)=>{const t=d.transaction('bilder',m),st=t.objectStore('bilder');const r=f(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>nein(t.error);}));
+  return {get:k=>tx('readonly',st=>st.get(k)),put:(k,v)=>tx('readwrite',st=>st.put(v,k)),del:k=>tx('readwrite',st=>st.delete(k))};})();
+const CACHE={};let blattNr=0;
+function zeigeBlatt(){const sp=seite(),img=$('blatt'),nr=++blattNr;if(!sp.bild){img.hidden=true;img.removeAttribute('src');return;}
+  const setze=u=>{if(nr!==blattNr)return;img.src=u;img.hidden=false;};
+  if(CACHE[sp.bild])setze(CACHE[sp.bild]);else IDB.get(sp.bild).then(u=>{if(u){CACHE[sp.bild]=u;setze(u);}else{img.hidden=true;}}).catch(()=>{img.hidden=true;});}
 function zeigeSeite(){zeigeHintergrund();alleZeichnen();$('seite').textContent=`${S.i+1}/${S.seiten.length}`;$('bVor').disabled=S.i===0;$('bNach').disabled=S.i>=S.seiten.length-1;leerReset();}
 /* Eingabe: mehrere Finger/Stifte gleichzeitig */
 const aktiv=new Map();
@@ -227,11 +244,47 @@ $('bLeer').onclick=()=>{if(!seite().z.length)return;if(!leerScharf){leerScharf=t
 $('bVor').onclick=()=>{if(S.i>0){S.i--;zeigeSeite();speichern();}};
 $('bNach').onclick=()=>{if(S.i<S.seiten.length-1){S.i++;zeigeSeite();speichern();}};
 $('bNeu').onclick=()=>{const a=seite();S.seiten.splice(S.i+1,0,{hg:a.hg,st:a.st,z:[]});S.i++;zeigeSeite();speichern();};
+/* Arbeitsblatt laden: Bild oder PDF (pdf.js wird nur bei Bedarf geladen) */
+function melde(t,ms=3500){const m=$('meldung');m.textContent=t;m.hidden=false;clearTimeout(melde.t);if(ms)melde.t=setTimeout(()=>m.hidden=true,ms);}
+function ladeSkript(u){return new Promise((ok,nein)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=nein;document.head.appendChild(s);});}
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+async function pdfSeiten(datei){if(!window.pdfjsLib){await ladeSkript(PDFJS+'pdf.min.js');window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';}
+  const doc=await window.pdfjsLib.getDocument({data:await datei.arrayBuffer()}).promise;const n=Math.min(doc.numPages,12),out=[];
+  for(let i=1;i<=n;i++){melde(`Seite ${i} von ${n} wird geladen …`,0);const pg=await doc.getPage(i);const v0=pg.getViewport({scale:1});const sc=Math.min(4,2400/Math.max(v0.width,v0.height));const v=pg.getViewport({scale:sc});
+    const c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:v}).promise;out.push(c);}
+  if(doc.numPages>12)melde('Es wurden die ersten 12 Seiten geladen.');else $('meldung').hidden=true;return out;}
+function bildSeite(datei){return new Promise((ok,nein)=>{const u=URL.createObjectURL(datei),im=new Image();im.onload=()=>{const sc=Math.min(1,2400/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok([c]);};im.onerror=()=>{URL.revokeObjectURL(u);nein(new Error('Bild'));};im.src=u;});}
+/* Ausschnitt auf Tafelgröße bringen (weiß aufgefüllt, mittig) */
+function aufTafel(src,sx,sy,sw,sh){const c=document.createElement('canvas');const k=Math.min(2,(devicePixelRatio||1)*1.25);c.width=Math.round(W*k);c.height=Math.round(H*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+  const f=Math.min(c.width/sw,c.height/sh),w=sw*f,h=sh*f;x.drawImage(src,sx,sy,sw,sh,(c.width-w)/2,(c.height-h)/2,w,h);return c.toDataURL('image/jpeg',0.85);}
+let WARTE=null;
+async function blattLaden(datei){if(!datei)return;const pdf=/pdf/i.test(datei.type)||/\.pdf$/i.test(datei.name||'');
+  try{melde(pdf?'PDF wird geöffnet …':'Bild wird geladen …',0);WARTE=pdf?await pdfSeiten(datei):await bildSeite(datei);$('meldung').hidden=true;}
+  catch(e){WARTE=null;melde(pdf?'Die PDF konnte nicht geöffnet werden. Tipp: Seite als Bild speichern oder einen Bildschirmausschnitt einfügen (Strg+V).':'Das Bild konnte nicht geladen werden.',7000);return;}
+  const hoch=WARTE.some(c=>c.height>c.width*1.1);$('bpTitel').textContent=WARTE.length>1?`Arbeitsblatt einfügen (${WARTE.length} Seiten)`:'Arbeitsblatt einfügen';
+  $('bpText').textContent=hoch?'„Ganze Seite“ zeigt das Blatt vollständig. „Groß“ teilt jede Seite in obere und untere Hälfte – so ist alles doppelt so groß.':'Das Blatt wird auf eine neue Tafelseite gelegt. Darauf kannst du mit allen Stiften schreiben.';
+  $('bpHalb').hidden=!hoch;$('bpop').hidden=false;}
+async function blattEinfuegen(halb){const quellen=WARTE;WARTE=null;$('bpop').hidden=true;if(!quellen)return;const bilder=[];
+  for(const c of quellen){if(halb&&c.height>c.width*1.1){const h2=Math.round(c.height/2),ue=Math.round(c.height*0.03);bilder.push(aufTafel(c,0,0,c.width,h2+ue),aufTafel(c,0,h2-ue,c.width,c.height-h2+ue));}else bilder.push(aufTafel(c,0,0,c.width,c.height));}
+  const leer=!seite().z.length&&!seite().bild;let pos=leer?S.i:S.i+1;const neu=[];
+  try{for(const u of bilder){const id='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);await IDB.put(id,u);CACHE[id]=u;neu.push({hg:'leer',st:seite().st,z:[],bild:id});}}
+  catch(e){melde('Das Blatt konnte nicht gespeichert werden – es ist nur bis zum Schließen sichtbar.',6000);bilder.forEach((u,i)=>{const id='tmp'+i+Date.now();CACHE[id]=u;neu.push({hg:'leer',st:seite().st,z:[],bild:id});});}
+  if(leer)S.seiten.splice(pos,1,...neu);else S.seiten.splice(pos,0,...neu);S.i=pos;zeigeSeite();speichern();if(neu.length>1)melde(`${neu.length} Seiten eingefügt – mit ◀ ▶ blättern.`);}
+$('bBlatt').onclick=()=>{$('pop').hidden=true;$('dBlatt').value='';$('dBlatt').click();};
+$('dBlatt').onchange=e=>blattLaden(e.target.files[0]);
+$('bpGanz').onclick=()=>blattEinfuegen(false);$('bpHalb').onclick=()=>blattEinfuegen(true);$('bpAbbr').onclick=()=>{WARTE=null;$('bpop').hidden=true;};
+/* Ziehen und Ablegen, Einfügen aus der Zwischenablage */
+['dragenter','dragover'].forEach(t=>$('flaeche').addEventListener(t,e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();$('flaeche').classList.add('drop');}}));
+['dragleave','drop'].forEach(t=>$('flaeche').addEventListener(t,()=>$('flaeche').classList.remove('drop')));
+$('flaeche').addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f)blattLaden(f);});
+document.addEventListener('paste',e=>{const it=[...(e.clipboardData?e.clipboardData.items:[])].find(i=>/^image\//.test(i.type));if(it){e.preventDefault();blattLaden(it.getAsFile());}});
 /* Hintergrund-Fenster */
 function popAufbau(){const sp=seite();$('hgw').innerHTML=Object.entries(HG).map(([k,v])=>`<button class="hgb" data-k="${k}" aria-pressed="${k===sp.hg}"><svg viewBox="0 0 400 148" preserveAspectRatio="xMidYMid slice">${hintergrund(k,1,400,148)}</svg>${v.n}</button>`).join('');
   $('hgw').querySelectorAll('.hgb').forEach(b=>b.onclick=()=>{seite().hg=b.dataset.k;zeigeHintergrund();popAufbau();speichern();store('tafel-hg',{hg:seite().hg,st:seite().st});});
+  $('bBlattWeg').hidden=!sp.bild;
   $('gPk').innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<=sp.st?'an':''}"></i>`).join('');$('gMinus').disabled=sp.st<=0||sp.hg==='leer';$('gPlus').disabled=sp.st>=4||sp.hg==='leer';}
 const groesse=d=>{const sp=seite();sp.st=Math.max(0,Math.min(4,sp.st+d));zeigeHintergrund();popAufbau();speichern();store('tafel-hg',{hg:sp.hg,st:sp.st});};
+$('bBlattWeg').onclick=()=>{const sp=seite();if(!sp.bild)return;const id=sp.bild;delete sp.bild;delete CACHE[id];IDB.del(id).catch(()=>{});if(sp.hg==='leer')sp.hg=(store('tafel-hg')||{}).hg||'k2';zeigeHintergrund();popAufbau();speichern();};
 $('gMinus').onclick=()=>groesse(-1);$('gPlus').onclick=()=>groesse(1);
 $('bHg').onclick=()=>{const p=$('pop');p.hidden=!p.hidden;if(!p.hidden)popAufbau();};$('popZu').onclick=()=>{$('pop').hidden=true;};
 fang.addEventListener('pointerdown',()=>{$('pop').hidden=true;},true);
