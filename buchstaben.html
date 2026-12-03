@@ -170,7 +170,10 @@ const BILD=[['Affe','🐒'],['Ameise','🐜'],['Ananas','🍍'],['Apfel','🍎']
  ['Wurst','🌭'],['Würfel','🎲'],['Hexe','🧙'],['Taxi','🚕'],['Axt','🪓'],['Box','📦'],['Zebra','🦓'],['Zahn','🦷'],['Zug','🚂'],['Zitrone','🍋'],['Zelt','⛺'],['Licht','💡'],['Brief','✉️'],
  ['Ziege','🐐'],['Spiegel','🪞'],['Euro','💶'],['Häuser','🏘️'],['Bäume','🌲'],['Mütze','🧢'],['Blitz','⚡'],['Glocke','🔔'],['Stiefel','👢'],['Anker','⚓'],['Clown','🤡'],['Computer','💻'],
  ['Fuß','🦶'],['Teddy','🧸'],['Baby','👶'],['Handy','📱'],['Säge','🪚'],['Tür','🚪'],['Öl','🛢️'],['Quadrat','🟥'],['Qualle','🪼'],['Bein','🦵'],['Kleid','👗'],['Tasche','👜'],['Kiwi','🥝'],
- ['Rad','🛞'],['Mais','🌽'],['Kamm','🪮'],['Igelchen','🦔']].filter(x=>x[0]!=='Igelchen');
+ ['Rad','🛞'],['Mais','🌽'],['Kamm','🪮'],
+ ['Feuerwehr','🚒'],['Freunde','👫'],['Mädchen','👧'],['Ähre','🌾'],['Äpfel','🍏'],['Brötchen','🥯'],['Vögel','🐦'],['Schlüssel','🔑'],['Hühner','🐔'],['Tüte','🛍️'],
+ ['Tatze','🐾'],['Stein','🪨'],['Stift','✏️'],['Jeans','👖'],['Spritze','💉'],['Spinat','🥬'],['Vampir','🧛'],['Vase','🏺'],['Mäuse','🐁'],['Kräuter','🌿'],
+ ['Quietscheente','🐤'],['Cowboy','🤠'],['Cola','🥤'],['Strauß','💐'],['Fußball','⚽'],['Yoga','🧘'],['Party','🎉'],['Schinken','🥓'],['Bank','🏦'],['Pfeil','🏹'],['Pfau','🦚'],['Topf','🍲']];
 /* Zusätzliche einfache Lesewörter (eigene Auswahl) */
 const EXTRA=['Ma-ma','Mi-mi','Li-li','A-li','La-ma','Mi-a','Lo-la','Na-me','Ni-na','Li-na','An-na','I-na','E-mil','El-li','Mal','al-le','Lam-pe','Tim','Tom','Ot-to','O-ma','O-pa','Ast','Nest','Ro-se','Tas-se',
  'Rat-te','Ru-di','Ro-sa','Su-se','Mo-na','Ton-ne','Nu-del','Sa-la-mi','Mus','Mut','Rad','Rum-mel','Bus','Ball','Bil-der','Wal','Wolf','Wa-gen','Dino','Ha-se','Hund','Hut','Gans','Gold','Fe-der',
@@ -179,25 +182,25 @@ const EXTRA=['Ma-ma','Mi-mi','Li-li','A-li','La-ma','Mi-a','Lo-la','Na-me','Ni-n
 /* Druckschrift-Schreibwege: Oberlinie 0, Mittellinie 50, Grundlinie 100, Unterlinie 140 */
 const PK={
  a:['M72 62 C64 50 30 48 28 75 C27 102 64 104 72 88','M72 50 L72 100'],
- b:['M30 0 L30 100 L30 74 C36 52 72 50 72 75 C72 100 40 104 30 90'],
+ b:['M30 0 L30 100','M30 72 C36 50 72 50 72 75 C72 100 40 104 30 92'],
  c:['M70 60 C62 48 30 48 28 75 C27 102 62 104 70 90'],
  d:['M70 62 C62 50 30 48 28 75 C27 102 62 104 70 88','M70 0 L70 100'],
  e:['M28 76 L72 76 C72 52 32 46 28 74 C25 100 60 106 70 92'],
  f:['M68 8 C60 -2 42 0 42 20 L42 100','M26 50 L62 50'],
  g:['M72 62 C64 50 30 48 28 75 C27 102 64 104 72 88','M72 50 L72 122 C72 146 34 144 28 130'],
- h:['M30 0 L30 100 L30 72 C36 50 70 50 70 70 L70 100'],
+ h:['M30 0 L30 100','M30 72 C36 50 70 50 70 70 L70 100'],
  i:['M50 50 L50 100','M50 30 L50 31'],
  j:['M56 50 L56 122 C56 146 26 142 24 130','M56 30 L56 31'],
  k:['M32 0 L32 100','M68 50 L32 80 L70 100'],
  l:['M50 0 L50 100'],
  m:['M20 50 L20 100 L20 66 C24 48 50 48 50 64 L50 100 L50 64 C54 48 80 48 80 64 L80 100'],
  n:['M30 50 L30 100 L30 70 C36 48 70 50 70 70 L70 100'],
- o:['M50 50 C22 50 24 100 50 100 C76 100 78 50 50 50'],
- p:['M30 50 L30 140 L30 74 C36 52 72 50 72 75 C72 100 40 104 30 90'],
+ o:['M50 50 A24 25 0 1 0 50 100 A24 25 0 1 0 50 50'],
+ p:['M30 50 L30 140','M30 72 C36 50 72 50 72 75 C72 100 40 104 30 92'],
  q:['M70 62 C62 50 30 48 28 75 C27 102 62 104 70 88','M70 50 L70 140'],
  r:['M36 50 L36 100 L36 72 C42 52 58 48 70 54'],
  s:['M68 56 C60 46 32 46 32 62 C32 78 68 72 68 88 C68 104 34 104 28 94'],
- t:['M46 14 L46 90 C46 102 58 104 68 98','M30 50 L64 50'],
+ t:['M46 6 L46 100','M28 50 L64 50'],
  u:['M30 50 L30 80 C30 104 70 104 70 80 L70 50 L70 100'],
  v:['M26 50 L50 100 L74 50'],
  w:['M16 50 L32 100 L50 58 L68 100 L84 50'],
@@ -205,31 +208,31 @@ const PK={
  y:['M28 50 L50 100','M72 50 L40 140'],
  z:['M30 50 L70 50 L30 100 L70 100'],
  'ß':['M30 140 L30 26 C30 4 70 4 70 28 C70 44 52 48 46 50 C76 54 80 100 48 100'],
- A:['M50 0 L18 100','M50 0 L82 100','M30 64 L70 64'],
+ A:['M18 100 L50 0 L82 100','M30 64 L70 64'],
  B:['M28 0 L28 100','M28 0 L52 0 C76 0 76 48 52 48 L28 48 L56 48 C82 48 82 100 56 100 L28 100'],
- C:['M78 16 C64 -4 20 0 20 50 C20 100 64 104 78 84'],
- D:['M28 0 L28 100','M28 0 L46 0 C88 0 88 100 46 100 L28 100'],
+ C:['M80 18 A40 50 0 1 0 80 82'],
+ D:['M28 0 L28 100','M28 0 L42 0 C96 0 96 100 42 100 L28 100'],
  E:['M28 0 L28 100','M28 0 L74 0','M28 48 L66 48','M28 100 L74 100'],
  F:['M28 0 L28 100','M28 0 L74 0','M28 48 L66 48'],
- G:['M78 16 C64 -4 20 0 20 50 C20 100 70 104 80 80 L80 56 L56 56'],
+ G:['M80 18 A40 50 0 1 0 84 78','M84 54 L84 80','M58 54 L84 54'],
  H:['M24 0 L24 100','M76 0 L76 100','M24 50 L76 50'],
  I:['M50 0 L50 100'],
  J:['M66 0 L66 70 C66 104 26 104 22 80'],
  K:['M28 0 L28 100','M74 0 L28 56 L76 100'],
  L:['M28 0 L28 100 L74 100'],
- M:['M18 0 L18 100','M18 0 L50 62 L82 0 L82 100'],
- N:['M24 0 L24 100','M24 0 L76 100 L76 0'],
- O:['M50 0 C8 0 8 100 50 100 C92 100 92 0 50 0'],
+ M:['M18 100 L18 0 L50 62 L82 0 L82 100'],
+ N:['M24 100 L24 0 L76 100 L76 0'],
+ O:['M50 0 A40 50 0 1 0 50 100 A40 50 0 1 0 50 0'],
  P:['M28 0 L28 100','M28 0 L52 0 C80 0 80 54 52 54 L28 54'],
- Q:['M50 0 C8 0 8 100 50 100 C92 100 92 0 50 0','M58 72 L84 104'],
- R:['M28 0 L28 100','M28 0 L52 0 C80 0 80 54 52 54 L28 54 L46 54 L78 100'],
+ Q:['M50 0 A40 50 0 1 0 50 100 A40 50 0 1 0 50 0','M60 72 L88 106'],
+ R:['M28 0 L28 100','M28 0 L52 0 C80 0 80 54 52 54 L28 54','M46 54 L78 100'],
  S:['M74 14 C66 -2 26 -2 26 24 C26 52 76 46 76 74 C76 104 30 106 22 84'],
- T:['M18 0 L82 0','M50 0 L50 100'],
+ T:['M50 0 L50 100','M18 0 L82 0'],
  U:['M24 0 L24 66 C24 104 76 104 76 66 L76 0'],
  V:['M18 0 L50 100 L82 0'],
  W:['M8 0 L28 100 L50 28 L72 100 L92 0'],
  X:['M22 0 L78 100','M78 0 L22 100'],
- Y:['M20 0 L50 50 L80 0','M50 50 L50 100'],
+ Y:['M20 0 L50 50','M80 0 L50 50 L50 100'],
  Z:['M22 0 L78 0 L22 100 L78 100']
 };
 const punkte=(y)=>[`M38 ${y} L38 ${y+1}`,`M62 ${y} L62 ${y+1}`];
@@ -249,7 +252,10 @@ function kopf(){const n=N();$('bAkt').textContent=(n[0]?n[0]+' ':'')+n[1];docume
 const LIN=(w,h,y0,s)=>`<rect x="0" y="${y0+50*s}" width="${w}" height="${50*s}" fill="#fff4d6"/>`+[0,50,100,140].map((y,i)=>`<line x1="0" x2="${w}" y1="${y0+y*s}" y2="${y0+y*s}" stroke="${i===2?'#7a7f87':'#b9c6d6'}" stroke-width="${i===2?3:2}"/>`).join('');
 function zeichen(n){/* Groß und klein als Buchstabenfolgen */const g=n[0]?[...n[0]].map(c=>c):[],k=[...n[1]];return {g,k};}
 function glyphen(chars,cls,ue){if(ue)return chars.map(c=>`<g class="gl ${cls}">${(PK[c]||[]).map(d=>`<path class="uvor" d="${d}"/>`).join('')}</g>`).join('');
-  return chars.map(c=>`<g class="gl ${cls}" data-c="${esc(c)}">${(PK[c]||[]).map(d=>`<path class="vor" d="${d}"/>`).join('')}${(PK[c]||[]).map(d=>`<path class="zug" d="${d}"/>`).join('')}${(PK[c]||[]).map((d,i)=>{const m=d.match(/^M([-\d.]+) ([-\d.]+)/);return `<circle class="st" cx="${m[1]}" cy="${m[2]}" r="5"/>`;}).join('')}</g>`).join('');}
+  return chars.map(c=>`<g class="gl ${cls}" data-c="${esc(c)}">${(PK[c]||[]).map(d=>`<path class="vor" d="${d}"/>`).join('')}${(PK[c]||[]).map(d=>`<path class="zug" d="${d}"/>`).join('')}${nummern(PK[c]||[])}</g>`).join('');}
+function nummern(ps){const st=ps.map(d=>d.match(/^M([-\d.]+) ([-\d.]+)/).slice(1).map(Number));
+  return st.map(([x,y],i)=>{const frueher=st.slice(0,i).some(([a,b])=>Math.hypot(a-x,b-y)<15);
+    return `<circle class="st" cx="${x}" cy="${y}" r="5"/>${ps.length>1?`<text class="nr" x="${frueher?x+9:x-9}" y="${y-7}" style="text-anchor:${frueher?'start':'end'}">${i+1}</text>`:''}`;}).join('');}
 function setzen(svg,gruppen,x0,y0,s,gap){let x=x0;gruppen.forEach(g=>{g.setAttribute('transform',`translate(${x} ${y0}) scale(${s})`);const b=g.getBBox();g.setAttribute('transform',`translate(${x-b.x*s} ${y0}) scale(${s})`);x+=b.width*s+gap;});return x;}
 function schreiben(){const n=N(),{g,k}=zeichen(n);
   $('page').innerHTML=`<div class="sch"><div class="lin karte"><svg id="lin" viewBox="0 0 820 430"></svg>
@@ -257,7 +263,7 @@ function schreiben(){const n=N(),{g,k}=zeichen(n);
     <div class="anl"><div class="anlb karte"><span class="emo">${n[2]}</span><div><div class="wort">${esc(n[3])}</div>${kannSprechen()?'<button class="btn small" id="bSp">🔊 Hören</button>':''}</div><span class="gk${n[1].length>1?' lang':''}">${esc(n[0]?n[0]+' '+n[1]:n[1])}</span></div>
       <div class="uebk"><span class="lbl">Nachspuren und selbst schreiben</span><div class="malbar" id="mal"></div></div>
       <div class="ueb karte" id="ueb"><svg id="uebsvg" viewBox="0 0 640 380"></svg></div></div></div>`;
-  const svg=$('lin');svg.innerHTML=`<style>.vor{fill:none;stroke:#e3ddd1;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}.zug{fill:none;stroke:#1f5fbf;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;opacity:0}.st{fill:#2f9e4f}.ohneSt .st{display:none}</style><g id="linien"></g>`+glyphen(g,'G')+glyphen(k,'K')+'<circle id="stift" r="11" fill="#ffd23f" stroke="#22252a" stroke-width="3" style="opacity:0"/>';
+  const svg=$('lin');svg.innerHTML=`<style>.vor{fill:none;stroke:#e3ddd1;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}.zug{fill:none;stroke:#1f5fbf;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;opacity:0}.st{fill:#2f9e4f}.nr{fill:#2f9e4f;font:700 15px AndikaL,Arial;text-anchor:end}.ohneSt .st,.ohneSt .nr{display:none}</style><g id="linien"></g>`+glyphen(g,'G')+glyphen(k,'K')+'<circle id="stift" r="11" fill="#ffd23f" stroke="#22252a" stroke-width="3" style="opacity:0"/>';
   const GG=[...svg.querySelectorAll('.gl.G')],KK=[...svg.querySelectorAll('.gl.K')];const alle=[...GG,...KK];
   const gap=k.length>1?10:22,zw=GG.length?64:0,luecken=gap*(alle.length-1)+zw-(GG.length?gap:0);
   const bw=alle.reduce((t,gr)=>t+gr.getBBox().width,0);const s=Math.min(2.15,(780-luecken)/bw),y0=Math.max(40,(430-140*s)/2+14);

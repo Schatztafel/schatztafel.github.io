@@ -60,23 +60,34 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
 :root{--theme:#1d4e9e}
 .heft{position:relative;height:640px;overflow:hidden;padding:0}
 .heft svg{position:absolute;inset:0;width:100%;height:100%}
-.heft text{font-family:SAS,cursive}
+.heft text{font-family:var(--sf),SAS,cursive}
 .unten{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:nowrap}
-.bw{width:42px;height:56px;border-radius:12px;border:3px solid var(--line);background:#fff;font-family:SAS,cursive;font-size:28px;cursor:pointer;padding:0;touch-action:manipulation}
+.bw{width:42px;height:56px;border-radius:12px;border:3px solid var(--line);background:#fff;font-family:var(--sf),SAS,cursive;font-size:28px;cursor:pointer;padding:0;touch-action:manipulation}
 .bw[aria-pressed=true]{background:var(--theme);border-color:var(--theme);color:#fff}
-.vb{min-width:58px;height:56px;border-radius:12px;border:3px solid var(--line);background:#fff;font-family:SAS,cursive;font-size:30px;cursor:pointer;touch-action:manipulation}
+.vb{min-width:58px;height:56px;border-radius:12px;border:3px solid var(--line);background:#fff;font-family:var(--sf),SAS,cursive;font-size:30px;cursor:pointer;touch-action:manipulation}
 .vb[aria-pressed=true]{background:var(--theme);border-color:var(--theme);color:#fff}
 .eing{height:56px;border:3px solid var(--line);border-radius:14px;font-size:26px;padding:0 16px;width:520px}
 .hinweis{font-size:20px;color:var(--soft)}
-.hbar .malbar .btn{white-space:nowrap}.hbar .tab{padding:0 14px}
+:root{--sf:SAS}
+#sdlg{position:absolute;inset:0;background:rgba(20,24,30,.45);z-index:30;display:flex;align-items:center;justify-content:center}
+#sdlg .box{background:#fff;border-radius:28px;padding:30px 36px;width:1060px;display:flex;flex-direction:column;gap:16px;font-size:24px;line-height:1.4}
+#sdlg h2{margin:0;font-size:34px}#sdlg .zeile{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#sdlg .aktuell{font-weight:700;color:var(--theme)}#sdlg .klein{font-size:20px;color:var(--soft)}
+.hbar .malbar .btn,#bSchrift{white-space:nowrap}.hbar .tab{padding:0 12px}.hbar h1{font-size:26px}
 </style>
 </head>
 <body>
 <div id="wrap"><div id="stage">
 <header><div class="hbar"><h1>✒️ Schreibschrift</h1>
-  <div class="tabs" id="tabs"></div><span class="sp"></span><div class="malbar" id="mal"></div><button class="btn small" id="bFull" aria-label="Vollbild">⛶</button></div></header>
+  <div class="tabs" id="tabs"></div><span class="sp"></span><div class="malbar" id="mal"></div><button class="btn small" id="bSchrift" title="Schrift wählen">🔤 Schrift</button><button class="btn small" id="bFull" aria-label="Vollbild">⛶</button></div></header>
 <section id="page"><div class="karte heft" id="heft"><svg id="sv" viewBox="0 0 1540 640" preserveAspectRatio="xMidYMid meet"></svg></div>
   <div class="unten" id="unten"></div></section>
+<div id="sdlg" hidden><div class="box"><h2>Welche Schrift?</h2>
+  <div>Jetzt: <span class="aktuell" id="sName"></span></div>
+  <div>Habt ihr eine eigene Schulausgangsschrift als Datei (Endung <b>.ttf</b> oder <b>.otf</b>)? Dann wählt sie hier aus. Sie bleibt nur auf diesem Gerät in diesem Browser gespeichert und wird nicht ins Internet hochgeladen. Auf jedem Gerät (Tafel, Laptop) einmal auswählen.</div>
+  <div class="zeile"><label class="btn prim" style="display:inline-flex;align-items:center">📂 Schriftdatei wählen<input type="file" id="sDatei" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf" hidden></label><button class="btn" id="sFrei">Freie Schrift (Playwrite DE SAS)</button><span id="sMeld"></span></div>
+  <div class="klein">Tipp zum Finden der Datei: Mac – Programm „Schriftsammlung“, Schrift anklicken, Rechtsklick → „Im Finder zeigen“. Windows – Ordner C:\Windows\Fonts, Schrift kopieren und auf den Schreibtisch legen.</div>
+  <div style="text-align:right"><button class="btn" id="sZu">Schließen</button></div></div></div>
 </div></div>
 <script>
 {
@@ -122,8 +133,12 @@ const WOERTER=[...new Set(WL.map(w=>w.replace(/-/g,'')))].filter(w=>w.length>=3&
 const KLEIN='abcdefghijklmnopqrstuvwxyzäöüß'.split(''),GROSS='ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ'.split('');
 const VERB=['ei','ie','en','er','ch','sch','st','ck','ll','tt','ss','au','eu','be','bi','bo','or','on','ve','wi','we','ng'];
 /* Linien: Grundlinie B, Schriftgröße F – Oberlinie 0,9 F, Mittellinie 0,5 F, Unterlinie 0,4 F (Maße der Schrift) */
-const linie=(B,F)=>`<rect x="20" y="${B-.5*F}" width="1500" height="${.5*F}" fill="#fff6d1"/>`+[[-.9,'#9db8dc',2],[-.5,'#9db8dc',2],[0,'#4a5a70',3],[.4,'#9db8dc',2]].map(([k,c,w])=>`<line x1="20" x2="1520" y1="${B+k*F}" y2="${B+k*F}" stroke="${c}" stroke-width="${w}"/>`).join('');
-const ZEILEN=[{B:225,F:200},{B:420,F:105},{B:575,F:105}];
+let M={o:.9,x:.5,u:.4},SNAME='Playwrite DE SAS (frei)';
+function mass(fam){try{const c=document.createElement('canvas').getContext('2d');c.font=`200px "${fam}"`;const auf=t=>Math.max(...[...t].map(ch=>c.measureText(ch).actualBoundingBoxAscent||0))/200,ab=t=>Math.max(...[...t].map(ch=>c.measureText(ch).actualBoundingBoxDescent||0))/200;
+  const x=auf('x'),o=auf('l'),u=ab('g');if(x>.15&&o>x&&u>.1)M={o,x,u};}catch(e){}berechneZeilen();}
+let ZEILEN=[];function berechneZeilen(){const F=[200,105,105],L=[34,30,30];let y=0;ZEILEN=F.map((f,i)=>{const B=y+L[i]+M.o*f;y=B+M.u*f;return {B,F:f};});const k=Math.min(1,630/y);if(k<1)ZEILEN=ZEILEN.map(z=>({B:z.B*k,F:z.F*k}));}
+berechneZeilen();
+const linie=(B,F)=>`<rect x="20" y="${B-M.x*F}" width="1500" height="${M.x*F}" fill="#fff6d1"/>`+[[-M.o,'#9db8dc',2],[-M.x,'#9db8dc',2],[0,'#4a5a70',3],[M.u,'#9db8dc',2]].map(([k,c,w])=>`<line x1="20" x2="1520" y1="${B+k*F}" y2="${B+k*F}" stroke="${c}" stroke-width="${w}"/>`).join('');
 function txt(t,z,{farbe='#14325e',x=770,anchor='middle',id=''}={}){return `<text ${id?`id="${id}"`:''} x="${x}" y="${z.B}" font-size="${z.F}" fill="${farbe}" text-anchor="${anchor}">${esc(t)}</text>`;}
 function heft(teile){$('sv').innerHTML=ZEILEN.map(z=>linie(z.B,z.F)).join('')+teile.join('');
   /* zu breite Texte verkleinern */$('sv').querySelectorAll('text').forEach(t=>{const w=t.getComputedTextLength();if(w>1460){const f=parseFloat(t.getAttribute('font-size'));t.setAttribute('font-size',f*1460/w);}});}
@@ -142,20 +157,30 @@ function zeige(){store('sas-tab',TAB);zfl.leeren();
     u.innerHTML=`<button class="chip" id="gk" aria-pressed="true" style="min-width:110px">${GK==='klein'?'a b c':'A B C'}</button>`+liste.map(c=>`<button class="bw" data-c="${c}" aria-pressed="${c===ZEI}">${c}</button>`).join('');
     $('gk').onclick=()=>{GK=GK==='klein'?'gross':'klein';ZEI=GK==='klein'?ZEI.toLowerCase():ZEI.toUpperCase();if(ZEI==='SS')ZEI='ß';zeige();};
     u.querySelectorAll('.bw').forEach(b=>b.onclick=()=>{ZEI=b.dataset.c;zeige();});}
-  else if(TAB==='verb'){heft([txt(VB,ZEILEN[0]),txt(Array(5).fill(VB).join('   '),ZEILEN[1],{farbe:GRAU}),txt(take(WOERTER.filter(w=>w.toLowerCase().includes(VB)),2).join('   ')||'',ZEILEN[2],{farbe:GRAU})]);
+  else if(TAB==='verb'){heft([txt(VB,ZEILEN[0]),txt(VB+'      '+VB,ZEILEN[1],{farbe:GRAU,x:60,anchor:'start'}),txt(take(WOERTER.filter(w=>w.toLowerCase().includes(VB)),2).join('      ')||'',ZEILEN[2],{farbe:GRAU,x:60,anchor:'start'})]);
     u.innerHTML=VERB.map(v=>`<button class="vb" data-v="${v}" aria-pressed="${v===VB}">${v}</button>`).join('');
     u.querySelectorAll('.vb').forEach(b=>b.onclick=()=>{VB=b.dataset.v;zeige();});}
-  else if(TAB==='woerter'){if(!WORT)WORT=pick(WOERTER);heft([txt(WORT,ZEILEN[0]),txt(WORT+'   '+WORT,ZEILEN[1],{farbe:GRAU})]);
+  else if(TAB==='woerter'){if(!WORT)WORT=pick(WOERTER);heft([txt(WORT,ZEILEN[0]),txt(WORT+'      '+WORT,ZEILEN[1],{farbe:GRAU,x:60,anchor:'start'})]);
     u.innerHTML=`<button class="btn prim" id="wNeu">🔀 Neues Wort</button><span class="hinweis">Wörter aus dem Grundwortschatz. Oben die Vorlage, dann nachspuren, in der letzten Zeile selbst schreiben.</span>`;
     $('wNeu').onclick=()=>{WORT=pick(WOERTER.filter(w=>w!==WORT));zeige();};}
-  else if(TAB==='eigen'){heft([txt(EIGEN,ZEILEN[0]),txt(EIGEN,ZEILEN[1],{farbe:GRAU})]);
+  else if(TAB==='eigen'){heft([txt(EIGEN,ZEILEN[0]),txt(EIGEN,ZEILEN[1],{farbe:GRAU,x:60,anchor:'start'})]);
     u.innerHTML=`<input class="eing" id="eIn" maxlength="40" value="${esc(EIGEN)}" aria-label="Eigener Text"><button class="btn prim" id="eOk">Zeigen</button><span class="hinweis">Tippe ein Wort, einen Namen oder einen kurzen Satz.</span>`;
     const ok=()=>{EIGEN=$('eIn').value.trim()||EIGEN;store('sas-eigen',EIGEN);zeige();};$('eOk').onclick=ok;$('eIn').onkeydown=e=>{if(e.key==='Enter')ok();};}
   else{if(!LES.w)LES.w=pick(WOERTER);heft([txt(LES.w,ZEILEN[0]),LES.auf?`<text x="770" y="${ZEILEN[1].B}" font-size="90" fill="#22252a" text-anchor="middle" style="font-family:AndikaL,Arial">${esc(LES.w)}</text>`:'']);
     u.innerHTML=`<button class="btn prim" id="lAuf">${LES.auf?'Verdecken':'In Druckschrift zeigen'}</button><button class="btn" id="lNeu">🔀 Nächstes Wort</button><span class="hinweis">Könnt ihr das Wort in Schreibschrift lesen?</span>`;
     $('lAuf').onclick=()=>{LES.auf=!LES.auf;zeige();};$('lNeu').onclick=()=>{LES={w:pick(WOERTER.filter(w=>w!==LES.w)),auf:false};zeige();};}}
 const zfl=Zeichenflaeche($('heft'));zfl.dicke(5);malLeiste(zfl,'mal');
-document.fonts&&document.fonts.load('100px SAS').then(zeige);zeige();
+function setzeSchrift(fam,name){document.documentElement.style.setProperty('--sf',`"${fam}"`);SNAME=name;mass(fam);zeige();}
+async function eigeneSchrift(buf,name,speichern){try{const ff=new FontFace('SASEIGEN',buf);await ff.load();document.fonts.add(ff);setzeSchrift('SASEIGEN',name);
+    if(speichern){let b='';const a=new Uint8Array(buf);for(let i=0;i<a.length;i+=8192)b+=String.fromCharCode.apply(null,a.subarray(i,i+8192));try{localStorage.setItem('sas-schrift',JSON.stringify({name,b64:btoa(b)}));}catch(e){$('sMeld').textContent='Hinweis: Die Schrift konnte nicht dauerhaft gespeichert werden.';}}
+    return true;}catch(e){return false;}}
+$('bSchrift').onclick=()=>{$('sName').textContent=SNAME;$('sMeld').textContent='';$('sdlg').hidden=false;};$('sZu').onclick=()=>$('sdlg').hidden=true;
+$('sDatei').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('sMeld').textContent='Lade …';const ok=await eigeneSchrift(await f.arrayBuffer(),f.name.replace(/\.[^.]+$/,''),true);
+  $('sMeld').textContent=ok?'✔ Schrift geladen.':'Diese Datei konnte nicht als Schrift geöffnet werden.';$('sName').textContent=SNAME;};
+$('sFrei').onclick=()=>{try{localStorage.removeItem('sas-schrift');}catch(e){}setzeSchrift('SAS','Playwrite DE SAS (frei)');$('sName').textContent=SNAME;};
+(async()=>{let geladen=false;try{const x=JSON.parse(localStorage.getItem('sas-schrift')||'null');if(x&&x.b64){const bin=atob(x.b64),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);geladen=await eigeneSchrift(a.buffer,x.name,false);}}catch(e){}
+  if(!geladen){try{await document.fonts.load('100px SAS');}catch(e){}mass('SAS');zeige();}})();
+zeige();
 
 }
 </script>
