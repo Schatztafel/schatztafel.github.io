@@ -141,8 +141,8 @@ const SAS_G=(()=>{
   const OVAL='M50 -90 C46 -96 38 -101 27 -101 C10 -101 0 -78 0 -50 C0 -20 11 0 25 0 C39 0 50 -18 50 -46';
   const SCHL_VOR='M0 -50 C6 -62 12 -80 17 -100';
   const SCHL='M17 -100 C20 -112 22 -122 22 -130 C22 -146 16 -152 10 -152 C3 -152 0 -140 0 -120';
-  const BOGEN_VOR='M0 -78 C2 -92 6 -100 11 -100';
-  const OVAL_TI=[0.35,-0.94],SCHL_TI=[0.45,-0.89],BOGEN_TI=[0.3,-0.95];
+  const BOGEN_VOR='M-4 -60 C2 -80 7 -100 13 -100';
+  const OVAL_TI=[0.35,-0.94],SCHL_TI=[0.45,-0.89],BOGEN_TI=[0.32,-0.95];
   const P=(x,y)=>[`M${x+1.5} ${y-4} L${x} ${y+4}`];
   const g={
     a:{vor:OVAL_VOR,ti:OVAL_TI,d:OVAL+' L51 -100 L51 -14 C51 -4 57 0 66 -2'},
@@ -157,21 +157,21 @@ const SAS_G=(()=>{
     j:{d:'M0 -100 L0 30 C0 47 -8 52 -17 52 C-26 52 -30 46 -28 38 C-24 23 -6 8 10 1',ex:P(0,-130)},
     k:{vor:SCHL_VOR,ti:SCHL_TI,d:SCHL+' L0 0 L0 -46 C8 -74 22 -98 36 -98 C46 -98 50 -90 48 -80 C46 -66 30 -56 14 -52 C28 -48 40 -36 44 -20 C46 -8 52 0 62 -2'},
     l:{vor:SCHL_VOR,ti:SCHL_TI,d:SCHL+' L0 -14 C0 -4 6 0 15 -2'},
-    m:{vor:BOGEN_VOR,ti:BOGEN_TI,d:'M11 -100 C15 -100 17 -94 17 -84 L17 0 L17 -58 C21 -88 31 -100 41 -100 C52 -100 57 -92 57 -78 L57 0 L57 -58 C61 -88 71 -100 81 -100 C92 -100 97 -92 97 -76 L97 -14 C97 -4 103 0 112 -2'},
-    n:{vor:BOGEN_VOR,ti:BOGEN_TI,d:'M11 -100 C15 -100 17 -94 17 -84 L17 0 L17 -58 C22 -88 34 -100 46 -100 C58 -100 64 -92 64 -76 L64 -14 C64 -4 70 0 79 -2'},
+    m:{vor:BOGEN_VOR,ti:BOGEN_TI,d:'M13 -100 C16 -100 17 -94 17 -86 L17 0 L17 -16 C22 -60 30 -100 40 -100 C50 -100 55 -92 55 -78 L55 0 L55 -16 C60 -60 68 -100 78 -100 C88 -100 93 -92 93 -76 L93 -14 C93 -4 99 0 108 -2'},
+    n:{vor:BOGEN_VOR,ti:BOGEN_TI,d:'M13 -100 C16 -100 17 -94 17 -86 L17 0 L17 -16 C23 -60 33 -100 46 -100 C58 -100 63 -92 63 -76 L63 -14 C63 -4 69 0 78 -2'},
     o:{vor:OVAL_VOR,ti:OVAL_TI,d:'M50 -90 C46 -96 38 -101 27 -101 C10 -101 0 -78 0 -50 C0 -20 11 0 25 0 C39 0 50 -20 50 -50 C50 -70 48 -82 46 -90 C50 -98 58 -101 67 -102',hoch:1},
     p:{d:'M0 -112 L0 46 L0 -60 C4 -86 16 -100 30 -100 C42 -100 50 -92 50 -76 L50 -14 C50 -4 56 0 65 -2'},
     q:{vor:OVAL_VOR,ti:OVAL_TI,d:OVAL+' L51 -100 L51 46',fort:'M51 46 L51 0',to:[0.6,-0.8],ende:''},
     r:{d:'M0 -100 L0 0 L0 -62 C4 -86 14 -98 24 -98 C32 -98 34 -90 41 -90 C48 -90 53 -95 58 -101',hoch:1},
     s:{d:'M16 -100 C20 -86 30 -76 38 -64 C46 -52 48 -38 46 -24 C43 -8 32 0 20 0 C10 0 4 -3 1 -8 C0 -10 1 -12 3 -12',tiH:[0.5,-0.87],ende:'',fort:'M3 -12 C1 -12 0 -10 1 -8 C5 -2 12 0 20 0 C32 0 40 -3 48 -8'},
-    t:{d:'M0 -135 L0 -14 C0 -4 6 0 15 -2',ex:['M-16 -100 L22 -100']},
+    t:{d:'M16 -150 C17 -153 20 -153 20 -148 L20 -8 C20 2 10 4 4 -2 C-4 -10 -4 -26 4 -30 C12 -33 18 -26 21 -18 C25 -6 33 -2 44 -6'},
     u:{d:'M0 -100 L0 -32 C0 -10 10 0 23 0 C37 0 48 -14 48 -36 L48 -100 L48 -14 C48 -4 54 0 63 -2'},
     v:{vor:BOGEN_VOR,ti:BOGEN_TI,d:'M11 -100 C15 -100 18 -94 18 -84 C18 -50 16 -24 22 -10 C26 -2 31 0 36 0 C48 0 54 -24 54 -56 C54 -72 52 -84 49 -91 C53 -98 61 -101 70 -102',hoch:1},
     w:{d:'M0 -100 L0 -32 C0 -10 9 0 21 0 C33 0 41 -12 41 -32 L41 -92 L41 -32 C41 -10 50 0 62 0 C76 0 82 -24 82 -56 C82 -72 80 -84 77 -91 C81 -98 89 -101 98 -102',hoch:1},
     x:{d:'M-20 -90 C-17 -98 -10 -100 -5 -95 C10 -76 30 -30 42 -10 C47 -2 54 0 62 -4',ex:['M36 -100 L4 0']},
     y:{d:'M0 -100 L0 -32 C0 -10 10 0 22 0 C36 0 47 -14 47 -36 L47 -100 L47 30 C47 47 39 52 30 52 C21 52 17 46 19 38 C23 23 40 8 56 1'},
     z:{d:'M0 -90 C8 -99 18 -100 30 -100 C40 -100 47 -98 52 -96 L10 -8 C4 -2 5 4 11 2 C17 0 16 -6 11 -5 C22 -3 38 0 52 -3'},
-    'ß':{d:'M0 -30 L0 46 L0 -118 C0 -142 12 -152 25 -152 C38 -152 46 -142 46 -128 C46 -112 36 -101 24 -100 C42 -99 52 -82 52 -52 C52 -18 38 0 24 0 C16 0 10 -3 6 -8',ende:'',fort:'M6 -8 C12 -2 20 0 28 0 C38 0 46 -3 54 -8'}
+    'ß':{d:'M0 -150 L0 46',neu:'M2 -147 C26 -157 48 -145 48 -125 C48 -109 36 -100 22 -98 C44 -96 58 -76 58 -50 C58 -18 42 0 24 0 C14 0 8 -4 6 -10 C5 -14 8 -16 11 -14',ende:'',fort:'M11 -14 C9 -10 12 -4 18 -2 C28 1 38 -1 46 -6'},
   };
   g['ä']={...g.a,ex:[...P(14,-128),...P(38,-128)]};
   g['ö']={...g.o,ex:[...P(14,-128),...P(38,-128)]};
@@ -186,28 +186,28 @@ const SAS_GR=(()=>{
   const DACH='M8 -144 C22 -152 38 -148 52 -150 C60 -151 66 -153 72 -157';
   const g={
     A:{d:'M-10 -6 C-6 2 4 2 10 -8 L62 -150 L62 -14 C62 -4 68 0 77 -2',ex:['M22 -56 L70 -56']},
-    B:{d:'M4 -150 L2 0 L4 -150 C34 -152 54 -140 54 -116 C54 -92 34 -82 8 -80 C40 -80 62 -64 62 -40 C62 -12 40 0 16 0 C10 0 5 0 2 0',fort:'M2 0 C14 0 26 0 38 0 C48 0 54 -3 60 -7'},
+    B:{pre:['M4 -150 L2 0'],d:'M4 -150 C34 -152 54 -140 54 -116 C54 -92 34 -82 8 -80 C40 -80 62 -64 62 -40 C62 -12 40 0 16 0 C10 0 5 0 2 0',fort:'M2 0 C14 0 26 0 38 0 C48 0 54 -3 60 -7'},
     C:{d:'M50 -124 C55 -116 62 -120 62 -130 C62 -145 52 -152 40 -152 C16 -152 0 -116 0 -72 C0 -26 16 0 40 0 C52 0 60 -6 66 -16'},
-    D:{d:'M12 -150 L6 -10 C4 2 -8 2 -8 -6 C-8 -13 2 -12 14 -4 C40 10 84 -6 86 -66 C88 -116 64 -152 26 -150 C16 -150 10 -148 6 -144',ans:[44,0]},
+    D:{pre:['M8 -150 L6 0'],d:'M8 -150 C52 -152 84 -124 84 -78 C84 -30 58 0 22 0 C14 0 10 0 6 0',ans:[40,0]},
     E:{d:'M56 -132 C60 -126 66 -130 64 -138 C62 -148 52 -152 40 -152 C20 -152 8 -140 8 -122 C8 -98 26 -82 40 -82 C14 -80 0 -62 0 -40 C0 -14 16 0 38 0 C52 0 60 -6 66 -16'},
-    F:{pre:[DACH],d:'M38 -150 L34 -14 C34 -4 40 0 49 -2',ex:['M18 -78 L56 -78']},
+    F:{d:'M36 -150 L34 -14 C34 -4 40 0 49 -2',ex:['M12 -150 L62 -150','M20 -78 L54 -78']},
     G:{d:'M52 -126 C57 -118 64 -122 64 -132 C64 -146 54 -152 42 -152 C16 -152 0 -118 0 -80 C0 -36 12 -8 28 -6 C44 -4 56 -22 60 -50 L62 -80 L60 30 C60 47 52 52 43 52 C34 52 30 46 32 38 C36 23 53 8 69 1'},
     H:{pre:['M6 -150 L2 0'],d:'M64 -150 L60 -14 C60 -4 66 0 75 -2',ex:['M4 -76 L62 -76']},
-    I:{pre:[DACH],d:'M42 -150 L38 -26 C36 -4 24 2 12 -4 C6 -7 4 -13 8 -16',fort:'M8 -16 C10 -6 22 0 36 0 C46 0 52 -3 58 -7'},
-    J:{pre:[DACH],d:'M42 -150 L38 30 C38 47 30 52 21 52 C12 52 8 46 10 38 C14 23 31 8 47 1'},
+    I:{d:'M6 -150 L46 -150 L46 -26 C46 -4 32 2 20 -4 C12 -8 10 -14 14 -17',fort:'M14 -17 C16 -6 26 0 40 0 C50 0 56 -3 62 -7'},
+    J:{d:'M6 -150 L46 -150 L46 30 C46 47 38 52 29 52 C20 52 16 46 18 38 C22 23 39 8 55 1'},
     K:{pre:['M6 -150 L2 0'],d:'M66 -148 C50 -118 30 -90 6 -72 C30 -64 46 -40 54 -16 C58 -4 64 0 74 -2'},
     L:{d:'M60 -130 C65 -124 72 -128 70 -138 C68 -150 54 -154 44 -148 C30 -140 24 -104 20 -62 C16 -24 10 -6 0 -2 C-6 1 -6 8 0 8 C8 8 14 0 24 -2 C40 -4 56 0 70 -3'},
-    M:{d:HAKEN+' L8 0 L9 -40 C14 -100 28 -150 40 -150 C48 -150 50 -140 49 -126 L45 0 L46 -40 C52 -100 66 -150 78 -150 C86 -150 88 -140 87 -126 L84 -14 C84 -4 90 0 99 -2'},
-    N:{d:HAKEN+' L8 0 L10 -100 C12 -130 18 -148 24 -146 C30 -144 50 -40 58 -12 C62 0 70 0 72 -14 L76 -140 C77 -150 82 -156 92 -154',hoch:1},
+    M:{d:'M-20 -18 C-20 -4 -8 2 2 -4 C6 -7 9 -12 12 -18 L74 -146 C76 -151 80 -151 80 -146 L80 -10 C80 -2 85 0 89 -8 L130 -140 C132 -150 138 -151 138 -144 L138 -14 C138 -4 144 0 153 -2'},
+    N:{d:'M-20 -18 C-20 -4 -8 2 2 -4 C6 -7 9 -12 12 -18 L74 -146 C76 -151 80 -151 80 -146 L79 -10 C79 -2 84 0 88 -8 L136 -138 C140 -148 150 -154 166 -150',hoch:1},
     O:{d:'M50 -146 C46 -151 40 -152 34 -152 C14 -152 0 -120 0 -76 C0 -30 15 0 34 0 C56 0 68 -30 68 -76 C68 -108 62 -132 54 -144 C58 -151 66 -154 76 -154',hoch:1},
-    P:{d:'M4 -150 L2 0 L4 -150 C36 -152 60 -142 60 -114 C60 -88 36 -76 6 -78',fort:'M6 -78 L3 -14 C3 -4 9 0 18 -2'},
+    P:{pre:['M4 -150 L2 0'],d:'M4 -150 C36 -152 60 -142 60 -114 C60 -88 36 -76 6 -78',ans:[3,0]},
     Q:{pre:['M36 -152 C14 -152 0 -120 0 -76 C0 -30 15 0 34 0 C56 0 68 -30 68 -76 C68 -120 56 -152 36 -152'],d:'M20 -20 C30 -8 44 4 60 2 C68 1 74 -2 80 -6'},
-    R:{d:'M4 -150 L2 0 L4 -150 C34 -152 56 -142 56 -116 C56 -92 36 -80 10 -78 C30 -72 44 -48 52 -18 C55 -6 62 0 72 -2'},
+    R:{pre:['M4 -150 L2 0'],d:'M4 -150 C34 -152 56 -142 56 -116 C56 -92 36 -80 10 -78 C30 -72 44 -48 52 -18 C55 -6 62 0 72 -2'},
     S:{d:'M56 -128 C61 -122 68 -126 66 -136 C64 -148 52 -152 40 -152 C20 -152 10 -138 12 -120 C14 -96 56 -88 62 -52 C66 -22 50 0 28 0 C14 0 4 -6 2 -14 C1 -18 4 -20 7 -18',fort:'M7 -18 C10 -6 20 0 32 0 C44 0 52 -3 58 -7'},
-    T:{pre:[DACH],d:'M40 -150 L36 -14 C36 -4 42 0 51 -2'},
+    T:{d:'M40 -150 L38 -14 C38 -4 44 0 53 -2',ex:['M14 -150 L66 -150']},
     U:{d:HAKEN+' L8 -42 C6 -14 18 0 34 0 C52 0 63 -16 63 -44 L65 -150 L63 -14 C63 -4 69 0 78 -2'},
     V:{d:HAKEN+' C12 -90 10 -40 18 -14 C22 -4 28 0 34 0 C54 0 66 -50 66 -110 C66 -132 64 -144 61 -150 C65 -156 72 -158 80 -157',hoch:1},
-    W:{d:HAKEN+' L10 -40 C8 -14 18 0 30 0 C44 0 50 -14 50 -40 L50 -112 L50 -40 C50 -14 58 0 70 0 C86 0 92 -40 92 -100 C92 -124 90 -140 87 -150 C91 -156 98 -158 106 -157',hoch:1},
+    W:{d:HAKEN+' L10 -40 C8 -14 18 0 30 0 C44 0 50 -14 50 -40 L50 -150 L50 -40 C50 -14 58 0 70 0 C86 0 92 -40 92 -100 C92 -124 90 -140 87 -150 C91 -156 98 -158 106 -157',hoch:1},
     X:{d:'M-32 -138 C-28 -150 -18 -153 -12 -145 C6 -118 36 -40 52 -12 C56 -3 63 0 71 -4',ex:['M52 -150 L4 0']},
     Y:{d:HAKEN+' L8 -42 C6 -14 18 0 32 0 C48 0 60 -16 60 -44 L62 -150 L60 30 C60 47 52 52 43 52 C34 52 30 46 32 38 C36 23 53 8 69 1'},
     Z:{d:'M0 -138 C10 -150 24 -152 38 -152 C52 -152 62 -150 70 -146 L12 -10 C6 -2 7 4 13 2 C19 0 18 -6 13 -5 C28 -3 50 0 70 -3'}
@@ -233,11 +233,11 @@ const SAS=(()=>{
   const rEnde=s=>{const i=s.length-1,g=s[i],e=end(s);let b=g.t==='C'?g.p[1]:vorP(s,i);if(Math.hypot(e[0]-b[0],e[1]-b[1])<.01)b=g.t==='C'?g.p[0]:b;return norm([e[0]-b[0],e[1]-b[1]]);};
   const verschiebe=(s,dx)=>s.map(g=>({t:g.t,p:g.p.map(([x,y])=>[x+dx,y])}));
   const minX=s=>Math.min(...s.flatMap(g=>g.p.map(p=>p[0])));
-  const G={};for(const [c,g] of Object.entries(SAS_G)){const V=parse(g.vor),D=parse(g.d),F=parse(g.fort);
+  const G={};for(const [c,g] of Object.entries(SAS_G)){const V=parse(g.vor),D=parse(g.d),F=parse(g.fort),NEU=parse(g.neu),D2=NEU||D;
     const PRE=(g.pre||[]).map(parse),mx=a=>Math.max(...a.flatMap(s=>s.flatMap(q=>q.p.map(p=>p[0]))));
-    G[c]={V,D,F,PRE,gross:!!g.gross,frei:!!g.frei,ans:g.ans,rechtsD:mx([D]),rechtsAlle:mx([D,...PRE,...(g.ex||[]).map(parse)]),linksAlle:Math.min(...[D,...PRE].map(minX)),AN:parse(g.an),EX:(g.ex||[]).map(parse),hoch:!!g.hoch,ohneAn:!!g.ohneAn,ende:g.ende,
-      ein:anf(V||D),ti:norm(g.ti||[0.55,-0.83]),einH:anf(D),tiH:norm(g.tiH||[1,0.12]),
-      aus:end(F||D),to:norm(g.to||rEnde(F||D)),ausE:end(D),toE:rEnde(D),links:minX(D)};}
+    G[c]={V,D,F,NEU,PRE,gross:!!g.gross,frei:!!g.frei,ans:g.ans,rechtsD:mx([D]),rechtsAlle:mx([D,...PRE,...(g.ex||[]).map(parse)]),linksAlle:Math.min(...[D,...PRE].map(minX)),AN:parse(g.an),EX:(g.ex||[]).map(parse),hoch:!!g.hoch,ohneAn:!!g.ohneAn,ende:g.ende,
+      ein:anf(V||D),ti:norm(g.ti||[0.55,-0.83]),einH:anf(D),startD:rStart(D),tiH:norm(g.tiH||[1,0.12]),
+      aus:end(F||D2),to:norm(g.to||rEnde(F||D2)),ausE:end(D2),toE:rEnde(D2),links:minX(D)};}
   const kurve=(P,T1,Q,T2,f=0.4)=>{const k=Math.hypot(Q[0]-P[0],Q[1]-P[1])*f;return {t:'C',p:[[P[0]+T1[0]*k,P[1]+T1[1]*k],[Q[0]-T2[0]*k,Q[1]-T2[1]*k],Q]};};
   const anhaengen=(zug,s)=>{s.forEach((g,i)=>{if(i===0&&g.t==='M'&&zug.length)return;zug.push(g);});};
   const hoehe=y=>{const h=-y;return 12+0.42*Math.min(h,100)+0.25*Math.max(0,h-100);};
@@ -258,17 +258,20 @@ const SAS=(()=>{
       if(g){let gx;
         if(!vorher){const s0=anker?anker.x:x;zug=[];zuege.push(zug);folge.push({art:'zug',i:zuege.length-1});
           if(opt.nackt){gx=s0-g.links;}
-          else if(anker){gx=Math.max(s0+hoehe(g.ein[1])-g.ein[0],anker.rechts+8-g.links);const Q=[g.ein[0]+gx,g.ein[1]],P=[s0,anker.y];zug.push({t:'M',p:[P]});zug.push(kurve(P,norm([1,-0.12]),Q,g.ti,0.45));anker=null;}
+          else if(anker){gx=Math.max(s0+hoehe(g.ein[1])-g.ein[0],anker.rechts+(anker.y>-10&&anker.rechts-s0>20?22:8)-g.links);const Q=[g.ein[0]+gx,g.ein[1]],P=[s0,anker.y];zug.push({t:'M',p:[P]});const steil=anker.rechts-s0>20;zug.push(kurve(P,norm([1,steil?0:-0.12]),Q,steil?norm([0.4,-0.92]):g.ti,steil?0.5:0.45));anker=null;}
           else if(g.AN){gx=s0-anf(g.AN)[0];anhaengen(zug,verschiebe(g.AN,gx));}
           else if(g.ohneAn){gx=s0+4-g.ein[0];zug.push({t:'M',p:[[g.ein[0]+gx,g.ein[1]]]});}
           else{gx=s0+hoehe(g.ein[1])-g.ein[0];const Q=[g.ein[0]+gx,g.ein[1]],P=[s0,0];const R=norm([(Q[0]-P[0])*1.3,(Q[1]-P[1])*0.85]);zug.push({t:'M',p:[P]});zug.push(kurve(P,R,Q,g.ti,0.33));}
           if(g.V&&!g.AN&&!opt.nackt)anhaengen(zug,verschiebe(g.V,gx));}
         else{const v=vorher.g;if(v.F)anhaengen(zug,verschiebe(v.F,vorher.gx));const P=vorher.gx!==undefined?[v.aus[0]+vorher.gx,v.aus[1]]:vorher.E;
           const sich=gx0=>v.gross?Math.max(gx0,vorher.rechts+6-g.links):gx0;
-          if(v.hoch){gx=sich(P[0]+14-g.links);const Q=[g.einH[0]+gx,g.einH[1]];zug.push(kurve(P,v.to,Q,g.tiH));}
+          if(v.hoch&&P[1]<-125){if(g.startD[1]>=0.3){gx=Math.max(P[0]+30-g.einH[0],P[0]+12-g.links);const Q=[g.einH[0]+gx,g.einH[1]];zug.push(kurve(P,v.to,Q,g.startD,0.5));}
+            else if(g.startD[0]<-0.3){gx=Math.max(P[0]+30-g.einH[0],P[0]+22-g.links);const Q=[g.einH[0]+gx,g.einH[1]];zug.push(kurve(P,v.to,Q,norm([0.85,0.5]),0.45));}
+            else{gx=Math.max(P[0]+(g.ein[1]>-80&&g.startD[1]<-0.3?54:36)-g.ein[0],P[0]+16-g.links);const Q=[g.ein[0]+gx,g.ein[1]];zug.push(kurve(P,v.to,Q,g.ti,0.45));if(g.V)anhaengen(zug,verschiebe(g.V,gx));}}
+          else if(v.hoch){gx=sich(P[0]+14-g.links);const Q=[g.einH[0]+gx,g.einH[1]];zug.push(kurve(P,v.to,Q,g.tiH));}
           else{gx=sich(P[0]+hoehe(g.ein[1]-P[1])-g.ein[0]);const Q=[g.ein[0]+gx,g.ein[1]];zug.push(kurve(P,v.to,Q,g.ti));if(g.V)anhaengen(zug,verschiebe(g.V,gx));}}
-        anhaengen(zug,verschiebe(g.D,gx));g.EX.forEach(e=>extra.push(verschiebe(e,gx)));
-        vorher={g,gx,E:[g.ausE[0]+gx,g.ausE[1]]};x=Math.max(x,gx+Math.max(...g.D.flatMap(s=>s.p.map(p=>p[0]))));}
+        anhaengen(zug,verschiebe(g.D,gx));if(g.NEU){zug=verschiebe(g.NEU,gx);zuege.push(zug);folge.push({art:'zug',i:zuege.length-1});}g.EX.forEach(e=>extra.push(verschiebe(e,gx)));
+        vorher={g,gx,E:[g.ausE[0]+gx,g.ausE[1]]};x=Math.max(x,gx+Math.max(...[g.D,g.NEU||[]].flatMap(q=>q.flatMap(s=>s.p.map(p=>p[0])))));}
       else{abschluss();anker=null;if(ch===' '){x+=70;continue;}const w=gross(ch);texte.push({ch,x:x+4});folge.push({art:'text',i:texte.length-1});x+=w+10;}}
     abschluss();
     extra.forEach((e,i)=>folge.push({art:'ex',i}));
