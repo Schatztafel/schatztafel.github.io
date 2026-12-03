@@ -180,7 +180,7 @@ const SAS=(()=>{
               A2=A.map((p,i)=>[p[0]+dx+(i<=k0?need*L[i]/L[k0]:need),p[1]]);dx+=need;}}}
         if(last.zug)last.zug.push(...A2.slice(1));else last.zug=neuZug(A2);erster=last.zug;}
       else{/* Verbindung oben */start=g.hk?0:(g.hi!=null?g.hi:schnitt(a,last.P[1]));const Q0=a[start],rest=a.slice(start);
-        const steil=last.dir[1]<-0.45&&last.P[1]>-95;
+        const steil=last.dir[1]<-0.45&&last.P[1]>-95&&!g.hu&&Math.abs(Q0[1]-last.P[1])<10;
         const koerper=g.S.map((P,i)=>i===0?rest:P).flat(),unten=koerper.filter(p=>p[1]>-62),minx=Math.min(...(unten.length?unten:koerper).map(p=>p[0]));
         if(steil){dx=last.P[0]-Q0[0];if(last.zug)last.zug.push(...versch(rest,dx).slice(1));else last.zug=neuZug(versch(rest,dx));}
         else{let br;
