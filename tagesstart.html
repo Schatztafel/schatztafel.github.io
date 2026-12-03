@@ -144,6 +144,7 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
 .evt input[type=checkbox]{width:28px;height:28px}
 .hinweis{font-size:19px;color:var(--soft)}
 #einZu{position:absolute;right:18px;top:16px}
+span.emo{position:relative}.duo{position:absolute;right:-.28em;bottom:-.08em;font-size:.62em;font-style:normal}
 #tipp{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:#22252a;color:#fff;font-size:22px;font-weight:700;padding:12px 24px;border-radius:14px;z-index:70}
 </style>
 </head>
@@ -211,7 +212,7 @@ const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','Sept
 const JZ=[['fr','Frühling','🌷'],['so','Sommer','☀️'],['he','Herbst','🍂'],['wi','Winter','⛄']];
 const jzVon=m=>['wi','wi','fr','fr','fr','so','so','so','he','he','he','wi'][m];
 const WETTER=[['sonne','Sonne','☀️'],['wolkig','Sonne und Wolken','⛅'],['wolken','Wolken','☁️'],['regen','Regen','🌧️'],['schnee','Schnee','❄️'],['gewitter','Gewitter','⛈️'],['nebel','Nebel','🌫️'],['wind','Wind','💨']];
-const FAECHER=[['stunde','Unterricht','✏️','#eceef2'],['deutsch','Deutsch','📖','#ffd6d2'],['mathe','Mathe','🔢','#d6e6ff'],['sach','Sach\u00adunter\u00adricht','🌱','#d8f2d8'],['englisch','Englisch','💬','#e6dcff'],['religion','Religion','🕊️','#fff0c8'],['ethik','Ethik','🤝','#fff0c8'],['sport','Sport','⚽','#cdeff2'],['schwimmen','Schwimmen','🏊','#cdeff2'],['kunst','Kunst','🎨','#ffe0f0'],['musik','Musik','🎵','#ffe9d0'],['werken','Werken','🔨','#efe4d6'],['plan','Arbeitsplan','📋','#e4ecd4'],['lesen','Lesezeit','📚','#f3e3d3'],['foerder','Förder\u00adstunde','🧩','#e8e2f7'],['klassenrat','Klassenrat','🗣️','#dff1ea'],['medien','Computer','💻','#dde6ee'],['ausflug','Ausflug','🚌','#fff3b0'],['feier','Feier','🎉','#ffe0e6'],['test','Lern\u00adkontrolle','📝','#eceae4'],['fruehstueck','Frühstück','🍎','pause'],['hofpause','Hofpause','🏃','pause']];
+const FAECHER=[['stunde','Unterricht','✏️','#eceef2'],['deutsch','Deutsch','📖','#ffd6d2'],['mathe','Mathe','🔢','#d6e6ff'],['sach','Sach\u00adunter\u00adricht','🌱','#d8f2d8'],['englisch','Englisch','💬','#e6dcff'],['religion','Religion','🕊️','#fff0c8'],['ethik','Ethik','🤝','#fff0c8'],['sport','Sport','⚽','#cdeff2'],['schwimmen','Schwimmen','🏊','#cdeff2'],['kunst','Kunst','🎨','#ffe0f0'],['musik','Musik','🎵','#ffe9d0'],['werken','Werken','🔨','#efe4d6'],['plan','Arbeitsplan','📋','#e4ecd4'],['lernzeit','Lernzeit','📚<i class="duo">✏️</i>','#dcefe9'],['lesen','Lesezeit','📚','#f3e3d3'],['foerder','Förder\u00adstunde','🧩','#e8e2f7'],['klassenrat','Klassenrat','🗣️','#dff1ea'],['medien','Computer','💻','#dde6ee'],['ausflug','Ausflug','🚌','#fff3b0'],['feier','Feier','🎉','#ffe0e6'],['test','Lern\u00adkontrolle','📝','#eceae4'],['fruehstueck','Frühstück','🍎','pause'],['hofpause','Hofpause','🏃','pause']];
 const F=Object.fromEntries(FAECHER.map(f=>[f[0],f]));
 const istPause=k=>F[k]&&F[k][3]==='pause';
 /* Hessische Ferien (Kultusministerium Hessen, erster und letzter Ferientag) */
