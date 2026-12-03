@@ -14,7 +14,7 @@
    COLOUR and TYPE: Papierweiß und Heftblau, Wortarten blau/rot/grün, Gelb als Markierstift; Andika für Leseanfänger.
    LAYOUT: oben der Satz, darunter die Schritte als Reiter, darunter das Werkzeug des Schritts; Einstellungen als Fenster. */
 :root{--paper:#fffdf8;--bg:#f3efe6;--ink:#1f2328;--soft:#5d646e;--line:#e2ddd3;--rule:#cfe0f3;--margin:#e7a3a3;--N:#1f5fbf;--V:#c8362e;--A:#2f9e4f;--mark:#ffe36e;--yellow:#ffd23f;
-  --schw:#7b4fc4;--verl:#d4880f;--abl:#1f8f84;--merk:#c2407e}
+  --schw:#7b4fc4;--verl:#d4880f;--abl:#1f8f84;--merk:#c2407e;--kurz:#2563a8;--gross:#3f7d20}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font:18px/1.45 AndikaL,Andika,"Trebuchet MS",Arial,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
@@ -178,7 +178,7 @@ const FEHLER=[
  {f:'Wir gehen in den walt.',r:'Wir gehen in den Wald.',e:[{s:['gross','verl'],h:'die Wälder'}]},
  {f:'Die Beume sind grün.',r:'Die Bäume sind grün.',e:[{s:['abl'],h:'der Baum'}]},
  {f:'Der Berk ist hoch.',r:'Der Berg ist hoch.',e:[{s:['verl'],h:'die Berge'}]},
- {f:'Die Sone scheint.',r:'Die Sonne scheint.',e:[{s:['schw'],h:'Son-ne'}]},
+ {f:'Die Sone scheint.',r:'Die Sonne scheint.',e:[{s:['kurz','schw'],h:'Son-ne: kurzes o'}]},
  {f:'Mama kauft Eppel.',r:'Mama kauft Äpfel.',e:[{s:['abl'],h:'der Apfel'}]},
  {f:'Der Hunt hat Durst',r:'Der Hund hat Durst.',e:[{s:['verl'],h:'die Hunde'},{s:['punkt'],h:'Punkt am Ende'}]},
  {f:'wo ist meine Jacke?',r:'Wo ist meine Jacke?',e:[{s:['gross'],h:'Satzanfang groß'}]},
@@ -188,22 +188,29 @@ const FEHLER=[
  {f:'Die Heuser sind groß.',r:'Die Häuser sind groß.',e:[{s:['abl'],h:'das Haus'}]},
  {f:'Wir backen einen kuchen',r:'Wir backen einen Kuchen.',e:[{s:['gross','punkt'],h:'der Kuchen, Punkt am Ende'}]},
  {f:'Der Ball ist runt.',r:'Der Ball ist rund.',e:[{s:['verl'],h:'runde'}]},
- {f:'Die Katse schläft.',r:'Die Katze schläft.',e:[{s:['schw'],h:'Kat-ze'}]},
+ {f:'Die Katse schläft.',r:'Die Katze schläft.',e:[{s:['kurz','schw'],h:'Kat-ze: kurzes a'}]},
  {f:'Lea reitet auf dem Pfert.',r:'Lea reitet auf dem Pferd.',e:[{s:['verl'],h:'die Pferde'}]},
  {f:'Hast du einen Stift.',r:'Hast du einen Stift?',e:[{s:['punkt'],h:'Fragezeichen'}]},
  {f:'Der Zug fehrt schnell.',r:'Der Zug fährt schnell.',e:[{s:['abl','merk'],h:'fahren'}]},
- {f:'Im Wald wohnt ein Fuks.',r:'Im Wald wohnt ein Fuchs.',e:[{s:['merk'],h:'Fuchs mit chs'}]}
+ {f:'Im Wald wohnt ein Fuks.',r:'Im Wald wohnt ein Fuchs.',e:[{s:['merk'],h:'Fuchs mit chs'}]},
+ {f:'Wir schwimen im See.',r:'Wir schwimmen im See.',e:[{s:['kurz','schw'],h:'schwim-men: kurzes i'}]},
+ {f:'Meine Muter lacht.',r:'Meine Mutter lacht.',e:[{s:['kurz','schw'],h:'Mut-ter: kurzes u'}]},
+ {f:'Das Waser ist kalt.',r:'Das Wasser ist kalt.',e:[{s:['kurz','schw'],h:'Was-ser: kurzes a'}]},
+ {f:'Im somer ist es warm.',r:'Im Sommer ist es warm.',e:[{s:['gross','kurz'],h:'der Sommer: groß, kurzes o'}]},
+ {f:'Ich trinke aus der Tase.',r:'Ich trinke aus der Tasse.',e:[{s:['kurz'],h:'Tas-se: kurzes a'}]}
 ];
 const ARTEN={aussage:['.','Aussagesatz'],frage:['?','Fragesatz'],ausruf:['!','Ausrufesatz'],aufford:['!','Aufforderungssatz']};
-const STRAT={schw:'Silbenschwingen',verl:'Verlängern',abl:'Ableiten',merk:'Merkwort'};
+const STRAT={schw:'Silbenschwingen',kurz:'Kurzer Selbstlaut',verl:'Verlängern',abl:'Ableiten',merk:'Merkwort',gross:'Großschreibung'};
 const SCHR={wortarten:'Wortarten',proben:'Proben',satzart:'Satzart',stellen:'Schwierige Stellen',umstellen:'Umstellprobe'};
 const SYM={
  schw:'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26.5" fill="#fff" stroke="#1f2328" stroke-width="5"/><path d="M14 22q0 19 8 19t8-11q0 11 8 11t8-19" fill="none" stroke="#1f2328" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  verl:'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26.5" fill="#fff" stroke="#1f2328" stroke-width="5"/><path d="M14 23q0 16 8 16t8-9h9" fill="none" stroke="#1f2328" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M37 22l11 8-11 8z" fill="#1f2328"/></svg>',
  abl:'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26.5" fill="#fff" stroke="#1f2328" stroke-width="5"/><path d="M38 11L25 28h11L24 43" fill="none" stroke="#1f2328" stroke-width="5" stroke-linejoin="miter"/><path d="M15 52l3-14 10 8z" fill="#1f2328"/></svg>',
- merk:'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26.5" fill="#fff" stroke="#1f2328" stroke-width="5"/><path d="M18 42V18l12 14 12-14v24" fill="none" stroke="#1f2328" stroke-width="5.5" stroke-linejoin="miter"/></svg>'
+ merk:'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26.5" fill="#fff" stroke="#1f2328" stroke-width="5"/><path d="M18 42V18l12 14 12-14v24" fill="none" stroke="#1f2328" stroke-width="5.5" stroke-linejoin="miter"/></svg>',
+ kurz:'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26.5" fill="#fff" stroke="#1f2328" stroke-width="5"/><path d="M17 16.5l4.3 8 4.4-8 4.3 8 4.3-8 4.4 8 4.3-8V33H17z" fill="none" stroke="#1f2328" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="30" cy="43.5" r="3.9" fill="#1f2328"/></svg>',
+ gross:'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26.5" fill="#fff" stroke="#1f2328" stroke-width="5"/><text x="24" y="41" text-anchor="middle" font-family="AndikaL,Andika,Arial,sans-serif" font-weight="700" font-size="24.5" fill="#1f2328" style="letter-spacing:0;font-style:normal">Aa</text><path d="M40.6 18a4.4 4.4 0 1 1 6 4.1c-1.5.7-2.1 1.5-2.1 3.1v1.2" fill="none" stroke="#1f2328" stroke-width="3" stroke-linecap="round"/><circle cx="44.5" cy="31" r="1.9" fill="#1f2328"/></svg>'
 };
-const EXTRA={gross:'Großschreibung',punkt:'Satzzeichen'};
+const EXTRA={punkt:'Satzzeichen'};
 
 /* ===== Zustand ===== */
 const $=id=>document.getElementById(id);

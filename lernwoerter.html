@@ -117,7 +117,7 @@ button,input,textarea{font:inherit;color:inherit}
     <input id="eName" placeholder="z. B. Lernwörter Woche 12">
     <label for="eText">Wörter – ein Wort pro Zeile</label>
     <textarea id="eText" spellcheck="false" placeholder="Blu-me&#10;Hun[d] verlängern&#10;Bäu-me ableiten"></textarea>
-    <p class="help">Silben mit Bindestrich trennen: <code>Blu-me</code> · Schwierige Stelle in eckige Klammern: <code>Hun[d]</code> · Strategie dahinter schreiben: <code>Hun[d] verlängern</code> (auch: schwingen, ableiten, merkwort). Alles ist freiwillig – ein Wort allein geht auch.</p>
+    <p class="help">Silben mit Bindestrich trennen: <code>Blu-me</code> · Schwierige Stelle in eckige Klammern: <code>Hun[d]</code> · Strategie dahinter schreiben: <code>Hun[d] verlängern</code> (auch: schwingen, kurz, ableiten, merkwort, groß). Alles ist freiwillig – ein Wort allein geht auch.</p>
     <label>Vorschau</label>
     <div class="prev" id="ePrev"></div>
     <p class="help">Eigene Listen werden nur in diesem Browser auf diesem Gerät gespeichert. Damit eine Liste überall da ist (auch an der Tafel), schick sie Claude – dann wird sie fest eingebaut.</p>
@@ -141,10 +141,12 @@ const SYM={
  schw:'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26.5" fill="#fff" stroke="#1f2328" stroke-width="5"/><path d="M14 22q0 19 8 19t8-11q0 11 8 11t8-19" fill="none" stroke="#1f2328" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  verl:'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26.5" fill="#fff" stroke="#1f2328" stroke-width="5"/><path d="M14 23q0 16 8 16t8-9h9" fill="none" stroke="#1f2328" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M37 22l11 8-11 8z" fill="#1f2328"/></svg>',
  abl:'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26.5" fill="#fff" stroke="#1f2328" stroke-width="5"/><path d="M38 11L25 28h11L24 43" fill="none" stroke="#1f2328" stroke-width="5" stroke-linejoin="miter"/><path d="M15 52l3-14 10 8z" fill="#1f2328"/></svg>',
- merk:'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26.5" fill="#fff" stroke="#1f2328" stroke-width="5"/><path d="M18 42V18l12 14 12-14v24" fill="none" stroke="#1f2328" stroke-width="5.5" stroke-linejoin="miter"/></svg>'
+ merk:'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26.5" fill="#fff" stroke="#1f2328" stroke-width="5"/><path d="M18 42V18l12 14 12-14v24" fill="none" stroke="#1f2328" stroke-width="5.5" stroke-linejoin="miter"/></svg>',
+ kurz:'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26.5" fill="#fff" stroke="#1f2328" stroke-width="5"/><path d="M17 16.5l4.3 8 4.4-8 4.3 8 4.3-8 4.4 8 4.3-8V33H17z" fill="none" stroke="#1f2328" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="30" cy="43.5" r="3.9" fill="#1f2328"/></svg>',
+ gross:'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26.5" fill="#fff" stroke="#1f2328" stroke-width="5"/><text x="24" y="41" text-anchor="middle" font-family="AndikaL,Andika,Arial,sans-serif" font-weight="700" font-size="24.5" fill="#1f2328" style="letter-spacing:0;font-style:normal">Aa</text><path d="M40.6 18a4.4 4.4 0 1 1 6 4.1c-1.5.7-2.1 1.5-2.1 3.1v1.2" fill="none" stroke="#1f2328" stroke-width="3" stroke-linecap="round"/><circle cx="44.5" cy="31" r="1.9" fill="#1f2328"/></svg>'
 };
-const STRAT={schw:'Silbenschwingen',verl:'Verlängern',abl:'Ableiten',merk:'Merkwort'};
-const SKEY={schwingen:'schw',silbenschwingen:'schw',schw:'schw',verlängern:'verl',verlaengern:'verl',verl:'verl',ableiten:'abl',abl:'abl',merkwort:'merk',merken:'merk',merk:'merk'};
+const STRAT={schw:'Silbenschwingen',kurz:'Kurzer Selbstlaut',verl:'Verlängern',abl:'Ableiten',merk:'Merkwort',gross:'Großschreibung'};
+const SKEY={schwingen:'schw',silbenschwingen:'schw',schw:'schw',verlängern:'verl',verlaengern:'verl',verl:'verl',ableiten:'abl',abl:'abl',merkwort:'merk',merken:'merk',merk:'merk',kurz:'kurz',kurzer:'kurz',selbstlaut:'kurz',könig:'kurz',koenig:'kurz',großschreibung:'gross',grossschreibung:'gross',groß:'gross',gross:'gross'};
 
 /* ===== Feste Listen =====
    Wörter aus dem Grundwortschatz Hessen (Modellwörter Klasse 1/2 und Funktionswörter); bei „Ableiten“ Formen dieser Wörter.
@@ -192,6 +194,42 @@ ro[l-l]en schwingen
 fa[l-l]en schwingen
 Fü[l-l]er schwingen
 si[t-z]en schwingen`},
+ {id:'g-kurz',gruppe:'stelle',name:'Kurzer Selbstlaut',text:`Ta[s-s]e kurz
+Bri[l-l]e kurz
+Ki[s-s]en kurz
+Te[l-l]er kurz
+Lö[f-f]el kurz
+Ke[l-l]er kurz
+Ri[t-t]er kurz
+Mi[t-t]e kurz
+Ha[m-m]er kurz
+Ka[n-n]e kurz
+Ta[n-n]e kurz
+Wo[l-l]e kurz
+Su[p-p]e kurz
+Mü[t-z]e kurz
+Pfü[t-z]e kurz
+Brü-[ck]e kurz
+pa[s-s]en kurz
+ho[f-f]en kurz
+bre[n-n]en kurz
+ki[t-z]eln kurz`},
+ {id:'g-gross',gruppe:'stelle',name:'Großschreibung: Nomen',text:`der [H]und groß
+die [K]at-ze groß
+das [H]aus groß
+der [B]aum groß
+die [S]chu-le groß
+das [B]uch groß
+der [T]isch groß
+die [B]lu-me groß
+das [K]ind groß
+der [B]all groß
+die [M]aus groß
+das [F]ahr-rad groß
+der [S]tift groß
+die [T]ür groß
+das [F]ens-ter groß
+der [O]n-kel groß`},
  {id:'g-dopp2',gruppe:'stelle',name:'Doppelte Mitlaute: verlängern',text:`Ba[ll] verlängern
 Bla[tt] verlängern
 Schi[ff] verlängern
