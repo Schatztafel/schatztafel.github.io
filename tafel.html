@@ -478,12 +478,19 @@ function erkenneForm(P0){if(P0.length<5)return null;let x0=1e9,y0=1e9,x1=-1e9,y1
 
 /* ---------- Schrift: Druckschrift (wie „Buchstaben lernen“) und Schulausgangsschrift ---------- */
 const PKX={'.':['M10 99 L10 100'],',':['M12 95 L6 113'],'!':['M10 6 L10 74','M10 99 L10 100'],'?':['M2 24 C2 -2 46 -2 46 24 C46 44 24 48 24 72','M24 99 L24 100'],'-':['M4 74 L42 74'],':':['M10 54 L10 55','M10 99 L10 100'],'+':['M4 74 L56 74','M30 48 L30 100'],'=':['M6 60 L50 60','M6 88 L50 88']};
-function pfadPunkte(d,schritt){const t=d.match(/[MLC]|-?\d*\.?\d+/g)||[];const out=[];let i=0,cmd='',cur=[0,0];const z=()=>parseFloat(t[i++]);
-  while(i<t.length){if(/^[MLC]$/.test(t[i]))cmd=t[i++];
+function pfadPunkte(d,schritt){const t=d.match(/[MLCA]|-?\d*\.?\d+/g)||[];const out=[];let i=0,cmd='',cur=[0,0];const z=()=>parseFloat(t[i++]);
+  while(i<t.length){if(/^[MLCA]$/.test(t[i]))cmd=t[i++];
     if(cmd==='M'){cur=[z(),z()];out.push(cur.slice());cmd='L';}
     else if(cmd==='L'){const p=[z(),z()],n=Math.max(1,Math.ceil(dist(cur,p)/schritt));for(let k=1;k<=n;k++)out.push([cur[0]+(p[0]-cur[0])*k/n,cur[1]+(p[1]-cur[1])*k/n]);cur=p;}
     else if(cmd==='C'){const a=[z(),z()],b=[z(),z()],p=[z(),z()],c0=cur,n=Math.max(2,Math.ceil((dist(c0,a)+dist(a,b)+dist(b,p))/schritt));
       for(let k=1;k<=n;k++){const u=k/n,v=1-u;out.push([v*v*v*c0[0]+3*v*v*u*a[0]+3*v*u*u*b[0]+u*u*u*p[0],v*v*v*c0[1]+3*v*v*u*a[1]+3*v*u*u*b[1]+u*u*u*p[1]]);}cur=p;}
+    else if(cmd==='A'){/* Ellipsenbogen (SVG-Endpunktform) */let rx=Math.abs(z()),ry=Math.abs(z());const phi=z()*Math.PI/180,fa=z(),fs=z(),p=[z(),z()],co=Math.cos(phi),si=Math.sin(phi);
+      const dx=(cur[0]-p[0])/2,dy=(cur[1]-p[1])/2,x1=co*dx+si*dy,y1=-si*dx+co*dy,lam=x1*x1/(rx*rx)+y1*y1/(ry*ry);if(lam>1){rx*=Math.sqrt(lam);ry*=Math.sqrt(lam);}
+      let c=Math.sqrt(Math.max(0,(rx*rx*ry*ry-rx*rx*y1*y1-ry*ry*x1*x1)/(rx*rx*y1*y1+ry*ry*x1*x1)));if(fa===fs)c=-c;
+      const cx1=c*rx*y1/ry,cy1=-c*ry*x1/rx,cx=co*cx1-si*cy1+(cur[0]+p[0])/2,cy=si*cx1+co*cy1+(cur[1]+p[1])/2;
+      const w=(ux,uy,vx,vy)=>Math.atan2(ux*vy-uy*vx,ux*vx+uy*vy),t1=w(1,0,(x1-cx1)/rx,(y1-cy1)/ry);let dt=w((x1-cx1)/rx,(y1-cy1)/ry,(-x1-cx1)/rx,(-y1-cy1)/ry);
+      if(!fs&&dt>0)dt-=2*Math.PI;else if(fs&&dt<0)dt+=2*Math.PI;const n=Math.max(4,Math.ceil(Math.abs(dt)*Math.max(rx,ry)/schritt));
+      for(let k=1;k<=n;k++){const a=t1+dt*k/n,x=rx*Math.cos(a),y=ry*Math.sin(a);out.push([co*x-si*y+cx,si*x+co*y+cy]);}cur=p;}
     else i++;}
   return out;}
 function ziffer(ch,hoehe){const pf=ZW[ch];if(!pf)return null;const s=hoehe/124;const ps=pf.map(d=>pfadPunkte(d,1.6/s).map(([a,b])=>[a*s,(b-132)*s]));let mn=1e9,mx=-1e9;ps.forEach(p=>p.forEach(q=>{mn=Math.min(mn,q[0]);mx=Math.max(mx,q[0]);}));
@@ -496,7 +503,7 @@ function wortGlyphen(wort,schrift,xh){const key=schrift+'|'+xh+'|'+wort;if(WCACH
     rr.folge.forEach(f=>{if(f.art==='zug'||f.art==='ex'){const d=f.art==='zug'?rr.zuege[f.i]:rr.extra[f.i];z.push(pfadPunkte(d,1.6/k).map(([a,b])=>[(a-rr.links)*k,b*k]));}
       else{const t=rr.texte[f.i],zg=t&&ziffer(t.ch,1.8*xh);if(zg)zg.zuege.forEach(p=>z.push(p.map(([a,b])=>[a+(t.x-rr.links)*k,b])));}});
     r={zuege:z,breite:(rr.rechts-rr.links)*k};}
-  else{const k=xh/50,lu=0.28*xh,z=[];let x=0;
+  else{const k=xh/50,lu=0.34*xh,z=[];let x=0;
     for(const ch of wort){const pf=PK[ch]||PKX[ch];
       if(!pf){const zg=/\d/.test(ch)&&ziffer(ch,2*xh);if(zg){zg.zuege.forEach(p=>z.push(p.map(([a,b])=>[a+x,b])));x+=zg.breite+lu;}else x+=0.6*xh;continue;}
       const ps=pf.map(d=>pfadPunkte(d,1.6/k).map(([a,b])=>[a*k,(b-100)*k]));let mn=1e9,mx=-1e9;ps.forEach(p=>p.forEach(q=>{mn=Math.min(mn,q[0]);mx=Math.max(mx,q[0]);}));
