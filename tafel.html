@@ -90,6 +90,12 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
 #tIn:focus{outline:none;border-color:var(--theme)}
 #tpop .tipp{font-size:18px;font-weight:600;color:var(--soft)}
 #tOk{background:var(--yellow)}
+#kpop{position:absolute;left:50%;top:16px;transform:translateX(-50%);min-width:760px;max-width:1300px;background:#fff;border-radius:22px;box-shadow:0 10px 40px rgba(0,0,0,.25);padding:14px 18px;border:3px solid var(--line);z-index:16;display:flex;flex-direction:column;gap:12px}
+#kpop{width:max-content}#kpop .tk{display:flex;gap:10px;align-items:center;font-size:22px;font-weight:700;flex-wrap:wrap}#kpop .tk:first-child{flex-wrap:nowrap}
+#kpop .tipp{font-size:19px;font-weight:600;color:var(--soft)}
+#kWort{display:flex;gap:6px}.kb,.ka{min-width:62px;height:66px;font-size:36px;font-weight:600;font-family:AndikaL,Andika,Arial}
+.kb[aria-pressed=true]{background:#ffe1dd;border-color:var(--red)}
+#kIn{width:70px;height:58px;font:inherit;font-size:32px;text-align:center;border:3px solid var(--line);border-radius:14px}
 #bar{position:absolute;left:0;right:0;bottom:0;height:84px;background:#fff;border-top:3px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 14px;box-shadow:0 -4px 14px rgba(0,0,0,.06)}
 #bar>*{flex:none}
 .trenn{width:2px;height:48px;background:var(--line);margin:0 4px}
@@ -122,7 +128,7 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
 </head>
 <body>
 <div id="wrap"><div id="stage">
-<div id="flaeche"><svg id="bg" viewBox="0 0 1600 816" aria-hidden="true"></svg><img id="blatt" alt="" hidden><canvas id="cm"></canvas><canvas id="cl"></canvas><canvas id="ci"></canvas><div id="fang" aria-label="Schreibfläche"></div><div id="auswahl" hidden><div class="selk"><button class="wz" id="sKopie">⧉ Kopie</button><button class="wz" id="sWeg">🗑 Löschen</button></div></div></div>
+<div id="flaeche"><svg id="bg" viewBox="0 0 1600 816" aria-hidden="true"></svg><img id="blatt" alt="" hidden><canvas id="cm"></canvas><canvas id="cl"></canvas><canvas id="ci"></canvas><div id="fang" aria-label="Schreibfläche"></div><div id="auswahl" hidden><div class="selk"><button class="wz" id="sKopie">⧉ Kopie</button><button class="wz" id="sWeg">🗑 Löschen</button><button class="wz" id="sKorr" hidden>Aa ändern</button></div></div></div>
 <div id="bar" class="unten">
   <button class="wz" id="bHg" title="Hintergrund und Größe wählen">▦ <span id="hgName">Klasse 2</span></button><button class="wz" id="bBlatt" title="Arbeitsblatt (PDF oder Bild) laden">📄 Blatt</button><input type="file" id="dBlatt" accept="image/*,application/pdf,.pdf" hidden>
   <span class="trenn"></span>
@@ -137,6 +143,7 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
 </div>
 <div id="bpop" hidden><h2 id="bpTitel">Arbeitsblatt einfügen</h2><p id="bpText"></p><div class="bpk"><button class="wz" id="bpGanz">Ganze Seite</button><button class="wz" id="bpHalb">Groß – in 2 Teilen</button><button class="wz" id="bpAbbr">Abbrechen</button></div></div>
 <div id="meldung" hidden></div>
+<div id="kpop" hidden><div class="tk"><span>Erkannt:</span><span id="kWort"></span><span style="flex:1"></span><button class="wz" id="kHand">✎ Handschrift zurück</button><button class="wz" id="kZu" aria-label="Schließen">✕</button></div><div class="tk" id="kAlt"></div></div>
 <div id="wzMenu" class="klappMenu" hidden></div><div id="fbMenu" class="klappMenu" hidden></div>
 <div id="tpop" hidden><div class="tk"><span>Schrift</span><button class="wz sa" data-s="druck">Druckschrift</button><button class="wz sa" data-s="sas">Schreibschrift</button><span style="flex:1"></span><button class="wz" id="tZu" aria-label="Schließen">✕</button></div>
   <input id="tIn" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Wort oder Satz eintippen …">
@@ -144,6 +151,7 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
 <div id="pop" hidden><button class="wz" id="popZu" aria-label="Schließen">✕</button><h2>Hintergrund</h2><div class="hg" id="hgw"></div>
   <button class="wz" id="bBlattWeg" hidden style="margin-top:14px">✕ Arbeitsblatt von dieser Seite entfernen</button>
   <div class="gr"><span>Größe</span><button class="wz" id="gMinus" aria-label="Kleiner">−</button><span class="pk" id="gPk"></span><button class="wz" id="gPlus" aria-label="Größer">+</button></div>
+  <div class="gr" id="hwLernRow" hidden><span>Umwandeln</span><span id="hwLernN" style="font-weight:600;color:var(--soft)"></span><button class="wz" id="hwVergiss">Gelerntes vergessen</button></div>
   <div class="gr"><span>Schrift glätten</span><button class="wz gl" data-g="0">Aus</button><button class="wz gl" data-g="1">Normal</button><button class="wz gl" data-g="2">Stark</button></div></div>
 </div></div>
 <script>
@@ -347,6 +355,9 @@ const SAS=(()=>{
 })();
 
 
+/* Wortliste für die Handschrift-Erkennung (Grundwortschatz, Anlautbilder, häufige Wörter) */
+const HW_LEX=new Set('ab abend aber advent affe alle als also alt am ameise ampel an ananas anker antworten apfel apfelbaum april arbeiten arm ast auch auf aufgabe aufwachen auge august aus auto axt baby bad badewanne bald ball banane bank bauen baum bei bein berg bewegen bezahlen biene bild bilderbuch bin birne bis bist bitte blatt blau bleiben blitz blume blühen blüte boot box brauchen braun breit brief bringen brot bruder brötchen buch bunt bus busch butter bär bäume böse cent clown cola computer cowboy da danke danken das dass daumen dein deine deiner delfin dem den denken denn der des deutsch dezember dich die dienstag dies diese dieser dino dir doch donnerstag dort dose drache du dunkel durch ei eichhörnchen eimer ein eine einer eis elefant eltern ende eng ente er erdbeere erde es esel essen etwas euch euer eule eure euro fach fahren fahrrad fallen familie fangen farbe februar feder federmäppchen fein feld fenster ferien feuer feuerwehr finden finger fisch fliegen fragen frau freitag fremd freude freuen freund freunde frisch frosch frucht früh frühling frühstück fuchs fuß fußball füller für ganz ganze ganzer garten geben geburtstag gegen gehen gelb geld gemüse gern gerne geschenk gesicht gestern gesund giraffe gleich glocke gras groß grün gurke gut haare haben hahn hallo hals halten hand handy hart hase haus hausaufgaben hecke heft heiß heißen helfen hell hemd her herbst herr herz heute hexe hier himmel hin hinter holen hose hubschrauber hund hupe hut häuser hören hühner ich igel ihm ihn ihnen ihr ihre im in ins insel ist ja jacke jahr januar jeans jede jeder jedes jojo juli junge juni kalender kalt kamel kamm katze kaufen kein keine keiner keks kerze kind kinder kindergarten kino kiwi klasse kleben kleid klein klettergerüst koala kochen kommen kopf krank kreis krokodil krone kräuter kuchen kugel kuh kurz kuscheltier käfer käse könig können körper küche lachen lama lampe laufen laut leben lecker legen lehrer lehrerin leicht leider leise leiter lernen lesebuch lesen leute licht lieb liebe lieber liebes liegen limo liter löffel löwe löwenzahn machen mai mais malen mama mann marmelade mathe maus mehr mein meine meiner melone mich milch minute mir mit mittwoch monat mond montag morgen motor mund musik mutig mutter mädchen märz mäuse möhre möwe müssen mütze nach nacht nadel name nase nebel nehmen nein nett neu nicht nichts nie nikolaus noch november nudeln nun nur nuss ob obst oder ofen oft ohne ohr oktober oma onkel opa orange ostern otter panda papa papier party pause pausenbrot pfanne pfau pfeil pferd pflanzen pflaume pflegen pilz pinguin pinsel pizza platz pommes pony puppe putzen quadrat quaken qualle quark quatsch quietscheente rabe rad rakete raumschiff raupe rechnen reden regen regenbogen reich reisen rennen ring roboter rock rollen rose rot rufen rund rücken saft sagen salat salz samstag sand sandkasten satz schaf schatz schauen scheinen schenken schere schiff schinken schlafen schlagen schlange schlüssel schmetterling schnecke schnee schneemann schneiden schnell schokolade schon schrank schreiben schreien schrift schuh schuhe schule schulranzen schwarz schwer schwester schön sehen sehr seife sein seine seiner seit sekunde september sich sie sind singen sitzen so socke sofa sohn sollen sommer sonne sonnenblume sonntag sparen spiegel spielen spielplatz spinat spinne sport sprechen springen spritze stehen stein stellen stern stiefel stift still stimme strauch strauß stuhl stunde suchen super säge tafel tag tante tasche taschenlampe tasse tatze taxi teddy tee telefon tier tiger tisch tochter toll tomate topf tor tragen trampolin trinken turnen tür tüte ufo uhr um und uns unser unsere unten unter urlaub vampir vase vater verkehr viel viele vogel vom von vor vulkan vögel wal wald wann warm warten warum was waschen wasser wasserflasche weg weihnachten weihnachtsbaum weil weit weiter weiß welche welcher welt wem wen wenig wenn wer werden wetter wie wieder wiese wind winter wir wo woche wohnen wolf wolke wollen wort wurm wurst wurzel wünschen würfel yoga zahl zahn zahnbürste zebra zeh zeigen zeit zelt ziege zimmer zitrone zoo zu zucker zug zum zur ähre äpfel öl üben über'.split(' '));
+
 const W=1600,H=816;
 /* Hintergründe; Maße je Größenstufe in px (Stufe 0–4) */
 const HG={karo:{n:'Karos',m:[22,30,40,52,66]},k1:{n:'Klasse 1',m:[30,38,48,60,76]},k2:{n:'Klasse 2',m:[24,30,38,48,60]},k3:{n:'Klasse 3',m:[20,26,34,44,56]},k4:{n:'Klasse 4',m:[42,54,68,86,108]},leer:{n:'Weiß',m:[0,0,0,0,0]}};
@@ -415,7 +426,7 @@ const CACHE={};let blattNr=0;
 function zeigeBlatt(){const sp=seite(),img=$('blatt'),nr=++blattNr;if(!sp.bild){img.hidden=true;img.removeAttribute('src');return;}
   const setze=u=>{if(nr!==blattNr)return;img.src=u;img.hidden=false;};
   if(CACHE[sp.bild])setze(CACHE[sp.bild]);else IDB.get(sp.bild).then(u=>{if(u){CACHE[sp.bild]=u;setze(u);}else{img.hidden=true;}}).catch(()=>{img.hidden=true;});}
-function zeigeSeite(){typeof wegReset==='function'&&wegReset();if(ANIM)ANIM.fertig();SEL=null;auswahlKasten();textZu();altesRadieren(seite());zeigeHintergrund();alleZeichnen();$('seite').textContent=`${S.i+1}/${S.seiten.length}`;$('bVor').disabled=S.i===0;$('bNach').disabled=S.i>=S.seiten.length-1;leerReset();}
+function zeigeSeite(){typeof wegReset==='function'&&wegReset();if(ANIM)ANIM.fertig();if(HW.liste.length)hwUmwandeln();korrZu();SEL=null;auswahlKasten();textZu();altesRadieren(seite());zeigeHintergrund();alleZeichnen();$('seite').textContent=`${S.i+1}/${S.seiten.length}`;$('bVor').disabled=S.i===0;$('bNach').disabled=S.i>=S.seiten.length-1;leerReset();}
 /* ---------- Geometrie ---------- */
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 function laenge(P){let l=0;for(let i=1;i<P.length;i++)l+=dist(P[i-1],P[i]);return l;}
@@ -549,7 +560,7 @@ function alleZeichnen(){basisZeichnen();liveZeichnen();}
 
 /* ---------- Rückgängig: Verlauf je Seite (nur solange die Tafel offen ist) ---------- */
 const HIST=new WeakMap();
-function merke(){const sp=seite();let h=HIST.get(sp);if(!h){h=[];HIST.set(sp,h);}h.push(sp.z.slice());if(h.length>80)h.shift();}
+function merke(sp=seite()){let h=HIST.get(sp);if(!h){h=[];HIST.set(sp,h);}h.push(sp.z.slice());if(h.length>80)h.shift();}
 function vergiss(){const h=HIST.get(seite());h&&h.pop();}
 
 /* ---------- Radierer: zerschneidet Striche (dadurch lassen sich alle Reste weiter verschieben) ---------- */
@@ -572,6 +583,7 @@ function altesRadieren(sp){if(!sp.z.some(s=>s.t==='weg'))return;let z=[];for(con
 function selBox(){let b=[1e9,1e9,-1e9,-1e9];for(const s of SEL.set){const q=sbox(s);b=[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[2]),Math.max(b[3],q[3])];}return b;}
 function auswahlKasten(){const el=$('auswahl');if(!SEL){el.hidden=true;return;}const b=selBox(),pd=12,dx=SEL.zieht?SEL.dx:0,dy=SEL.zieht?SEL.dy:0,x=b[0]-pd+dx,y=b[1]-pd+dy;
   Object.assign(el.style,{left:x+'px',top:y+'px',width:(b[2]-b[0]+2*pd)+'px',height:(b[3]-b[1]+2*pd)+'px'});el.hidden=false;
+  const gids=new Set([...SEL.set].map(s=>s.gid));const hg=gids.size===1&&[...gids][0]&&hwMeta([...gids][0]);$('sKorr').hidden=!hg;
   const k=el.querySelector('.selk');k.classList.toggle('unten',y<84);k.style.left=Math.max(-x+8,Math.min(0,1600-x-k.offsetWidth-8))+'px';}
 function auswahlWeg(){if(!SEL)return;SEL=null;auswahlKasten();live();}
 const imKasten=p=>{const b=selBox();return p[0]>b[0]-24&&p[0]<b[2]+24&&p[1]>b[1]-24&&p[1]<b[3]+24;};
@@ -583,9 +595,10 @@ function lassoEnde(P){const z=seite().z,gew=[];
   SEL=gew.length?{set:new Set(gew),zieht:false,dx:0,dy:0}:null;auswahlKasten();live();}
 function auswahlErsetzen(f){const neu=new Set();seite().z=seite().z.map(s=>{if(!SEL.set.has(s))return s;const n=f(s);neu.add(n);return n;});SEL.set=neu;}
 function ziehEnde(){const dx=SEL.dx,dy=SEL.dy;SEL.zieht=false;SEL.dx=SEL.dy=0;
-  if(Math.hypot(dx,dy)>=2){merke();auswahlErsetzen(s=>({...s,p:s.p.map(q=>[r1(q[0]+dx),r1(q[1]+dy)])}));speichern();}planen(true);auswahlKasten();}
+  if(Math.hypot(dx,dy)>=2){merke();auswahlErsetzen(s=>verschiebeStrich(s,dx,dy));speichern();}planen(true);auswahlKasten();}
 function auswahlAendern(f){if(!SEL)return false;merke();auswahlErsetzen(f);planen(true);auswahlKasten();speichern();return true;}
-$('sKopie').onclick=()=>{if(!SEL)return;merke();const gm=new Map(),ng=g=>{if(!g)return undefined;if(!gm.has(g))gm.set(g,neueGruppe());return gm.get(g);};const neu=[...SEL.set].map(s=>({...s,gid:ng(s.gid),p:s.p.map(q=>[r1(q[0]+30),r1(q[1]+30)])}));seite().z.push(...neu);SEL.set=new Set(neu);planen(true);auswahlKasten();speichern();};
+$('sKopie').onclick=()=>{if(!SEL)return;merke();const gm=new Map(),ng=g=>{if(!g)return undefined;if(!gm.has(g))gm.set(g,neueGruppe());return gm.get(g);};const neu=[...SEL.set].map(s=>verschiebeStrich(s,30,30,ng(s.gid)));seite().z.push(...neu);SEL.set=new Set(neu);planen(true);auswahlKasten();speichern();};
+$('sKorr').onclick=()=>{if(!SEL)return;const g=[...SEL.set][0].gid;if(g)korrekturAuf(g);};
 $('sWeg').onclick=()=>{if(!SEL)return;merke();seite().z=seite().z.filter(s=>!SEL.set.has(s));SEL=null;auswahlKasten();planen(true);speichern();};
 
 /* ---------- Schrift-Werkzeug ---------- */
@@ -608,28 +621,160 @@ function starteAnim(st,xh){const sp=seite(),tempo=Math.max(5,xh*0.2);
     if(a.j>=st[a.i].p.length){sp.z.push(st[a.i]);if(sp===seite())strich(xi,st[a.i]);a.i++;a.j=1;a.pause=7;if(a.i>=st.length){ANIM=null;speichern();live();return;}}
     live();requestAnimationFrame(schritt);})();}
 
+/* ---------- Handschrift umwandeln (läuft nur auf dem Gerät, ohne Internet) ----------
+   Jeder Buchstabe wird als Punktwolke mit den Druckschrift-Vorlagen verglichen ($P-Verfahren),
+   die Lineatur entscheidet über groß/klein, die Wortliste hilft bei Zweifeln. */
+const HW_DIG='0123456789',HW_ZONE=2.2,HW_MODUS=1.6,HW_GROSS=0.9,HW_LEXB=0.45,HW_MAX=2.4,HW_PUNKTE=1.3;
+const istGross=c=>c!==c.toLowerCase();
+const istZiffer=c=>HW_DIG.includes(c)||c==='+'||c==='=';
+const HW_VAR=[['1',['M50 8 L50 132'],'z'],['4',['M64 132 L64 8 L18 92 L82 92'],'z'],['7',['M18 8 L82 8 L38 132'],'z'],['9',['M78 40 C78 8 24 8 24 40 C24 72 78 72 78 40 L78 132'],'z'],
+  ['l',['M50 0 L50 100']],['t',['M50 4 L50 100','M28 40 L72 40']],['t',['M50 14 L50 86 C50 100 62 102 70 94','M30 46 L70 46']],['u',['M30 50 L30 80 C30 104 70 104 70 80 L70 50']],
+  ['y',['M28 50 L28 80 C28 100 72 100 72 80','M72 50 L72 122 C72 146 34 144 28 130']],['k',['M32 0 L32 100','M70 46 L34 76','M44 70 L72 100']],['I',['M50 0 L50 100','M34 0 L66 0','M34 100 L66 100']],
+  ['f',['M66 6 C58 -2 44 2 44 18 L44 100','M28 46 L62 46']],['a',['M72 62 C64 50 30 48 28 75 C27 102 64 104 72 88 L72 50']],['d',['M70 62 C62 50 30 48 28 75 C27 102 62 104 70 88 L70 0']]];
+let HWV=null;
+function hwGleich(s,k){if(k<=1||s.length<2)return [s[Math.floor(s.length/2)].slice()];const L=laenge(s);if(!L)return Array.from({length:k},()=>s[0].slice());
+  const R=verteile(s,L/(k-1)*0.9999);R.length=Math.min(R.length,k);while(R.length<k)R.push(s[s.length-1].slice());R[k-1]=s[s.length-1].slice();return R;}
+const HW_N=48;
+function hwWolke(S,N=HW_N){const lens=S.map(s=>s.length>1?laenge(s):0),L=lens.reduce((a,b)=>a+b,0);
+  const k=S.map((s,i)=>L?Math.max(1,Math.round(N*lens[i]/L)):1);let sum=k.reduce((a,b)=>a+b,0);
+  while(sum>N){const i=k.indexOf(Math.max(...k));if(k[i]<=1)break;k[i]--;sum--;}while(sum<N){const i=k.indexOf(Math.max(...k));k[i]++;sum++;}
+  let P=[];S.forEach((s,i)=>{P=P.concat(hwGleich(s,k[i]));});P=P.slice(0,N);while(P.length<N)P.push(P[P.length-1].slice());
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,cx=0,cy=0;for(const [x,y] of P){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);cx+=x;cy+=y;}
+  cx/=N;cy/=N;const sc=Math.max(x1-x0,y1-y0)||1;return P.map(([x,y])=>[(x-cx)/sc,(y-cy)/sc]);}
+function hwCd(a,b,st){const n=a.length,used=new Uint8Array(n);let sum=0,i=st;do{let m=1e9,ix=0;for(let j=0;j<n;j++)if(!used[j]){const dx=a[i][0]-b[j][0],dy=a[i][1]-b[j][1],d=dx*dx+dy*dy;if(d<m){m=d;ix=j;}}
+  used[ix]=1;sum+=(1-((i-st+n)%n)/n)*Math.sqrt(m);i=(i+1)%n;}while(i!==st);return sum;}
+function hwAbstand(a,b){const n=a.length,step=Math.max(1,Math.floor(Math.sqrt(n)));let m=1e9;for(let i=0;i<n;i+=step)m=Math.min(m,hwCd(a,b,i),hwCd(b,a,i));return m;}
+function hwGelernt(){try{const L=JSON.parse(localStorage.getItem('tafel-hw-lern')||'[]');return Array.isArray(L)?L.filter(v=>v&&typeof v.ch==='string'&&Array.isArray(v.w)&&v.w.length===HW_N):[];}catch(e){return [];}}
+function hwVorlagen(){if(HWV)return HWV;HWV=[];
+  const neu=(ch,S,gel)=>{let y0=1e9,y1=-1e9;S.forEach(s=>s.forEach(p=>{y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);}));HWV.push({ch,w:hwWolke(S),top:(100-y0)/50,bot:(y1-100)/50,pk:S.filter(s=>laenge(s)<6).length,n:S.filter(s=>laenge(s)>=6).length,gel});};
+  const pk=pf=>pf.map(d=>pfadPunkte(d,2)),zw=pf=>pf.map(d=>pfadPunkte(d,2).map(([x,y])=>[x*100/124,(y-132)*100/124+100]));
+  for(const ch of Object.keys(PK))neu(ch,pk(PK[ch]));for(const ch of Object.keys(PKX))if(!'.:'.includes(ch))neu(ch,pk(PKX[ch]));for(const ch of Object.keys(ZW))neu(ch,zw(ZW[ch]));
+  for(const [ch,pf,a] of HW_VAR)neu(ch,a==='z'?zw(pf):pk(pf));
+  for(const v of hwGelernt())HWV.push({ch:v.ch,w:v.w,top:v.top,bot:v.bot,pk:v.pk||0,n:v.n||0,gel:1});return HWV;}
+function hwLerne(ch,S,o){if(!S.length)return;let y0=1e9,y1=-1e9;S.forEach(s=>s.forEach(p=>{y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);}));
+  const nS=S.length;const v={n:0,ch,w:hwWolke(S).map(([x,y])=>[Math.round(x*1000)/1000,Math.round(y*1000)/1000]),top:r1((o.base-y0)/o.xh),bot:r1((y1-o.base)/o.xh),pk:S.filter(s=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const q of s){a=Math.min(a,q[0]);b=Math.max(b,q[0]);c=Math.min(c,q[1]);d=Math.max(d,q[1]);}return Math.max(b-a,d-c)<0.3*o.xh;}).length};v.n=nS-v.pk;
+  let L=hwGelernt();L.push(v);const je=L.filter(x=>x.ch===ch);if(je.length>6)L.splice(L.indexOf(je[0]),1);if(L.length>400)L=L.slice(-400);
+  try{localStorage.setItem('tafel-hw-lern',JSON.stringify(L));}catch(e){}HWV=null;}
+/* Zeile (Lineatur) zu einem Punkt: Grundlinie, x-Höhe, bei Karos das Kästchenraster */
+function hwZeile(sp,[x,y]){const hg=sp.bild?'leer':sp.hg,m=HG[hg].m[sp.st];
+  if(hg==='k1'||hg==='k2'||hg==='k3'){const zh=3*m,g=hg==='k3'?m*0.8:m*1.2,n=Math.max(1,Math.floor((H-g)/(zh+g))),lu=(H-n*zh)/(n+1);let best=0,bd=1e9;
+    for(let i=0;i<n;i++){const d=Math.abs(y-(lu+i*(zh+lu)+1.5*m));if(d<bd){bd=d;best=i;}}return {key:'r'+best,base:lu+best*(zh+lu)+2*m,xh:m};}
+  if(hg==='k4'){const n=Math.floor((H-0.4*m)/m),y0=(H-(n-1)*m)/2,i=Math.max(0,Math.min(n-1,Math.round((y+0.15*m-y0)/m)));return {key:'l'+i,base:y0+i*m,xh:0.32*m};}
+  if(hg==='karo'){const y0=(H%m)/2,i=Math.max(1,Math.ceil((y-y0)/m));return {key:'k'+i,base:y0+i*m-0.1*m,xh:0.42*m,raster:m,rx0:(W%m)/2};}
+  return null;}
+/* Ohne Linien: Zeilen aus den Strichen selbst bestimmen */
+function hwFreiZeilen(st){const it=st.map(s=>({s,b:sbox(s)})).sort((a,b)=>a.b[1]-b.b[1]),zl=[];
+  for(const t of it){const h=t.b[3]-t.b[1];const z=zl.find(z=>Math.min(z.y1,t.b[3])-Math.max(z.y0,t.b[1])>0.3*Math.min(h,z.y1-z.y0));if(z){z.st.push(t.s);z.y0=Math.min(z.y0,t.b[1]);z.y1=Math.max(z.y1,t.b[3]);}else zl.push({st:[t.s],y0:t.b[1],y1:t.b[3]});}
+  return zl.map((z,i)=>{const hs=z.st.map(s=>{const b=sbox(s);return b[3]-b[1];}).sort((a,b)=>a-b);let xh=Math.max(12,hs[Math.floor(hs.length*0.25)]*0.95);
+    const vor=hwGlyphen(z.st,{base:z.y1,xh});const bs=vor.map(g=>g.b[3]).sort((a,b)=>a-b),hh=vor.filter(g=>!g.klein).map(g=>g.b[3]-g.b[1]).sort((a,b)=>a-b);
+    if(hh.length)xh=Math.max(12,hh[Math.floor((hh.length-1)*0.25)]);const base=bs[Math.floor((bs.length-1)*0.5)];return {z:{key:'f'+i,base,xh},st:z.st};});}
+/* Striche einer Zeile zu Zeichen zusammenfassen */
+function hwGlyphen(st,z){const xh=z.xh,it=st.map(s=>{const b=sbox(s),h=s.w/2;return {s,b:[b[0]+h,b[1]+h,b[2]-h,b[3]-h],d:dicht(s)};});
+  it.forEach(t=>{t.klein=Math.max(t.b[2]-t.b[0],t.b[3]-t.b[1])<0.3*xh;});
+  const gross=it.filter(t=>!t.klein),par=gross.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i]));
+  const nah=(a,b)=>{const r=Math.max(5,0.16*xh);if(a.b[0]>b.b[2]+r||b.b[0]>a.b[2]+r||a.b[1]>b.b[3]+r||b.b[1]>a.b[3]+r)return false;for(const p of a.d)for(const q of b.d)if(Math.abs(p[0]-q[0])<r&&Math.abs(p[1]-q[1])<r&&dist(p,q)<r)return true;return false;};
+  for(let i=0;i<gross.length;i++)for(let j=i+1;j<gross.length;j++){const a=gross[i],b=gross[j],ov=Math.min(a.b[2],b.b[2])-Math.max(a.b[0],b.b[0]),mw=Math.min(a.b[2]-a.b[0],b.b[2]-b.b[0]);
+    if((mw>0.2*xh&&ov>0.38*mw)||nah(a,b))par[f(i)]=f(j);}
+  const gr=new Map();gross.forEach((t,i)=>{const k=f(i);if(!gr.has(k))gr.set(k,[]);gr.get(k).push(t);});
+  const G=[...gr.values()].map(ts=>({ts,b:ts.reduce((b,t)=>[Math.min(b[0],t.b[0]),Math.min(b[1],t.b[1]),Math.max(b[2],t.b[2]),Math.max(b[3],t.b[3])],[1e9,1e9,-1e9,-1e9])}));
+  const rest=[];for(const t of it.filter(t=>t.klein)){const cx=(t.b[0]+t.b[2])/2,cy=(t.b[1]+t.b[3])/2;let ziel=null,bd=1e9;
+    for(const g of G){const d=Math.abs(cx-(g.b[0]+g.b[2])/2);const unten=cy>z.base-0.4*xh&&g.b[3]<z.base-0.2*xh&&g.b[2]-g.b[0]<1.4*xh;
+      if(cx<g.b[0]-(unten?0.3:0.15)*xh||cx>g.b[2]+(unten?0.3:0.15)*xh)continue;const oben=cy<z.base-0.75*xh&&cy<g.b[1]+0.25*xh;if((oben||unten)&&d<bd){bd=d;ziel=g;}}
+    if(ziel){ziel.ts.push(t);ziel.b=[Math.min(ziel.b[0],t.b[0]),Math.min(ziel.b[1],t.b[1]),Math.max(ziel.b[2],t.b[2]),Math.max(ziel.b[3],t.b[3])];}else rest.push(t);}
+  rest.sort((a,b)=>a.b[0]-b.b[0]);for(const t of rest){const g=G.find(g=>g.klein&&Math.abs((g.b[0]+g.b[2])/2-(t.b[0]+t.b[2])/2)<0.2*xh);
+    if(g){g.ts.push(t);g.b=[Math.min(g.b[0],t.b[0]),Math.min(g.b[1],t.b[1]),Math.max(g.b[2],t.b[2]),Math.max(g.b[3],t.b[3])];}else G.push({ts:[t],b:t.b.slice(),klein:true});}
+  return G.sort((a,b)=>a.b[0]-b.b[0]);}
+function hwKandidaten(g,z){const xh=z.xh;
+  if(g.klein){const unten=g.b[3]>z.base+0.12*xh;if(g.ts.length>=2)return [{ch:':',d:0.5},{ch:'.',d:2}];if(g.b[1]<z.base-0.6*xh)return [{ch:'.',d:3},{ch:'-',d:3}];
+    if(g.b[2]-g.b[0]>1.8*(g.b[3]-g.b[1])&&g.b[3]<z.base-0.2*xh)return [{ch:'-',d:0.8},{ch:'.',d:2}];return unten?[{ch:',',d:0.5},{ch:'.',d:1}]:[{ch:'.',d:0.5},{ch:',',d:1}];}
+  const w=hwWolke(g.ts.map(t=>t.s.p)),top=(z.base-g.b[1])/xh,bot=(g.b[3]-z.base)/xh,pk=g.ts.filter(t=>t.klein).length,nz=g.ts.length-pk,best=new Map();
+  for(const v of hwVorlagen()){const d=hwAbstand(w,v.w)*(v.gel?0.85:1)+HW_ZONE*(Math.max(0,Math.abs(v.top-top)-0.3)+Math.max(0,Math.abs(v.bot-bot)-0.3))+HW_PUNKTE*Math.abs(v.pk-pk)+(v.n?Math.min(0.45,0.15*Math.abs(v.n-nz)):0);if(!best.has(v.ch)||best.get(v.ch)>d)best.set(v.ch,d);}
+  return [...best].map(([ch,d])=>({ch,d})).sort((a,b)=>a.d-b.d).slice(0,8);}
+/* Ein Wort: Kandidaten je Zeichen, Kontext (Zahl oder Wort, groß nur am Anfang) und Wortliste */
+function hwText(G,z){const K=G.map(g=>hwKandidaten(g,z));const echt=K.filter((k,i)=>!G[i].klein);if(!echt.length)return {t:K.map(k=>k[0].ch).join(''),alt:K.map(k=>k.map(c=>c.ch)),schlecht:false};
+  const zahl=echt.filter(k=>istZiffer(k[0].ch)).length*2>=echt.length,grossW=echt.filter(k=>istGross(k[0].ch)).length>echt.length/2;
+  const K2=K.map((k,i)=>k.map(c=>{let d=c.d;const ch=c.ch;if(G[i].klein)return {ch,d};if(zahl&&/\p{L}/u.test(ch))d+=HW_MODUS;if(!zahl&&istZiffer(ch))d+=HW_MODUS;
+    if(!zahl&&!grossW&&i>0&&istGross(ch))d+=HW_GROSS;return {ch,d};}).sort((a,b)=>a.d-b.d));
+  let beam=[{t:'',d:0}];for(const k of K2){const nb=[];for(const b of beam)for(const c of k.slice(0,5))nb.push({t:b.t+c.ch,d:b.d+c.d});nb.sort((a,b)=>a.d-b.d);beam=nb.slice(0,150);}
+  const n=echt.length,lex=t=>HW_LEX.has(t.replace(/[.,!?:]+$/,'').toLowerCase());let wahl=beam[0];
+  if(!zahl)for(const b of beam){const s=b.d-(lex(b.t)?HW_LEXB*n+0.4:0);if(s<wahl.d-(lex(wahl.t)?HW_LEXB*n+0.4:0))wahl=b;}
+  const schnitt=K2.reduce((s,k,i)=>s+(G[i].klein?0:k[0].d),0)/n;
+  const alt=K2.map((k,i)=>{const ch=[...wahl.t][i];return [ch,...k.map(c=>c.ch).filter(c=>c!==ch)].slice(0,7);});
+  return {t:wahl.t,alt,schlecht:schnitt>HW_MAX};}
+function hwSetzen(text,o,c,sw,gid){const out=[],w=r1(Math.max(2.5,Math.min(sw,sw*o.xh/34)));
+  if(o.raster&&o.schrift==='druck'){const belegt=new Set();[...text].forEach((ch,i)=>{const gx=o.gx?o.gx[i]:o.x+i*o.raster;let col=Math.floor((gx-o.rx0)/o.raster);while(belegt.has(col))col++;belegt.add(col);
+      const g=wortGlyphen(ch,'druck',o.xh),dx=o.rx0+col*o.raster+(o.raster-g.breite)/2;for(const pts of g.zuege)if(pts.length)out.push({t:'pen',c,w,f:1,gid,p:pts.map(([a,b])=>[r1(a+dx),r1(b+o.base)])});});return out;}
+  const g=wortGlyphen(text,o.schrift,o.xh);for(const pts of g.zuege)if(pts.length)out.push({t:'pen',c,w,f:1,gid,p:pts.map(([a,b])=>[r1(a+o.x),r1(b+o.base)])});return out;}
+const HW={liste:[],sp:null,t:0};
+function hwPlanen(){clearTimeout(HW.t);HW.t=setTimeout(()=>{if([...aktiv.values()].some(a=>a.art==='hand'))return;hwUmwandeln();},1000);}
+function hwUmwandeln(){clearTimeout(HW.t);HW.t=0;const sp=HW.sp,liste=sp?HW.liste.filter(s=>sp.z.includes(s)):[];HW.liste=[];HW.sp=null;if(!liste.length)return;
+  const reihen=new Map(),frei=[];
+  for(const s of liste){const b=sbox(s),z=hwZeile(sp,[(b[0]+b[2])/2,(b[1]+b[3])/2]);if(!z){frei.push(s);continue;}if(!reihen.has(z.key))reihen.set(z.key,{z,st:[]});reihen.get(z.key).st.push(s);}
+  if(frei.length)for(const r of hwFreiZeilen(frei))reihen.set(r.z.key,r);
+  const neu=[],weg=new Set();
+  for(const {z,st} of reihen.values()){const G=hwGlyphen(st,z);if(!G.length)continue;
+    const W2=[];for(const g of G){const l=W2[W2.length-1];if(l&&!z.raster&&g.b[0]-l.b[2]<0.75*z.xh){l.G.push(g);l.b[2]=Math.max(l.b[2],g.b[2]);}else if(l&&z.raster&&g.b[0]-l.b[2]<0.9*z.raster){l.G.push(g);l.b[2]=Math.max(l.b[2],g.b[2]);}else W2.push({G:[g],b:g.b.slice()});}
+    let vor=null;for(const wd of W2){const G2=wd.G;const hoch=Math.max(...G2.map(g=>g.b[3]-g.b[1]));if(hoch>3.4*z.xh)continue;/* Bild oder Pfeil: bleibt Handschrift */
+      const r=hwText(G2,z);if(r.schlecht||!r.t)continue;const roh=[],gl=[];G2.forEach(g=>{gl.push(g.ts.map(t=>{roh.push({c:t.s.c,w:t.s.w,g:t.s.g,p:t.s.p});return roh.length-1;}));});
+      const s0=G2[0].ts[0].s,o={x:wd.b[0],base:z.base,xh:z.xh,raster:z.raster||0,rx0:z.rx0||0,schrift:SCHRIFT,gx:z.raster?G2.map(g=>(g.b[0]+g.b[2])/2):null};
+      if(!z.raster){/* an das Wort davor in derselben Zeile mit normalem Wortabstand anschließen */const abst=(SCHRIFT==='sas'?0.75:0.9)*z.xh;
+        if(vor&&wd.b[0]-vor.hw<2.5*z.xh)o.x=vor.neu+abst;
+        else if(!vor){let ende=-1e9;for(const t of sp.z){if(!t.f||weg.has(t))continue;const b=sbox(t);if(b[3]<z.base-2.4*z.xh||b[1]>z.base+1.2*z.xh)continue;if(b[2]<=wd.b[0]+0.6*z.xh&&b[2]>wd.b[0]-2.6*z.xh)ende=Math.max(ende,b[2]);}
+          if(ende>-1e9)o.x=ende+abst;}}
+      const gid=neueGruppe(),st2=hwSetzen(r.t,o,s0.c,s0.w,gid);if(!st2.length)continue;vor={hw:wd.b[2],neu:Math.max(...st2.map(t=>sbox(t)[2]-t.w/2))};st2[0].hw={t:r.t,alt:r.alt,roh,gl,o,c:s0.c,w:s0.w};neu.push(...st2);G2.forEach(g=>g.ts.forEach(t=>weg.add(t.s)));}}
+  if(!weg.size)return;merke(sp);sp.z=sp.z.filter(s=>!weg.has(s)).concat(neu);if(sp===seite())planen(true);speichern();}
+/* Korrektur: lange drücken (oder Auswählen → „Aa ändern“) */
+const hwMeta=gid=>seite().z.find(s=>s.gid===gid&&s.hw);
+function hwWortBei(p){const z=seite().z;for(let i=z.length-1;i>=0;i--){const s=z[i];if(s.gid&&naheStrich(p,s,14)&&hwMeta(s.gid))return s.gid;}return null;}
+let KORR=null;
+function korrekturAuf(gid){const m=hwMeta(gid);if(!m)return;KORR={gid,i:-1};$('kpop').hidden=false;korrZeigen();}
+function korrZu(){KORR=null;$('kpop').hidden=true;}
+function korrZeigen(){if(!KORR)return;const m=hwMeta(KORR.gid);if(!m){korrZu();return;}const h=m.hw,tx=[...h.t];
+  $('kWort').innerHTML=tx.map((ch,i)=>`<button class="wz kb" data-i="${i}" aria-pressed="${i===KORR.i}">${esc(ch)}</button>`).join('');
+  $('kWort').querySelectorAll('.kb').forEach(b=>b.onclick=()=>{KORR.i=+b.dataset.i;korrZeigen();});
+  const a=$('kAlt');if(KORR.i<0){a.innerHTML='<span class="tipp">Tippe auf den falschen Buchstaben.</span>';return;}
+  const alt=(h.alt[KORR.i]||[]).filter(c=>c!==tx[KORR.i]);
+  a.innerHTML=`<span class="tipp">Statt „${esc(tx[KORR.i])}“:</span>${alt.map(c=>`<button class="wz ka" data-c="${esc(c)}">${esc(c)}</button>`).join('')}<input id="kIn" maxlength="1" placeholder="…" aria-label="Anderes Zeichen eintippen">`;
+  a.querySelectorAll('.ka').forEach(b=>b.onclick=()=>korrSetze(b.dataset.c));const inp=$('kIn');inp.oninput=()=>{if(inp.value.trim())korrSetze(inp.value.trim());};}
+function korrSetze(ch){if(!KORR||KORR.i<0)return;const sp=seite(),m=hwMeta(KORR.gid);if(!m)return;const h=m.hw,tx=[...h.t],i=KORR.i;
+  const S=(h.gl[i]||[]).map(k=>h.roh[k]&&h.roh[k].p).filter(Boolean);if(S.length&&ch.trim())hwLerne(ch,S,h.o);
+  tx[i]=ch;const alt=h.alt.map((a,k)=>k===i?[ch,...a.filter(c=>c!==ch)].slice(0,7):a);
+  merke();const neu=hwSetzen(tx.join(''),h.o,h.c,h.w,KORR.gid);if(!neu.length)return;neu[0].hw={...h,t:tx.join(''),alt};
+  sp.z=sp.z.filter(s=>s.gid!==KORR.gid).concat(neu);SEL=null;auswahlKasten();planen(true);speichern();KORR.i=-1;korrZeigen();}
+$('kHand').onclick=()=>{if(!KORR)return;const sp=seite(),m=hwMeta(KORR.gid);if(!m)return;merke();const roh=m.hw.roh.map(r=>({t:'pen',c:r.c,w:r.w,g:r.g,p:r.p}));
+  sp.z=sp.z.filter(s=>s.gid!==KORR.gid).concat(roh);SEL=null;auswahlKasten();planen(true);speichern();korrZu();};
+$('kZu').onclick=korrZu;
+/* Beim Verschieben und Kopieren wandert die gemerkte Handschrift mit */
+function verschiebeStrich(s,dx,dy,gid){const n={...s,p:s.p.map(q=>[r1(q[0]+dx),r1(q[1]+dy)])};if(gid!==undefined)n.gid=gid;
+  if(s.hw){const o=s.hw.o;n.hw={...s.hw,o:{...o,x:o.x+dx,base:o.base+dy,gx:o.gx?o.gx.map(v=>v+dx):null,rx0:o.raster?o.rx0:0},roh:s.hw.roh.map(r=>({...r,p:r.p.map(q=>[r1(q[0]+dx),r1(q[1]+dy)])}))};
+    if(o.raster){/* auf Karos im Raster bleiben */n.hw.o.rx0=o.rx0;}}
+  return n;}
+
 /* ---------- Werkzeuge, Farben, Stärke ---------- */
 const IC={
   pen:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M6 26l2-7L21 6l5 5-13 13z"/><path d="M8 19l5 5M18 9l5 5"/></svg>',
   form:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><circle cx="10.5" cy="20.5" r="7"/><path d="M19 4l10 16H13z"/></svg>',
   mark:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 28.5h15" stroke="#e8c900" stroke-width="5"/><path d="M8 22l3-8L22 3l6 6-11 11z" fill="#ffe600"/><path d="M8 22l3 3 6-5"/></svg>',
   wahl:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><ellipse cx="16" cy="12" rx="12" ry="8" stroke-dasharray="4 4"/><path d="M9 18c-3 4 0 9 4 6"/></svg>',
+  hand:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 29l1.5-5L15 13.5l3.5 3.5L8 27.5z"/><text x="23" y="13" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor" stroke="none" font-family="AndikaL,Andika,Arial">Aa</text></svg>',
   text:'<svg viewBox="0 0 32 32"><text x="16" y="24" text-anchor="middle" font-size="19" font-weight="700" fill="currentColor" font-family="AndikaL,Andika,Arial">Aa</text></svg>'};
-const WZ=[['pen','Stift',''],['form','Formen','wird gerade und rund'],['mark','Textmarker',''],['wahl','Auswählen','einkreisen, verschieben'],['text','Schrift','Druck- oder Schreibschrift']];
+const WZ=[['pen','Stift',''],['hand','Umwandeln','Handschrift wird zu Schrift'],['form','Formen','wird gerade und rund'],['mark','Textmarker',''],['wahl','Auswählen','einkreisen, verschieben'],['text','Tippen','Text eintippen → Schrift']];
 let art='pen',vorher='pen',stiftFarbe=FARBEN[0][0],markFarbe=MARKER[0][0],dicke=DICKEN[1];
-const stiftArt=a=>a==='pen'||a==='form'||a==='text';
+const stiftArt=a=>a==='pen'||a==='form'||a==='text'||a==='hand';
 function markiere(){const t=WZ.find(w=>w[0]===(art==='weg'?vorher:art));$('wzIc').innerHTML=IC[t[0]];$('wzName').textContent=t[1];
   const ic=$('fbIc');if(t[0]==='mark'){const m=MARKER.find(x=>x[0]===markFarbe);ic.innerHTML=`<i style="width:34px;height:20px;border-radius:5px;background:${m[1]}"></i>`;}
   else ic.innerHTML=`<i style="width:${12+dicke*1.7}px;height:${12+dicke*1.7}px;border-radius:50%;background:${stiftFarbe}"></i>`;
   $('bRad').setAttribute('aria-pressed',String(art==='weg'));fang.className=art==='weg'?'radier':art==='wahl'?'wahl':art==='text'?'text':'';}
-function waehle(k){if(ANIM)ANIM.fertig();if(k!=='wahl')auswahlWeg();if(k!=='text')textZu();art=k;if(k!=='weg')vorher=k;markiere();}
+function waehle(k){if(ANIM)ANIM.fertig();if(HW.liste.length)hwUmwandeln();korrZu();if(k!=='wahl')auswahlWeg();if(k!=='text')textZu();art=k;if(k!=='weg')vorher=k;markiere();}
 function menuZu(){$('wzMenu').hidden=true;$('fbMenu').hidden=true;}
 function menuAuf(id,btn){const m=$(id),war=!m.hidden;menuZu();$('pop').hidden=true;if(war)return;if(id==='wzMenu')wzAufbau();else fbAufbau();m.hidden=false;m.style.left=Math.max(8,Math.min(1600-m.offsetWidth-8,btn.offsetLeft))+'px';}
 function wzAufbau(){const akt=art==='weg'?vorher:art;$('wzMenu').innerHTML=WZ.map(([k,n,u])=>`<button class="wz wzw" data-k="${k}" aria-pressed="${k===akt}">${IC[k]}<span>${n}${u?`<small>${u}</small>`:''}</span></button>`).join('');
   $('wzMenu').querySelectorAll('.wzw').forEach(b=>b.onclick=()=>{waehle(b.dataset.k);menuZu();});}
 function fbAufbau(){const m=$('fbMenu'),mk=(art==='weg'?vorher:art)==='mark';
   m.innerHTML=mk?`<div class="reihe">${MARKER.map(([c,v,n])=>`<button class="mk" data-c="${c}" aria-label="${n}" title="${n}" aria-pressed="${c===markFarbe}"><span style="background:${v}"></span></button>`).join('')}</div>`
-    :`<div class="reihe">${FARBEN.map(([c,n])=>`<button class="fw" style="background:${c}" data-c="${c}" aria-label="${n}" title="${n}" aria-pressed="${c===stiftFarbe}"></button>`).join('')}</div><div class="reihe"><span class="lbl">Stärke</span>${DICKEN.map(w=>`<button class="dk" data-w="${w}" aria-label="Strichdicke ${w}" aria-pressed="${w===dicke}"><i style="width:${w+4}px;height:${w+4}px"></i></button>`).join('')}</div>`;
+    :`<div class="reihe">${FARBEN.map(([c,n])=>`<button class="fw" style="background:${c}" data-c="${c}" aria-label="${n}" title="${n}" aria-pressed="${c===stiftFarbe}"></button>`).join('')}</div><div class="reihe"><span class="lbl">Stärke</span>${DICKEN.map(w=>`<button class="dk" data-w="${w}" aria-label="Strichdicke ${w}" aria-pressed="${w===dicke}"><i style="width:${w+4}px;height:${w+4}px"></i></button>`).join('')}</div>`
+    +((art==='text'||art==='hand')?`<div class="reihe"><span class="lbl">Schrift</span><button class="wz sa2" data-s="druck" aria-pressed="${SCHRIFT==='druck'}">Druckschrift</button><button class="wz sa2" data-s="sas" aria-pressed="${SCHRIFT==='sas'}">Schreibschrift</button></div>`:'');
+  m.querySelectorAll('.sa2').forEach(b=>b.onclick=()=>{SCHRIFT=b.dataset.s;store('tafel-schrift',SCHRIFT);schriftZeigen();textVorschau();menuZu();});
   m.querySelectorAll('.fw').forEach(b=>b.onclick=()=>{stiftFarbe=b.dataset.c;menuZu();
     if(art==='wahl'&&SEL){auswahlAendern(s=>s.t==='pen'?{...s,c:stiftFarbe}:s);markiere();return;}if(!stiftArt(art))waehle(stiftArt(vorher)?vorher:'pen');markiere();textVorschau();});
   m.querySelectorAll('.dk').forEach(b=>b.onclick=()=>{dicke=+b.dataset.w;menuZu();
@@ -649,28 +794,32 @@ fang.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();
     else if(SEL&&imKasten(p)){SEL.zieht=true;SEL.p0=p;SEL.dx=0;SEL.dy=0;aktiv.set(e.pointerId,{art:'zieh'});planen(true);}
     else{auswahlWeg();aktiv.set(e.pointerId,{art:'lasso',p:[p]});}
     live();return;}
+  if(art==='hand'){clearTimeout(HW.t);if(HW.sp&&HW.sp!==seite())hwUmwandeln();}
   if(art==='weg'){if(!radierZug){merke();radierGeaendert=false;}radierZug++;aktiv.set(e.pointerId,{art:'weg',last:p,pos:p});radiere(p,p);live();return;}
-  const s={t:art==='mark'?'mark':'pen',c:art==='mark'?markFarbe:stiftFarbe,w:art==='mark'?30:dicke,p:[p]};if(GLATT&&art!=='mark')s.g=GLATT;aktiv.set(e.pointerId,{art,s});live();});
+  const s={t:art==='mark'?'mark':'pen',c:art==='mark'?markFarbe:stiftFarbe,w:art==='mark'?30:dicke,p:[p]};if(GLATT&&art!=='mark')s.g=GLATT;const a={art,s};aktiv.set(e.pointerId,a);
+  if(art==='hand'){const id=e.pointerId;a.lang=setTimeout(()=>{if(aktiv.get(id)!==a||a.s.p.some(q=>dist(q,p)>10))return;const gid=hwWortBei(p);if(gid){aktiv.delete(id);live();korrekturAuf(gid);}},550);}
+  live();});
 fang.addEventListener('pointermove',e=>{const a=aktiv.get(e.pointerId);if(!a)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];
   for(const ev of (evs.length?evs:[e])){const p=pos(ev);
     if(a.art==='weg'){if(dist(p,a.last)<2)continue;radiere(a.last,p);a.last=p;a.pos=p;}
     else if(a.art==='lasso'){if(dist(p,a.p[a.p.length-1])>=3)a.p.push(p);}
     else if(a.art==='zieh'){SEL.dx=p[0]-SEL.p0[0];SEL.dy=p[1]-SEL.p0[1];}
     else if(a.art==='text')a.p=p;
-    else{const q=a.s.p[a.s.p.length-1];if(dist(p,q)<1.2)continue;a.s.p.push(p);}}
+    else{const q=a.s.p[a.s.p.length-1];if(dist(p,q)<1.2)continue;a.s.p.push(p);if(a.lang&&dist(p,a.s.p[0])>10){clearTimeout(a.lang);a.lang=0;}}}
   if(a.art==='zieh')auswahlKasten();live();});
-const ende=e=>{const a=aktiv.get(e.pointerId);if(!a)return;aktiv.delete(e.pointerId);
+const ende=e=>{const a=aktiv.get(e.pointerId);if(!a)return;aktiv.delete(e.pointerId);if(a.lang)clearTimeout(a.lang);
   if(a.art==='weg'){radierZug=Math.max(0,radierZug-1);if(!radierZug){if(radierGeaendert)speichern();else vergiss();}}
   else if(a.art==='lasso')lassoEnde(a.p);
   else if(a.art==='zieh')ziehEnde();
   else if(a.art==='text'){if(dist(a.p,a.p0)<24)textOrt(a.p0);}
-  else{const s=a.s;merke();if(a.art==='form'){const f=erkenneForm(s.p);if(f){s.p=f;s.f=1;delete s.g;}}seite().z.push(s);if(s.t==='mark')strich(xm,s);else strich(xi,s);speichern();}
+  else{const s=a.s;merke();if(a.art==='form'){const f=erkenneForm(s.p);if(f){s.p=f;s.f=1;delete s.g;}}seite().z.push(s);if(s.t==='mark')strich(xm,s);else strich(xi,s);speichern();
+    if(a.art==='hand'){if(HW.sp&&HW.sp!==seite())hwUmwandeln();HW.sp=seite();HW.liste.push(s);hwPlanen();}}
   live();leerReset();};
 fang.addEventListener('pointerup',ende);fang.addEventListener('pointercancel',ende);fang.addEventListener('lostpointercapture',ende);
 document.addEventListener('keydown',e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;
   if((e.key==='Delete'||e.key==='Backspace')&&SEL){e.preventDefault();$('sWeg').click();}
   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$('bZur').click();}
-  else if(e.key==='Escape'){menuZu();auswahlWeg();}});
+  else if(e.key==='Escape'){menuZu();auswahlWeg();korrZu();}});
 
 /* ---------- Leiste ---------- */
 $('bZur').onclick=()=>{if(ANIM)ANIM.fertig();const sp=seite(),h=HIST.get(sp);if(h&&h.length)sp.z=h.pop();else if(sp.z.length)sp.z.pop();else return;SEL=null;auswahlKasten();planen(true);speichern();};
@@ -723,10 +872,11 @@ document.addEventListener('paste',e=>{const it=[...(e.clipboardData?e.clipboardD
 /* Hintergrund-Fenster */
 function popAufbau(){const sp=seite();$('hgw').innerHTML=Object.entries(HG).map(([k,v])=>`<button class="hgb" data-k="${k}" aria-pressed="${k===sp.hg}"><svg viewBox="0 0 400 148" preserveAspectRatio="xMidYMid slice">${hintergrund(k,1,400,148)}</svg>${v.n}</button>`).join('');
   $('hgw').querySelectorAll('.hgb').forEach(b=>b.onclick=()=>{seite().hg=b.dataset.k;zeigeHintergrund();popAufbau();speichern();store('tafel-hg',{hg:seite().hg,st:seite().st});});
-  $('bBlattWeg').hidden=!sp.bild;
+  $('bBlattWeg').hidden=!sp.bild;const nl=hwGelernt().length;$('hwLernRow').hidden=!nl;$('hwLernN').textContent=`${nl} gelernte Buchstaben`;
   $('gPk').innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<=sp.st?'an':''}"></i>`).join('');$('gMinus').disabled=sp.st<=0||sp.hg==='leer';$('gPlus').disabled=sp.st>=4||sp.hg==='leer';}
 const groesse=d=>{const sp=seite();sp.st=Math.max(0,Math.min(4,sp.st+d));zeigeHintergrund();popAufbau();speichern();store('tafel-hg',{hg:sp.hg,st:sp.st});};
 $('bBlattWeg').onclick=()=>{const sp=seite();if(!sp.bild)return;const id=sp.bild;delete sp.bild;delete CACHE[id];IDB.del(id).catch(()=>{});if(sp.hg==='leer')sp.hg=(store('tafel-hg')||{}).hg||'k2';zeigeHintergrund();popAufbau();speichern();};
+$('hwVergiss').onclick=()=>{try{localStorage.removeItem('tafel-hw-lern');}catch(e){}HWV=null;popAufbau();melde('Die gelernten Buchstaben sind vergessen.',2500);};
 $('gMinus').onclick=()=>groesse(-1);$('gPlus').onclick=()=>groesse(1);
 const glattZeigen=()=>document.querySelectorAll('#pop .gl').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.g===GLATT)));
 document.querySelectorAll('#pop .gl').forEach(b=>b.onclick=()=>{GLATT=+b.dataset.g;store('tafel-glatt',GLATT);glattZeigen();});glattZeigen();
