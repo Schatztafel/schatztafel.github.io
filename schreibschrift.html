@@ -173,9 +173,9 @@ const SAS=(()=>{
       if(!last){const minx=Math.min(...g.S.flat().map(p=>p[0]));dx=(rechts>0?Math.max(x,rechts)+(g.gross?8:6):0)-minx;erster=neuZug(versch(a,dx));}
       else if(last.P[1]>-35){/* Verbindung unten */const A=g.W?[...g.W.slice(0,-1),...a]:a;dx=last.P[0]-A[0][0];
         let A2=versch(A,dx,0);
-        if(last.sperre!=null){/* nach Großbuchstaben mit Querstrich: Anstrich verlängern, damit der Buchstabe oben rechts vom Strich beginnt */
+        if(last.profil){/* nach Großbuchstaben: was beim nächsten Buchstaben oben steht, bleibt in derselben Höhe rechts vom Großbuchstaben (Querstrich F/H, Bauch P/R, Dach T) – Anstrich wird verlängert */
           const dX=p=>p[0]-p[1]*NEIG,oben=[...A,...g.S.slice(1).flat()].filter(p=>p[1]<-55);
-          if(oben.length){const need=last.sperre+8-Math.min(...oben.map(p=>dX(p)+dx));
+          if(oben.length){let need=-1e9;for(const p of oben){let m=-1e9;for(const q of last.profil)if(Math.abs(q[1]-p[1])<42&&q[0]>m)m=q[0];if(m>-1e9)need=Math.max(need,m+19-(dX(p)+dx));}
             if(need>0){let k0=A.findIndex(p=>p[1]<-55);if(k0<1)k0=1;const L=[0];for(let i=1;i<=k0;i++)L.push(L[i-1]+len(sub(A[i],A[i-1])));
               A2=A.map((p,i)=>[p[0]+dx+(i<=k0?need*L[i]/L[k0]:need),p[1]]);dx+=need;}}}
         if(last.zug)last.zug.push(...A2.slice(1));else last.zug=neuZug(A2);erster=last.zug;}
@@ -199,10 +199,10 @@ const SAS=(()=>{
       const ausgang=g.S[b],E=[ausgang[ausgang.length-1][0]+dx,ausgang[ausgang.length-1][1]];
       const kx=Math.max(...alle.filter(p=>p[1]>E[1]+15).map(p=>p[0]),-1e9);
       if(!weiter){last=null;return;}
-      const sperre=g.gross?Math.max(-1e9,...alle.filter(p=>p[1]>-120&&p[1]<-55).map(p=>p[0]-p[1]*NEIG)):null;
-      if(g.V){const V=versch(g.V,dx).map(p=>[...p]);const z=neuZug(V);last={P:V[V.length-1],dir:richtE(V),zug:z,koerper:kx,sperre};rechts=Math.max(rechts,...V.map(p=>p[0]));}
+      const profil=g.gross?alle.filter(p=>p[1]<-55).map(p=>[p[0]-p[1]*NEIG,p[1]]):null;
+      if(g.V){const V=versch(g.V,dx).map(p=>[...p]);const z=neuZug(V);last={P:V[V.length-1],dir:richtE(V),zug:z,koerper:kx,profil};rechts=Math.max(rechts,...V.map(p=>p[0]));}
       else if(g.ank){last={P:[g.ank[0]+dx,g.ank[1]],dir:[0.7,-0.7],zug:null,koerper:kx};}
-      else last={P:E,dir:richtE(versch(ausgang,dx)),zug:zugB,koerper:kx,sperre};
+      else last={P:E,dir:richtE(versch(ausgang,dx)),zug:zugB,koerper:kx,profil};
     });
     wortEnde();
     const Z=zuege.map(kurve);const alleP=zuege.flat();
