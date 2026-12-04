@@ -663,8 +663,12 @@ function hwZeile(sp,[x,y]){const hg=sp.bild?'leer':sp.hg,m=HG[hg].m[sp.st];
   if(hg==='karo'){const y0=(H%m)/2,i=Math.max(1,Math.ceil((y-y0)/m));return {key:'k'+i,base:y0+i*m-0.1*m,xh:0.42*m,raster:m,rx0:(W%m)/2};}
   return null;}
 /* Ohne Linien: Zeilen aus den Strichen selbst bestimmen */
-function hwFreiZeilen(st){const it=st.map(s=>({s,b:sbox(s)})).sort((a,b)=>a.b[1]-b.b[1]),zl=[];
-  for(const t of it){const h=t.b[3]-t.b[1];const z=zl.find(z=>Math.min(z.y1,t.b[3])-Math.max(z.y0,t.b[1])>0.3*Math.min(h,z.y1-z.y0));if(z){z.st.push(t.s);z.y0=Math.min(z.y0,t.b[1]);z.y1=Math.max(z.y1,t.b[3]);}else zl.push({st:[t.s],y0:t.b[1],y1:t.b[3]});}
+function hwFreiZeilen(st){const gr=t=>Math.max(t.b[2]-t.b[0],t.b[3]-t.b[1]),it=st.map(s=>({s,b:sbox(s)})).sort((a,b)=>a.b[1]-b.b[1]),zl=[];
+  const gs=it.map(gr).sort((a,b)=>a-b),med=gs[Math.floor((gs.length-1)/2)]||1,gross=it.filter(t=>gr(t)>=0.35*med),klein=it.filter(t=>gr(t)<0.35*med);
+  for(const t of gross){const h=t.b[3]-t.b[1];const z=zl.find(z=>Math.min(z.y1,t.b[3])-Math.max(z.y0,t.b[1])>0.3*Math.min(h,z.y1-z.y0));if(z){z.st.push(t.s);z.y0=Math.min(z.y0,t.b[1]);z.y1=Math.max(z.y1,t.b[3]);}else zl.push({st:[t.s],y0:t.b[1],y1:t.b[3]});}
+  /* i-Punkte, Satzzeichen: zur nächsten Zeile */
+  for(const t of klein){const cy=(t.b[1]+t.b[3])/2;let best=null,bd=1e9;for(const z of zl){const d=cy<z.y0?z.y0-cy:cy>z.y1?cy-z.y1:0;if(d<bd&&d<0.9*(z.y1-z.y0)){bd=d;best=z;}}
+    if(best)best.st.push(t.s);else zl.push({st:[t.s],y0:t.b[1],y1:t.b[3]});}
   return zl.map((z,i)=>{const hs=z.st.map(s=>{const b=sbox(s);return b[3]-b[1];}).sort((a,b)=>a-b);let xh=Math.max(12,hs[Math.floor(hs.length*0.25)]*0.95);
     const vor=hwGlyphen(z.st,{base:z.y1,xh});const bs=vor.map(g=>g.b[3]).sort((a,b)=>a-b),hh=vor.filter(g=>!g.klein).map(g=>g.b[3]-g.b[1]).sort((a,b)=>a-b);
     if(hh.length)xh=Math.max(12,hh[Math.floor((hh.length-1)*0.25)]);const base=bs[Math.floor((bs.length-1)*0.5)];return {z:{key:'f'+i,base,xh},st:z.st};});}
@@ -674,7 +678,8 @@ function hwGlyphen(st,z){const xh=z.xh,it=st.map(s=>{const b=sbox(s),h=s.w/2;ret
   const gross=it.filter(t=>!t.klein),par=gross.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i]));
   const nah=(a,b)=>{const r=Math.max(5,0.16*xh);if(a.b[0]>b.b[2]+r||b.b[0]>a.b[2]+r||a.b[1]>b.b[3]+r||b.b[1]>a.b[3]+r)return false;for(const p of a.d)for(const q of b.d)if(Math.abs(p[0]-q[0])<r&&Math.abs(p[1]-q[1])<r&&dist(p,q)<r)return true;return false;};
   for(let i=0;i<gross.length;i++)for(let j=i+1;j<gross.length;j++){const a=gross[i],b=gross[j],ov=Math.min(a.b[2],b.b[2])-Math.max(a.b[0],b.b[0]),mw=Math.min(a.b[2]-a.b[0],b.b[2]-b.b[0]);
-    if((mw>0.2*xh&&ov>0.38*mw)||nah(a,b))par[f(i)]=f(j);}
+    const duenn=(t,u)=>t.b[2]-t.b[0]<0.2*xh&&(t.b[0]+t.b[2])/2>u.b[0]-0.12*xh&&(t.b[0]+t.b[2])/2<u.b[2]+0.12*xh&&Math.min(t.b[3],u.b[3])-Math.max(t.b[1],u.b[1])>-0.12*xh&&u.b[2]-u.b[0]<1.6*xh;
+    if((mw>0.2*xh&&ov>0.38*mw)||duenn(a,b)||duenn(b,a)||nah(a,b))par[f(i)]=f(j);}
   const gr=new Map();gross.forEach((t,i)=>{const k=f(i);if(!gr.has(k))gr.set(k,[]);gr.get(k).push(t);});
   const G=[...gr.values()].map(ts=>({ts,b:ts.reduce((b,t)=>[Math.min(b[0],t.b[0]),Math.min(b[1],t.b[1]),Math.max(b[2],t.b[2]),Math.max(b[3],t.b[3])],[1e9,1e9,-1e9,-1e9])}));
   const rest=[];for(const t of it.filter(t=>t.klein)){const cx=(t.b[0]+t.b[2])/2,cy=(t.b[1]+t.b[3])/2;let ziel=null,bd=1e9;
@@ -687,7 +692,7 @@ function hwGlyphen(st,z){const xh=z.xh,it=st.map(s=>{const b=sbox(s),h=s.w/2;ret
 function hwKandidaten(g,z){const xh=z.xh;
   if(g.klein){const unten=g.b[3]>z.base+0.12*xh;if(g.ts.length>=2)return [{ch:':',d:0.5},{ch:'.',d:2}];if(g.b[1]<z.base-0.6*xh)return [{ch:'.',d:3},{ch:'-',d:3}];
     if(g.b[2]-g.b[0]>1.8*(g.b[3]-g.b[1])&&g.b[3]<z.base-0.2*xh)return [{ch:'-',d:0.8},{ch:'.',d:2}];return unten?[{ch:',',d:0.5},{ch:'.',d:1}]:[{ch:'.',d:0.5},{ch:',',d:1}];}
-  const w=hwWolke(g.ts.map(t=>t.s.p)),top=(z.base-g.b[1])/xh,bot=(g.b[3]-z.base)/xh,pk=g.ts.filter(t=>t.klein).length,nz=g.ts.length-pk,best=new Map();
+  const w=hwWolke(g.ts.map(t=>geglaettet(t.s))),top=(z.base-g.b[1])/xh,bot=(g.b[3]-z.base)/xh,pk=g.ts.filter(t=>t.klein).length,nz=g.ts.length-pk,best=new Map();
   for(const v of hwVorlagen()){const d=hwAbstand(w,v.w)*(v.gel?0.85:1)+HW_ZONE*(Math.max(0,Math.abs(v.top-top)-0.3)+Math.max(0,Math.abs(v.bot-bot)-0.3))+HW_PUNKTE*Math.abs(v.pk-pk)+(v.n?Math.min(0.45,0.15*Math.abs(v.n-nz)):0);if(!best.has(v.ch)||best.get(v.ch)>d)best.set(v.ch,d);}
   return [...best].map(([ch,d])=>({ch,d})).sort((a,b)=>a.d-b.d).slice(0,8);}
 /* Ein Wort: Kandidaten je Zeichen, Kontext (Zahl oder Wort, groß nur am Anfang) und Wortliste */
@@ -708,20 +713,22 @@ function hwSetzen(text,o,c,sw,gid){const out=[],w=r1(Math.max(2.5,Math.min(sw,sw
 const HW={liste:[],sp:null,t:0};
 function hwPlanen(){clearTimeout(HW.t);HW.t=setTimeout(()=>{if([...aktiv.values()].some(a=>a.art==='hand'))return;hwUmwandeln();},1000);}
 function hwUmwandeln(){clearTimeout(HW.t);HW.t=0;const sp=HW.sp,liste=sp?HW.liste.filter(s=>sp.z.includes(s)):[];HW.liste=[];HW.sp=null;if(!liste.length)return;
-  const reihen=new Map(),frei=[];
-  for(const s of liste){const b=sbox(s),z=hwZeile(sp,[(b[0]+b[2])/2,(b[1]+b[3])/2]);if(!z){frei.push(s);continue;}if(!reihen.has(z.key))reihen.set(z.key,{z,st:[]});reihen.get(z.key).st.push(s);}
-  if(frei.length)for(const r of hwFreiZeilen(frei))reihen.set(r.z.key,r);
   const neu=[],weg=new Set();
-  for(const {z,st} of reihen.values()){const G=hwGlyphen(st,z);if(!G.length)continue;
-    const W2=[];for(const g of G){const l=W2[W2.length-1];if(l&&!z.raster&&g.b[0]-l.b[2]<0.75*z.xh){l.G.push(g);l.b[2]=Math.max(l.b[2],g.b[2]);}else if(l&&z.raster&&g.b[0]-l.b[2]<0.9*z.raster){l.G.push(g);l.b[2]=Math.max(l.b[2],g.b[2]);}else W2.push({G:[g],b:g.b.slice()});}
+  for(const {z:est,st} of hwFreiZeilen(liste)){
+    /* Lineatur der Seite: Schrift in Linienhöhe → Zonen der Linien; größer/kleiner geschrieben → Zonen aus der Handschrift, Ergebnis trotzdem auf die Linien */
+    let x0=1e9,y0=1e9;for(const s of st){const b=sbox(s);x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]+s.w/2);}const lin=hwZeile(sp,[x0,est.base-0.5*est.xh]);let z=est,zo=est;
+    if(lin){zo=lin;if((Math.abs(est.base-lin.base)<0.7*lin.xh&&est.base-y0<=2.75*lin.xh)||est.xh<0.55*lin.xh)z=lin;}
+    const G=hwGlyphen(st,z);if(!G.length)continue;
+    const lk=G.slice(1).map((g,i)=>g.b[0]-G[i].b[2]).filter(v=>v>0).sort((a,b)=>a-b),gm=lk.length?lk[Math.floor((lk.length-1)/2)]:0,wl=Math.min(1.6*z.xh,Math.max(0.85*z.xh,2.2*gm));
+    const W2=[];for(const g of G){const l=W2[W2.length-1];if(l&&!z.raster&&g.b[0]-l.b[2]<wl){l.G.push(g);l.b[2]=Math.max(l.b[2],g.b[2]);}else if(l&&z.raster&&g.b[0]-l.b[2]<0.9*z.raster){l.G.push(g);l.b[2]=Math.max(l.b[2],g.b[2]);}else W2.push({G:[g],b:g.b.slice()});}
     let vor=null;for(const wd of W2){const G2=wd.G;const hoch=Math.max(...G2.map(g=>g.b[3]-g.b[1]));if(hoch>3.4*z.xh)continue;/* Bild oder Pfeil: bleibt Handschrift */
       const r=hwText(G2,z);if(r.schlecht||!r.t)continue;const roh=[],gl=[];G2.forEach(g=>{gl.push(g.ts.map(t=>{roh.push({c:t.s.c,w:t.s.w,g:t.s.g,p:t.s.p});return roh.length-1;}));});
-      const s0=G2[0].ts[0].s,o={x:wd.b[0],base:z.base,xh:z.xh,raster:z.raster||0,rx0:z.rx0||0,schrift:SCHRIFT,gx:z.raster?G2.map(g=>(g.b[0]+g.b[2])/2):null};
-      if(!z.raster){/* an das Wort davor in derselben Zeile mit normalem Wortabstand anschließen */const abst=(SCHRIFT==='sas'?0.75:0.9)*z.xh;
+      const s0=G2[0].ts[0].s,o={x:wd.b[0],base:zo.base,xh:zo.xh,raster:zo.raster||0,rx0:zo.rx0||0,schrift:SCHRIFT,gx:zo.raster?G2.map(g=>(g.b[0]+g.b[2])/2):null};
+      if(!zo.raster){/* an das Wort davor in derselben Zeile mit normalem Wortabstand anschließen */const abst=(SCHRIFT==='sas'?0.75:0.9)*zo.xh;
         if(vor&&wd.b[0]-vor.hw<2.5*z.xh)o.x=vor.neu+abst;
-        else if(!vor){let ende=-1e9;for(const t of sp.z){if(!t.f||weg.has(t))continue;const b=sbox(t);if(b[3]<z.base-2.4*z.xh||b[1]>z.base+1.2*z.xh)continue;if(b[2]<=wd.b[0]+0.6*z.xh&&b[2]>wd.b[0]-2.6*z.xh)ende=Math.max(ende,b[2]);}
+        else if(!vor){let ende=-1e9;for(const t of sp.z){if(!t.f||weg.has(t))continue;const b=sbox(t);if(b[3]<zo.base-2.4*zo.xh||b[1]>zo.base+1.2*zo.xh)continue;if(b[2]<=wd.b[0]+0.6*zo.xh&&b[2]>wd.b[0]-2.6*Math.max(z.xh,zo.xh))ende=Math.max(ende,b[2]);}
           if(ende>-1e9)o.x=ende+abst;}}
-      const gid=neueGruppe(),st2=hwSetzen(r.t,o,s0.c,s0.w,gid);if(!st2.length)continue;vor={hw:wd.b[2],neu:Math.max(...st2.map(t=>sbox(t)[2]-t.w/2))};st2[0].hw={t:r.t,alt:r.alt,roh,gl,o,c:s0.c,w:s0.w};neu.push(...st2);G2.forEach(g=>g.ts.forEach(t=>weg.add(t.s)));}}
+      const gid=neueGruppe(),st2=hwSetzen(r.t,o,s0.c,s0.w,gid);if(!st2.length)continue;vor={hw:wd.b[2],neu:Math.max(...st2.map(t=>sbox(t)[2]-t.w/2))};st2[0].hw={t:r.t,alt:r.alt,roh,gl,o,c:s0.c,w:s0.w,z:{base:z.base,xh:z.xh}};neu.push(...st2);G2.forEach(g=>g.ts.forEach(t=>weg.add(t.s)));}}
   if(!weg.size)return;merke(sp);sp.z=sp.z.filter(s=>!weg.has(s)).concat(neu);if(sp===seite())planen(true);speichern();}
 /* Korrektur: lange drücken (oder Auswählen → „Aa ändern“) */
 const hwMeta=gid=>seite().z.find(s=>s.gid===gid&&s.hw);
@@ -737,7 +744,7 @@ function korrZeigen(){if(!KORR)return;const m=hwMeta(KORR.gid);if(!m){korrZu();r
   a.innerHTML=`<span class="tipp">Statt „${esc(tx[KORR.i])}“:</span>${alt.map(c=>`<button class="wz ka" data-c="${esc(c)}">${esc(c)}</button>`).join('')}<input id="kIn" maxlength="1" placeholder="…" aria-label="Anderes Zeichen eintippen">`;
   a.querySelectorAll('.ka').forEach(b=>b.onclick=()=>korrSetze(b.dataset.c));const inp=$('kIn');inp.oninput=()=>{if(inp.value.trim())korrSetze(inp.value.trim());};}
 function korrSetze(ch){if(!KORR||KORR.i<0)return;const sp=seite(),m=hwMeta(KORR.gid);if(!m)return;const h=m.hw,tx=[...h.t],i=KORR.i;
-  const S=(h.gl[i]||[]).map(k=>h.roh[k]&&h.roh[k].p).filter(Boolean);if(S.length&&ch.trim())hwLerne(ch,S,h.o);
+  const S=(h.gl[i]||[]).map(k=>h.roh[k]&&h.roh[k].p).filter(Boolean);if(S.length&&ch.trim())hwLerne(ch,S,h.z||h.o);
   tx[i]=ch;const alt=h.alt.map((a,k)=>k===i?[ch,...a.filter(c=>c!==ch)].slice(0,7):a);
   merke();const neu=hwSetzen(tx.join(''),h.o,h.c,h.w,KORR.gid);if(!neu.length)return;neu[0].hw={...h,t:tx.join(''),alt};
   sp.z=sp.z.filter(s=>s.gid!==KORR.gid).concat(neu);SEL=null;auswahlKasten();planen(true);speichern();KORR.i=-1;korrZeigen();}
@@ -746,7 +753,7 @@ $('kHand').onclick=()=>{if(!KORR)return;const sp=seite(),m=hwMeta(KORR.gid);if(!
 $('kZu').onclick=korrZu;
 /* Beim Verschieben und Kopieren wandert die gemerkte Handschrift mit */
 function verschiebeStrich(s,dx,dy,gid){const n={...s,p:s.p.map(q=>[r1(q[0]+dx),r1(q[1]+dy)])};if(gid!==undefined)n.gid=gid;
-  if(s.hw){const o=s.hw.o;n.hw={...s.hw,o:{...o,x:o.x+dx,base:o.base+dy,gx:o.gx?o.gx.map(v=>v+dx):null,rx0:o.raster?o.rx0:0},roh:s.hw.roh.map(r=>({...r,p:r.p.map(q=>[r1(q[0]+dx),r1(q[1]+dy)])}))};
+  if(s.hw){const o=s.hw.o;n.hw={...s.hw,z:s.hw.z?{...s.hw.z,base:s.hw.z.base+dy}:undefined,o:{...o,x:o.x+dx,base:o.base+dy,gx:o.gx?o.gx.map(v=>v+dx):null,rx0:o.raster?o.rx0:0},roh:s.hw.roh.map(r=>({...r,p:r.p.map(q=>[r1(q[0]+dx),r1(q[1]+dy)])}))};
     if(o.raster){/* auf Karos im Raster bleiben */n.hw.o.rx0=o.rx0;}}
   return n;}
 
