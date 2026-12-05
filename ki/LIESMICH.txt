@@ -1,0 +1,18 @@
+KI-Erkennung der Schreibtafel (zum Ausprobieren)
+
+Dieser Ordner enthält ein fertig trainiertes Erkennungsmodell für deutsche Handschrift
+und die Laufzeit, mit der es im Browser rechnet. Die Schreibtafel lädt die Dateien nur,
+wenn unter „Erkennung“ die Einstellung „KI“ oder der „Vergleich“ gewählt wird.
+Gerechnet wird vollständig im Browser des Geräts; Handschrift wird nicht hochgeladen.
+
+Modell: DE·HTR v2 (de-htr-web-v2) von naeyn, Apache License 2.0
+  Quelle: https://github.com/naeyn/de-htr-web  (models/dehtr_v2_int8.onnx)
+  Modellkarte: https://huggingface.co/naeyn/de-htr-web-v2
+  Datei dehtr_v2_int8.onnx, SHA-256 b576a0a1281b9be46b2574028b75575e041b7d7cb650f063886e733467cc1499
+  Lizenz: LICENSE-DE-HTR.txt, Hinweise: NOTICE-DE-HTR.txt, THIRD_PARTY_NOTICES-DE-HTR.txt,
+  Trainingsdaten-Nachweise: SOURCES-DE-HTR.txt (u. a. ScaDS.AI German Line- and Word-Level
+  Handwriting Dataset, Thomas Burghardt und Ahmad Alzin, CC BY 4.0, doi:10.5281/zenodo.18301532)
+
+Laufzeit: ONNX Runtime Web 1.27.0, Copyright (c) Microsoft Corporation, MIT-Lizenz
+  (LICENSE-onnxruntime.txt); Dateien ort.wasm.min.mjs, ort-wasm-simd-threaded.mjs,
+  ort-wasm-simd-threaded.wasm unverändert aus dem npm-Paket onnxruntime-web.

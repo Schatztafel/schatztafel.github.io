@@ -90,7 +90,13 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
 #kpop{position:absolute;left:50%;top:16px;transform:translateX(-50%);min-width:760px;max-width:1300px;background:#fff;border-radius:22px;box-shadow:0 10px 40px rgba(0,0,0,.25);padding:14px 18px;border:3px solid var(--line);z-index:16;display:flex;flex-direction:column;gap:12px}
 #lpop{position:absolute;inset:14px;background:#fff;border-radius:24px;box-shadow:0 10px 40px rgba(0,0,0,.3);border:3px solid var(--line);z-index:30;padding:16px 20px;display:flex;flex-direction:column;gap:6px}
 #lpop .lk{display:flex;gap:10px;align-items:center;font-size:26px}#lStand{font-size:20px;color:var(--soft);font-weight:700;margin-left:12px}#lWeiter{background:var(--yellow)}
-#lpop .ltipp{margin:0;font-size:19px;color:var(--soft);line-height:1.35}#lcv{width:1520px;height:330px;touch-action:none;border-radius:16px;background:#fff}
+#vpop{position:absolute;inset:14px;background:#fff;border-radius:24px;box-shadow:0 10px 40px rgba(0,0,0,.3);border:3px solid var(--line);z-index:30;padding:16px 20px;display:flex;flex-direction:column;gap:6px}
+#vpop .lk{display:flex;gap:10px;align-items:center;font-size:26px}#vStand{font-size:20px;color:var(--soft);font-weight:700;margin-left:12px}#vWeiter{background:var(--yellow)}
+#vcv{width:1520px;height:500px;touch-action:none;border-radius:16px;background:#fff}
+#vErg{overflow:auto;flex:1;font-size:21px}#vErg table{border-collapse:collapse;width:100%}#vErg td,#vErg th{padding:5px 12px;border-bottom:2px solid var(--line);text-align:left}
+#vErg .ja{color:#2f9e4f;font-weight:700}#vErg .nein{color:#c8362e;font-weight:700}#vErg .summe{font-size:27px;font-weight:700;margin:4px 0 6px}#vErg .knopfz{display:flex;gap:12px;margin:12px 0}
+#kiStand{font-size:17px;font-weight:600;color:var(--soft);white-space:nowrap}
+#lpop .ltipp,#vpop .ltipp{margin:0;font-size:19px;color:var(--soft);line-height:1.35}#lcv{width:1520px;height:330px;touch-action:none;border-radius:16px;background:#fff}
 #kpop{width:max-content}#kpop .tk{display:flex;gap:10px;align-items:center;font-size:22px;font-weight:700;flex-wrap:wrap}#kpop .tk:first-child{flex-wrap:nowrap}
 #kpop .tipp{font-size:19px;font-weight:600;color:var(--soft)}
 #kWort{display:flex;gap:6px}.kb,.ka{min-width:62px;height:66px;font-size:36px;font-weight:600;font-family:AndikaL,Andika,Arial}
@@ -147,11 +153,15 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
 <div id="lpop" hidden><div class="lk"><b>✍ Handschrift beibringen</b><span id="lStand"></span><span style="flex:1"></span><button class="wz" id="lLeer">↺ Nochmal</button><button class="wz" id="lSkip">Überspringen</button><button class="wz" id="lWeiter">Weiter ▶</button><button class="wz" id="lZu" aria-label="Schließen">✕</button></div>
   <p class="ltipp">Schreib jedes Zeichen in sein Kästchen – so, wie du sonst an der Tafel schreibst (Druckbuchstaben, Punkte und Striche wie immer). Dann „Weiter“. Du kannst jederzeit aufhören; Gelerntes bleibt.</p>
   <canvas id="lcv" width="1520" height="330"></canvas></div>
+<div id="vpop" hidden><div class="lk"><b>🧪 Vergleich: Standard gegen KI</b><span id="vStand"></span><span style="flex:1"></span><button class="wz" id="vLeer">↺ Nochmal</button><button class="wz" id="vSkip">Überspringen</button><button class="wz" id="vWeiter">Weiter ▶</button><button class="wz" id="vZu" aria-label="Schließen">✕</button></div>
+  <p class="ltipp" id="vTipp">Schreib ab, was oben grau steht – in Druckbuchstaben, so wie sonst an der Tafel. Dann „Weiter“. 26 kurze Proben, du kannst jederzeit aufhören.</p>
+  <canvas id="vcv" width="1520" height="500"></canvas><div id="vErg" hidden></div></div>
 <div id="wzMenu" class="klappMenu" hidden></div><div id="fbMenu" class="klappMenu" hidden></div>
 <div id="pop" hidden><button class="wz" id="popZu" aria-label="Schließen">✕</button><h2>Hintergrund</h2><div class="hg" id="hgw"></div>
   <button class="wz" id="bBlattWeg" hidden style="margin-top:14px">✕ Arbeitsblatt von dieser Seite entfernen</button>
   <div class="gr"><span>Größe</span><button class="wz" id="gMinus" aria-label="Kleiner">−</button><span class="pk" id="gPk"></span><button class="wz" id="gPlus" aria-label="Größer">+</button></div>
   <div class="gr" id="hwLernRow"><span>Handschrift</span><button class="wz" id="hwLehren">✍ Beibringen</button><span id="hwLernN" style="font-weight:600;color:var(--soft);font-size:18px;white-space:nowrap"></span><button class="wz" id="hwExport" title="Als Datei speichern">💾</button><button class="wz" id="hwImport" title="Aus Datei laden">📂</button><button class="wz" id="hwVergiss">Vergessen</button><input type="file" id="hwDatei" accept=".json,application/json" hidden></div>
+  <div class="gr" id="kiRow"><span>Erkennung</span><button class="wz ke" data-k="0">Standard</button><button class="wz ke" data-k="1">KI</button><button class="wz" id="vTest">🧪 Vergleich</button><span id="kiStand"></span></div>
   <div class="gr"><span>Schrift glätten</span><button class="wz gl" data-g="0">Aus</button><button class="wz gl" data-g="1">Normal</button><button class="wz gl" data-g="2">Stark</button></div></div>
 </div></div>
 <script>
@@ -790,7 +800,7 @@ function hwKand(g,z,schnell){const xh=z.xh;
   const best=new Map();for(const x of st1){if(!zeichen.includes(x.v.ch))continue;const d=hwAbstand(w,x.v.w)*(x.v.gel?0.85:1)+ch[x.i];if(!best.has(x.v.ch)||best.get(x.v.ch)>d)best.set(x.v.ch,d);}
   return [...best].map(([ch,d])=>({ch,d})).sort((a,b)=>a.d-b.d).slice(0,8);}
 /* Ein Wort: Kandidaten je Zeichen, Kontext (Zahl oder Wort, groß nur am Anfang) und Wortliste */
-function hwText(G,z,zeile){const K=G.map(g=>hwKandidaten(g,z));const echt=K.filter((k,i)=>!G[i].klein);if(!echt.length)return {t:K.map(k=>k[0].ch).join(''),alt:K.map(k=>k.map(c=>c.ch)),schlecht:false};
+function hwText(G,z,zeile){const K=G.map(g=>hwKandidaten(g,z));const echt=K.filter((k,i)=>!G[i].klein);if(!echt.length)return {t:K.map(k=>k[0].ch).join(''),alt:K.map(k=>k.map(c=>c.ch)),schlecht:false,zahl:false};
   const zahl=echt.length<=2&&zeile&&zeile.n>=3?zeile.zahl:echt.filter(k=>istZiffer(k[0].ch)).length*2>=echt.length,grossW=echt.filter(k=>istGross(k[0].ch)).length>echt.length/2;
   const K2=K.map((k,i)=>k.map(c=>{let d=c.d;const ch=c.ch;if(G[i].klein)return {ch,d};if(zahl&&/\p{L}/u.test(ch))d+=HW_MODUS;if(!zahl&&istZiffer(ch))d+=HW_MODUS;
     if(!zahl&&!grossW&&i>0&&istGross(ch))d+=HW_GROSS;if(!zahl&&grossW&&/\p{Ll}/u.test(ch))d+=HW_GROSS*0.7;return {ch,d};}).sort((a,b)=>a.d-b.d));
@@ -799,32 +809,143 @@ function hwText(G,z,zeile){const K=G.map(g=>hwKandidaten(g,z));const echt=K.filt
   if(!zahl)for(const b of beam){const s=b.d-(lex(b.t)?HW_LEXB*n+0.4:0);if(s<wahl.d-(lex(wahl.t)?HW_LEXB*n+0.4:0))wahl=b;}
   const schnitt=K2.reduce((s,k,i)=>s+(G[i].klein?0:k[0].d),0)/n;
   const alt=K2.map((k,i)=>{const ch=[...wahl.t][i];return [ch,...k.map(c=>c.ch).filter(c=>c!==ch)].slice(0,7);});
-  return {t:wahl.t,alt,schlecht:schnitt>HW_MAX};}
+  return {t:wahl.t,alt,schlecht:schnitt>HW_MAX,zahl};}
 function hwSetzen(text,o,c,sw,gid){const out=[],w=r1(Math.max(2.5,Math.min(sw,sw*o.xh/34)));
   if(o.raster&&o.schrift==='druck'){const belegt=new Set();[...text].forEach((ch,i)=>{const gx=o.gx?o.gx[i]:o.x+i*o.raster;let col=Math.floor((gx-o.rx0)/o.raster);while(belegt.has(col))col++;belegt.add(col);
       const g=wortGlyphen(ch,'druck',o.xh),dx=o.rx0+col*o.raster+(o.raster-g.breite)/2;for(const pts of g.zuege)if(pts.length)out.push({t:'pen',c,w,f:1,gid,p:pts.map(([a,b])=>[r1(a+dx),r1(b+o.base)])});});return out;}
   const g=wortGlyphen(text,o.schrift,o.xh);for(const pts of g.zuege)if(pts.length)out.push({t:'pen',c,w,f:1,gid,p:pts.map(([a,b])=>[r1(a+o.x),r1(b+o.base)])});return out;}
 const HW={liste:[],sp:null,t:0};
 function hwPlanen(){clearTimeout(HW.t);HW.t=setTimeout(()=>{if([...aktiv.values()].some(a=>a.art==='hand'))return;hwUmwandeln();},1000);}
-function hwUmwandeln(){clearTimeout(HW.t);HW.t=0;const sp=HW.sp,liste=sp?HW.liste.filter(s=>sp.z.includes(s)):[];HW.liste=[];HW.sp=null;if(!liste.length)return;
+/* Glyphen einer Zeile zu Wörtern zusammenfassen (Lücke größer als der übliche Buchstabenabstand) */
+function hwWortGruppen(G,z){
+  const lk=G.slice(1).map((g,i)=>g.b[0]-G[i].b[2]).filter(v=>v>0).sort((a,b)=>a-b),gm=lk.length?lk[Math.floor((lk.length-1)/2)]:0,wl=Math.min(1.6*z.xh,Math.max(0.85*z.xh,2.2*gm));
+  const W2=[];for(const g of G){const l=W2[W2.length-1];if(l&&!z.raster&&g.b[0]-l.b[2]<wl){l.G.push(g);l.b[2]=Math.max(l.b[2],g.b[2]);}else if(l&&z.raster&&g.b[0]-l.b[2]<0.9*z.raster){l.G.push(g);l.b[2]=Math.max(l.b[2],g.b[2]);}else W2.push({G:[g],b:g.b.slice()});}
+  const zk=G.filter(g=>!g.klein).map(g=>{const k=hwKandidaten(g,z);return k.length?k[0].ch:'';}),zeile={n:zk.length,zahl:zk.filter(istZiffer).length*2>=zk.length};
+  return {W2,zeile};}
+async function hwUmwandeln(){clearTimeout(HW.t);HW.t=0;const sp=HW.sp,liste=sp?HW.liste.filter(s=>sp.z.includes(s)):[];HW.liste=[];HW.sp=null;if(!liste.length)return;
   const neu=[],weg=new Set();
   for(const {z:est,st} of hwFreiZeilen(liste)){
     /* Lineatur der Seite: Schrift in Linienhöhe → Zonen der Linien; größer/kleiner geschrieben → Zonen aus der Handschrift, Ergebnis trotzdem auf die Linien */
     let x0=1e9,y0=1e9;for(const s of st){const b=sbox(s);x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]+s.w/2);}const lin=hwZeile(sp,[x0,est.base-0.5*est.xh]);let z=est,zo=est;
     if(lin){zo=lin;if((Math.abs(est.base-lin.base)<0.7*lin.xh&&est.base-y0<=2.75*lin.xh)||est.xh<0.55*lin.xh)z=lin;}
     const G=hwGlyphen(st,z);if(!G.length)continue;
-    const lk=G.slice(1).map((g,i)=>g.b[0]-G[i].b[2]).filter(v=>v>0).sort((a,b)=>a-b),gm=lk.length?lk[Math.floor((lk.length-1)/2)]:0,wl=Math.min(1.6*z.xh,Math.max(0.85*z.xh,2.2*gm));
-    const W2=[];for(const g of G){const l=W2[W2.length-1];if(l&&!z.raster&&g.b[0]-l.b[2]<wl){l.G.push(g);l.b[2]=Math.max(l.b[2],g.b[2]);}else if(l&&z.raster&&g.b[0]-l.b[2]<0.9*z.raster){l.G.push(g);l.b[2]=Math.max(l.b[2],g.b[2]);}else W2.push({G:[g],b:g.b.slice()});}
-    const zk=G.filter(g=>!g.klein).map(g=>{const k=hwKandidaten(g,z);return k.length?k[0].ch:'';}),zeile={n:zk.length,zahl:zk.filter(istZiffer).length*2>=zk.length};
+    const {W2,zeile}=hwWortGruppen(G,z);
     let vor=null;for(const wd of W2){const G2=wd.G;const hoch=Math.max(...G2.map(g=>g.b[3]-g.b[1]));if(hoch>3.4*z.xh)continue;/* Bild oder Pfeil: bleibt Handschrift */
-      const r=hwText(G2,z,zeile);if(r.schlecht||!r.t)continue;const roh=[],gl=[];G2.forEach(g=>{gl.push(g.ts.map(t=>{roh.push({c:t.s.c,w:t.s.w,g:t.s.g,p:t.s.p});return roh.length-1;}));});
+      let r=hwText(G2,z,zeile);if(HW_KI&&!r.zahl){const k=await hwKIversuch(G2,z,r.schlecht?null:r.t);if(k)r=k;}
+      if(r.schlecht||!r.t)continue;let roh=[],gl=[];G2.forEach(g=>{gl.push(g.ts.map(t=>{roh.push({c:t.s.c,w:t.s.w,g:t.s.g,p:t.s.p});return roh.length-1;}));});if(r.ki&&[...r.t].length!==G2.length)gl=[];
       const s0=G2[0].ts[0].s,o={x:wd.b[0],base:zo.base,xh:zo.xh,raster:zo.raster||0,rx0:zo.rx0||0,schrift:SCHRIFT,gx:zo.raster?G2.map(g=>(g.b[0]+g.b[2])/2):null};
       if(!zo.raster){/* an das Wort davor in derselben Zeile mit normalem Wortabstand anschließen */const abst=(SCHRIFT==='sas'?0.75:0.9)*zo.xh;
         if(vor&&wd.b[0]-vor.hw<2.5*z.xh)o.x=vor.neu+abst;
         else if(!vor){let ende=-1e9;for(const t of sp.z){if(!t.f||weg.has(t))continue;const b=sbox(t);if(b[3]<zo.base-2.4*zo.xh||b[1]>zo.base+1.2*zo.xh)continue;if(b[2]<=wd.b[0]+0.6*zo.xh&&b[2]>wd.b[0]-2.6*Math.max(z.xh,zo.xh))ende=Math.max(ende,b[2]);}
           if(ende>-1e9)o.x=ende+abst;}}
       const gid=neueGruppe(),st2=hwSetzen(r.t,o,s0.c,s0.w,gid);if(!st2.length)continue;vor={hw:wd.b[2],neu:Math.max(...st2.map(t=>sbox(t)[2]-t.w/2))};st2[0].hw={t:r.t,alt:r.alt,roh,gl,o,c:s0.c,w:s0.w,z:{base:z.base,xh:z.xh}};neu.push(...st2);G2.forEach(g=>g.ts.forEach(t=>weg.add(t.s)));}}
-  if(!weg.size)return;merke(sp);sp.z=sp.z.filter(s=>!weg.has(s)).concat(neu);if(sp===seite())planen(true);speichern();}
+  if(!weg.size)return;if([...weg].some(s=>!sp.z.includes(s)))return;/* inzwischen radiert oder verschoben */merke(sp);sp.z=sp.z.filter(s=>!weg.has(s)).concat(neu);if(sp===seite())planen(true);speichern();}
+/* ---------- KI-Erkennung zum Ausprobieren: DE·HTR v2 (naeyn, Apache-2.0) ----------
+   Liest ein geschriebenes Wort als Bild (64 Pixel hoch). Modell und Laufzeit (zusammen ca. 24 MB) liegen
+   im Ordner ki/ neben dieser Seite und werden erst geladen, wenn „KI“ oder der Vergleich gewählt wird.
+   Gerechnet wird im Browser: die Handschrift verlässt die Tafel nicht. Rechenaufgaben liest weiter die Standard-Erkennung. */
+let HW_KI=store('tafel-hw-ki')===1;
+const KI={ab:"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZäöüÄÖÜß0123456789 .,;:!?\"'()[]{}<>-–—_/\\@#%&*+=|€§°²³→←↑↓×÷",
+  laed:null,st:null,ort:null,aus:false,
+  laden(){if(this.st)return Promise.resolve(this);if(this.laed)return this.laed;const basis=new URL('ki/',location.href).href;
+    this.laed=(async()=>{const ort=await import(basis+'ort.wasm.min.mjs');ort.env.wasm.numThreads=1;ort.env.wasm.proxy=false;ort.env.wasm.wasmPaths=basis;
+      const st=await ort.InferenceSession.create(basis+'dehtr_v2_int8.onnx',{executionProviders:['wasm']});this.ort=ort;this.st=st;this.aus=false;return this;})();
+    this.laed.catch(()=>{this.laed=null;this.aus=true;kiStatus();}).then(()=>kiStatus());kiStatus();return this.laed;},
+  /* Striche (Punktlisten) eines Wortes als Graubild: Höhe 64, Schrift schwarz auf weiß */
+  bild(S,z){const xh=z.xh,base=z.base;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const s of S)for(const [x,y] of s){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+    const oben=Math.min(y0,base-2*xh)-0.1*xh,unten=Math.max(y1,base+0.9*xh)+0.1*xh,k=64/(unten-oben),rand=0.6*xh,breit=(x1-x0)+2*rand;
+    const w=Math.max(8,Math.min(1024,Math.ceil(breit*k/4)*4)),kx=Math.min(k,w/breit),c=document.createElement('canvas');c.width=w;c.height=64;const g=c.getContext('2d',{willReadFrequently:true});
+    g.fillStyle='#fff';g.fillRect(0,0,w,64);g.setTransform(kx,0,0,k,(rand-x0)*kx,-oben*k);g.strokeStyle='#111';g.fillStyle='#111';g.lineCap='round';g.lineJoin='round';g.lineWidth=Math.max(1.4/k,0.16*xh);
+    for(const s of S){if(s.length<2){g.beginPath();g.arc(s[0][0],s[0][1],g.lineWidth/2,0,7);g.fill();continue;}g.beginPath();s.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();}
+    return c;},
+  async lies(S,z){await this.laden();const c=this.bild(S,z),w=c.width,d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,64).data,v=new Float32Array(w*64);
+    for(let i=0;i<v.length;i++){const p=i*4;v[i]=(0.299*d[p]+0.587*d[p+1]+0.114*d[p+2])/255;}
+    const out=await this.st.run({image:new this.ort.Tensor('float32',v,[1,1,64,w])}),L=out.logits,T=L.dims[1],C=L.dims[2],D=L.data,lp=new Float32Array(T*C),g=[];let prev=-1;
+    for(let t=0;t<T;t++){const o=t*C;let m=-1e9,b=0;for(let k=0;k<C;k++)if(D[o+k]>m){m=D[o+k];b=k;}let su=0;for(let k=0;k<C;k++)su+=Math.exp(D[o+k]-m);const ls=m+Math.log(su);for(let k=0;k<C;k++)lp[o+k]=D[o+k]-ls;
+      if(b!==0&&b!==prev)g.push({k:b,t});prev=b;}
+    return {lp,T,C,g};}};
+/* Wortliste hinter der KI: bekannte Wörter werden direkt an den Wahrscheinlichkeiten der KI gemessen (CTC) */
+const KI_LEXB=8,KI_STDB=16,lse=(a,b)=>a===-Infinity?b:b===-Infinity?a:(a>b?a+Math.log1p(Math.exp(b-a)):b+Math.log1p(Math.exp(a-b)));
+function kiCTC(lp,T,C,lab){const S=2*lab.length+1;let a=new Float64Array(S).fill(-Infinity),n=new Float64Array(S);const ext=s=>s%2?lab[(s-1)>>1]:0;
+  a[0]=lp[0];if(S>1)a[1]=lp[ext(1)];
+  for(let t=1;t<T;t++){const o=t*C;for(let s=0;s<S;s++){let v=a[s];if(s>0)v=lse(v,a[s-1]);if(s>1&&s%2&&ext(s)!==ext(s-2))v=lse(v,a[s-2]);n[s]=v+lp[o+ext(s)];}const h=a;a=n;n=h;}
+  return S>1?lse(a[S-1],a[S-2]):a[0];}
+const kiLabels=w=>{const l=[];for(const ch of w){const i=KI.ab.indexOf(ch);if(i<0)return null;l.push(i+1);}return l;};
+function levenshtein(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const q=[i];for(let j=1;j<=n;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q;}return p[n];}
+function kiWortText(R,mitLex=true,std){const {lp,T,C,g}=R,ab=KI.ab;let ks=g.map(q=>q.k);
+  const istB=k=>/\p{L}/u.test(ab[k-1]),istZ=k=>/[0-9+=\-]/.test(ab[k-1]),nb=ks.filter(istB).length,nz=ks.filter(istZ).length;
+  /* Zeichenklassen angleichen: im Wort keine Ziffern, in Zahlen keine Buchstaben */
+  const besteAus=(i,ok)=>{let b=ks[i],bv=-1e9;const o=g[i].t*C;for(let c=1;c<C;c++)if(ok(c)&&lp[o+c]>bv){bv=lp[o+c];b=c;}return b;};
+  if(nb&&nb>=nz)ks=ks.map((k,i)=>istZ(k)&&ab[k-1]!=='-'?besteAus(i,istB):k);else if(nz>nb)ks=ks.map((k,i)=>istB(k)?besteAus(i,istZ):k);
+  let t=ks.map(k=>ab[k-1]).join('');
+  if(mitLex&&nb>=nz){const m=t.match(/^(.*?)([.,!?:;]*)$/),kern=m[1],satz=m[2];
+    if(kern.length>=2&&!/\s/.test(kern)){const l0=kiLabels(t),s0=l0?kiCTC(lp,T,C,l0):-Infinity,kl=kern.toLowerCase(),gross=kern===kern.toUpperCase();let best=null,bs=-Infinity;
+      for(const w of HW_LEX){if(Math.abs(w.length-kl.length)>2||levenshtein(kl,w)>Math.max(1,Math.round(0.4*kl.length)))continue;
+        const vs=new Set([w,w[0].toUpperCase()+w.slice(1)]);if(gross)vs.add(w.toUpperCase());
+        for(const v of vs){const lab=kiLabels(v+satz);if(!lab)continue;const sc=kiCTC(lp,T,C,lab);if(sc>bs){bs=sc;best=v+satz;}}}
+      if(best&&best!==t&&bs>s0-KI_LEXB)t=best;
+      /* Kennt die KI das Wort nicht, die Standard-Erkennung aber schon, und passt es zu dem, was die KI sieht: Standard gewinnt */
+      const lexHat=w=>{const k=w.replace(/[.,!?:;]+$/,'');return HW_LEX.has(k.toLowerCase());};
+      if(std&&std!==t&&!lexHat(t)&&lexHat(std)){const ls=kiLabels(std);if(ls&&kiCTC(lp,T,C,ls)>s0-KI_STDB)t=std;}}}
+  const alt=[],pr=[];[...t].forEach((ch,i)=>{const q=g[i];if(!q){alt.push([ch]);return;}const o=q.t*C,arr=[];for(let c=1;c<C;c++)arr.push([ab[c-1],lp[o+c]]);arr.sort((a,b)=>b[1]-a[1]);
+    pr.push(Math.exp(arr[0][1]));alt.push([ch,...arr.map(a=>a[0]).filter(c=>c!==ch&&c!==' ')].slice(0,7));});
+  return {t,alt,p:pr.length?pr.reduce((a,b)=>a+b,0)/pr.length:0};}
+const kiStriche=G2=>{const S=[];G2.forEach(g=>g.ts.forEach(t=>S.push(geglaettet(t.s))));return S;};
+async function hwKIversuch(G2,z,std){if(KI.aus)return null;
+  try{if(!KI.st){melde('Die KI wird geladen … (beim ersten Mal ca. 24 MB)',0);await KI.laden();$('meldung').hidden=true;}
+    const k=kiWortText(await KI.lies(kiStriche(G2),z),true,std);return {t:k.t,alt:k.alt,schlecht:!k.t.trim()||k.p<0.3,ki:1};}
+  catch(e){KI.aus=true;kiStatus();melde('Die KI-Erkennung gibt es nur auf schatztafel.github.io (mit Internet). Hier gilt die Standard-Erkennung.',6000);return null;}}
+function kiStatus(){const e=$('kiStand');if(!e)return;document.querySelectorAll('#kiRow .ke').forEach(b=>b.setAttribute('aria-pressed',String((+b.dataset.k===1)===HW_KI)));
+  e.textContent=KI.st?'KI bereit':KI.laed?'KI lädt …':KI.aus?'KI hier nicht verfügbar':'';}
+document.querySelectorAll('#kiRow .ke').forEach(b=>b.onclick=()=>{HW_KI=b.dataset.k==='1';store('tafel-hw-ki',HW_KI?1:0);kiStatus();
+  if(HW_KI){KI.aus=false;KI.laden().then(()=>melde('KI-Erkennung ist an. Rechenaufgaben liest weiter die Standard-Erkennung.',4000)).catch(()=>melde('Die KI-Erkennung gibt es nur auf schatztafel.github.io (mit Internet). Hier gilt die Standard-Erkennung.',6000));}});
+
+/* ---------- Vergleich: Standard gegen KI an der eigenen Tafelschrift ---------- */
+const VTEST=['Hund','Katze','Schule','heute','Apfel','Fisch','lesen','Mädchen','Tür','groß','Vogel','Zebra','Jacke','Baum','rot','Winter','Pony','Löwe','Taxi','Quark','Wir lesen ein Buch.','3 + 4 = 7','12 - 5 = 7','45 + 30 = 75','8 + 9 = 17','60 - 24 = 36'];
+const VM=64,VBASE=360;let VT=null;
+function vtestAuf(){$('pop').hidden=true;menuZu();textZu();VT={i:0,st:[],akt:new Map(),proben:[]};$('vpop').hidden=false;$('vErg').hidden=true;$('vcv').hidden=false;$('vTipp').hidden=false;
+  ['vLeer','vSkip','vWeiter'].forEach(k=>$(k).hidden=false);vtestZeichnen();KI.aus=false;KI.laden().catch(()=>{});}
+function vtestZu(){$('vpop').hidden=true;VT=null;}
+function vtestZeichnen(){const c=$('vcv'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);if(!VT)return;$('vStand').textContent=`Nr. ${VT.i+1} von ${VTEST.length}`;
+  $('vWeiter').textContent=VT.i<VTEST.length-1?'Weiter ▶':'✓ Fertig';
+  const L=textLayout(VTEST[VT.i],'druck',{x:40,base:96,xh:26,abstand:0},'#8a8f98',3.5);for(const s of L.striche)strich(x,s);
+  x.save();x.fillStyle='#fff6c9';x.fillRect(20,VBASE-VM,1480,VM);x.strokeStyle='#9cb4da';x.lineWidth=2;
+  for(const y of [VBASE-2*VM,VBASE-VM,VBASE+VM]){x.beginPath();x.moveTo(20,y);x.lineTo(1500,y);x.stroke();}x.strokeStyle='#5a6274';x.lineWidth=3;x.beginPath();x.moveTo(20,VBASE);x.lineTo(1500,VBASE);x.stroke();x.restore();
+  for(const s of [...VT.st,...VT.akt.values()])strich(x,s);}
+const vPos=e=>{const r=$('vcv').getBoundingClientRect();return [+((e.clientX-r.left)*1520/r.width).toFixed(1),+((e.clientY-r.top)*500/r.height).toFixed(1)];};
+$('vcv').addEventListener('pointerdown',e=>{if(!VT)return;e.preventDefault();try{$('vcv').setPointerCapture(e.pointerId);}catch(_){ }const s={t:'pen',c:'#22252a',w:6,p:[vPos(e)]};if(GLATT)s.g=GLATT;VT.akt.set(e.pointerId,s);vtestZeichnen();});
+$('vcv').addEventListener('pointermove',e=>{const s=VT&&VT.akt.get(e.pointerId);if(!s)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];for(const ev of (evs.length?evs:[e])){const p=vPos(ev),q=s.p[s.p.length-1];if(dist(p,q)>=1.2)s.p.push(p);}vtestZeichnen();});
+const vEnde=e=>{const s=VT&&VT.akt.get(e.pointerId);if(!s)return;VT.akt.delete(e.pointerId);VT.st.push(s);vtestZeichnen();};
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>$('vcv').addEventListener(t,vEnde));
+/* Eine Probe mit beiden Verfahren lesen */
+async function vtestLesen(pr){const z={base:VBASE,xh:VM},S=pr.st.map(s=>({t:'pen',c:'#22252a',w:s.w,g:s.g,p:s.p}));pr.std='';pr.ki='';pr.kiRein='';pr.kiZeile='';if(!S.length)return;
+  const G=hwGlyphen(S,z);if(!G.length)return;const {W2,zeile}=hwWortGruppen(G,z),R=W2.map(wd=>hwText(wd.G,z,zeile));
+  pr.std=R.map(r=>r.schlecht?'✎':r.t).join(' ');
+  if(KI.aus&&!KI.st){pr.ki=null;return;}
+  try{await KI.laden();const ki=[],rein=[];for(let i=0;i<W2.length;i++){const k=kiWortText(await KI.lies(kiStriche(W2[i].G),z),true,R[i].schlecht?null:R[i].t),ks=!k.t.trim()||k.p<0.3?'✎':k.t;rein.push(ks);ki.push(R[i].zahl?(R[i].schlecht?'✎':R[i].t):ks);}
+    pr.ki=ki.join(' ');pr.kiRein=rein.join(' ');const ganz=await KI.lies(S.map(geglaettet),z);pr.kiZeile=ganz.g.map(q=>KI.ab[q.k-1]).join('');}
+  catch(e){pr.ki=null;}}
+function vtestWeiter(mit){if(!VT)return;const pr={soll:VTEST[VT.i],st:mit?VT.st.map(s=>({p:s.p,w:s.w,g:s.g})):[]};VT.proben.push(pr);pr.fertig=vtestLesen(pr);
+  VT.i++;VT.st=[];if(VT.i>=VTEST.length){vtestErgebnis();return;}vtestZeichnen();}
+const vNorm=(s,soll)=>/\d/.test(soll)?String(s||'').replace(/\s+/g,''):String(s||'').trim().replace(/\s+/g,' ');
+function vtestDaten(){return {art:'schreibtafel-vergleich',version:1,datum:new Date().toISOString(),vm:VM,vbase:VBASE,gelernt:hwGelernt().length,glatt:GLATT,
+  geraet:{ua:navigator.userAgent,bildschirm:screen.width+'x'+screen.height,pixel:devicePixelRatio},proben:VT.proben.map(({soll,st,std,ki,kiRein,kiZeile})=>({soll,std,ki,kiRein,kiZeile,st}))};}
+async function vtestErgebnis(){$('vcv').hidden=true;$('vTipp').hidden=true;['vLeer','vSkip','vWeiter'].forEach(k=>$(k).hidden=true);$('vStand').textContent='';
+  const e=$('vErg');e.hidden=false;e.innerHTML='<p class="summe">Ich lese deine Schrift mit beiden Verfahren …</p>';
+  await Promise.all(VT.proben.map(p=>p.fertig));const P=VT.proben.filter(p=>p.st.length),kiDa=P.some(p=>p.ki!=null);
+  try{localStorage.setItem('tafel-vergleich',JSON.stringify(vtestDaten()));}catch(_){ }
+  const ok=(p,k)=>p[k]!=null&&vNorm(p[k],p.soll)===vNorm(p.soll,p.soll),fz=k=>{let f=0,n=0;for(const p of P){const a=vNorm(p.soll,p.soll),b=vNorm(p[k],p.soll);n+=a.length;f+=levenshtein(a,b);}return n?Math.round(100*f/n):0;};
+  const nS=P.filter(p=>ok(p,'std')).length,nK=P.filter(p=>ok(p,'ki')).length,esc=t=>String(t==null?'–':t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  e.innerHTML=`<p class="summe">Standard: ${nS} von ${P.length} richtig · KI: ${kiDa?nK+' von '+P.length+' richtig':'hier nicht verfügbar'}</p>
+    <p style="margin:0 0 8px;color:var(--soft);font-weight:600">Falsche Zeichen: Standard ${fz('std')} %${kiDa?' · KI '+fz('ki')+' %':''}. Rechenaufgaben liest auch im KI-Modus die Standard-Erkennung.</p>
+    <div class="knopfz"><button class="wz" id="vSpeichern" style="background:var(--yellow)">💾 Datei speichern</button><button class="wz" id="vNochmal">↺ Test wiederholen</button><button class="wz" id="vFertig">✕ Schließen</button></div>
+    <p class="ltipp" style="margin:0 0 10px">Schick mir die Datei „Schreibtafel-Vergleich.json“ im Chat – dann werte ich genauer aus und stimme die Erkennung auf deine Schrift ab.</p>
+    <table><tr><th>Vorgabe</th><th>Standard</th><th>KI</th></tr>${P.map(p=>`<tr><td>${esc(p.soll)}</td><td class="${ok(p,'std')?'ja':'nein'}">${ok(p,'std')?'✓ ':'✗ '}${esc(p.std)}</td><td class="${ok(p,'ki')?'ja':'nein'}">${p.ki==null?'–':(ok(p,'ki')?'✓ ':'✗ ')+esc(p.ki)}</td></tr>`).join('')}</table>`;
+  $('vSpeichern').onclick=()=>{const b=new Blob([JSON.stringify(vtestDaten())],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Schreibtafel-Vergleich.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);};
+  $('vNochmal').onclick=vtestAuf;$('vFertig').onclick=vtestZu;}
+$('vWeiter').onclick=()=>vtestWeiter(true);$('vSkip').onclick=()=>vtestWeiter(false);$('vLeer').onclick=()=>{if(VT){VT.st=[];vtestZeichnen();}};$('vZu').onclick=()=>{if(VT&&VT.proben.length&&!$('vErg').hidden)vtestZu();else if(VT&&VT.proben.some(p=>p.st.length))vtestErgebnis();else vtestZu();};
+$('vTest').onclick=vtestAuf;
+
 /* Korrektur: lange drücken (oder Auswählen → „Aa ändern“) */
 const hwMeta=gid=>seite().z.find(s=>s.gid===gid&&s.hw);
 function hwWortBei(p){const z=seite().z;for(let i=z.length-1;i>=0;i--){const s=z[i];if(s.gid&&naheStrich(p,s,14)&&hwMeta(s.gid))return s.gid;}return null;}
@@ -955,7 +1076,7 @@ document.addEventListener('keydown',e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.tar
   if(TEXT&&e.key==='Escape'){textZu();return;}
   if((e.key==='Delete'||e.key==='Backspace')&&SEL){e.preventDefault();$('sWeg').click();}
   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$('bZur').click();}
-  else if(e.key==='Escape'){menuZu();auswahlWeg();korrZu();if(LERN)lehrenZu();}});
+  else if(e.key==='Escape'){menuZu();auswahlWeg();korrZu();if(LERN)lehrenZu();if(VT)vtestZu();}});
 
 /* ---------- Leiste ---------- */
 $('bZur').onclick=()=>{if(ANIM)ANIM.fertig();if(TEXT&&textVerwerfen())return;const sp=seite(),h=HIST.get(sp);
@@ -1094,7 +1215,7 @@ function hgWechsel(hg,st){const sp=seite();if(ANIM)ANIM.fertig();textZu();if(HW.
 /* Hintergrund-Fenster */
 function popAufbau(){const sp=seite();$('hgw').innerHTML=Object.entries(HG).map(([k,v])=>`<button class="hgb" data-k="${k}" aria-pressed="${k===sp.hg}"><svg viewBox="0 0 400 148" preserveAspectRatio="xMidYMid slice">${hintergrund(k,1,400,148)}</svg>${v.n}</button>`).join('');
   $('hgw').querySelectorAll('.hgb').forEach(b=>b.onclick=()=>hgWechsel(b.dataset.k,seite().st));
-  $('bBlattWeg').hidden=!sp.bild;const nl=hwGelernt().length;$('hwLernN').textContent=nl?`${nl} Proben`:'';$('hwExport').hidden=!nl;$('hwVergiss').hidden=!nl;
+  kiStatus();$('bBlattWeg').hidden=!sp.bild;const nl=hwGelernt().length;$('hwLernN').textContent=nl?`${nl} Proben`:'';$('hwExport').hidden=!nl;$('hwVergiss').hidden=!nl;
   $('gPk').innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<=sp.st?'an':''}"></i>`).join('');$('gMinus').disabled=sp.st<=0||sp.hg==='leer';$('gPlus').disabled=sp.st>=4||sp.hg==='leer';}
 const groesse=d=>{const sp=seite();hgWechsel(sp.hg,Math.max(0,Math.min(4,sp.st+d)));};
 $('bBlattWeg').onclick=()=>{const sp=seite();if(!sp.bild)return;const id=sp.bild;delete sp.bild;delete CACHE[id];IDB.del(id).catch(()=>{});if(sp.hg==='leer')sp.hg=(store('tafel-hg')||{}).hg||'k2';zeigeHintergrund();popAufbau();speichern();};
