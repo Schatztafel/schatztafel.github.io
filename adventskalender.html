@@ -185,6 +185,18 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
 .bwl span{background:#efe5d0;border-radius:12px;padding:6px 12px;font-size:21px;font-weight:700}
 .bwl span.jetzt{background:var(--gold)}
 .bwl span.fertig{background:#d7efdf;color:#2f6b47}
+/* Bewegung mit Turn-Wichtel */
+#karte.bewegt .kleib{grid-template-columns:minmax(0,1fr)}#karte.bewegt .kfig,#karte.bewegt .blase{display:none}
+.bw2{display:grid;grid-template-columns:250px minmax(0,1fr);gap:26px;align-items:center}
+#karte.bewegt .bw2{grid-template-columns:520px minmax(0,1fr)}
+.bwbild{height:250px;background:linear-gradient(#eaf3ff,#fff 72%,#e7f0fb);border-radius:26px;border:3px solid #dbe7f7;overflow:hidden}
+#karte.bewegt .bwbild{height:500px}
+.turner{width:100%;height:100%;display:block}
+.bwr{display:flex;flex-direction:column;gap:10px;min-width:0}
+.bwr h3{margin:0;font-size:46px;line-height:1.15}.bwr p{margin:0;font-size:32px;line-height:1.38}
+.bwunten{display:flex;align-items:center;gap:22px;margin-top:6px;flex-wrap:wrap}
+.bwzeit{display:flex;gap:8px;align-items:center;font-size:21px;font-weight:700;flex-wrap:wrap}
+.bwzeit .ch{min-height:46px;font-size:21px}
 /* Witze, Rätsel */
 .witz{background:#fff;border-radius:24px;padding:22px 28px;border:3px solid #ecdcbd;display:flex;flex-direction:column;gap:16px}
 .wf{font-size:40px;font-weight:700;line-height:1.3}
@@ -275,14 +287,19 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
 @keyframes dreh{to{transform:rotate(360deg)}}
 .disco .frost{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(200,235,255,.25),rgba(170,220,255,.92));opacity:0;transition:opacity .25s}
 .disco.eis .frost{opacity:1}
-.disco .dtext{position:relative;z-index:1;font-size:64px;font-weight:700;text-shadow:0 4px 14px rgba(0,0,0,.4)}
+.disco{display:block}
+.disco .dfig{position:absolute;left:50%;top:64px;bottom:44px;width:330px;transform:translateX(-50%)}
+.disco .frost{z-index:1}
+.disco .dtext{position:absolute;left:0;right:0;top:8px;z-index:2;font-size:52px;font-weight:700;text-shadow:0 4px 14px rgba(0,0,0,.4)}
 .disco.eis .dtext{color:#0f3a66;text-shadow:0 0 18px #fff}
-.disco .dpose{position:relative;z-index:1;font-size:34px;font-weight:700;margin-top:8px}
-.disco .drunde{position:absolute;right:18px;top:12px;z-index:1;font-size:22px;opacity:.85}
+.disco .dpose{position:absolute;left:0;right:0;bottom:6px;z-index:2;font-size:32px;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,.35)}
+.disco .drunde{position:absolute;right:18px;top:16px;z-index:2;font-size:22px;opacity:.85}
 .disco.tanz .dtext{animation:tanzT .5s ease-in-out infinite alternate}
 @keyframes tanzT{to{transform:scale(1.08) rotate(3deg)}}
 /* Kasimir sagt */
-.sagt{flex:1;min-height:280px;background:#fff;border:3px solid #ecdcbd;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center}
+.sagt{flex:1;min-height:280px;background:#fff;border:3px solid #ecdcbd;border-radius:24px;display:grid;grid-template-columns:330px minmax(0,1fr);align-items:center;gap:16px;padding:12px 20px 12px 12px;text-align:center}
+.sagtbild{height:340px;border-radius:20px;background:linear-gradient(#eaf3ff,#fff 72%,#e7f0fb);overflow:hidden}
+.sagtt{display:flex;flex-direction:column;align-items:center;gap:16px}
 .sagtw{font-size:50px;font-weight:700;line-height:1.25}
 .sagtw .wer{display:block;color:#2f6fd0}
 .sagtb{font-size:36px;font-weight:700;min-height:50px}
@@ -333,7 +350,7 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
   <div id="dim"></div>
   <div id="karte" hidden role="dialog" aria-modal="true" aria-labelledby="kTitel">
     <div class="kkopf"><div class="knr" id="kNr"></div><div class="ktyp" id="kTyp"></div><h2 id="kTitel"></h2>
-      <button class="tb" id="bLesen" title="Vorlesen">🔈 Vorlesen</button><button class="tb" id="bZu" aria-label="Schließen">✕</button></div>
+      <button class="tb" id="bZu" aria-label="Schließen">✕</button></div>
     <div class="kleib"><div class="kfig" id="kFig"></div><div class="kinh" id="kInh"></div></div>
   </div>
   <div id="fx"></div>
@@ -387,12 +404,12 @@ function animiere(pfade,{tempo=1,stift=null,fertig=null,map=null}={}){let abbruc
 const TUEREN={
 1:{fig:'flocke',art:'bewegung',icon:'🥱',label:'Bewegung',titel:'Wichtel-Weckgymnastik',
   text:'Gääähn! Wichtel Flocke hat das ganze Jahr in einer Kiste auf dem Dachboden geschlafen. Jetzt ist Advent – und Flocke ist noch ganz steif. Helft ihr ihm beim Aufwachen? Macht alles mit!',
-  schritte:[['🙆','Strecken und gähnen','Reißt den Mund weit auf und streckt die Arme hoch – so lang ihr könnt!',8],
-    ['🎄','Der Tannenbaum','Stellt euch auf die Zehenspitzen. Eure Hände sind die Spitze vom Baum.',8],
-    ['❄️','Schnee abschütteln','Schüttelt Arme, Beine und den Kopf – der ganze Schnee muss runter!',8],
-    ['🤫','Wichtel-Schleichen','Schleicht ganz leise auf der Stelle. Niemand darf euch hören!',10],
-    ['🦘','Hüpf-Wichtel','Hüpft 10-mal auf der Stelle und zählt laut mit.',10],
-    ['😊','Hellwach!','Setzt euch hin und atmet tief ein und aus. Guten Morgen, Flocke!',8]],
+  schritte:[['🙆','Strecken und gähnen','Streckt die Arme ganz hoch und gähnt so laut ihr könnt! Dann lehnt euch zur Seite – erst links, dann rechts.','strecken'],
+    ['🎄','Der Tannenbaum','Stellt euch auf die Zehenspitzen. Die Hände sind die Spitze vom Baum. Nicht wackeln!','tanne'],
+    ['❄️','Schnee abschütteln','Schüttelt Arme, Beine und den Kopf – der ganze Schnee muss runter!','schuetteln'],
+    ['🤫','Wichtel-Schleichen','Schleicht ganz leise auf Zehenspitzen auf der Stelle. Niemand darf euch hören!','schleichen'],
+    ['🦘','Hüpf-Wichtel','Hüpft auf der Stelle und zählt laut mit bis 10. Und gleich noch einmal!','huepfen'],
+    ['😊','Hellwach!','Setzt euch hin. Atmet tief ein … und ganz langsam wieder aus.','atmen']],
   ende:'Flocke ist hellwach. Danke für eure Hilfe!'},
 
 2:{fig:'knopf',art:'aufgabe',icon:'🔘',label:'Rechengeschichte',titel:'Knopf sucht seine Knöpfe',
@@ -437,7 +454,7 @@ const TUEREN={
 
 7:{fig:'kasimir',art:'einfrieren',icon:'💃',label:'Tanzspiel',titel:'Die Eis-Disco',
   text:'Kasimir hat die Wichtel-Disco eröffnet! Wenn die Musik spielt, tanzt ihr. Aber Achtung: Wenn Kasimir „Eiszeit!“ ruft, friert ihr sofort ein – wie Eisfiguren. Wer wackelt, schmilzt!',
-  k:{12:{runden:6,frier:4},34:{runden:7,frier:5,posen:['als Schneemann','als Rentier mit Geweih','auf einem Bein','als Tannenbaum','als Wichtel, der ein Geschenk trägt','mit den Händen auf dem Kopf','ganz klein am Boden']}}},
+  k:{12:{runden:6,frier:5},34:{runden:7,frier:5,posen:[['als Schneemann','schneemann'],['als Rentier mit Geweih','geweih'],['auf einem Bein','einbein'],['als Tannenbaum','baum'],['mit den Händen auf dem Kopf','kopfH'],['als Stern','stern'],['ganz klein am Boden','klein']]}}},
 
 8:{fig:'flocke',art:'salat',icon:'🔤',label:'Wörter-Rätsel',titel:'Wichtelpost im Schneesturm',
   text:'Flocke wollte euch Wörter schicken. Doch dann kam ein Schneesturm und hat alle Buchstaben durcheinandergewirbelt! Könnt ihr die Wörter wieder richtig ordnen?',
@@ -465,9 +482,9 @@ const TUEREN={
      4:{auftrag:'Für <b>24 Plätzchen</b> braucht Flocke <b>250 g Mehl</b> und <b>2 Eier</b>. Er will <b>96 Plätzchen</b> backen. Wie viel Mehl und wie viele Eier braucht er?',loes:'96 = 4 · 24, also alles 4-mal:<br>4 · 250 g = 1000 g = <b>1 kg Mehl</b> und 4 · 2 = <b>8 Eier</b>.'}}},
 
 12:{fig:'kasimir',art:'sagt',icon:'🦌',label:'Spiel',titel:'Kasimir sagt …',
-  text:'Kasimir ist heute der Bestimmer! Ihr macht nur mit, wenn vorher <b>„Kasimir sagt“</b> steht. Steht es nicht da, bleibt ihr ganz still stehen. Wer reinfällt, kitzelt sich selbst am Bauch!',
-  befehle:['hüpft auf einem Bein','klatscht 3-mal in die Hände','macht mit den Händen ein Geweih','dreht euch einmal im Kreis','winkt mit beiden Händen','fasst euch an die Nase','macht euch ganz klein wie eine Schneeflocke','stampft wie ein Rentier','lacht wie der Weihnachtsmann: Ho, ho, ho!','zittert, als wäre es eiskalt','fangt Schneeflocken mit der Zunge','tippt euch auf den Kopf','reibt euch den Bauch','macht eine Schneeballschlacht in der Luft'],
-  k:{12:{runden:10,zeit:5},34:{runden:12,zeit:4,trick:['Kasimar sagt','Kasper sagt','Knopf sagt','Kasimir sagte']}}},
+  text:'Kasimir ist heute der Bestimmer! Flocke zeigt, was zu tun ist. Aber ihr macht nur mit, wenn vorher <b>„Kasimir sagt“</b> steht! Steht es nicht da, bleibt ihr ganz still stehen. Wer reinfällt, kitzelt sich selbst am Bauch!',
+  befehle:[['hüpft auf einem Bein','einbein'],['klatscht 3-mal in die Hände','klatschen'],['macht mit den Händen ein Geweih','geweih'],['dreht euch einmal im Kreis','drehen'],['winkt mit beiden Händen','winkenB'],['fasst euch an die Nase','nase'],['macht euch ganz klein','klein'],['stampft wie ein Rentier','stampfen'],['lacht wie der Weihnachtsmann: Ho, ho, ho!','lachen'],['zittert, als wäre es eiskalt','zittern'],['fangt Schneeflocken mit der Zunge','zunge'],['legt die Hände auf den Kopf','kopf'],['reibt euch den Bauch','bauchreiben'],['werft Schneebälle in die Luft','werfen']],
+  k:{12:{runden:10,zeit:8},34:{runden:12,zeit:6,trick:['Kasimar sagt','Kasper sagt','Knopf sagt','Kasimir sagte']}}},
 
 13:{fig:'flocke',art:'wahl',icon:'📝',label:'Reime',titel:'Flocke dichtet',
   text:'Flocke will ein Weihnachtsgedicht schreiben. Aber ihm fallen die Reimwörter nicht ein! Helft ihr ihm?',
@@ -486,12 +503,12 @@ const TUEREN={
 
 14:{fig:'flocke',art:'bewegung',icon:'🧘',label:'Bewegung',titel:'Wichtel-Yoga',
   text:'Nach dem vielen Geschenke-Einpacken tut Flocke der Rücken weh. Seine Oma hat ihm Wichtel-Yoga gezeigt. Ganz ruhig atmen – und los!',
-  schritte:[['🎄','Der Tannenbaum','Steht auf einem Bein. Legt die Hände über dem Kopf zu einer Spitze zusammen.',12],
-    ['⛄','Der Schneemann','Steht breitbeinig. Macht mit den Armen einen großen, runden Bauch.',10],
-    ['🦌','Das Rentier','Geht in die Hocke. Eure Hände sind das Geweih über dem Kopf.',10],
-    ['⭐','Der Stern','Beine weit auseinander, Arme weit zur Seite. Ihr leuchtet!',10],
-    ['🐌','Die Schnecke im Schnee','Setzt euch hin und rollt euch ganz klein zusammen.',10],
-    ['🕯️','Die Kerze','Steht ganz gerade. Atmet ein – und pustet ganz langsam eine Kerze aus.',12]],
+  schritte:[['🎄','Der Tannenbaum','Steht auf einem Bein und legt den anderen Fuß an das Bein. Die Hände sind über dem Kopf die Spitze.','baum'],
+    ['⛄','Der Schneemann','Steht breitbeinig. Macht mit den Armen einen großen, runden Bauch.','schneemann'],
+    ['🦌','Das Rentier','Geht in die Hocke. Eure Hände sind das Geweih über dem Kopf.','rentier'],
+    ['⭐','Der Stern','Beine weit auseinander, Arme weit nach oben zur Seite. Ihr leuchtet!','stern'],
+    ['🐌','Die Schnecke im Schnee','Setzt euch hin und rollt euch ganz klein zusammen. Augen zu!','schnecke'],
+    ['🕯️','Die Kerze','Steht ganz gerade. Atmet tief ein – und pustet ganz langsam eine Kerze aus.','kerze']],
   ende:'Flockes Rücken ist wieder wie neu. Namasté, Wichtel!'},
 
 15:{fig:'flocke',art:'witze',icon:'🤣',label:'Witze',titel:'Flockes Lieblingswitze',
@@ -543,12 +560,12 @@ const TUEREN={
 
 21:{fig:'kasimir',art:'bewegung',icon:'🚀',label:'Bewegung',titel:'Rentier-Flugschule',
   text:'Bald ist Heiligabend – und Kasimir muss endlich richtig fliegen lernen! Ihr seid seine Fluglehrer. Macht ihm alles vor!',
-  schritte:[['🏃','Anlauf','Lauft ganz schnell auf der Stelle. Schneller! Noch schneller!',8],
-    ['🚀','Abheben','Geht tief in die Hocke – und springt 3-mal ganz hoch in die Luft!',8],
-    ['✈️','Kurven fliegen','Arme zur Seite! Legt euch in die Kurve: nach links … und nach rechts!',10],
-    ['🌪️','Wind von vorn','Achtung, Sturm! Wackelt mit dem ganzen Körper!',8],
-    ['🌙','Am Mond vorbei','Streckt euch ganz lang nach oben – fast berührt ihr den Mond!',8],
-    ['❄️','Landung im Schnee','Ganz sanft landen: Geht in die Hocke – ohne einen Mucks!',8]],
+  schritte:[['🏃','Anlauf','Lauft ganz schnell auf der Stelle. Schneller! Noch schneller!','laufen'],
+    ['🚀','Abheben','Geht tief in die Hocke – und springt ganz hoch in die Luft! Immer wieder!','abheben'],
+    ['✈️','Kurven fliegen','Arme zur Seite wie Flügel! Legt euch in die Kurve: nach links … und nach rechts!','kurve'],
+    ['🌪️','Wind von vorn','Achtung, Sturm! Wackelt mit dem ganzen Körper!','sturm'],
+    ['🌙','Am Mond vorbei','Stellt euch auf die Zehenspitzen und streckt euch ganz lang nach oben!','mond'],
+    ['❄️','Landung im Schnee','Ganz sanft landen: Geht langsam in die Hocke – ohne einen Mucks!','landung']],
   ende:'Kasimir kann fliegen! Danke, liebe Fluglehrer!'},
 
 22:{fig:'knopf',art:'fehler',icon:'🔎',label:'Fehlerbild',titel:'Knopfs Fehlerbild',
@@ -591,7 +608,7 @@ function kb(txt,cls,fn){const b=el('button','kb'+(cls?' '+cls:''),txt);b.type='b
 let AUF=[];const merke=f=>AUF.push(f);const aufraeumen=()=>{AUF.splice(0).forEach(f=>{try{f();}catch(e){}});try{speechSynthesis.cancel();}catch(e){}};
 const tick=(fn,ms)=>{const i=setInterval(fn,ms);merke(()=>clearInterval(i));return i;};
 const nachher=(fn,ms)=>{const t=setTimeout(fn,S.schnell?Math.min(ms,20):ms);merke(()=>clearTimeout(t));return t;};
-const sag=t=>{if(TON&&!S.schnell&&kannSprechen())sprich(ohneTags(t));};
+
 
 /* ===== Klänge ===== */
 let AC=null;const ac=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){}return AC;};
@@ -778,10 +795,151 @@ async function zu(){if(BUSY||!S.karte)return;BUSY=true;aufraeumen();const n=S.ka
 $('bZu').onclick=e=>{e.stopPropagation();klick();zu();};$('dim').onclick=()=>zu();
 function baueKarte(){const n=S.karte,d=D(n);aufraeumen();
   $('kNr').textContent=n;$('kTyp').textContent=d.icon+' '+d.label;$('kTitel').textContent=d.titel;$('kFig').innerHTML=FIG[d.fig]();
-  const I=$('kInh');I.innerHTML='';I.scrollTop=0;I.appendChild(el('div','blase',d.text));const box=el('div','aktiv');I.appendChild(box);
-  const lies=ENG[d.art](box,d);$('bLesen').onclick=e=>{e.stopPropagation();ac();const t=d.text+' '+(typeof lies==='function'?lies():'');if(!kannSprechen()||!sprich(ohneTags(t))){const b=$('bLesen');b.textContent='🔇 Keine Stimme';setTimeout(()=>b.textContent='🔈 Vorlesen',2500);}};}
+  $('karte').classList.remove('bewegt');const I=$('kInh');I.innerHTML='';I.scrollTop=0;I.appendChild(el('div','blase',d.text));const box=el('div','aktiv');I.appendChild(box);
+  ENG[d.art](box,d);}
 
 /* ===== Bausteine ===== */
+/* ===== Turn-Wichtel: animierte Figur, die Bewegungen vormacht ===== */
+const NS='http://www.w3.org/2000/svg';
+function mk(tag,at,par){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(par)par.appendChild(e);return e;}
+const P0={t:0,kl:1,kopf:0,luft:0,x:0,aL1:14,aL2:6,aR1:14,aR2:6,bL1:5,bL2:0,bR1:5,bR2:0,zu:0,m:0,g:0,blick:0,dreh:1};
+const POS=o=>Object.assign({},P0,o||{});
+const rv=(l,d)=>{const a=d*Math.PI/180;return [-Math.sin(a)*l,Math.cos(a)*l];};
+const ad=(p,q,k=1)=>[p[0]+q[0]*k,p[1]+q[1]*k];
+function skelett(p){const H=[0,0],T=95*p.kl,sh=ad(H,rv(T,180+p.t)),pe=rv(1,90+p.t);
+  const sL=ad(sh,pe,26),sR=ad(sh,pe,-26),hL=ad(H,pe,16),hR=ad(H,pe,-16);
+  const eL=ad(sL,rv(56,p.aL1+p.t)),wL=ad(eL,rv(50,p.aL1+p.aL2+p.t)),eR=ad(sR,rv(56,-p.aR1+p.t)),wR=ad(eR,rv(50,-(p.aR1+p.aR2)+p.t));
+  const kL=ad(hL,rv(62,p.bL1)),fL=ad(kL,rv(60,p.bL1+p.bL2)),kR=ad(hR,rv(62,-p.bR1)),fR=ad(kR,rv(60,-(p.bR1+p.bR2)));
+  return {H,sh,sL,sR,hL,hR,eL,wL,eR,wR,kL,fL,kR,fR,kp:ad(sh,rv(48,180+p.t+p.kopf))};}
+const KOPF_SVG=`<circle r="34" fill="#f7d2b6"/><circle class="hk" r="34" fill="#efefef" opacity="0"/>
+<g class="ge"><ellipse cx="-21" cy="8" rx="7" ry="5" fill="#f2a3a3" opacity=".6"/><ellipse cx="21" cy="8" rx="7" ry="5" fill="#f2a3a3" opacity=".6"/>
+<path d="M-34 0 Q-32 52 0 60 Q32 52 34 0 Q18 24 0 25 Q-18 24 -34 0Z" fill="#fff"/><ellipse class="mu" cx="0" cy="23" rx="5" ry="1.2" fill="#7a2e2e"/>
+<path d="M-17 15 Q-8 9 0 15 Q8 9 17 15" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/><ellipse cx="0" cy="8" rx="8" ry="6.5" fill="#e8907a"/>
+<ellipse class="au" cx="-12" cy="-6" rx="4.6" ry="4.6" fill="#2a2a2a"/><ellipse class="au" cx="12" cy="-6" rx="4.6" ry="4.6" fill="#2a2a2a"/></g>
+<path d="M-38 -8 Q-34 -62 8 -88 Q42 -100 56 -74 Q34 -74 26 -52 Q22 -32 36 -8Z" fill="#c8362e"/><path d="M-38 -8 Q0 -22 38 -8" stroke="#fff" stroke-width="14" stroke-linecap="round" fill="none"/><circle cx="58" cy="-74" r="12" fill="#fff"/>`;
+function Turner(host){const svg=mk('svg',{viewBox:'0 -80 400 490',class:'turner','aria-hidden':'true'},host);
+  const hinten=mk('g',{},svg),schatten=mk('ellipse',{cx:200,cy:396,rx:72,ry:9,fill:'rgba(0,0,0,.15)'},svg),F=mk('g',{},svg),vorne=mk('g',{},svg);
+  const L=(c,w)=>mk('line',{stroke:c,'stroke-width':w,'stroke-linecap':'round'},F);
+  const bl=[L('#5a3b1a',24),L('#5a3b1a',22)],br=[L('#5a3b1a',24),L('#5a3b1a',22)];
+  const st=[mk('ellipse',{rx:16,ry:10,fill:'#3b2a20'},F),mk('ellipse',{rx:16,ry:10,fill:'#3b2a20'},F)];
+  const rumpf=L('#2f8f5b',78),gurt=mk('circle',{r:9,fill:'#f5c542',stroke:'#5a3b1a','stroke-width':4},F);
+  const K=mk('g',{},F);K.innerHTML=KOPF_SVG;const aug=K.querySelectorAll('.au'),mund=K.querySelector('.mu'),ges=K.querySelector('.ge'),hk=K.querySelector('.hk');
+  const al=[L('#1d5a3c',22),L('#1d5a3c',20)],ar=[L('#1d5a3c',22),L('#1d5a3c',20)];
+  const GW='M0 -8 L-7 -36 M-5 -24 L-19 -32 M-7 -36 L-3 -50 M-7 -36 L-17 -46',ga={d:GW,stroke:'#7a4f2a','stroke-width':6,'stroke-linecap':'round',fill:'none'};
+  const gl=mk('path',ga,F),gr=mk('path',ga,F),hl=mk('circle',{r:13,fill:'#ffcf33',stroke:'#c9961a','stroke-width':3},F),hr=mk('circle',{r:13,fill:'#ffcf33',stroke:'#c9961a','stroke-width':3},F);
+  const f1=v=>v.toFixed(1),ln=(e,a,b)=>{e.setAttribute('x1',f1(a[0]));e.setAttribute('y1',f1(a[1]));e.setAttribute('x2',f1(b[0]));e.setAttribute('y2',f1(b[1]));},pos=(e,a)=>{e.setAttribute('cx',f1(a[0]));e.setAttribute('cy',f1(a[1]));};
+  const o={svg,hinten,vorne,S:null};
+  o.leeren=()=>{hinten.innerHTML='';vorne.innerHTML='';};
+  o.setze=p=>{const s=skelett(p),unten=Math.max(s.fL[1]+10,s.fR[1]+10,s.kL[1]+12,s.kR[1]+12,s.H[1]+38),ox=200+p.x,oy=392-unten-p.luft;
+    let d=p.dreh;if(Math.abs(d)<.05)d=d<0?-.05:.05;F.setAttribute('transform',`translate(${f1(ox)} ${f1(oy)}) scale(${d.toFixed(3)} 1)`);
+    ln(bl[0],s.hL,s.kL);ln(bl[1],s.kL,s.fL);ln(br[0],s.hR,s.kR);ln(br[1],s.kR,s.fR);pos(st[0],s.fL);pos(st[1],s.fR);
+    ln(rumpf,s.H,s.sh);pos(gurt,ad(s.H,rv(1,180+p.t),16));
+    ln(al[0],s.sL,s.eL);ln(al[1],s.eL,s.wL);ln(ar[0],s.sR,s.eR);ln(ar[1],s.eR,s.wR);pos(hl,s.wL);pos(hr,s.wR);
+    gl.setAttribute('transform',`translate(${f1(s.wL[0])} ${f1(s.wL[1])})`);gr.setAttribute('transform',`translate(${f1(s.wR[0])} ${f1(s.wR[1])}) scale(-1 1)`);gl.setAttribute('opacity',p.g.toFixed(2));gr.setAttribute('opacity',p.g.toFixed(2));
+    K.setAttribute('transform',`translate(${f1(s.kp[0])} ${f1(s.kp[1])}) rotate(${f1(p.t+p.kopf)})`);
+    aug.forEach((a,i)=>{a.setAttribute('ry',Math.max(.7,4.6*(1-p.zu)).toFixed(2));a.setAttribute('cx',f1((i?12:-12)+p.blick*3));});
+    mund.setAttribute('ry',f1(1.2+p.m*9));mund.setAttribute('rx',f1(5+p.m*3));
+    const vorn=p.dreh>=0;ges.setAttribute('opacity',vorn?1:0);hk.setAttribute('opacity',vorn?0:1);
+    schatten.setAttribute('rx',f1(72*(1-Math.min(p.luft,120)/180)));schatten.setAttribute('cx',f1(ox));
+    const W=q=>[ox+q[0]*d,oy+q[1]];o.S={H:W(s.H),sh:W(s.sh),kp:W(s.kp),wL:W(s.wL),wR:W(s.wR),fL:W(s.fL),fR:W(s.fR),kL:W(s.kL),kR:W(s.kR)};};
+  o.setze(P0);return o;}
+/* Posen (L = linke Bildseite; Winkel 0 = hängt nach unten, größer = weiter nach außen/oben) */
+const PO={steh:{},hoch:{aL1:172,aL2:0,aR1:172,aR2:0},spitze:{aL1:160,aL2:55,aR1:160,aR2:55,bL1:2,bR1:2,luft:10},
+  brust:{aL1:45,aL2:-140,aR1:45,aR2:-140},bauch:{aL1:20,aL2:-80,aR1:20,aR2:-80},
+  hocke:{bL1:55,bL2:-110,bR1:55,bR2:-110,aL1:40,aL2:20,aR1:40,aR2:20},
+  klein:{bL1:65,bL2:-130,bR1:65,bR2:-130,kl:.82,aL1:40,aL2:-150,aR1:40,aR2:-150,zu:.5},
+  sitz:{bL1:82,bL2:-152,bR1:82,bR2:-152,aL1:26,aL2:0,aR1:26,aR2:0},
+  geweih:{aL1:140,aL2:70,aR1:140,aR2:70,g:1},stern:{bL1:26,bR1:26,aL1:125,aL2:0,aR1:125,aR2:0},
+  schneemann:{bL1:20,bR1:20,aL1:50,aL2:-100,aR1:50,aR2:-100},baum:{aL1:160,aL2:55,aR1:160,aR2:55,bL1:3,bR1:60,bR2:-150},
+  einbein:{bL1:4,bR1:40,bR2:-80,aL1:80,aL2:0,aR1:80,aR2:0},kopfH:{aL1:161,aL2:56,aR1:161,aR2:56},seite:{aL1:92,aL2:0,aR1:92,aR2:0}};
+const mitP=(a,b)=>Object.assign({},PO[a],b||{});
+const ANIM={
+  winken:{seq:[[{},.5],[{aR1:150,aR2:30,m:.3},.5],[{aR1:135,aR2:-25,m:.3},.35],[{aR1:150,aR2:30,m:.3},.35],[{aR1:135,aR2:-25,m:.3},.35],[{aR1:150,aR2:30,m:.3},.35],[{},.6,1.4]]},
+  jubel:{seq:[[mitP('hoch',{m:1,luft:30,aL1:155,aR1:155}),.3],[mitP('hoch',{m:.6,aL1:150,aR1:150}),.3]],deko:['funkel']},
+  strecken:{seq:[[{},.9,.3],[mitP('hoch',{m:1,zu:.85,luft:6}),1.3,.8,{l:'Gääähn!'}],[mitP('hoch',{t:-12,luft:6}),1.4,.6,{l:'⬅ zur Seite'}],[mitP('hoch',{t:12,luft:6}),1.8,.6,{l:'zur Seite ➡'}],[mitP('hoch',{luft:6}),1.1,.3],[{},1.1,.4]]},
+  tanne:{seq:[[PO.spitze,1.2,1.2],[mitP('spitze',{t:4}),1.8],[mitP('spitze',{t:-4}),1.8]],deko:['funkel']},
+  schuetteln:{seq:[[{aL1:55,aL2:45,aR1:25,aR2:-35,t:5,kopf:14,bL1:9,bR1:3,luft:4},.16],[{aL1:25,aL2:-35,aR1:55,aR2:45,t:-5,kopf:-14,bL1:3,bR1:9},.16]],deko:['schnee']},
+  schleichen:{seq:[[mitP('brust',{bL1:14,bL2:-34,luft:8,blick:-1}),.75],[mitP('brust',{luft:2}),.5],[mitP('brust',{bR1:14,bR2:-34,luft:8,blick:1}),.75],[mitP('brust',{luft:2}),.5]],deko:['psst']},
+  huepfen:{seq:[[{bL1:30,bL2:-60,bR1:30,bR2:-60,aL1:30,aL2:10,aR1:30,aR2:10},.3],[{luft:60,aL1:150,aR1:150,bL1:8,bR1:8,m:.5},.32,0,{z:1}]],zaehler:10},
+  atmen:{seq:[[mitP('sitz',{zu:.9,kl:1.07,aL1:44,aR1:44,aL2:-20,aR2:-20}),3,.8,{l:'einatmen …'}],[mitP('sitz',{zu:.9,m:.45}),3.6,.8,{l:'… ausatmen'}]]},
+  baum:{seq:[[PO.baum,1.4,1.2],[mitP('baum',{t:4}),1.8],[mitP('baum',{t:-4}),1.8]],deko:['funkel']},
+  schneemann:{seq:[[PO.schneemann,1.2,.6],[mitP('schneemann',{kopf:7,kl:.97}),1.3],[mitP('schneemann',{kopf:-7,kl:.97}),1.3]]},
+  rentier:{seq:[[mitP('geweih',{bL1:55,bL2:-110,bR1:55,bR2:-110}),1.3,.8],[mitP('geweih',{bL1:55,bL2:-110,bR1:55,bR2:-110,kopf:8}),1.2],[mitP('geweih',{bL1:55,bL2:-110,bR1:55,bR2:-110,kopf:-8}),1.2]]},
+  stern:{seq:[[PO.stern,1.2,1],[mitP('stern',{luft:8,aL1:132,aR1:132}),1.3],[PO.stern,1.3]],deko:['funkel']},
+  schnecke:{seq:[[mitP('sitz',{kl:.55,aL1:22,aL2:-108,aR1:22,aR2:-108,zu:1}),1.6,1.2],[mitP('sitz',{kl:.6,aL1:22,aL2:-108,aR1:22,aR2:-108,zu:1}),2.4]],deko:['zzz']},
+  kerze:{seq:[[{kl:1.05,aL1:8,aR1:8,zu:.3},2.8,.8,{l:'einatmen …'}],[{m:1,aL1:8,aR1:8},3.4,.8,{l:'… auspusten'}]],deko:['kerze']},
+  laufen:{seq:[[{bL1:26,bL2:-58,bR1:3,aL1:45,aL2:-110,aR1:14,aR2:40,luft:8},.22],[{bL1:3,bR1:26,bR2:-58,aL1:14,aL2:40,aR1:45,aR2:-110,luft:8},.22]],deko:['staub']},
+  abheben:{seq:[[{bL1:46,bL2:-96,bR1:46,bR2:-96,aL1:25,aL2:30,aR1:25,aR2:30},.9,.4],[{luft:72,aL1:168,aR1:168,bL1:6,bR1:6,m:.6},.35,.2,{z:1}],[{},.35,.5]],zaehler:3},
+  kurve:{seq:[[PO.seite,.8],[mitP('seite',{t:-17}),1.4,.9,{l:'⬅ nach links'}],[PO.seite,1],[mitP('seite',{t:17}),1.4,.9,{l:'nach rechts ➡'}],[PO.seite,1]]},
+  sturm:{seq:[[{t:9,kopf:10,aL1:70,aL2:40,aR1:60,aR2:-30,x:6,bL1:9},.3],[{t:-9,kopf:-10,aL1:60,aL2:-30,aR1:70,aR2:40,x:-6,bR1:9},.3]],deko:['wind']},
+  mond:{seq:[[mitP('hoch',{luft:14}),1.4,.8],[mitP('hoch',{luft:4,aL1:165,aR1:165}),1.2,.3],[mitP('hoch',{luft:16,t:4}),1.2,.6],[mitP('hoch',{luft:4}),1.1,.2]],deko:['mond']},
+  landung:{seq:[[mitP('hoch',{luft:20}),1.2,.3],[{bL1:60,bL2:-120,bR1:60,bR2:-120,aL1:70,aL2:-20,aR1:70,aR2:-20,zu:.6},2.4,1.6,{l:'ganz leise …'}],[{},1.6,.6]],deko:['puff']},
+  /* Kasimir sagt */
+  einbein:{seq:[[PO.einbein,.4],[mitP('einbein',{luft:36}),.25],[PO.einbein,.25]]},
+  klatschen:{seq:[[{aL1:50,aL2:-95,aR1:50,aR2:-95},.25],[PO.brust,.16],[{aL1:50,aL2:-95,aR1:50,aR2:-95},.2],[PO.brust,.16],[{aL1:50,aL2:-95,aR1:50,aR2:-95},.2],[PO.brust,.16,1]],deko:['klatsch']},
+  geweih:{seq:[[PO.geweih,.6,.6],[mitP('geweih',{kopf:8}),.5],[mitP('geweih',{kopf:-8}),.5]]},
+  drehen:{seq:[[{},.2,.5],[{dreh:-1,bL1:10},.7],[{dreh:1},.7,.4]]},
+  winkenB:{seq:[[{aL1:150,aL2:30,aR1:150,aR2:30},.35],[{aL1:135,aL2:-25,aR1:135,aR2:-25},.35]]},
+  nase:{seq:[[{aL1:149,aL2:131},.6,.8],[{aL1:149,aL2:122},.2],[{aL1:149,aL2:131},.2,.6]]},
+  klein:{seq:[[PO.klein,.8,1.4],[{},.8,.4]]},
+  stampfen:{seq:[[{bL1:26,bL2:-60,aL1:30,aL2:20,aR1:30,aR2:20,luft:4},.25],[{},.18],[{bR1:26,bR2:-60,aL1:30,aL2:20,aR1:30,aR2:20,luft:4},.25],[{},.18]],deko:['staub']},
+  lachen:{seq:[[mitP('bauch',{m:1,kopf:8,luft:4}),.25,0,{l:'Ho, ho, ho!'}],[mitP('bauch',{m:.6,kopf:-8}),.25,0,{l:'Ho, ho, ho!'}]]},
+  zittern:{seq:[[{aL1:40,aL2:-150,aR1:40,aR2:-150,x:3,t:2,zu:.4},.06,0,{l:'Brrrr!'}],[{aL1:40,aL2:-150,aR1:40,aR2:-150,x:-3,t:-2,zu:.4},.06,0,{l:'Brrrr!'}]]},
+  zunge:{seq:[[{m:1,kopf:10,aL1:40,aR1:40,blick:-1},.9],[{m:1,kopf:-10,aL1:40,aR1:40,blick:1},.9]],deko:['schneefall']},
+  kopf:{seq:[[PO.kopfH,.6,.4],[mitP('kopfH',{aL2:46,aR2:46}),.2],[PO.kopfH,.2]]},
+  bauchreiben:{seq:[[PO.bauch,.4],[{aL1:28,aL2:-92,aR1:12,aR2:-68},.4],[PO.bauch,.4],[{aL1:12,aL2:-68,aR1:28,aR2:-92},.4]]},
+  werfen:{seq:[[{aR1:165,aR2:40,aL1:40,aL2:-20,t:-4},.45],[{aR1:70,aR2:-30,aL1:20,t:5},.25,.35,{w:'R'}],[{aL1:165,aL2:40,aR1:40,aR2:-20,t:4},.45],[{aL1:70,aL2:-30,aR1:20,t:-5},.25,.35,{w:'L'}]],deko:['ball']},
+  /* Eis-Disco */
+  tanzen:{seq:[[{aL1:150,aL2:-20,aR1:30,aR2:-60,t:8,bL1:12,bR1:3,kopf:8},.35],[{aL1:30,aL2:-60,aR1:150,aR2:-20,t:-8,bL1:3,bR1:12,kopf:-8},.35],[{aL1:150,aL2:-20,aR1:30,aR2:-60,t:8,bL1:12,bR1:3,kopf:8},.35],[{aL1:30,aL2:-60,aR1:150,aR2:-20,t:-8,bL1:3,bR1:12,kopf:-8},.35],
+    [{aL1:100,aL2:60,aR1:100,aR2:60,luft:16,m:.5},.3],[{bL1:20,bL2:-40,bR1:20,bR2:-40,aL1:70,aL2:-50,aR1:70,aR2:-50},.3],[{aL1:100,aL2:60,aR1:100,aR2:60,luft:16,m:.5},.3],[{bL1:20,bL2:-40,bR1:20,bR2:-40,aL1:70,aL2:-50,aR1:70,aR2:-50},.3]],deko:['noten']}};
+/* Dekorationen rund um die Figur */
+const TX=(G,t,a)=>{const e=mk('text',Object.assign({'text-anchor':'middle','dominant-baseline':'middle'},a),G);e.textContent=t;return e;};
+const DEKO={
+  schnee(T){const f=[...Array(12)].map((_,j)=>({e:TX(T.vorne,'❄',{'font-size':24,fill:'#7fb0e6'}),a:j/12*6.283,ph:Math.random()}));
+    return (z,p,S)=>f.forEach(x=>{const k=(z*1.3+x.ph)%1,r=50+k*150;x.e.setAttribute('x',(S.sh[0]+Math.cos(x.a)*r).toFixed(0));x.e.setAttribute('y',(S.sh[1]+Math.sin(x.a)*r*.8+k*k*90).toFixed(0));x.e.setAttribute('opacity',(1-k).toFixed(2));});},
+  schneefall(T){const f=[...Array(14)].map(()=>({e:TX(T.vorne,'❄',{'font-size':18+rnd(14),fill:'#7fb0e6'}),x:20+Math.random()*360,ph:Math.random(),v:.15+Math.random()*.12}));
+    return z=>f.forEach(q=>{const k=(z*q.v+q.ph)%1;q.e.setAttribute('x',(q.x+Math.sin(z*2+q.ph*9)*12).toFixed(0));q.e.setAttribute('y',(-80+k*480).toFixed(0));});},
+  wind(T){const l=[...Array(6)].map((_,j)=>({e:mk('path',{stroke:'#8fb9e8','stroke-width':6,'stroke-linecap':'round',fill:'none'},T.hinten),y:-20+j*68,ph:Math.random()}));
+    return z=>l.forEach(x=>{const k=(z*.9+x.ph)%1,X=460-k*600;x.e.setAttribute('d',`M${X.toFixed(0)} ${x.y} q30 -14 60 0 t60 0`);x.e.setAttribute('opacity',(Math.sin(k*Math.PI)*.9).toFixed(2));});},
+  staub(T){const c=[0,1,2,3].map(j=>({e:mk('circle',{fill:'#dfe8f4'},T.hinten),j}));
+    return (z,p,S)=>c.forEach(q=>{const k=(z*2.2+q.j*.25)%1,f=q.j%2?S.fR:S.fL;q.e.setAttribute('cx',(f[0]+(q.j%2?1:-1)*k*30).toFixed(0));q.e.setAttribute('cy',(388-k*16).toFixed(0));q.e.setAttribute('r',(6+k*16).toFixed(0));q.e.setAttribute('opacity',((1-k)*.8).toFixed(2));});},
+  mond(T){mk('path',{d:'M352 -54 A42 42 0 1 0 352 30 A34 34 0 1 1 352 -54Z',fill:'#ffd96a'},T.hinten);const s=[[60,-40],[120,-60],[300,60]].map(([x,y],j)=>({e:TX(T.hinten,'✦',{x,y,'font-size':26,fill:'#f5c542'}),j}));
+    return z=>s.forEach(q=>q.e.setAttribute('opacity',(.4+.6*Math.abs(Math.sin(z*1.5+q.j))).toFixed(2)));},
+  kerze(T){mk('rect',{x:318,y:300,width:36,height:92,rx:6,fill:'#fbf6e8',stroke:'#d8c79f','stroke-width':3},T.hinten);mk('line',{x1:336,y1:300,x2:336,y2:290,stroke:'#3b2a20','stroke-width':3},T.hinten);
+    const fl=mk('g',{},T.hinten);mk('path',{d:'M0 0 C-14 -12 -8 -30 0 -44 C8 -30 14 -12 0 0Z',fill:'#ffb020'},fl);mk('path',{d:'M0 -2 C-6 -8 -4 -18 0 -26 C4 -18 6 -8 0 -2Z',fill:'#fff3b0'},fl);
+    const luft=TX(T.vorne,'💨',{'font-size':34,opacity:0});
+    return (z,p,S)=>{const b=p.m,w=Math.sin(z*11)*.06;fl.setAttribute('transform',`translate(336 292) skewX(${(-b*38+w*30).toFixed(1)}) scale(${(1-b*.45+w).toFixed(2)} ${(1-b*.55+w).toFixed(2)})`);
+      const k=(z*.8)%1;luft.setAttribute('opacity',(b>.5?(1-k):0).toFixed(2));luft.setAttribute('x',(S.kp[0]+40+k*90).toFixed(0));luft.setAttribute('y',(S.kp[1]+30+k*80).toFixed(0));};},
+  funkel(T){const s=[[-120,-140],[120,-150],[-150,-30],[150,-20],[-100,60],[110,70]].map((q,j)=>({e:TX(T.vorne,'✦',{'font-size':28,fill:'#f5c542'}),q,j}));
+    return (z,p,S)=>s.forEach(x=>{x.e.setAttribute('x',(S.H[0]+x.q[0]).toFixed(0));x.e.setAttribute('y',(S.H[1]+x.q[1]).toFixed(0));x.e.setAttribute('opacity',Math.max(0,Math.sin(z*2.2+x.j*1.3)).toFixed(2));});},
+  noten(T){const n=[...Array(6)].map((_,j)=>({e:TX(T.vorne,j%2?'♪':'♫',{'font-size':40,fill:['#ffd23f','#ff7aa8','#6fe3a0'][j%3]}),x:j<3?40+j*30:270+(j-3)*30,ph:j/6}));
+    return z=>n.forEach(q=>{const k=(z*.5+q.ph)%1;q.e.setAttribute('x',(q.x+Math.sin(k*9)*12).toFixed(0));q.e.setAttribute('y',(360-k*400).toFixed(0));q.e.setAttribute('opacity',Math.sin(k*Math.PI).toFixed(2));});},
+  psst(T){const g=mk('g',{},T.vorne);mk('rect',{x:-58,y:-24,width:116,height:48,rx:20,fill:'#fff',stroke:'#c9b88f','stroke-width':3},g);TX(g,'Psst! 🤫',{x:0,y:2,'font-size':24,'font-weight':700,fill:'#3a2a00'});
+    return (z,p,S)=>{g.setAttribute('transform',`translate(${(S.kp[0]+110).toFixed(0)} ${(S.kp[1]-60).toFixed(0)})`);g.setAttribute('opacity',Math.max(0,Math.min(1,Math.sin(z*.9)*3)).toFixed(2));};},
+  zzz(T){const zz=[0,1,2].map(j=>({e:TX(T.vorne,'z',{'font-size':26+j*8,'font-weight':700,fill:'#7fa0d8'}),j}));
+    return (z,p,S)=>zz.forEach(q=>{const k=(z*.45+q.j/3)%1;q.e.setAttribute('x',(S.kp[0]+40+k*60).toFixed(0));q.e.setAttribute('y',(S.kp[1]-20-k*90).toFixed(0));q.e.setAttribute('opacity',Math.sin(k*Math.PI).toFixed(2));});},
+  puff(T){const c=[-1,1].map(s=>mk('ellipse',{fill:'#e6eef8',opacity:0},T.vorne));
+    return (z,p,S)=>{const t=Math.max(0,Math.min(1,(-p.bL2-60)/60));c.forEach((e,j)=>{const f=j?S.fR:S.fL;e.setAttribute('cx',(f[0]+(j?24:-24)*t).toFixed(0));e.setAttribute('cy','386');e.setAttribute('rx',(10+30*t).toFixed(0));e.setAttribute('ry',(6+10*t).toFixed(0));e.setAttribute('opacity',(t*.9).toFixed(2));});};},
+  klatsch(T){const s=TX(T.vorne,'👏',{'font-size':44,opacity:0});
+    return (z,p,S)=>{const d=Math.hypot(S.wL[0]-S.wR[0],S.wL[1]-S.wR[1]);s.setAttribute('opacity',d<40?1:0);s.setAttribute('x',((S.wL[0]+S.wR[0])/2+78).toFixed(0));s.setAttribute('y',((S.wL[1]+S.wR[1])/2).toFixed(0));};},
+  ball(T){const b=mk('circle',{r:16,fill:'#fff',stroke:'#9fb6d6','stroke-width':3,opacity:0},T.vorne);let alt=-1,t0=0,von=[0,0],seite=1;
+    return (z,p,S,i,seg)=>{const w=seg&&seg.x.w;if(i!==alt){alt=i;if(w){t0=z;von=w==='R'?S.wR:S.wL;seite=w==='R'?1:-1;}}
+      if(w){const k=Math.min(1,(z-t0)/.7);b.setAttribute('cx',(von[0]+seite*k*170).toFixed(0));b.setAttribute('cy',(von[1]-k*200+k*k*80).toFixed(0));b.setAttribute('opacity',(1-k*k).toFixed(2));}else b.setAttribute('opacity',0);};}
+};
+const ease=k=>.5-.5*Math.cos(Math.PI*k);
+function mische(a,b,k){const r={};for(const n in P0)r[n]=a[n]+(b[n]-a[n])*k;return r;}
+function abspielen(T,A,o={}){T.leeren();const seq=A.seq.map(([p,d,h=0,x={}])=>({p:POS(p),d:Math.max(d,.001),h,x}));const zyk=seq.reduce((a,s)=>a+s.d+s.h,0),zPro=seq.filter(s=>s.x.z).length;
+  const cap=TX(T.vorne,'',{x:200,y:-48,'font-size':36,'font-weight':700,fill:'#2f6fd0'}),zahl=A.zaehler?TX(T.vorne,'',{x:348,y:290,'font-size':104,'font-weight':700,fill:'#c8362e'}):null;
+  const deko=(A.deko||[]).map(n=>DEKO[n](T,A));const von=o.von?POS(o.von):null;
+  let zeit=0,last=0,pause=false,raf=0,lc=null;const h={pose:von||seq[0].p};
+  const frame=now=>{const dt=last?Math.min(.1,(now-last)/1000):0;last=now;if(!pause)zeit+=dt;
+    const tz=zeit%zyk;let i=0,acc=0;for(;i<seq.length-1;i++){const L=seq[i].d+seq[i].h;if(tz<acc+L)break;acc+=L;}
+    const s=seq[i],prev=(von&&i===0&&zeit<seq[0].d)?von:seq[(i-1+seq.length)%seq.length].p,p=mische(prev,s.p,ease(Math.min(1,(tz-acc)/s.d)));
+    T.setze(p);h.pose=p;const c=s.x.l||'';if(c!==lc){cap.textContent=c;lc=c;}
+    if(zahl){let n=Math.floor(zeit/zyk)*zPro;for(let j=0;j<=i;j++)if(seq[j].x.z)n++;zahl.textContent=n?String((n-1)%A.zaehler+1):'';}
+    deko.forEach(f=>f(zeit,p,T.S,i,s));raf=requestAnimationFrame(frame);};
+  raf=requestAnimationFrame(frame);h.stop=()=>cancelAnimationFrame(raf);h.pause=b=>{pause=b;};merke(h.stop);return h;}
+
 const ENG={};
 function bildHTML(b){const D1=b.e==='knopf'?KNOPF_ICON:b.e;
   if(b.g)return `<div class="grp">${Array.from({length:b.g},()=>`<div class="gk" style="grid-template-columns:repeat(${Math.min(b.je,5)},auto)">${Array(b.je).fill(`<span>${D1}</span>`).join('')}</div>`).join('')}</div>`;
@@ -789,18 +947,6 @@ function bildHTML(b){const D1=b.e==='knopf'?KNOPF_ICON:b.e;
   return `<div class="reihe" style="font-size:56px">${Array.from({length:b.n},(_,j)=>{const w=j>=b.n-(b.weg||0);return `<span class="${w?'weg':''}" style="--k:${j-(b.n-(b.weg||0))}">${D1}</span>`;}).join('')}</div>`;}
 ENG.aufgabe=(box,d)=>{box.innerHTML=`<div class="auftrag">${d.auftrag}</div>${d.bild?`<div class="bildz">${bildHTML(d.bild)}</div>`:''}<div class="lp"></div><div class="knoepfe"></div>`;
   box.querySelector('.knoepfe').append(kb('✅ Lösung zeigen','gold',b=>{box.querySelector('.lp').innerHTML=`<div class="loes">${d.loes}</div>`;richtig();b.remove();}));return ()=>d.auftrag;};
-ENG.bewegung=(box,d)=>{const st=d.schritte;let i=-1,rest=0,dauer=1,pause=false;
-  box.innerHTML=`<div class="bw"><div class="bwe">${d.icon}</div><div class="bwt"><h3>Bereit?</h3><p>${st.length} Übungen. Stellt euch so hin, dass ihr Platz habt.</p></div><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="rg"/><circle cx="60" cy="60" r="52" class="rv" pathLength="100"/></svg><b>${Math.round(st.reduce((a,s)=>a+s[3],0)/60*2)/2||1}′</b></div></div>
-    <div class="bwl">${st.map((s,j)=>`<span data-j="${j}">${s[0]} ${s[1]}</span>`).join('')}</div><div class="knoepfe"></div>`;
-  const K=box.querySelector('.knoepfe'),E=box.querySelector('.bwe'),H=box.querySelector('h3'),P=box.querySelector('.bwt p'),R=box.querySelector('.rv'),B=box.querySelector('.ring b');
-  const male=()=>{R.style.strokeDashoffset=100*rest/dauer;B.textContent=Math.max(0,Math.ceil(rest/1000));};
-  const fertig=()=>{i=st.length;E.textContent='🎉';E.classList.remove('hops');void E.offsetWidth;E.classList.add('hops');H.textContent='Super gemacht!';P.innerHTML=d.ende||'Alle Übungen geschafft.';R.style.strokeDashoffset=0;B.textContent='✓';
-    box.querySelectorAll('.bwl span').forEach(x=>{x.classList.remove('jetzt');x.classList.add('fertig');});jingle();sag('Super gemacht! '+(d.ende||''));K.innerHTML='';K.append(kb('↺ Nochmal','',start));};
-  const zeig=j=>{i=j;if(i>=st.length)return fertig();const s=st[i];E.textContent=s[0];E.classList.remove('hops');void E.offsetWidth;E.classList.add('hops');H.textContent=s[1];P.innerHTML=s[2];dauer=rest=s[3]*1000;ding();sag(s[1]+'. '+s[2]);
-    box.querySelectorAll('.bwl span').forEach(x=>{const k=+x.dataset.j;x.classList.toggle('jetzt',k===i);x.classList.toggle('fertig',k<i);});male();};
-  tick(()=>{if(pause||i<0||i>=st.length)return;const vor=Math.ceil(rest/1000);rest-=100;const nach=Math.ceil(rest/1000);if(nach!==vor&&nach<=3&&nach>0)piep();if(rest<=0)zeig(i+1);else male();},100);
-  function start(){pause=false;K.innerHTML='';K.append(kb('⏸ Pause','',b=>{pause=!pause;b.textContent=pause?'▶ Weiter':'⏸ Pause';}),kb('⏭ Nächste Übung','',()=>zeig(i+1)),kb('↺ Von vorn','',()=>zeig(0)));zeig(0);}
-  K.append(kb("▶ Los geht's!",'gold',start));return ()=>i>=0&&i<st.length?st[i][1]+'. '+st[i][2]:'';};
 ENG.witze=(box,d)=>{let i=0;const W=d.witze;
   const zeig=()=>{const w=W[i];box.innerHTML=`<div class="witz"><div class="zz">Witz ${i+1} von ${W.length}</div><div class="wf">${w[0]}</div><div class="wa" hidden>${w[1]}</div></div><div class="knoepfe"></div>`;
     const K=box.querySelector('.knoepfe');K.append(kb('😂 Auflösung','gold',b=>{box.querySelector('.wa').hidden=false;badumm();b.remove();
@@ -878,8 +1024,8 @@ ENG.diktat=(box,d)=>{const SZ=d.saetze;let i=0;
   LE.innerHTML=['#22252a','#2f6fd0','#c8362e','#2f8f5b','#f08a24'].map((f,j)=>`<button type="button" style="background:${f}" data-f="${f}" aria-pressed="${j===0}" aria-label="Farbe"></button>`).join('')+'<button type="button" class="lo">🧽 Löschen</button>';
   LE.querySelectorAll('[data-f]').forEach(b=>b.onclick=e=>{e.stopPropagation();Z.farbe(b.dataset.f);LE.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});LE.querySelector('.lo').onclick=e=>{e.stopPropagation();Z.leeren();};
   const K=box.querySelector('.knoepfe'),ZZ=box.querySelector('.zz'),SA=box.querySelector('.dsatz'),AL=box.querySelector('.dalt');
-  const zeig=()=>{ZZ.textContent=`Satz ${i+1} von ${SZ.length}`;SA.innerHTML=SZ[i][1];SA.style.animation='none';void SA.offsetWidth;SA.style.animation='';AL.innerHTML=SZ.slice(0,i).map(s=>`<li>${s[1]}</li>`).join('');AL.start=1;sag(SZ[i][1]);knoepfe();};
-  const knoepfe=()=>{K.innerHTML='';K.append(kb('🔁 Nochmal sagen','',()=>sag(SZ[i][1])));if(i<SZ.length-1)K.append(kb('Nächster Satz ▶','gold',()=>{i++;zeig();}));
+  const zeig=()=>{ZZ.textContent=`Satz ${i+1} von ${SZ.length}`;SA.innerHTML=SZ[i][1];SA.style.animation='none';void SA.offsetWidth;SA.style.animation='';AL.innerHTML=SZ.slice(0,i).map(s=>`<li>${s[1]}</li>`).join('');AL.start=1;knoepfe();};
+  const knoepfe=()=>{K.innerHTML='';if(i<SZ.length-1)K.append(kb('Nächster Satz ▶','gold',()=>{i++;zeig();}));
     else K.append(kb('🖼 Flockes Bild zeigen','gold',b=>{BL.innerHTML=diktatBild(SZ.map(s=>s[0]));BL.hidden=false;LE.hidden=true;jingle();b.remove();K.append(kb('✏️ Unser Bild','',x=>{const an=BL.hidden;BL.hidden=!an;LE.hidden=an;x.textContent=an?'✏️ Unser Bild':'🖼 Flockes Bild';}));}));};
   zeig();return ()=>SZ[i][1];};
 ENG.kette=(box,d)=>{let sw=d.schritte[0],rueck=false,liste=[],idx=-1;const ende=s=>(d.ende&&d.ende[s])||s*10;
@@ -901,27 +1047,49 @@ ENG.silben=(box,d)=>{let i=0;const W=d.woerter;
   zeig();return ()=>W[i][0].replace(/-/g,'');};
 ENG.wortsuche=(box,d)=>{const ziel=(d.ziel&&d.ziel[S.kl])||'';box.innerHTML=`<div class="wtiles">${[...d.wort].map((c,k)=>`<span style="animation-delay:${k*.06}s">${c}</span>`).join('')}</div><div class="auftrag">Bildet Wörter aus diesen Buchstaben und schreibt sie auf. ${ziel}</div><div class="wbsp" hidden></div><div class="knoepfe"></div>`;
   const K=box.querySelector('.knoepfe');K.append(uhrTeil((d.minuten||3)*60),kb('💡 Beispiele zeigen','',b=>{const B=box.querySelector('.wbsp');B.innerHTML=d.beispiele.map((w,k)=>`<span style="animation-delay:${k*.08}s">${w}</span>`).join('');B.hidden=false;b.remove();}));return ()=>'Bildet Wörter aus den Buchstaben von '+d.wort;};
-ENG.einfrieren=(box,d)=>{const R=d.runden||6;let r=0,stopp=()=>{},an=false;
-  box.innerHTML=`<div class="disco"><div class="dl"></div><div class="frost"></div><div class="drunde"></div><div><div class="dtext">Bereit für die Eis-Disco? 🪩</div><div class="dpose"></div></div></div><div class="knoepfe"></div>`;
-  const DI=box.querySelector('.disco'),T=box.querySelector('.dtext'),P=box.querySelector('.dpose'),RU=box.querySelector('.drunde'),K=box.querySelector('.knoepfe');merke(()=>stopp());
-  const tanzen=()=>{DI.className='disco tanz';T.textContent='💃 Tanzt! 🕺';P.textContent='';RU.textContent=`Runde ${r+1} von ${R}`;stopp=musik();nachher(frieren,(4+Math.random()*5)*1000);};
-  const frieren=()=>{stopp();DI.className='disco eis';T.textContent='❄️ EISZEIT! ❄️';const p=d.posen?pick(d.posen):'';P.textContent=p?'Friert ein '+p+'!':'Nicht bewegen!';frost();sag('Eiszeit! '+(p?'Friert ein '+p:''));r++;
-    nachher(()=>{if(r<R)tanzen();else{DI.className='disco';T.textContent='🏆 Super getanzt!';P.textContent='Wer hat nie gewackelt?';RU.textContent='';jingle();K.innerHTML='';K.append(kb('↺ Nochmal','gruen',start));}},(d.frier||4)*1000);};
-  const stoppKnopf=()=>{K.innerHTML='';K.append(kb('⏹ Stopp','',()=>{aufraeumen();merke(()=>stopp());DI.className='disco';T.textContent='Pause ⏸';P.textContent='';K.innerHTML='';K.append(kb('▶ Weiter tanzen','gold',()=>{stoppKnopf();tanzen();}));}));};
+ENG.bewegung=(box,d)=>{const st=d.schritte,KA=$('karte'),n=st.length;let sek=+store('advent-bew-sek')||25,i=-1,rest=0,dauer=1,pause=false,pl=null;
+  box.innerHTML=`<div class="bw2"><div class="bwbild"></div><div class="bwr"><div class="zz bwz"></div><h3></h3><p></p><div class="bwunten"><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="rg"/><circle cx="60" cy="60" r="52" class="rv" pathLength="100"/></svg><b></b></div><div class="bwzeit"></div></div></div></div>
+    <div class="bwl">${st.map((s,j)=>`<span data-j="${j}">${s[0]} ${s[1]}</span>`).join('')}</div><div class="knoepfe"></div>`;
+  const T=Turner(box.querySelector('.bwbild')),K=box.querySelector('.knoepfe'),Z=box.querySelector('.bwz'),H=box.querySelector('h3'),P=box.querySelector('.bwr p'),R=box.querySelector('.rv'),B=box.querySelector('.ring b'),ZE=box.querySelector('.bwzeit');
+  merke(()=>KA.classList.remove('bewegt'));
+  const spiel=key=>{const von=pl?pl.pose:null;if(pl)pl.stop();pl=abspielen(T,ANIM[key],{von});if(pause)pl.pause(true);};
+  const male=()=>{R.style.strokeDashoffset=100*rest/dauer;B.textContent=Math.max(0,Math.ceil(rest/1000));};
+  const zeitChips=()=>{ZE.innerHTML='<span>Zeit pro Übung:</span>'+[20,25,30].map(x=>`<button class="ch" type="button" data-s="${x}" aria-pressed="${x===sek}">${x} s</button>`).join('');
+    ZE.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();klick();sek=+b.dataset.s;store('advent-bew-sek',sek);zeitChips();if(i>=0&&i<n){dauer=sek*1000;rest=Math.min(rest,dauer);male();}else{B.textContent=sek;}});};
+  const fertig=()=>{i=n;spiel('jubel');Z.textContent='Geschafft!';H.textContent='Super gemacht! 🎉';P.innerHTML=d.ende||'Alle Übungen geschafft.';R.style.strokeDashoffset=0;B.textContent='✓';
+    box.querySelectorAll('.bwl span').forEach(x=>{x.classList.remove('jetzt');x.classList.add('fertig');});jingle();K.innerHTML='';K.append(kb('↺ Nochmal','',start));};
+  const zeig=j=>{i=j;if(i>=n)return fertig();const s=st[i];spiel(s[3]);Z.textContent=`Übung ${i+1} von ${n}`;H.textContent=s[1];P.innerHTML=s[2];dauer=rest=sek*1000;ding();
+    box.querySelectorAll('.bwl span').forEach(x=>{const k=+x.dataset.j;x.classList.toggle('jetzt',k===i);x.classList.toggle('fertig',k<i);});male();};
+  tick(()=>{if(pause||i<0||i>=n)return;const vor=Math.ceil(rest/1000);rest-=100;const nach=Math.ceil(rest/1000);if(nach!==vor&&nach<=3&&nach>0)piep();if(rest<=0)zeig(i+1);else male();},100);
+  function start(){pause=false;KA.classList.add('bewegt');K.innerHTML='';
+    K.append(kb('⏸ Pause','',b=>{pause=!pause;if(pl)pl.pause(pause);b.textContent=pause?'▶ Weiter':'⏸ Pause';}),kb('⏮ Zurück','',()=>zeig(Math.max(0,i-1))),kb('⏭ Nächste Übung','',()=>zeig(i+1)),kb('↺ Von vorn','',()=>zeig(0)));zeig(0);}
+  spiel('winken');Z.textContent=`${n} Übungen`;H.textContent='Bereit?';P.innerHTML='Flocke macht alles vor. Sucht euch einen Platz!';R.style.strokeDashoffset=100;B.textContent=sek;zeitChips();
+  const los=kb("▶ Los geht's!",'gold',()=>{los.remove();start();});box.querySelector('.bwunten').append(los);return ()=>'';};
+ENG.einfrieren=(box,d)=>{const R=d.runden||6;let r=0,stopp=()=>{},pl=null;
+  box.innerHTML=`<div class="disco"><div class="dl"></div><div class="dfig"></div><div class="frost"></div><div class="drunde"></div><div class="dtext">Bereit für die Eis-Disco? 🪩</div><div class="dpose"></div></div><div class="knoepfe"></div>`;
+  const DI=box.querySelector('.disco'),T=box.querySelector('.dtext'),P=box.querySelector('.dpose'),RU=box.querySelector('.drunde'),K=box.querySelector('.knoepfe'),TU=Turner(box.querySelector('.dfig'));merke(()=>stopp());
+  const spiel=A=>{const von=pl?pl.pose:null;if(pl)pl.stop();pl=abspielen(TU,A,{von});};
+  const tanzen=()=>{DI.className='disco tanz';T.textContent='💃 Tanzt! 🕺';P.textContent='';RU.textContent=`Runde ${r+1} von ${R}`;stopp=musik();spiel(ANIM.tanzen);nachher(frieren,(6+Math.random()*6)*1000);};
+  const frieren=()=>{stopp();DI.className='disco eis';T.textContent='❄️ EISZEIT! ❄️';const p=d.posen?pick(d.posen):null;const key=p?p[1]:pick(['hoch','stern','klein','schneemann','einbein','kopfH','geweih']);
+    P.textContent=p?'Friert ein '+p[0]+'!':'Nicht bewegen!';spiel({seq:[[PO[key],.35,60]]});frost();r++;
+    nachher(()=>{if(r<R)tanzen();else{DI.className='disco';T.textContent='🏆 Super getanzt!';P.textContent='Wer hat nie gewackelt?';RU.textContent='';spiel(ANIM.jubel);jingle();K.innerHTML='';K.append(kb('↺ Nochmal','gruen',start));}},(d.frier||5)*1000);};
+  const stoppKnopf=()=>{K.innerHTML='';K.append(kb('⏹ Stopp','',()=>{aufraeumen();merke(()=>stopp());DI.className='disco';T.textContent='Pause ⏸';P.textContent='';spiel(ANIM.winken);K.innerHTML='';K.append(kb('▶ Weiter tanzen','gold',()=>{stoppKnopf();tanzen();}));}));};
   function start(){r=0;stoppKnopf();tanzen();}
-  K.append(kb('▶ Musik an!','gold',start));
+  spiel(ANIM.winken);K.append(kb('▶ Musik an!','gold',start));
   if(!TON)K.append(el('div','tippz','Der Ton ist aus – ihr könnt auch eigene Musik nehmen.'));return ()=>'';};
-ENG.sagt=(box,d)=>{const N=d.runden||10;let r=0;
-  box.innerHTML=`<div class="sagt"><div class="sagtw">Bereit? Hört genau hin!</div><div class="sagtb"></div></div><div class="zeitb"><i></i></div><div class="knoepfe"></div>`;
-  const W=box.querySelector('.sagtw'),B=box.querySelector('.sagtb'),Z=box.querySelector('.zeitb i'),K=box.querySelector('.knoepfe');
-  const runde=()=>{if(r>=N){W.innerHTML='🎉 Geschafft!';B.className='sagtb';B.textContent='Wer ist nie reingefallen?';jingle();K.innerHTML='';K.append(kb('↺ Nochmal','gruen',start));return;}r++;
-    const befehl=pick(d.befehle),ja=Math.random()>.38,trick=!ja&&d.trick&&Math.random()<.6?pick(d.trick):'';const wer=ja?'Kasimir sagt:':trick?trick+':':'';
-    W.innerHTML=(wer?`<span class="wer">${wer}</span>`:'')+cap(befehl)+'!';W.animate([{transform:'scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:350,easing:'cubic-bezier(.3,1.6,.5,1)'});B.className='sagtb';B.textContent='';sag((wer?wer+' ':'')+befehl);
-    const z=d.zeit||5;Z.style.transition='none';Z.style.transform='scaleX(1)';void Z.offsetWidth;Z.style.transition=`transform ${z}s linear`;Z.style.transform='scaleX(0)';
-    nachher(()=>{if(ja){B.className='sagtb ja';B.textContent='✅ Richtig – mitmachen!';richtig();}else{B.className='sagtb nein';B.textContent=trick?`❌ Reingefallen? Da stand „${trick}“!`:'❌ Reingefallen? Kasimir hat es nicht gesagt!';fehler();}nachher(runde,2400);},z*1000);};
-  const stoppKnopf=()=>{K.innerHTML='';K.append(kb('⏹ Stopp','',()=>{aufraeumen();W.textContent='Pause ⏸';B.className='sagtb';B.textContent='';Z.style.transition='none';Z.style.transform='scaleX(0)';K.innerHTML='';K.append(kb('▶ Weiter','gold',()=>{stoppKnopf();runde();}));}));};
+ENG.sagt=(box,d)=>{const N=d.runden||10;let r=0,pl=null,alt=null;
+  box.innerHTML=`<div class="sagt"><div class="sagtbild"></div><div class="sagtt"><div class="sagtw">Bereit? Passt gut auf!</div><div class="sagtb"></div></div></div><div class="zeitb"><i></i></div><div class="knoepfe"></div>`;
+  const W=box.querySelector('.sagtw'),B=box.querySelector('.sagtb'),Z=box.querySelector('.zeitb i'),K=box.querySelector('.knoepfe'),TU=Turner(box.querySelector('.sagtbild'));
+  const spiel=A=>{const von=pl?pl.pose:null;if(pl)pl.stop();pl=abspielen(TU,A,{von});};
+  const runde=()=>{if(r>=N){W.innerHTML='🎉 Geschafft!';B.className='sagtb';B.textContent='Wer ist nie reingefallen?';spiel(ANIM.jubel);jingle();K.innerHTML='';K.append(kb('↺ Nochmal','gruen',start));return;}r++;
+    let bf;do{bf=pick(d.befehle);}while(bf===alt&&d.befehle.length>1);alt=bf;const [befehl,key]=bf;
+    const ja=Math.random()>.38,trick=!ja&&d.trick&&Math.random()<.6?pick(d.trick):'';const wer=ja?'Kasimir sagt:':trick?trick+':':'';
+    W.innerHTML=(wer?`<span class="wer">${wer}</span>`:'')+cap(befehl)+'!';W.animate([{transform:'scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:350,easing:'cubic-bezier(.3,1.6,.5,1)'});B.className='sagtb';B.textContent='';spiel(ANIM[key]);
+    const z=d.zeit||8;Z.style.transition='none';Z.style.transform='scaleX(1)';void Z.offsetWidth;Z.style.transition=`transform ${z}s linear`;Z.style.transform='scaleX(0)';
+    nachher(()=>{if(ja){B.className='sagtb ja';B.textContent='✅ Richtig – mitmachen!';richtig();}else{B.className='sagtb nein';B.textContent=trick?`❌ Reingefallen? Da stand „${trick}“!`:'❌ Reingefallen? Kasimir hat es nicht gesagt!';fehler();}nachher(runde,3200);},z*1000);};
+  const stoppKnopf=()=>{K.innerHTML='';K.append(kb('⏹ Stopp','',()=>{aufraeumen();W.textContent='Pause ⏸';B.className='sagtb';B.textContent='';Z.style.transition='none';Z.style.transform='scaleX(0)';spiel(ANIM.winken);K.innerHTML='';K.append(kb('▶ Weiter','gold',()=>{stoppKnopf();runde();}));}));};
   function start(){r=0;stoppKnopf();runde();}
-  K.append(kb('▶ Spiel starten','gold',start));return ()=>W.textContent;};
+  spiel(ANIM.winken);K.append(kb('▶ Spiel starten','gold',start));return ()=>W.textContent;};
 ENG.detektiv=(box,d)=>{let t=0;const H=d.hinweise;
   box.innerHTML=`<div class="verd">${d.verdaechtige.map(([e,n],j)=>`<button class="vd" type="button" data-j="${j}"><span class="ve">${e}</span><span class="vn">${n}</span></button>`).join('')}</div><ol class="hinw" style="font-size:31px"></ol><div class="lp"></div><div class="knoepfe"></div>`;
   box.querySelectorAll('.vd').forEach(b=>b.onclick=e=>{e.stopPropagation();if(box.querySelector('.ertappt'))return;b.classList.toggle('raus');klick();});
