@@ -14,5 +14,5 @@ Modell: DE·HTR v2 (de-htr-web-v2) von naeyn, Apache License 2.0
   Handwriting Dataset, Thomas Burghardt und Ahmad Alzin, CC BY 4.0, doi:10.5281/zenodo.18301532)
 
 Laufzeit: ONNX Runtime Web 1.27.0, Copyright (c) Microsoft Corporation, MIT-Lizenz
-  (LICENSE-onnxruntime.txt); Dateien ort.wasm.min.mjs, ort-wasm-simd-threaded.mjs,
+  (LICENSE-onnxruntime.txt); Dateien ort.wasm.min.mjs (hier: ort-web.min.js), ort-wasm-simd-threaded.mjs (hier: .js),
   ort-wasm-simd-threaded.wasm unverändert aus dem npm-Paket onnxruntime-web.

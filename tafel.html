@@ -848,7 +848,7 @@ let HW_KI=store('tafel-hw-ki')===1;
 const KI={ab:"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZäöüÄÖÜß0123456789 .,;:!?\"'()[]{}<>-–—_/\\@#%&*+=|€§°²³→←↑↓×÷",
   laed:null,st:null,ort:null,aus:false,
   laden(){if(this.st)return Promise.resolve(this);if(this.laed)return this.laed;const basis=new URL('ki/',location.href).href;
-    this.laed=(async()=>{const ort=await import(basis+'ort.wasm.min.mjs');ort.env.wasm.numThreads=1;ort.env.wasm.proxy=false;ort.env.wasm.wasmPaths=basis;
+    this.laed=(async()=>{const ort=await import(basis+'ort-web.min.js');ort.env.wasm.numThreads=1;ort.env.wasm.proxy=false;ort.env.wasm.wasmPaths={mjs:basis+'ort-wasm-simd-threaded.js',wasm:basis+'ort-wasm-simd-threaded.wasm'};
       const st=await ort.InferenceSession.create(basis+'dehtr_v2_int8.onnx',{executionProviders:['wasm']});this.ort=ort;this.st=st;this.aus=false;return this;})();
     this.laed.catch(()=>{this.laed=null;this.aus=true;kiStatus();}).then(()=>kiStatus());kiStatus();return this.laed;},
   /* Striche (Punktlisten) eines Wortes als Graubild: Höhe 64, Schrift schwarz auf weiß */
