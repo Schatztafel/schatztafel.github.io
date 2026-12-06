@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Verliebte Zahlen</title>
+<style>
+/*FONTS*/
+/*COMMON_CSS*/
+/* VOICE: warm, verspielt, ermutigend.
+   IDEA: Zwei Herzhälften suchen sich – passen sie zur Zielzahl, werden sie ein ganzes Herz und umarmen sich.
+   PICTURE: großes geteiltes Herz in der Mitte, darunter die Herzhälften zum Hineinziehen.
+   COLOUR and TYPE: Rosa und Flieder auf Weiß, Andika groß.
+   LAYOUT: oben Zielzahl und Fortschritt, Mitte Herz, unten Auswahl, Einstellungen als Klappfeld. */
+:root{--theme:#d6456e;--l:#f2668b;--ld:#c23a62;--r:#b9a3f2;--rd:#8a6fd6;--rr:#e9e1ff}
+#page{display:flex;flex-direction:column;align-items:center;padding-top:6px}
+.lauf{position:absolute;left:30px;right:30px;top:112px;height:16px;border-radius:9px;background:#eee8e8;overflow:hidden}
+.lauf i{display:block;height:100%;width:0;background:var(--theme);border-radius:9px;transition:width .4s}
+.ziel{margin-top:26px;display:flex;align-items:baseline;gap:18px}
+.ziel small{font-size:30px;font-weight:700;color:var(--soft)}
+.ziel b{font-size:92px;line-height:1;color:var(--theme)}
+.buehne{position:relative;width:560px;height:396px;margin-top:-8px}
+.buehne>svg{position:absolute;left:0;top:0;width:560px;height:396px;overflow:visible}
+.auswahl{display:flex;gap:26px;justify-content:center;margin-top:4px;min-height:190px}
+.teil{width:132px;height:176px;border:0;background:none;padding:0;cursor:grab;touch-action:none;position:relative}
+.teil svg{width:100%;height:100%;overflow:visible;display:block}
+.teil.weg{visibility:hidden}
+.teil.falsch{animation:sh .35s}
+.geist{position:fixed;z-index:50;pointer-events:none;width:132px;height:176px;transform:translate(-50%,-50%) scale(1.06);filter:drop-shadow(0 10px 14px rgba(0,0,0,.25))}
+.geist svg{width:100%;height:100%;overflow:visible}
+.fbx{position:absolute;left:50%;transform:translateX(-50%);bottom:24px;width:900px}
+.ecke{position:absolute;bottom:22px;display:flex;gap:10px}
+.ecke.l{left:30px}.ecke.r{right:30px}
+.einst{position:absolute;left:30px;bottom:96px;width:760px;background:#fff;border-radius:24px;box-shadow:0 10px 40px rgba(0,0,0,.25);padding:20px 24px;display:flex;flex-direction:column;gap:12px;z-index:20}
+.einst h3{margin:4px 0 0;font-size:22px;color:var(--soft)}
+.flieg{position:absolute;pointer-events:none;animation:flieg 1.8s ease-out forwards}
+@keyframes flieg{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.1)}}
+.huepf{animation:huepf .7s ease}
+@keyframes huepf{40%{transform:scale(1.08)}70%{transform:scale(.97)}}
+.ende{position:absolute;inset:104px 0 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#fff}
+.ende h2{font-size:64px;margin:0;color:var(--theme)}
+.ende p{font-size:30px;color:var(--soft);margin:0}
+@media (prefers-reduced-motion:reduce){.flieg,.huepf{animation:none}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<header><div class="hbar"><h1><svg width="40" height="36" viewBox="0 0 200 180" aria-hidden="true"><path d="M100 35C92 18 75 5 55 5 30 5 5 25 5 60c0 50 55 85 95 115-8-25 12-50 0-70-12-20 12-45 0-70z" fill="#f2668b"/><path d="M100 35c8-17 25-30 45-30 25 0 50 20 50 55 0 50-55 85-95 115-8-25 12-50 0-70-12-20 12-45 0-70z" fill="#b9a3f2"/></svg>Verliebte Zahlen</h1><span class="sp"></span>
+  <button class="btn small" id="bTon" aria-label="Ton an oder aus">🔊</button>
+  <button class="btn small" id="bFull" aria-label="Vollbild">⛶</button></div></header>
+<div class="lauf" aria-hidden="true"><i id="lauf"></i></div>
+<section id="page"></section>
+<div class="ecke l"><button class="btn small" id="bEinst">⚙️ Einstellungen</button></div>
+<div class="ecke r"><button class="btn small" id="bNeu">↺ Neu starten</button></div>
+<div class="einst" id="einst" hidden></div>
+</div></div>
+<script>
+{
+/*COMMON_JS*/
+/* ===== Einstellungen ===== */
+const ARTEN={
+ z10:{n:'Partner bis 10',sub:'Ziel 5 bis 10'},
+ z20:{n:'Partner der 20',sub:'z. B. 13 und 7'},
+ z100z:{n:'Zehnerzahlen',sub:'z. B. 30 und 70'},
+ z100:{n:'Partner der 100',sub:'z. B. 37 und 63'}};
+const S=Object.assign({art:'z10',ziel:10,anz:4,punkte:true,runde:10,ton:true},store('verliebt')||{});
+const sp=()=>store('verliebt',S);
+/* ===== Herz ===== */
+const WELLE='C112 60 88 85 100 105C112 125 92 150 100 175';
+const WELLE_R='C92 150 112 125 100 105C88 85 112 60 100 35';
+const LINKS=`M100 35C92 18 75 5 55 5C30 5 5 25 5 60C5 110 60 145 100 175${WELLE_R}Z`;
+const RECHTS=`M100 35C108 18 125 5 145 5C170 5 195 25 195 60C195 110 140 145 100 175${WELLE_R}Z`;
+/* Punktbild in einer Herzhälfte (Fünferstruktur) */
+function punkte(n,cx,cy,f){if(!S.punkte||S.art!=='z10'||n>10)return '';let s='';const r=6.2,d=15.5;
+  for(let i=0;i<n;i++){const row=Math.floor(i/5),col=i%5;const reihe=Math.min(5,n-row*5);const x=cx-(Math.min(5,n>5&&row===0?5:reihe)-1)*d/2+col*d,y=cy+row*d;s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;}
+  return s;}
+const groesse=n=>String(n).length>=3?40:String(n).length===2?50:58;
+function haelfte(seite,n,{leer=false,gesicht=false}={}){
+  const L=seite==='l',x=L?55:145,f=leer?'#f5f3f7':L?'var(--l)':'var(--r)',st=leer?'#b8b1c4':L?'var(--ld)':'var(--rd)',txt=L?'#fff':'#2b1f4d';
+  let s=`<path d="${L?LINKS:RECHTS}" fill="${f}" stroke="${st}" stroke-width="${leer?3:2.5}" ${leer?'stroke-dasharray="9 8"':''} stroke-linejoin="round"/>`;
+  if(n!=null&&!gesicht){const mitP=S.punkte&&S.art==='z10';s+=`<text x="${x+(L?-4:4)}" y="${mitP?62:88}" text-anchor="middle" dominant-baseline="central" font-family="AndikaL,Arial,sans-serif" font-weight="700" font-size="${groesse(n)}" fill="${txt}">${n}</text>`;
+    s+=punkte(n,x+(L?-6:6),102,L?'rgba(255,255,255,.9)':'#5b45a8');}
+  return s;}
+function gesichter(){/* geschlossene Augen, Lächeln, Bäckchen, Arme */
+  const auge=(x,y)=>`<path d="M${x-11} ${y}q11 -11 22 0" fill="none" stroke="#3a1f33" stroke-width="4" stroke-linecap="round"/>`;
+  return `<g class="gs">${auge(40,62)}${auge(72,62)}<path d="M44 84q12 12 26 0" fill="none" stroke="#3a1f33" stroke-width="4" stroke-linecap="round"/><ellipse cx="32" cy="82" rx="9" ry="6" fill="#fff" opacity=".35"/><ellipse cx="82" cy="82" rx="9" ry="6" fill="#fff" opacity=".35"/>
+   ${auge(128,62)}${auge(160,62)}<path d="M130 84q12 12 26 0" fill="none" stroke="#3a1f33" stroke-width="4" stroke-linecap="round"/><ellipse cx="118" cy="82" rx="9" ry="6" fill="#d8458a" opacity=".3"/><ellipse cx="170" cy="82" rx="9" ry="6" fill="#d8458a" opacity=".3"/>
+   <path d="M30 118C60 104 104 104 150 116" fill="none" stroke="var(--ld)" stroke-width="11" stroke-linecap="round"/><circle cx="152" cy="116" r="9" fill="var(--l)" stroke="var(--ld)" stroke-width="2"/>
+   <path d="M172 128C140 140 96 144 52 134" fill="none" stroke="var(--rd)" stroke-width="11" stroke-linecap="round"/><circle cx="50" cy="133" r="9" fill="var(--r)" stroke="var(--rd)" stroke-width="2"/></g>`;}
+/* ===== Aufgaben ===== */
+let A=null,nr=0,fehler=0,zieh=null;
+function aufgabe(){const art=S.art;let ziel,a;
+  if(art==='z10'){ziel=S.ziel;a=Math.random()<.12?pick([0,ziel]):1+rnd(ziel-1);}else if(art==='z20'){ziel=20;a=1+rnd(19);}else if(art==='z100z'){ziel=100;a=10*(1+rnd(9));}else{ziel=100;a=1+rnd(99);if(a%10===0&&Math.random()<.6)a+=1+rnd(8);}
+  const b=ziel-a,step=art==='z100z'?10:1;const kand=new Set([b]);
+  const moegl=[b+step,b-step,b+2*step,b-2*step,a,art==='z100'?b+10:null,art==='z100'?b-10:null,art==='z100'?(10-a%10)%10+10*(9-Math.floor(a/10)):null].filter(x=>x!=null&&x>=0&&x<=ziel&&x!==b);
+  for(const x of shuffle(moegl)){if(kand.size>=S.anz)break;kand.add(x);}
+  while(kand.size<S.anz){const x=step*rnd(ziel/step+1);if(x!==b)kand.add(x);}
+  return {ziel,a,b,kand:shuffle([...kand])};}
+/* ===== Darstellung ===== */
+function zeige(){const p=$('page');$('lauf').style.width=(nr/S.runde*100)+'%';
+  p.innerHTML=`<div class="ziel"><small>Verliebt in die</small><b>${A.ziel}</b></div>
+   <div class="buehne" id="buehne"><svg viewBox="-60 -40 320 230" id="herz">${haelfte('l',A.a)}<g id="ziel">${haelfte('r',null,{leer:true})}</g></svg></div>
+   <div class="auswahl" id="auswahl">${A.kand.map(k=>`<button class="teil" data-k="${k}" aria-label="${k}"><svg viewBox="95 0 105 180">${haelfte('r',k)}</svg></button>`).join('')}</div>
+   <div class="fbx"><div class="fb" id="fb"></div></div>`;
+  p.querySelectorAll('.teil').forEach(t=>t.addEventListener('pointerdown',e=>start(e,t)));}
+const fb=(t,c)=>{const f=$('fb');f.className='fb'+(c?' '+c:'');f.innerHTML=t||'';};
+/* ===== Ziehen oder Antippen ===== */
+function start(e,t){if(A.fertig)return;e.preventDefault();const k=+t.dataset.k,x0=e.clientX,y0=e.clientY;let g=null;try{t.setPointerCapture(e.pointerId);}catch(x){}
+  const mv=ev=>{if(!g&&Math.hypot(ev.clientX-x0,ev.clientY-y0)>8){g=document.createElement('div');g.className='geist';g.innerHTML=t.innerHTML;document.body.appendChild(g);t.classList.add('weg');}
+    if(g){g.style.left=ev.clientX+'px';g.style.top=ev.clientY+'px';const nah=imZiel(ev);$('ziel').style.opacity=nah?.55:1;}};
+  const up=ev=>{t.removeEventListener('pointermove',mv);t.removeEventListener('pointerup',up);t.removeEventListener('pointercancel',up);$('ziel').style.opacity=1;
+    if(g){g.remove();t.classList.remove('weg');if(imZiel(ev))pruefe(k,t);}else pruefe(k,t);};
+  t.addEventListener('pointermove',mv);t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up);}
+function imZiel(ev){const r=$('buehne').getBoundingClientRect();return ev.clientX>r.left+r.width*.35&&ev.clientX<r.right+40&&ev.clientY>r.top-30&&ev.clientY<r.bottom+40;}
+function pruefe(k,t){if(k===A.b){richtig(t);return;}
+  fehler++;t.classList.remove('falsch');void t.offsetWidth;t.classList.add('falsch');ton(false);
+  const s=A.a+k,d=A.ziel-s;fb(`${A.a} und ${k} sind ${s}. ${d>0?`Es fehl${d===1?'t':'en'} noch ${d}.`:`Das sind ${-d} zu viel.`}`,'no');}
+function richtig(t){A.fertig=true;t.classList.add('weg');ton(true);
+  const svg=$('herz');svg.innerHTML=`<g class="huepf" style="transform-origin:100px 90px">${haelfte('l',A.a,{gesicht:true})}${haelfte('r',A.b,{gesicht:true})}${gesichter()}</g>
+`;
+  document.querySelector('.ziel').innerHTML=`<b style="color:var(--ld)">${A.a}</b><b style="color:#9a94a0;font-size:70px">+</b><b style="color:var(--rd)">${A.b}</b><b style="color:#9a94a0;font-size:70px">=</b><b>${A.ziel}</b>`;
+  herzchen();fb(`${A.a} + ${A.b} = ${A.ziel} – die beiden sind verliebt!`,'ok');
+  nr++;$('lauf').style.width=(nr/S.runde*100)+'%';setTimeout(()=>{if(nr>=S.runde)ende();else{A=aufgabe();zeige();}},2300);}
+function herzchen(){const b=$('buehne');for(let i=0;i<14;i++){const d=document.createElement('div');d.className='flieg';const gr=16+rnd(26),c=pick(['#f2668b','#b9a3f2','#ffb3c7','#d6456e','#e0d4ff']);
+  d.style.cssText=`left:${250+rnd(60)}px;top:${170+rnd(60)}px;width:${gr}px;height:${gr}px;--dx:${rnd(520)-260}px;--dy:${-60-rnd(220)}px;animation-delay:${rnd(400)}ms`;
+  d.innerHTML=`<svg viewBox="0 0 200 180" width="${gr}" height="${gr}"><path d="${LINKS}" fill="${c}"/><path d="${RECHTS}" fill="${c}"/></svg>`;b.appendChild(d);setTimeout(()=>d.remove(),2600);}}
+function ende(){$('lauf').style.width='100%';$('page').innerHTML=`<div class="ende"><svg viewBox="-60 -40 320 230" width="360" height="260" class="huepf">${haelfte('l',null,{gesicht:true})}${haelfte('r',null,{gesicht:true})}${gesichter()}</svg>
+  <h2>Alle ${S.runde} Paare gefunden!</h2><p>${fehler?`${fehler} Mal danebengetippt – macht nichts, so lernt man.`:'Ohne einen einzigen Fehler!'}</p><button class="btn prim" id="bNochmal">Noch eine Runde ▶</button></div>`;
+  herzchen();$('bNochmal').onclick=neu;}
+function neu(){nr=0;fehler=0;A=aufgabe();zeige();}
+/* ===== Ton ===== */
+let AC=null;function ton(ok){if(!S.ton)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime;
+  (ok?[523,659,784,1047]:[330,262]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ok?'triangle':'sine';o.frequency.value=f;const s=t+i*(ok?.09:.12);
+    g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(ok?.18:.12,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+.4);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+.45);});}catch(e){}}
+const tonKnopf=()=>{$('bTon').textContent=S.ton?'🔊':'🔇';};$('bTon').onclick=()=>{S.ton=!S.ton;sp();tonKnopf();};tonKnopf();
+/* ===== Einstellungen ===== */
+function einst(){const e=$('einst');const chip=(k,v,t,sub)=>`<button class="chip" data-k="${k}" data-v="${v}" aria-pressed="${String(S[k])===String(v)}">${t}${sub?`<small style="display:block;font-weight:400;font-size:16px;color:var(--soft)">${sub}</small>`:''}</button>`;
+  e.innerHTML=`<h3>Welche Zahlen?</h3><div class="chips">${Object.entries(ARTEN).map(([k,a])=>chip('art',k,a.n,a.sub)).join('')}</div>
+   ${S.art==='z10'?`<h3>Verliebt in die …</h3><div class="chips">${[5,6,7,8,9,10].map(z=>chip('ziel',z,z)).join('')}</div>
+   <h3>Hilfe</h3><div class="chips">${chip('punkte',true,'Mit Punkten')}${chip('punkte',false,'Nur Zahlen')}</div>`:''}
+   <h3>Auswahl</h3><div class="chips">${[3,4,5].map(n=>chip('anz',n,n+' Hälften')).join('')}</div>
+   <h3>Aufgaben pro Runde</h3><div class="chips">${[5,10,15].map(n=>chip('runde',n,n)).join('')}</div>
+   <div style="display:flex;justify-content:flex-end"><button class="btn small prim" id="eZu">Fertig</button></div>`;
+  e.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;S[k]=v==='true'?true:v==='false'?false:isNaN(+v)?v:+v;sp();einst();neu();});
+  $('eZu').onclick=()=>{e.hidden=true;};}
+$('bEinst').onclick=()=>{const e=$('einst');if(e.hidden){einst();e.hidden=false;}else e.hidden=true;};
+$('bNeu').onclick=neu;
+neu();
+/*HOOK*/
+}
+</script>
+</body>
+</html>

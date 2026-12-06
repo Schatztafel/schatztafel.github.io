@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Zehnersystem-Blöcke</title>
+<style>
+/*FONTS*/
+/*COMMON_CSS*/
+/* VOICE: klar, sachlich, handelnd – Zahlen werden gebaut.
+   IDEA: Einerwürfel, Zehnerstangen, Hunderterplatten und Tausenderwürfel in einer Stellenwerttafel – legen, bündeln, entbündeln.
+   PICTURE: farbige Spalten (T gelb-orange, H grün, Z rot, E blau) mit räumlichen Blöcken, darunter der Vorrat.
+   COLOUR and TYPE: Stellenwertfarben, Andika.
+   LAYOUT: oben Modus und Zahlenraum, Mitte Spalten, unten Zahl und Knöpfe. */
+:root{--theme:#2f6fd0}
+#page{padding:10px 30px 18px;display:flex;flex-direction:column;gap:10px}
+.oben{display:flex;align-items:center;gap:16px;min-height:62px}
+.auftrag{flex:1;text-align:center;font-size:36px;font-weight:700;line-height:1.15}
+.auftrag small{display:block;font-size:20px;color:var(--soft);font-weight:700}
+.spalten{flex:1;display:grid;gap:14px;min-height:0}
+.sp{border-radius:22px;display:flex;flex-direction:column;min-height:0;border:4px solid var(--c);background:color-mix(in srgb,var(--c) 7%,#fff);position:relative}
+.sp h2{margin:0;height:50px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:26px;color:#fff;background:var(--c);border-radius:16px 16px 0 0}
+.sp h2 b{font-size:30px}
+.flaeche{flex:1;position:relative;min-height:0}
+.flaeche svg{position:absolute;inset:0;width:100%;height:100%}
+.blk{cursor:pointer}
+.blk.neu{animation:rein .3s ease}
+@keyframes rein{from{opacity:0;transform:translateY(-14px)}}
+.fuss{display:flex;gap:8px;justify-content:center;align-items:center;padding:8px;min-height:72px}
+.quelle{height:58px;border:3px dashed color-mix(in srgb,var(--c) 55%,#fff);background:#fff;border-radius:14px;display:flex;align-items:center;gap:8px;padding:0 14px;font-size:22px;font-weight:700;cursor:pointer;touch-action:manipulation;color:var(--c)}
+.quelle svg{height:44px;width:auto}
+.tausch{height:58px;border:0;border-radius:14px;background:var(--c);color:#fff;font-size:18px;font-weight:700;padding:0 12px;cursor:pointer;touch-action:manipulation;line-height:1.1}
+.tausch.hell{background:#fff;color:var(--c);border:3px solid var(--c)}
+.zaehl{position:absolute;right:10px;top:58px;font-size:30px;font-weight:700;color:var(--c);background:#fff;border-radius:12px;padding:0 10px;min-width:44px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.unten{display:flex;align-items:center;gap:12px;min-height:72px}
+.zahl{flex:1;display:flex;align-items:center;gap:16px;font-size:44px;font-weight:700}
+.zahl .stw{font-size:30px;color:var(--soft)}
+.zahl .verd{color:#c9c4ba}
+.fb{flex:1}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<header><div class="hbar"><h1><svg width="44" height="38" viewBox="0 0 44 38" aria-hidden="true"><path d="M2 12h10v24H2z" fill="#d93a2f"/><path d="M2 12l4-4h10l-4 4zM12 12l4-4v24l-4 4z" fill="#a8261d"/><path d="M18 22h12v12H18z" fill="#2f9e4f"/><path d="M18 22l4-4h12l-4 4zM30 22l4-4v12l-4 4z" fill="#1d6e34"/><path d="M36 30h6v6h-6z" fill="#2f6fd0"/></svg>Zehnersystem</h1><span class="sp"></span>
+  <div class="tabs"><button class="tab" data-m="frei">Frei legen</button><button class="tab" data-m="lesen">Welche Zahl?</button><button class="tab" data-m="legen">Lege die Zahl</button></div>
+  <button class="btn small" id="bFull" aria-label="Vollbild">⛶</button></div></header>
+<section id="page">
+  <div class="oben"><div class="chips" id="raum"></div><div class="auftrag" id="auftrag"></div><div class="chips" id="zusatz"></div></div>
+  <div class="spalten" id="spalten"></div>
+  <div class="unten" id="unten"></div>
+</section>
+</div></div>
+<script>
+{
+/*COMMON_JS*/
+const ST={T:{n:'Tausender',w:1000,c:'#e8890c',hell:'#ffc062',dunkel:'#a85f00'},H:{n:'Hunderter',w:100,c:'#2f9e4f',hell:'#7fd08f',dunkel:'#1d6e34'},
+          Z:{n:'Zehner',w:10,c:'#d93a2f',hell:'#f08a80',dunkel:'#a8261d'},E:{n:'Einer',w:1,c:'#2f6fd0',hell:'#86b2f0',dunkel:'#1f4c99'}};
+const RAUM={100:['H','Z','E'],1000:['H','Z','E'],10000:['T','H','Z','E']};
+const S=Object.assign({modus:'frei',raum:100,zeig:true,lockerer:false,form:'ziffer'},store('zehner')||{});
+const sp=()=>store('zehner',S);
+let N={T:0,H:0,Z:0,E:0},ziel=null,geloest=false,zuletzt=null;const MAX=19;
+const stellen=()=>RAUM[S.raum];
+const wert=()=>stellen().reduce((a,k)=>a+N[k]*ST[k].w,0);
+const fmt=n=>n>=10000?String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' '):String(n);
+/* Zahlwörter */
+const EIN=['null','eins','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf','zwölf','dreizehn','vierzehn','fünfzehn','sechzehn','siebzehn','achtzehn','neunzehn'];
+const ZIG={2:'zwanzig',3:'dreißig',4:'vierzig',5:'fünfzig',6:'sechzig',7:'siebzig',8:'achtzig',9:'neunzig'};
+const w100=n=>{if(n<20)return EIN[n];const z=Math.floor(n/10),e=n%10;return e?`${e===1?'ein':EIN[e]}und${ZIG[z]}`:ZIG[z];};
+const wort=n=>{if(!n)return 'null';const t=Math.floor(n/1000),h=Math.floor(n%1000/100),r=n%100;return (t?`${t===1?'ein':EIN[t]}tausend`:'')+(h?`${h===1?'ein':EIN[h]}hundert`:'')+(r?w100(r):'');};
+/* ===== Blöcke zeichnen (Schrägbild) ===== */
+const K=.42;
+function quader(x,y,b,h,t,u,st,raster){/* b,h,t in Einheiten; Vorderfläche b×h, Tiefe t */const c=ST[st],k=K*u,W=b*u,H=h*u,D=t*k;let s='';
+  s+=`<path d="M${x} ${y}l${D} ${-D}h${W}l${-D} ${D}z" fill="${c.hell}" stroke="${c.dunkel}" stroke-width="1.2"/>`;
+  s+=`<path d="M${x+W} ${y}l${D} ${-D}v${H}l${-D} ${D}z" fill="${c.dunkel}" stroke="${c.dunkel}" stroke-width="1.2"/>`;
+  s+=`<rect x="${x}" y="${y}" width="${W}" height="${H}" fill="${c.c}" stroke="${c.dunkel}" stroke-width="1.2"/>`;
+  if(raster){const l=[];for(let i=1;i<b;i++)l.push(`M${x+i*u} ${y}v${H}`);for(let j=1;j<h;j++)l.push(`M${x} ${y+j*u}h${W}`);
+    for(let i=1;i<b;i++)l.push(`M${x+i*u} ${y}l${D} ${-D}`);for(let i=1;i<t;i++)l.push(`M${x+i*k} ${y-i*k}h${W}`);
+    for(let j=1;j<h;j++)l.push(`M${x+W} ${y+j*u}l${D} ${-D}`);for(let i=1;i<t;i++)l.push(`M${x+W+i*k} ${y-i*k}v${H}`);
+    s+=`<path d="${l.join('')}" stroke="${c.dunkel}" stroke-width="${u<12?.6:1}" fill="none" opacity=".75"/>`;}
+  return s;}
+const FORM={E:[1,1,1],Z:[1,10,1],H:[10,10,1],T:[10,10,10]};
+function muster(st){const u={E:26,Z:4.2,H:3.6,T:3}[st],[b,h,t]=FORM[st],D=t*K*u;let s;
+  if(st==='Z'){/* liegend zeigen, damit der Knopf flach bleibt */const uu=4.2,DD=K*uu*1;return `<svg viewBox="-1 -1 ${10*uu*1+DD+2} ${uu+DD+2}" style="height:${st==='Z'?22:44}px;width:auto">${quader(0,DD,10,1,1,uu,st,true)}</svg>`;}
+  return `<svg viewBox="-1 -1 ${b*u+D+2} ${h*u+D+2}">${quader(0,D,b,h,t,u,st,st!=='E')}</svg>`;}
+/* Größe eines Blocks (Breite/Höhe in px) */
+const mass=(st,u)=>{const [b,h,t]=FORM[st];return [b*u+t*K*u,h*u+t*K*u];};
+/* Anordnung: Gruppen in Fünferstruktur, Größe passt sich an */
+function anordnen(st,n,W,H){if(!n)return {u:0,pos:[]};const P=st==='E'?[5,1]:st==='Z'?[10,1]:st==='H'?[3,1]:[3,1];
+  let best=null;for(let u=(st==='E'?44:st==='Z'?34:st==='H'?13:9);u>=3;u-=.5){const [bw,bh]=mass(st,u),gx=st==='E'?u*.35:st==='Z'?u*.5:u*1.2,gy=st==='E'?u*.35:u*1.2;
+    let pro;if(st==='E')pro=5;else if(st==='Z')pro=Math.max(1,Math.floor((W+gx)/(bw+gx)));else pro=Math.max(1,Math.floor((W+gx)/(bw+gx)));
+    if(st==='Z'&&pro>=5&&n>5)pro=Math.min(pro,10);
+    const zeilen=Math.ceil(n/pro),extra=st==='E'&&n>10?1:0;
+    let gesW,gesH;if(st==='E'){const blocks=Math.ceil(n/10);const zb=Math.min(2,Math.ceil(n/5));gesW=blocks*(5*(bw+gx))+(blocks-1)*u*.8;gesH=zb*(bh+gy)+(zb>1?u*.4:0);}
+    else{gesW=Math.min(n,pro)*(bw+gx)-gx+(st==='Z'&&pro>5&&n>5?u*.6:0);gesH=zeilen*(bh+gy)-gy;}
+    if(gesW<=W-8&&gesH<=H-8){best={u,bw,bh,gx,gy,pro,gesW,gesH};break;}}
+  if(!best)return {u:0,pos:[]};const {u,bw,bh,gx,gy,pro,gesW,gesH}=best,x0=(W-gesW)/2,y0=(H-gesH)/2,pos=[];
+  for(let i=0;i<n;i++){if(st==='E'){const blk=Math.floor(i/10),r=Math.floor(i%10/5),c=i%5;pos.push([x0+blk*(5*(bw+gx)+u*.8)+c*(bw+gx),y0+r*(bh+gy+u*.4)+(bh-u)]);}
+    else{const r=Math.floor(i/pro),c=i%pro,extraX=st==='Z'&&pro>5&&n>5&&c>=5?u*.6:0;pos.push([x0+c*(bw+gx)+extraX,y0+r*(bh+gy)+(bh-FORM[st][1]*u)]);}}
+  return {u,pos};}
+/* ===== Aufbau ===== */
+function spalten(){const L=stellen();$('spalten').style.gridTemplateColumns=`repeat(${L.length},1fr)`;
+  $('spalten').innerHTML=L.map(st=>`<div class="sp" style="--c:${ST[st].c}" data-st="${st}"><h2><b>${st}</b> ${ST[st].n}</h2><div class="zaehl" data-z="${st}"></div><div class="flaeche" data-f="${st}"></div><div class="fuss" data-fu="${st}"></div></div>`).join('');
+  malen();}
+function malen(neu){const L=stellen(),edit=S.modus!=='lesen';
+  L.forEach((st,i)=>{const f=document.querySelector(`[data-f="${st}"]`),W=f.clientWidth,H=f.clientHeight,{u,pos}=anordnen(st,N[st],W,H);
+    let s='';pos.forEach(([x,y],j)=>{const [b,h,t]=FORM[st];s+=`<g class="blk${neu===st&&j===N[st]-1?' neu':''}" data-st="${st}" data-i="${j}">${quader(x,y,b,h,t,u,st,st!=='E')}</g>`;});
+    f.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;
+    if(edit)f.querySelectorAll('.blk').forEach(g=>g.onclick=()=>{N[st]--;zuletzt=null;geloest=false;malen();});
+    document.querySelector(`[data-z="${st}"]`).textContent=N[st]&&(S.modus!=='lesen'||geloest)?N[st]:'';
+    const fu=document.querySelector(`[data-fu="${st}"]`),hoeher=L[i-1],tiefer=L[i+1];let h='';
+    if(edit){h+=`<button class="quelle" data-plus="${st}" aria-label="${ST[st].n} dazulegen">＋ ${muster(st)}</button>`;
+      if(hoeher&&N[st]>=10)h+=`<button class="tausch" data-b="${st}">10 ${st} → 1 ${hoeher}<br><small>bündeln</small></button>`;
+      if(tiefer&&N[st]>0&&N[tiefer]<=MAX-10)h+=`<button class="tausch hell" data-e="${st}">1 ${st} → 10 ${tiefer}<br><small>entbündeln</small></button>`;}
+    fu.innerHTML=h;});
+  document.querySelectorAll('[data-plus]').forEach(b=>b.onclick=()=>{const st=b.dataset.plus;if(N[st]>=MAX){fb(`Mehr als ${MAX} passen nicht – bündle zuerst!`,'no');return;}if(wert()+ST[st].w>S.raum*1.2&&S.raum<10000&&st===stellen()[0]&&N[st]>=10){fb('Das ist schon sehr viel.','no');return;}N[st]++;geloest=false;malen(st);});
+  document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const st=b.dataset.b,L2=stellen(),o=L2[L2.indexOf(st)-1];N[st]-=10;N[o]++;fb(`10 ${ST[st].n} sind 1 ${ST[o].n.replace(/er$/,'er')}.`,'ok');malen(o);});
+  document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const st=b.dataset.e,L2=stellen(),t=L2[L2.indexOf(st)+1];N[st]--;N[t]+=10;fb(`1 ${ST[st].n} sind 10 ${ST[t].n}.`,'ok');malen();});
+  unten();}
+const fb=(t,c)=>{const f=$('fbx');if(!f)return;f.className='fb'+(c?' '+c:'');f.innerHTML=t||'';};
+function stwText(){return stellen().filter((st,i)=>N[st]||i===stellen().length-1||stellen().slice(0,i).some(x=>N[x])).map(st=>`${N[st]} ${st}`).join(' ');}
+function unten(){const u=$('unten'),v=wert(),alt=$('fbx')?$('fbx').innerHTML:'',altC=$('fbx')?$('fbx').className:'fb';
+  if(S.modus==='frei')u.innerHTML=`<div class="zahl">${S.zeig?`<span class="stw">${stwText()} =</span> <span>${fmt(v)}</span>`:`<span class="verd">? ? ?</span>`}</div><div class="fb" id="fbx"></div>
+    <button class="btn" id="bZeig">${S.zeig?'🙈 Zahl verdecken':'👁 Zahl zeigen'}</button><button class="btn" id="bZufall">🎲 Zufallszahl</button><button class="btn" id="bLeer">↺ Leeren</button>`;
+  else if(S.modus==='lesen')u.innerHTML=`<div class="zahl">${geloest?`<span class="stw">${stwText()} =</span> <span style="color:var(--green)">${fmt(v)}</span>`:`<span class="verd">Wie heißt die Zahl?</span>`}</div><div class="fb" id="fbx"></div>
+    <button class="btn" id="bLoes">${geloest?'🙈 Verdecken':'👁 Lösung'}</button><button class="btn prim" id="bWeiter">Neue Zahl ▶</button>`;
+  else u.innerHTML=`<div class="fb" id="fbx"></div><button class="btn" id="bLeer">↺ Leeren</button><button class="btn prim" id="bPruef">Prüfen</button><button class="btn" id="bWeiter">Neue Zahl ▶</button>`;
+  if($('fbx')&&alt){$('fbx').innerHTML=alt;$('fbx').className=altC;}
+  const on=(id,f)=>{if($(id))$(id).onclick=f;};
+  on('bZeig',()=>{S.zeig=!S.zeig;sp();unten();});on('bLeer',()=>{N={T:0,H:0,Z:0,E:0};geloest=false;fb('');malen();});
+  on('bZufall',()=>{lege(zufall());fb('');});on('bLoes',()=>{geloest=!geloest;malen();});on('bWeiter',()=>neueAufgabe());
+  on('bPruef',()=>{const v=wert();if(v===ziel){const L=stellen(),voll=L.every((st,i)=>i===0||N[st]<10);geloest=true;
+      fb(voll?`Richtig! ${stwText()} = ${fmt(v)}`:`Richtig, das sind ${fmt(v)}! Du kannst noch bündeln.`,'ok');}
+    else fb(v<ziel?`Das sind ${fmt(v)}. Es fehlen noch ${fmt(ziel-v)}.`:`Das sind ${fmt(v)} – ${fmt(v-ziel)} zu viel.`,'no');});}
+function zufall(){const L=stellen(),min=S.raum===100?11:S.raum===1000?101:1001,max=S.raum===100?99:S.raum===1000?999:9999;let n;do{n=min+rnd(max-min+1);}while(n===ziel);return n;}
+function lege(n,locker){N={T:0,H:0,Z:0,E:0};const L=stellen();let r=n;L.forEach(st=>{N[st]=Math.floor(r/ST[st].w);r%=ST[st].w;});
+  if(locker){const i=1+rnd(L.length-1),st=L[i],o=L[i-1];if(N[o]>0&&N[st]<=MAX-10){N[o]--;N[st]+=10;}}malen();}
+function neueAufgabe(){geloest=false;fb('');ziel=zufall();
+  if(S.modus==='lesen'){lege(ziel,S.lockerer&&Math.random()<.5);}else if(S.modus==='legen'){N={T:0,H:0,Z:0,E:0};malen();}kopf();}
+function kopf(){const a=$('auftrag');const z=document.getElementById('zusatz');
+  $('raum').innerHTML=[100,1000,10000].map(r=>`<button class="chip" data-r="${r}" aria-pressed="${S.raum===r}">bis ${fmt(r)}</button>`).join('');
+  $('raum').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.raum=+b.dataset.r;sp();N={T:0,H:0,Z:0,E:0};spalten();if(S.modus!=='frei')neueAufgabe();else kopf();});
+  if(S.modus==='frei'){a.innerHTML='<small>Antippen legt einen Block dazu – auf einen Block tippen nimmt ihn weg</small>';z.innerHTML='';}
+  else if(S.modus==='lesen'){a.innerHTML='Welche Zahl ist das?<small>Zählt erst die großen Blöcke, dann die kleinen.</small>';
+    z.innerHTML=`<button class="chip" id="cLock" aria-pressed="${S.lockerer}">auch ungebündelt</button>`;$('cLock').onclick=()=>{S.lockerer=!S.lockerer;sp();neueAufgabe();};}
+  else{const t=S.form==='wort'?wort(ziel):S.form==='stw'?(()=>{let r=ziel;return stellen().map(st=>{const c=Math.floor(r/ST[st].w);r%=ST[st].w;return c+' '+st;}).filter((x,i)=>!x.startsWith('0 ')||i>0).join(' ');})():fmt(ziel);
+    a.innerHTML=`<small>Lege die Zahl</small><span style="font-size:${S.form==='wort'?34:48}px">${t}</span>`;
+    z.innerHTML=['ziffer','wort','stw'].map(f=>`<button class="chip" data-fo="${f}" aria-pressed="${S.form===f}">${{ziffer:'123',wort:'Wort',stw:'H Z E'}[f]}</button>`).join('');
+    z.querySelectorAll('[data-fo]').forEach(b=>b.onclick=()=>{S.form=b.dataset.fo;sp();kopf();});}
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.m===S.modus)));}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{S.modus=t.dataset.m;sp();N={T:0,H:0,Z:0,E:0};geloest=false;if(S.modus==='frei'){kopf();malen();fb('');}else neueAufgabe();});
+addEventListener('resize',()=>malen());
+spalten();if(S.modus==='frei')kopf();else neueAufgabe();
+/*HOOK*/
+}
+</script>
+</body>
+</html>

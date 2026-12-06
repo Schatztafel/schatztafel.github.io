@@ -36,7 +36,7 @@ Zweck: Jede Seite der Website ist eine einzelne, fertige HTML-Datei. Sie entsteh
 | `uhr/` | `python3 build.py` | `uhr.html` |
 | `zahl/` | `python3 build.py` | `zahlenstrahl.html` |
 | `geld/` | – (wird direkt bearbeitet) | `geld/index.html` → `geld.html` |
-| `neu/` | `python3 build.py <name> …` | `neu/out/<name>.html`. Dabei wird `advent` zu `adventskalender.html`, `torte` zu `geburtstagstorte.html` und `ziffern` zu `ziffern-schreiben.html`. Die übrigen behalten ihren Namen: buchstaben, escape, geometrie, leseverstehen, schreibschrift, tafel, tagesstart, woerterbuch, wortbaukasten. |
+| `neu/` | `python3 build.py <name> …` | `neu/out/<name>.html`. Dabei wird `advent` zu `adventskalender.html`, `torte` zu `geburtstagstorte.html`, `verliebt` zu `verliebte-zahlen.html`, `zehner` zu `zehnersystem.html` und `ziffern` zu `ziffern-schreiben.html`. Die übrigen behalten ihren Namen: buchstaben, escape, geometrie, leseverstehen, schreibschrift, tafel, tagesstart, woerterbuch, wortbaukasten. |
 
 Die Startseite `index.html` hat keine Vorlage. Sie wird direkt bearbeitet und liegt im Hauptordner des Repositorys. Neue Werkzeuge kommen dort in die Liste `MATERIAL`. Ihr Symbol kommt in die Symbol-Liste.
 
@@ -50,6 +50,7 @@ Ebenfalls im Hauptordner und nicht hier: `ki/` (Handschrift-Erkennung der Schrei
 - `fonts/playwrite-de-sas-latin-300-normal.woff2` ist Playwrite DE SAS (SIL Open Font License, siehe `fonts/LICENSE-Playwrite-OFL.txt`). Die Schreibschrift-Werkzeuge nutzen sie. `neu/build.py` erwartet sie unter `/tmp/fonts/fontsource-playwrite-de-sas-5.3.0/package/files/`.
 - `tools/inject.py` ist der letzte Schritt vor dem Hochladen. Er läuft über alle Seiten eines Ordners, kann beliebig oft laufen und fügt Folgendes ein:
   - den Portal-Knopf (`tools/portalnav.js`)
+  - die Werkzeugleiste (`tools/werkzeug.js`): Stift, Textmarker, Radierer, Lineal, Geodreieck, Rechenrahmen, Timer, Stoppuhr, Arbeitsphase
   - das Tab-Symbol
   - `noindex`
   - Ersatzfarben für ältere Browser
