@@ -31,9 +31,9 @@ const kurve=(p,zu)=>{/* Catmull-Rom durch Punkte */const n=p.length;let d=`M${f1
   for(let i=0;i<n-1;i++){const a=p[Math.max(0,i-1)],b=p[i],c=p[i+1],e=p[Math.min(n-1,i+2)];
     d+=`C${f1(b[0]+(c[0]-a[0])/6)} ${f1(b[1]+(c[1]-a[1])/6)} ${f1(c[0]-(e[0]-b[0])/6)} ${f1(c[1]-(e[1]-b[1])/6)} ${f1(c[0])} ${f1(c[1])}`;}return d;};
 function gebissGeo(art){if(GEO[art])return GEO[art];
-  const bl=art==='bleibend',half=bl?['S','S','E','V','V','M','M','W']:['S','S','E','b','b'];
+  const bl=art==='bleibend',we=art==='wechsel',half=bl?['S','S','E','V','V','M','M','W']:we?['S','S','E','b','b','M']:['S','S','E','b','b'];
   const DIM={S:[30,22],E:[29,30],b:[38,37],V:[31,33],M:[42,41],W:[38,37]};
-  const a=bl?140:112,b=bl?205:150,TM=1.62,N=360,pts=[];let L=0;
+  const a=bl?140:we?118:112,b=bl?205:we?172:150,TM=1.62,N=360,pts=[];let L=0;
   for(let k=0;k<=N;k++){const th=TM*k/N,x=a*Math.sin(th),y=b*(1-Math.cos(th));if(k)L+=Math.hypot(x-pts[k-1][0],y-pts[k-1][1]);pts.push([x,y,L,th]);}
   const gap=2.5,need=half.reduce((s,t)=>s+DIM[t][0]+gap,0),sc=L/need;
   const at=s=>{let k=pts.findIndex(p=>p[2]>=s);if(k<0)k=N;const p=pts[k];return [p[0],p[1],Math.atan2(b*Math.sin(p[3]),a*Math.cos(p[3]))*180/Math.PI];};
@@ -63,9 +63,10 @@ function gebiss(o={}){const G=gebissGeo(o.art||'milch'),hl=o.hl,hj=o.hlJ||'beide
   jaws.forEach(sy=>{s+=`<path d="${G.mund(sy)}" fill="#f5a9ab"/>`;});
   if(hl==='A'||hl==='I')jaws.filter(inJ).forEach(sy=>{const zs=G.teeth.filter(z=>z.sy===sy).sort((p,q)=>(p.sx*(p.j+.5))-(q.sx*(q.j+.5)));
     s+=`<path d="${kurve(zs.map(z=>zPunkt(z,hl==='A'?-1:1,6)))}" stroke="#ffd000" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;});
-  G.teeth.filter(z=>jaws.includes(z.sy)).forEach(z=>{const [d,fis]=zForm(z.t,z.w,z.d,z.i),gelb=hl==='K'&&z.typ==='B'&&inJ(z.sy);
+  G.teeth.filter(z=>jaws.includes(z.sy)&&z.i===o.fehlt).forEach(z=>{s+=`<g transform="translate(${f1(z.x)} ${f1(z.y)}) scale(${z.sx} ${z.sy}) rotate(${f1(z.ang)})"><path d="${zForm(z.t,z.w,z.d,z.i)[0]}" fill="rgba(255,255,255,.5)" stroke="#6b6155" stroke-width="3" stroke-dasharray="6 4"/></g>`;});
+  G.teeth.filter(z=>jaws.includes(z.sy)&&z.i!==o.fehlt).forEach(z=>{const [d,fis]=zForm(z.t,z.w,z.d,z.i),gelb=(hl==='K'&&z.typ==='B'&&inJ(z.sy))||z.i===o.mark||(o.markT&&z.t===o.markT);
     const fill=gelb?'#ffe14d':o.farbe?(z.t==='V'?VB:z.t==='W'?WB:ZF[z.typ].f):KR;
-    s+=`<g class="zn" data-i="${z.i}" data-t="${z.typ}" data-s="${z.t}" transform="translate(${f1(z.x)} ${f1(z.y)}) scale(${z.sx} ${z.sy}) rotate(${f1(z.ang)})"><path class="zk" d="${d}" fill="${fill}" stroke="${LIN}" stroke-width="2.6"${z.t==='W'?' stroke-dasharray="5 4"':''}/>${fis?`<path d="${fis}" stroke="${LIN}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>`:''}</g>`;});
+    s+=`<g class="zn" data-i="${z.i}" data-t="${z.typ}" data-s="${z.t}" transform="translate(${f1(z.x)} ${f1(z.y)}) scale(${z.sx} ${z.sy}) rotate(${f1(z.ang)})"><path class="zk" d="${d}" fill="${fill}" stroke="${LIN}" stroke-width="${gelb&&hl!=='K'?4:2.6}"${z.t==='W'?' stroke-dasharray="5 4"':''}/>${fis?`<path d="${fis}" stroke="${LIN}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>`:''}</g>`;});
   if(o.beschr!==false)jaws.forEach(sy=>{s+=`<text x="${f1(G.cx)}" y="${f1(G.yF[sy]+sy*G.b*.55+7)}" text-anchor="middle" font-size="${G.art==='milch'?19:22}" font-weight="700" fill="#9c3f4a" opacity=".8" font-family="AndikaL,Arial">${sy===1?'Oberkiefer':'Unterkiefer'}</text>`;});
   return s+(o.extra||'')+'</svg>';}
 /* kleine Zeichnungen */
@@ -135,6 +136,7 @@ const symZahnarten=`<svg viewBox="0 0 300 160" width="132" height="70">${['S','E
 const symBuerste=`<svg viewBox="0 0 260 90" width="120" height="42"><path d="M78 52Q90 46 110 48L246 52Q254 53 254 60Q254 67 246 68L110 70Q90 72 78 66Z" fill="#fff"/><rect x="8" y="52" width="80" height="16" rx="8" fill="#fff"/>${Array.from({length:11},(_,k)=>`<rect x="${13+k*6.6}" y="20" width="4.6" height="33" rx="2" fill="#fff" opacity=".8"/>`).join('')}</svg>`;
 const symZahn=(t,x='')=>`<svg viewBox="0 0 200 330" width="54" height="89">${zahn(t,{weiss:true}).replace(/<\/?svg[^>]*>/g,'')}${x}</svg>`;
 
+/*KACHELN*/
 const ZTHEMEN=[
  {t:'Meine Zähne',ziel:['Ich kann erzählen, was ich über meine Zähne schon weiß.'],kurz:'Was wissen wir schon?',c:'#d2553c',sym:'<span class="emo">😁</span>',bald:true},
  {t:'Zahnarten',kurz:'Aussehen und Aufgabe',c:'#2f6fd0',sym:symZahnarten,ziel:['Ich kann die drei Zahnarten nennen und sagen, was sie tun.','Ich kann erklären, warum ihre Form zur Aufgabe passt.'],zielMehr:['Ich kenne vordere und hintere Backenzähne.'],
@@ -202,7 +204,7 @@ const ZTHEMEN=[
    {a:'die',w:'Kaufläche',pl:'die Kauflächen',bild:gebiss({h:80,hl:'K',kiefer:'oben',beschr:false})},{a:'die',w:'Außenfläche',pl:'die Außenflächen',bild:gebiss({h:80,hl:'A',kiefer:'oben',beschr:false})},{a:'die',w:'Innenfläche',pl:'die Innenflächen',bild:gebiss({h:80,hl:'I',kiefer:'oben',beschr:false})},
    {a:'das',w:'Zahnfleisch',bild:zahn('S',{w:60,zf:true})},{w:'putzen',bild:BUERSTE(150,'#2f6fd0')},{w:'ausspucken',bild:'💦'},{w:'morgens',bild:'☀️'},{w:'abends',bild:'🌙'},{a:'das',w:'Fluorid',bild:TUBE(130),mehr:true}],
   ex:[
-   {b:'Welche Flächen sind markiert?',type:'choose',n:6,gen:m=>ohneDoppel(['K','A','I'],6).map(k=>({q:'Welche Flächen sind gelb markiert?',fig:gebiss({h:430,hl:k,art:m&&rnd(2)?'bleibend':'milch'}),
+   {b:'Welche Flächen sind markiert?',type:'choose',n:6,gen:m=>ohneDoppel(['K','A','I'],6).map(k=>({q:'Welche Flächen sind gelb markiert?',fig:gebiss({h:380,hl:k,art:m&&rnd(2)?'bleibend':'milch'}),
      opts:['Kauflächen','Außenflächen','Innenflächen'],ok:['K','A','I'].indexOf(k),lob:`Richtig: ${KAI[k].n} – ${KAI[k].wie}.`,tipp:'Kauflächen sind oben auf den Backenzähnen. Außen ist bei den Lippen, innen bei der Zunge.'}))},
    {b:'Stimmt das?',type:'stimmt',icon:'daumen',n:8,gen:m=>{const A=[['Man putzt die Zähne zweimal am Tag.',true,'Morgens und abends.'],['Eine halbe Minute putzen reicht.',false,'Man putzt 2 Minuten lang.'],['Abends vor dem Schlafen putzt man die Zähne.',true,'Dann sind sie in der Nacht sauber.'],
       ['Die Innenflächen muss man nicht putzen.',false,'K-A-I: Auch innen muss man putzen.'],['KAI heißt: Kauflächen, Außenflächen, Innenflächen.',true,'Das ist die Reihenfolge beim Putzen.'],['Milchzähne muss man nicht putzen. Sie fallen ja sowieso aus.',false,'Milchzähne braucht man viele Jahre. Sie halten den Platz für die neuen Zähne frei.'],
@@ -230,6 +232,7 @@ const ZTHEMEN=[
  {t:'Tierzähne',ziel:['Ich kann erklären, warum Tiere verschiedene Zähne haben.'],kurz:'Wessen Gebiss ist das?',c:'#a8661f',sym:'<span class="emo">🦁</span>',bald:true,zusatz:true},
  {t:'Milchzahn-Bräuche',ziel:['Ich kann von Milchzahn-Bräuchen erzählen.'],kurz:'aus aller Welt',c:'#7b4fc4',sym:'<span class="emo">🌍</span>',bald:true,zusatz:true},
  {t:'Das weiß ich jetzt',ziel:['Ich kann zeigen, was ich über Zähne weiß.'],kurz:'Quiz zu allen Themen',c:'#a87400',sym:'<span class="emo">⭐</span>',bald:true,zusatz:true}];
+ZTHEMEN.forEach((t,i)=>{const k=typeof KX==='object'&&KX[i+1];if(k){Object.assign(t,k);delete t.bald;}});
 const PR={titel:'Zähne',untertitel:'Sachunterricht Klasse 2',farbe:'#1f7fae',key:'su-zaehne',wahl:[],
  wahlText:'Was ist heute dran?',mehrHinweis:'„Mehr wissen“ zeigt in Erklärungen und Übungen Zusatzwissen – zum Beispiel für Klasse 3 oder für schnelle Kinder.',
  themen:ZTHEMEN};

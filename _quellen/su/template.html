@@ -301,16 +301,17 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .wbild svg{max-height:96px;width:auto}
 .wwort{font-size:31px;font-weight:700;line-height:1.1;text-align:center}
 .wk small{font-size:20px;color:var(--soft)}
+.wsp.viele{grid-template-columns:repeat(5,1fr);gap:10px}.wsp.viele .wk{min-height:150px;padding:4px 6px}.wsp.viele .wwort{font-size:28px}.wsp.viele .wbild svg{max-height:76px;width:auto}
 .art.der{color:#1f5fbf}.art.die{color:#c8362e}.art.das{color:#2f9e4f}
 .wgross{position:absolute;inset:0;background:rgba(255,255,255,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;border-radius:24px;cursor:pointer;z-index:2}
 .wgross .wbild{height:300px;font-size:220px}.wgross .wbild svg{max-height:300px}
 .wgross .wwort{font-size:90px}.wgross small{font-size:44px;color:var(--soft)}
 /* Bild-Blitz */
 .job{border:4px solid var(--k);border-radius:18px;padding:8px 20px;font-size:32px;font-weight:700;background:#fff;white-space:nowrap}
-.bbf{width:540px;height:262px;background:#fff;border:6px solid #c9c3b8;border-radius:30px;display:flex;align-items:center;justify-content:center}
+.bbf{width:540px;height:236px;background:#fff;border:6px solid #c9c3b8;border-radius:30px;display:flex;align-items:center;justify-content:center}
 .bbf.auf{border-color:var(--k);background:color-mix(in srgb,var(--k) 8%,#fff)}
-.bbf svg{max-height:236px;width:auto}
-.wbw .bew span{font-size:23px;padding:6px 14px}.wbw .bew b{font-size:26px!important}.wbw{gap:16px}
+.bbf svg{max-height:212px;width:auto}.wbw .wbprobe{min-height:46px;font-size:34px}
+.wbw .bew span{font-size:21px;padding:5px 12px}.wbw .bew b{font-size:24px!important}.wbw{gap:12px}.wbw .bew{gap:10px}
 .sortk{font-size:54px;max-width:1350px;text-align:center;justify-content:center}
 .putz{display:grid;grid-template-columns:800px 1fr;gap:30px;align-items:center;width:100%;flex:1}
 .prechts{display:flex;flex-direction:column;gap:14px}
@@ -345,6 +346,22 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .sprr .merk{font-size:36px;text-align:left;padding:16px 28px}
 .xt{min-height:64px;padding:4px 16px}.exs{gap:9px}.xt b{font-size:25px}.xt small{font-size:17px}.xt svg{width:42px;height:42px}
 .rb{height:84px}.tb,.tools .mw{height:56px}
+/* Strichliste, Quiz, Bräuche */
+.stw{display:flex;gap:12px;align-items:flex-end;justify-content:center;width:100%;flex:1;min-height:0}
+.stsp{display:flex;flex-direction:column;align-items:center;gap:6px;width:140px}
+.stz{display:flex;flex-wrap:wrap-reverse;justify-content:center;align-content:flex-start;gap:2px;min-height:60px;max-height:330px;overflow:hidden}
+.stn{font-size:28px;color:var(--c);min-height:34px}
+.stk{width:110px;height:84px;border-radius:20px;border:4px solid var(--c);background:color-mix(in srgb,var(--c) 10%,#fff);font-size:44px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.qzwrap{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%;flex:1;justify-content:center}
+.qzb{display:flex;flex-direction:column;align-items:center;gap:20px}
+.qzz{display:grid;grid-template-columns:1fr 1fr;gap:8px 36px;background:var(--paper);border-radius:22px;padding:16px 26px}
+.qzz p{margin:0;font-size:28px;font-weight:700;display:flex;gap:12px;align-items:center}
+.qzz p.ueben{color:var(--orange)}
+.punkte i.jetzt{background:var(--yellow)}
+.brauch{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;width:100%;max-width:1440px}
+.brauch>div{background:var(--paper);border-radius:22px;padding:14px 18px;display:grid;grid-template-columns:76px 1fr;gap:2px 12px;align-items:center}
+.brauch .emo{font-size:66px;grid-row:span 2}.brauch b{font-size:32px}.brauch p{margin:0;font-size:25px;line-height:1.3}
+.kannjetzt{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%;max-width:1400px}.kannjetzt p{margin:0;background:var(--paper);border-radius:20px;padding:16px 20px;font-size:30px;font-weight:700;display:flex;gap:14px;align-items:center}.kannjetzt span{font-size:44px;display:flex;width:64px;justify-content:center}.kannjetzt span svg{width:60px;height:auto;max-height:60px}
 @media (prefers-reduced-motion:reduce){.tile.wackel{animation:none}}
 @media (prefers-reduced-motion:reduce){#fb{transition:none}.sortk.shake,.licht.falsch,.wfeld.roll{animation:none}}
 </style>
@@ -557,7 +574,7 @@ T.versuch=s=>({html:`<div class="vs"><div class="vfrage"><span class="emo">❓</
     <div class="vunten"><div class="vverm">💭 Was vermutet ihr? Sprecht zuerst darüber.</div><button class="btn prim" id="vB">👀 Was beobachten wir?</button></div>
     <div class="merk" id="vO" hidden>${s.beob}</div>${s.tipp?`<div class="vtipp">${s.tipp}</div>`:''}</div>`,
   mount(){$('vB').onclick=()=>{$('vO').hidden=false;$('vB').hidden=true;};},noCheck:true});
-T.woerter=s=>({html:`<div class="wsp"${s.w.length>12?' style="grid-template-columns:repeat(5,1fr)"':''}>${s.w.map((x,i)=>`<button class="wk" data-i="${i}"><span class="wbild${/^</.test(x.bild)?'':' emo'}">${x.bild}</span><span class="wwort">${x.a?`<span class="art ${x.a}">${x.a}</span> `:''}${x.w}</span>${x.pl?`<small>${x.pl}</small>`:''}</button>`).join('')}</div><div class="wgross" id="wG" hidden></div>`,
+T.woerter=s=>({html:`<div class="wsp${s.w.length>12?' viele':''}">${s.w.map((x,i)=>`<button class="wk" data-i="${i}"><span class="wbild${/^</.test(x.bild)?'':' emo'}">${x.bild}</span><span class="wwort">${x.a?`<span class="art ${x.a}">${x.a}</span> `:''}${x.w}</span>${x.pl?`<small>${x.pl}</small>`:''}</button>`).join('')}</div><div class="wgross" id="wG" hidden></div>`,
   mount(){main.querySelectorAll('.wk').forEach(b=>b.onclick=()=>{$('wG').innerHTML=b.innerHTML;$('wG').hidden=false;});$('wG').onclick=()=>{$('wG').hidden=true;};},noCheck:true});
 T.sprechen=s=>({html:`<div class="spr">${s.fig?`<div class="sprfig">${s.fig}</div>`:''}<div class="sprr"><div class="prompt" style="text-align:left;max-width:none">${s.frage}</div>
     <div class="satzst">${s.satz} …</div><div class="chips">${['Ich glaube, …','… weil …','… damit …','Wenn …, dann …'].map(c=>`<span>${c}</span>`).join('')}</div>

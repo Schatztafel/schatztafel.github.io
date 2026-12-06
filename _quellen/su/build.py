@@ -4,6 +4,8 @@ faces='\n'.join(re.findall(r"@font-face\{font-family:AndikaL;src:url\(data:font/
 t=open('/home/claude/su/template.html').read()
 for name,titel in [('zaehne','Zähne')]:
     c=open(f'/home/claude/su/{name}.js').read()
+    import os
+    if os.path.exists(f'/home/claude/su/{name}_kacheln.js'):c=c.replace('/*KACHELN*/',open(f'/home/claude/su/{name}_kacheln.js').read())
     out=t.replace('/*FONTS*/',faces).replace('/*TITEL*/',titel).replace('/*CONTENT*/',c)
     open(f'/home/claude/su/{name}.html','w').write(out.replace('/*HOOK*/',''))
     open(f'/home/claude/su/test_{name}.html','w').write(out.replace('/*HOOK*/','window.__p={PR,T,showThema,openPop,showMenu,get SET(){return SET},setMehr};'))
