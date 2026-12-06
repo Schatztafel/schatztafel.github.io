@@ -32,6 +32,7 @@ Zweck: Jede Seite der Website ist eine einzelne, fertige HTML-Datei. Sie entsteh
 | `silben/` | `python3 build.py` | `silben-blitz.html` (Wörter aus `silben_woerter.json`) |
 | `spiele/` | `python3 build.py` | `pausenspiele.html` |
 | `stw/` | `python3 build.py` | `stellenwerttafel.html` |
+| `su/` | `python3 build.py` | Sachunterricht-Präsentationen: `zaehne.html` (Vorlage `template.html` aus `praesi/` erweitert um Wortspeicher, Versuch und „Mehr wissen“; Inhalte in `zaehne.js`) |
 | `timer/` | `python3 build.py` | `timer.html` |
 | `uhr/` | `python3 build.py` | `uhr.html` |
 | `zahl/` | `python3 build.py` | `zahlenstrahl.html` |

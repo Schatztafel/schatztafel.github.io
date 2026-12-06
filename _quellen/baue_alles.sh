@@ -10,7 +10,7 @@ W=/home/claude
 
 echo "1/4 Quellen nach $W kopieren"
 mkdir -p "$W" /tmp/fonts/fontsource-playwrite-de-sas-5.3.0/package/files
-for d in blitz lern mengen punkt praesi rechenstrich satz schuettel silben spiele stw timer uhr zahl geld neu tools; do
+for d in blitz lern mengen punkt praesi rechenstrich satz schuettel silben spiele stw su timer uhr zahl geld neu tools; do
   mkdir -p "$W/$d"; cp -r "$Q/$d/." "$W/$d/"
 done
 cp "$Q/silben_woerter.json" "$W/"
@@ -19,7 +19,7 @@ cp "$Q/fonts/playwrite-de-sas-latin-300-normal.woff2" /tmp/fonts/fontsource-play
 mkdir -p "$W/neu/out"
 
 echo "2/4 Werkzeuge bauen"
-for d in blitz lern mengen punkt praesi rechenstrich satz schuettel silben spiele stw timer uhr zahl; do
+for d in blitz lern mengen punkt praesi rechenstrich satz schuettel silben spiele stw su timer uhr zahl; do
   (cd "$W/$d" && python3 build.py >/dev/null) && echo "   ok $d"
 done
 (cd "$W/neu" && python3 build.py advent buchstaben escape geometrie leseverstehen schreibschrift tafel tagesstart torte verliebt woerterbuch woerterspiele wortbaukasten memory zehner karten ziffern >/dev/null) && echo "   ok neu"
@@ -31,7 +31,7 @@ for x in ki pdfjs; do [ -d "$REPO/$x" ] && cp -r "$REPO/$x" "$ZIEL/"; done
 cp "$W/blitz/blitzlesen.html" "$W/blitz/blitzrechnen.html" "$W/lern/lernwoerter.html" "$W/mengen/mengen-blitz.html" \
    "$W/punkt/punktfeld-blitz.html" "$W/praesi/satzarten.html" "$W/praesi/wortarten.html" "$W/rechenstrich/rechenstrich.html" \
    "$W/schuettel/schuettelbox.html" "$W/silben/silben-blitz.html" "$W/spiele/pausenspiele.html" "$W/stw/stellenwerttafel.html" \
-   "$W/timer/timer.html" "$W/uhr/uhr.html" "$W/zahl/zahlenstrahl.html" "$ZIEL/"
+   "$W/timer/timer.html" "$W/uhr/uhr.html" "$W/zahl/zahlenstrahl.html" "$W/su/zaehne.html" "$ZIEL/"
 cp "$W/satz/satz.html" "$ZIEL/satz-des-tages.html"
 cp "$W/geld/index.html" "$ZIEL/geld.html"
 for n in buchstaben escape geometrie karten leseverstehen memory schreibschrift tafel tagesstart woerterbuch woerterspiele wortbaukasten; do cp "$W/neu/out/$n.html" "$ZIEL/"; done
