@@ -333,6 +333,18 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .uschritt b{font-size:50px;display:flex;align-items:center}
 .uschritt .kbuch{width:64px;height:64px;font-size:38px}
 .uschritt small{font-size:30px;color:var(--soft)}
+.imp.mitziel{padding-bottom:150px;justify-content:center}
+.ziel{position:absolute;left:22px;right:22px;bottom:18px;background:#fff;border:4px solid color-mix(in srgb,var(--c) 30%,#fff);border-radius:20px;padding:10px 18px;display:flex;align-items:center;gap:14px}
+.ziel .emo{font-size:40px}.ziel p{margin:0;font-size:25px;font-weight:700;line-height:1.3}
+.spr{display:flex;gap:50px;align-items:center;width:100%;max-width:1420px;justify-content:center}
+.sprfig{flex:none;display:flex;align-items:center;justify-content:center}
+.sprr{display:flex;flex-direction:column;gap:20px;align-items:flex-start;max-width:900px}
+.satzst{font-size:44px;font-weight:700;background:#fff7d1;border:4px dashed var(--yellow);border-radius:22px;padding:12px 26px}
+.chips{display:flex;gap:12px;flex-wrap:wrap}.chips span{font-size:24px;font-weight:700;background:var(--paper);border-radius:14px;padding:6px 14px;color:var(--soft)}
+.fluest{font-size:26px;color:var(--soft);font-weight:700}
+.sprr .merk{font-size:36px;text-align:left;padding:16px 28px}
+.xt{min-height:64px;padding:4px 16px}.exs{gap:9px}.xt b{font-size:25px}.xt small{font-size:17px}.xt svg{width:42px;height:42px}
+.rb{height:84px}.tb,.tools .mw{height:56px}
 @media (prefers-reduced-motion:reduce){.tile.wackel{animation:none}}
 @media (prefers-reduced-motion:reduce){#fb{transition:none}.sortk.shake,.licht.falsch,.wfeld.roll{animation:none}}
 </style>
@@ -545,8 +557,12 @@ T.versuch=s=>({html:`<div class="vs"><div class="vfrage"><span class="emo">❓</
     <div class="vunten"><div class="vverm">💭 Was vermutet ihr? Sprecht zuerst darüber.</div><button class="btn prim" id="vB">👀 Was beobachten wir?</button></div>
     <div class="merk" id="vO" hidden>${s.beob}</div>${s.tipp?`<div class="vtipp">${s.tipp}</div>`:''}</div>`,
   mount(){$('vB').onclick=()=>{$('vO').hidden=false;$('vB').hidden=true;};},noCheck:true});
-T.woerter=s=>({html:`<div class="wsp">${s.w.map((x,i)=>`<button class="wk" data-i="${i}"><span class="wbild${/^</.test(x.bild)?'':' emo'}">${x.bild}</span><span class="wwort">${x.a?`<span class="art ${x.a}">${x.a}</span> `:''}${x.w}</span>${x.pl?`<small>${x.pl}</small>`:''}</button>`).join('')}</div><div class="wgross" id="wG" hidden></div>`,
+T.woerter=s=>({html:`<div class="wsp"${s.w.length>12?' style="grid-template-columns:repeat(5,1fr)"':''}>${s.w.map((x,i)=>`<button class="wk" data-i="${i}"><span class="wbild${/^</.test(x.bild)?'':' emo'}">${x.bild}</span><span class="wwort">${x.a?`<span class="art ${x.a}">${x.a}</span> `:''}${x.w}</span>${x.pl?`<small>${x.pl}</small>`:''}</button>`).join('')}</div><div class="wgross" id="wG" hidden></div>`,
   mount(){main.querySelectorAll('.wk').forEach(b=>b.onclick=()=>{$('wG').innerHTML=b.innerHTML;$('wG').hidden=false;});$('wG').onclick=()=>{$('wG').hidden=true;};},noCheck:true});
+T.sprechen=s=>({html:`<div class="spr">${s.fig?`<div class="sprfig">${s.fig}</div>`:''}<div class="sprr"><div class="prompt" style="text-align:left;max-width:none">${s.frage}</div>
+    <div class="satzst">${s.satz} …</div><div class="chips">${['Ich glaube, …','… weil …','… damit …','Wenn …, dann …'].map(c=>`<span>${c}</span>`).join('')}</div>
+    <div class="fluest">🤫 Erst mit dem Partner flüstern – dann erzählt ein Kind.</div><button class="btn prim" id="spB">💡 Beispiel zeigen</button><div class="merk" id="spA" hidden>${s.satz} ${s.beispiel}</div></div></div>`,
+  mount(){$('spB').onclick=()=>{$('spA').hidden=false;$('spB').hidden=true;};},noCheck:true});
 T.bblitz=s=>{let k=0,lauf=false,tempo=1;const ZEIT=[4500,3000,2000];
   const knopf=()=>{$('bbS').textContent=k>=s.items.length?'↺ Neue Runde':lauf?'⏸ Pause':k?'▶ Weiter':'▶ Start';};
   const zeig=()=>{const it=s.items[k];$('bbB').style.transition='none';$('bbB').style.width='100%';
@@ -563,9 +579,9 @@ T.bblitz=s=>{let k=0,lauf=false,tempo=1;const ZEIT=[4500,3000,2000];
       $('bbS').onclick=()=>{if(k>=s.items.length){s.neu();k=0;}if(lauf){lauf=false;quiet();$('bbB').style.transition='none';}else{lauf=true;zeig();}knopf();};},noCheck:true};};
 if(typeof EXTRA_T==='object')Object.assign(T,EXTRA_T);
 /* ---------- Navigation ---------- */
-const nTxt=x=>x.game?'Spiel · immer neu':`${x.n||''} Aufgaben · immer neu`.trim();
+const nTxt=x=>x.game?'Spiel · immer neu':x.txt||`${x.n||''} Aufgaben · immer neu`.trim();
 let MEHR=false;try{MEHR=localStorage.getItem(PR.key+'-mehr')==='1';}catch(e){}
-const setMehr=v=>{MEHR=v;try{localStorage.setItem(PR.key+'-mehr',v?'1':'0');}catch(e){}document.querySelectorAll('.mw').forEach(b=>b.setAttribute('aria-pressed',String(MEHR)));};
+const setMehr=v=>{MEHR=v;try{localStorage.setItem(PR.key+'-mehr',v?'1':'0');}catch(e){}document.querySelectorAll('.mw').forEach(b=>b.setAttribute('aria-pressed',String(MEHR)));if(ci>=0&&!pop.classList.contains('on'))showThema(ci);};
 const tileHtml=(t,i)=>`<button class="tile${t.bald?' bald':''}" data-c="${i}" style="background:${t.c}"><b>${i+1}</b>${t.sym?`<span class="sym">${t.sym}</span>`:''}<span>${t.t}<small>${t.bald?'kommt bald':t.kurz||''}</small></span></button>`;
 function showMenu(){ci=-1;closePop(true);$('chap').textContent=PR.untertitel;$('bMenu').hidden=true;page.className='pmenu';page.style.removeProperty('--c');
   const alle=PR.themen.map((t,i)=>[t,i]);
@@ -578,7 +594,8 @@ function showThema(i){ci=i;const th=PR.themen[i],im=th.impuls;
   $('chap').textContent=`${i+1} · ${th.t}`;$('bMenu').hidden=false;page.className='pthema';page.style.setProperty('--c',th.c);
   const tile=(x,j)=>{const d=done[i+'-'+j];return `<button class="xt${x.game?' game':''}" data-j="${j}">${ICON[x.icon||x.type]||ICON.choose}<span><b>${x.b}</b><small>${x.game?'Spiel':nTxt(x)}</small></span>${d?`<i class="done">✓</i>`:''}</button>`;};
   const nb=d=>{let k=i+d;while(k>=0&&k<PR.themen.length&&PR.themen[k].bald)k+=d;return k>=0&&k<PR.themen.length?k:-1;};const vor=nb(-1),nach=nb(1);
-  page.innerHTML=`<section class="imp"><span class="tagl">Impuls</span><div class="prompt">${im.q}</div>${im.fig||''}${im.sub?`<div class="sub">${im.sub}</div>`:''}</section>
+  const ziele=(th.ziel||[]).concat(MEHR&&th.zielMehr?th.zielMehr:[]);
+  page.innerHTML=`<section class="imp${ziele.length?' mitziel':''}"><span class="tagl">Impuls</span><div class="prompt">${im.q}</div>${im.fig||''}${im.sub?`<div class="sub">${im.sub}</div>`:''}${ziele.length?`<div class="ziel"><span class="emo">🎯</span><div>${ziele.map(z=>`<p>${z}</p>`).join('')}</div></div>`:''}</section>
     <aside class="rail"><div class="duo">${th.info?`<button class="rb info" id="oInfo">${ICON.info}<span>Erklärung</span></button>`:''}${th.mit?`<button class="rb mit" id="oMit">${ICON.mit}<span>Gemeinsam</span></button>`:''}</div>
      <div class="tools">${th.woerter?`<button class="tb" id="oW"><span class="emo">📖</span> Wörter</button>`:''}${th.versuch?`<button class="tb" id="oV"><span class="emo">🔬</span> Versuch</button>`:''}<button class="mw" id="mw2" aria-pressed="${MEHR}"><i></i>Mehr wissen</button></div>
      <div class="rlbl">Üben und spielen</div><div class="exs">${th.ex.map(tile).join('')}</div>
@@ -597,7 +614,7 @@ function baueSet(k){const th=PR.themen[ci];
   const x=th.ex[k.j];const pages=x.gen(MEHR);pages.forEach(p=>{if(!p.type)p.type=x.type;});
   return {title:x.b,icon:x.icon||x.type,pages,key:ci+'-'+k.j,game:x.game};}
 function openPop(k){S=k;vi=0;SET=baueSet(k);pop.classList.add('on');pop.setAttribute('aria-hidden','false');pop.style.setProperty('--c',PR.themen[ci].c);renderPop();$('bClose').focus();}
-function renderPop(){quiet();const n=SET.pages.length,s=SET.pages[vi];say();
+function renderPop(){quiet();const n=SET.pages.length,s=SET.pages[vi];say();later(()=>{if(SET&&SET.key&&!SET.game&&cur&&cur.check&&!$('fb').className)say('info','🤫 Erst mit dem Partner flüstern – dann tippt ein Kind.');},0);
   $('ptitle').textContent=SET.title;$('pic').innerHTML=ICON[SET.icon]||'';
   $('pcnt').textContent=n>1?`${SET.key?'Aufgabe':'Seite'} ${vi+1} von ${n}`:'';$('pcnt').hidden=n<2;
   cur=T[s.type](s);main.innerHTML=cur.html;cur.mount&&cur.mount();
