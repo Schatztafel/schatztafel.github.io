@@ -57,7 +57,7 @@ Ebenfalls im Hauptordner und nicht hier: `ki/` (Handschrift-Erkennung der Schrei
 
 ## Kartendaten
 
-`neu/karten.data.js` wird mit `neu/karten_daten.mjs` erzeugt (Node, Pakete: world-atlas, topojson-client, d3-geo, i18n-iso-countries, countries-list – `npm install` in einem leeren Ordner, Skript dort ausführen). Grundlage sind Natural-Earth-Daten (gemeinfrei). Russland wird für die Kontinentkarte bei 60° Ost (Ural) geteilt, Französisch-Guayana zählt zu Südamerika.
+`neu/karten.data.js` wird mit `neu/karten_daten.mjs` erzeugt (Node, Pakete: world-atlas, topojson-client, d3-geo, i18n-iso-countries, countries-list – `npm install` in einem leeren Ordner, Skript dort ausführen). Grundlage sind Natural-Earth-Daten (gemeinfrei). Russland wird für die Kontinentkarte bei 60° Ost (Ural) geteilt, Französisch-Guayana zählt zu Südamerika. Die Bundesländer kommen aus `ne_10m_admin_1_states_provinces.geojson` (Natural Earth, GitHub nvkelso/natural-earth-vector), herausgefiltert nach `de_laender.json` im selben Ordner wie das Skript.
 
 ## Bewusst nicht enthalten
 

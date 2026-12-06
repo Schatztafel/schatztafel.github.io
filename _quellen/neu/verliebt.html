@@ -72,15 +72,15 @@ const WELLE_R='C92 150 112 125 100 105C88 85 112 60 100 35';
 const LINKS=`M100 35C92 18 75 5 55 5C30 5 5 25 5 60C5 110 60 145 100 175${WELLE_R}Z`;
 const RECHTS=`M100 35C108 18 125 5 145 5C170 5 195 25 195 60C195 110 140 145 100 175${WELLE_R}Z`;
 /* Punktbild in einer Herzhälfte (Fünferstruktur) */
-function punkte(n,cx,cy,f){if(!S.punkte||S.art!=='z10'||n>10)return '';let s='';const r=6.2,d=15.5;
-  for(let i=0;i<n;i++){const row=Math.floor(i/5),col=i%5;const reihe=Math.min(5,n-row*5);const x=cx-(Math.min(5,n>5&&row===0?5:reihe)-1)*d/2+col*d,y=cy+row*d;s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;}
+function punkte(n,cx,cy,f,versatz=0){if(!S.punkte||S.art!=='z10'||n>10)return '';let s='';const r=5.2,d=12.6;
+  for(let i=0;i<n;i++){const row=Math.floor(i/5),col=i%5;const reihe=Math.min(5,n-row*5);const x=cx+(row?versatz:0)-(Math.min(5,n>5&&row===0?5:reihe)-1)*d/2+col*d,y=cy+row*d;s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;}
   return s;}
 const groesse=n=>String(n).length>=3?40:String(n).length===2?50:58;
 function haelfte(seite,n,{leer=false,gesicht=false}={}){
   const L=seite==='l',x=L?55:145,f=leer?'#f5f3f7':L?'var(--l)':'var(--r)',st=leer?'#b8b1c4':L?'var(--ld)':'var(--rd)',txt=L?'#fff':'#2b1f4d';
   let s=`<path d="${L?LINKS:RECHTS}" fill="${f}" stroke="${st}" stroke-width="${leer?3:2.5}" ${leer?'stroke-dasharray="9 8"':''} stroke-linejoin="round"/>`;
-  if(n!=null&&!gesicht){const mitP=S.punkte&&S.art==='z10';s+=`<text x="${x+(L?-4:4)}" y="${mitP?62:88}" text-anchor="middle" dominant-baseline="central" font-family="AndikaL,Arial,sans-serif" font-weight="700" font-size="${groesse(n)}" fill="${txt}">${n}</text>`;
-    s+=punkte(n,x+(L?-6:6),102,L?'rgba(255,255,255,.9)':'#5b45a8');}
+  if(n!=null&&!gesicht){const mitP=S.punkte&&S.art==='z10';s+=`<text x="${x+(L?-4:4)}" y="${mitP?55:88}" text-anchor="middle" dominant-baseline="central" font-family="AndikaL,Arial,sans-serif" font-weight="700" font-size="${groesse(n)}" fill="${txt}">${n}</text>`;
+    s+=punkte(n,L?50:150,96,L?'rgba(255,255,255,.9)':'#5b45a8',L?6:-6);}
   return s;}
 function gesichter(){/* geschlossene Augen, Lächeln, Bäckchen, Arme */
   const auge=(x,y)=>`<path d="M${x-11} ${y}q11 -11 22 0" fill="none" stroke="#3a1f33" stroke-width="4" stroke-linecap="round"/>`;

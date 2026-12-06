@@ -28,23 +28,26 @@
 @keyframes puls{50%{opacity:.6}}
 .zoom{position:absolute;right:16px;top:16px;display:flex;flex-direction:column;gap:8px}
 .zoom .btn{width:56px;height:56px;padding:0;font-size:30px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}
-.kl{font-family:AndikaL,Arial,sans-serif;font-weight:630;pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;fill:#22252a}
-.meer{font-family:AndikaL,Arial,sans-serif;font-style:italic;font-weight:630;fill:#2f6d93;pointer-events:none;opacity:.8}
+.kl{font-family:AndikaL,Arial,sans-serif;font-weight:700;pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;fill:#22252a}
+.meer{font-family:AndikaL,Arial,sans-serif;font-style:italic;font-weight:700;fill:#2f6d93;pointer-events:none;opacity:.8}
 .stern{fill:#d93a2f;stroke:#fff;stroke-width:1.5;pointer-events:none}
 .karte3.zieh{cursor:grabbing}
-.infobox{position:absolute;left:18px;bottom:18px;background:#fff;border-radius:18px;padding:12px 20px;box-shadow:0 4px 14px rgba(0,0,0,.15);font-size:34px;font-weight:630;max-width:640px}
+.infobox{position:absolute;left:18px;bottom:18px;background:#fff;border-radius:18px;padding:12px 20px;box-shadow:0 4px 14px rgba(0,0,0,.15);font-size:34px;font-weight:700;max-width:640px}
 .infobox small{display:block;font-size:22px;color:var(--soft)}
 .unten{display:flex;align-items:center;gap:12px;min-height:66px}
-.auftrag{font-size:36px;font-weight:630}
-.zaehler{font-size:24px;color:var(--soft);font-weight:630}
+.kfb{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);max-width:1100px;box-shadow:0 4px 14px rgba(0,0,0,.15);white-space:nowrap}
+.nachbar{font-family:AndikaL,Arial,sans-serif;font-weight:700;fill:#9b958b;pointer-events:none;letter-spacing:.5px}
+.wahl .opt{white-space:nowrap}
+.auftrag{font-size:32px;font-weight:700;white-space:nowrap}
+.zaehler{font-size:24px;color:var(--soft);font-weight:700}
 .wahl{display:flex;gap:10px}
-.wahl .opt{font-size:30px;padding:8px 22px}
+.wahl .opt{font-size:26px;padding:6px 18px}
 </style>
 </head>
 <body>
 <div id="wrap"><div id="stage">
 <header><div class="hbar"><h1>🗺️ Karten</h1><span class="sp"></span>
-  <div class="tabs"><button class="tab" data-k="welt">🌍 Kontinente</button><button class="tab" data-k="europa">🇪🇺 Europa</button></div>
+  <div class="tabs"><button class="tab" data-k="welt">🌍 Kontinente</button><button class="tab" data-k="europa">🇪🇺 Europa</button><button class="tab" data-k="deutschland">🇩🇪 Deutschland</button></div>
   <button class="btn small" id="bTon" aria-label="Ton an oder aus">🔊</button><button class="btn small" id="bFull" aria-label="Vollbild">⛶</button></div></header>
 <section id="page">
   <div class="oben"><div class="chips" id="modus"></div><span class="sp"></span><div class="chips" id="schalter"></div></div>
@@ -56,8 +59,10 @@
 {
 /*COMMON_JS*/
 /*DATA*/
-const S=Object.assign({karte:'welt',modus:'erkunden',namen:true,staedte:true,ton:true},store('karten')||{});
-const sp=()=>store('karten',S);
+const S=Object.assign({karte:'welt',modus:'erkunden',namen:false,staedte:true,ton:true},store('karten2')||{});
+const sp=()=>store('karten2',S);
+let offen=new Set();
+const LAND=()=>S.karte==='deutschland'?{ein:'ein Bundesland',das:'das markierte Bundesland',hs:'Landeshauptstadt'}:{ein:'ein Land',das:'das markierte Land',hs:'Hauptstadt'};
 const KF={EU:'#ef8f8f',AS:'#ffd76e',AF:'#f8b26a',NA:'#7cc8b8',SA:'#9fd36b',OC:'#c79ae0',AN:'#e8eef2'};
 const LF=['#f7c59f','#a8d8b9','#f6e3a1','#b9c8f0','#e7b6d6'];
 const MEERE=KARTEN.welt.meere;
@@ -65,38 +70,39 @@ const MEERE=KARTEN.welt.meere;
 const VERSCH={NO:[-40,40],HR:[-20,-18],SE:[-6,30],FI:[0,20],IT:[14,-20],GR:[-10,-14],RU:[-120,40],GB:[14,20]};
 let gebiete=[],quiz=null;
 function gebietListe(){if(S.karte==='welt')return KARTEN.welt.kont.map(k=>({k:k.k,n:k.n,d:k.d,f:KF[k.k],c:k.c,klein:false}));
-  return KARTEN.europa.laender.map(l=>({k:l.k,n:l.n,h:l.h,hp:l.hp,d:l.d,f:LF[l.f%5],c:[l.c[0]+(VERSCH[l.k]||[0,0])[0],l.c[1]+(VERSCH[l.k]||[0,0])[1]],klein:l.fl<300,fl:l.fl}));}
+  const V2=S.karte==='europa'?VERSCH:{};return KARTEN[S.karte].laender.map(l=>({k:l.k,n:l.n,h:l.h,hp:l.hp,d:l.d,f:LF[l.f%5],c:[l.c[0]+(V2[l.k]||[0,0])[0],l.c[1]+(V2[l.k]||[0,0])[1]],klein:l.fl<300,fl:l.fl}));}
 let V={x:0,y:0,w:1540,h:630},gezogen=false;
 const zoomF=()=>1540/V.w;
 function zeichne(){gebiete=gebietListe();V={x:0,y:0,w:1540,h:630};let s='';
   if(S.karte==='welt'){s+=`<path d="${KARTEN.welt.kugel}" fill="#bfe3f7"/><path d="${KARTEN.welt.netz}" fill="none" stroke="#fff" stroke-width=".8" opacity=".6"/>`;}
-  else s+=`<path d="${KARTEN.europa.rest}" fill="#e4e1da" stroke="#fff" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  else s+=`<path d="${KARTEN[S.karte].rest}" fill="#e4e1da" stroke="#fff" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
   s+=gebiete.map(g=>`<path class="gebiet" data-k="${g.k}" d="${g.d}" fill="${g.f}" vector-effect="non-scaling-stroke"/>`).join('');
   s+=`<g id="meere"></g><g id="sterne"></g><g id="lbls"></g><g id="markierung"></g>`;
-  $('karte').innerHTML=`<svg id="ksvg" viewBox="0 0 1540 630" preserveAspectRatio="xMidYMid meet">${s}</svg><div class="infobox" id="info" hidden></div>
-    ${S.karte==='europa'?'<div class="zoom"><button class="btn" id="zPlus" aria-label="vergrößern">+</button><button class="btn" id="zMinus" aria-label="verkleinern">−</button><button class="btn" id="zReset" aria-label="ganze Karte" style="font-size:24px">⌂</button></div>':''}`;
+  $('karte').innerHTML=`<svg id="ksvg" viewBox="0 0 1540 630" preserveAspectRatio="xMidYMid meet">${s}</svg><div class="infobox" id="info" hidden></div><div class="fb kfb" id="fbx" hidden></div>
+    ${S.karte!=='welt'?'<div class="zoom"><button class="btn" id="zPlus" aria-label="vergrößern">+</button><button class="btn" id="zMinus" aria-label="verkleinern">−</button><button class="btn" id="zReset" aria-label="ganze Karte" style="font-size:24px">⌂</button></div>':''}`;
   $('karte').querySelectorAll('.gebiet').forEach(p=>p.addEventListener('click',()=>{if(gezogen)return;tippe(p.dataset.k);}));
-  if(S.karte==='europa'){$('zPlus').onclick=()=>zoom(1.5);$('zMinus').onclick=()=>zoom(1/1.5);$('zReset').onclick=()=>{V={x:0,y:0,w:1540,h:630};ansicht();};}
+  if(S.karte!=='welt'){$('zPlus').onclick=()=>zoom(1.5);$('zMinus').onclick=()=>zoom(1/1.5);$('zReset').onclick=()=>{V={x:0,y:0,w:1540,h:630};ansicht();};}
   ansicht();}
 function zoom(f,cx,cy){const z=Math.max(1,Math.min(5,zoomF()*f)),w=1540/z,h=630/z;cx=cx??V.x+V.w/2;cy=cy??V.y+V.h/2;V={w,h,x:Math.max(0,Math.min(1540-w,cx-w/2)),y:Math.max(0,Math.min(630-h,cy-h/2))};ansicht();}
 function ansicht(){const sv=$('ksvg');if(!sv)return;sv.setAttribute('viewBox',`${V.x} ${V.y} ${V.w} ${V.h}`);const z=zoomF();
-  $('meere').innerHTML=S.karte==='welt'&&S.namen?MEERE.map(([n,x,y])=>`<text class="meer" x="${x}" y="${y}" text-anchor="middle" font-size="22">${n}</text>`).join(''):'';
-  $('sterne').innerHTML=S.karte==='europa'&&S.staedte?gebiete.map(g=>`<path class="stern" style="stroke-width:${1.5/z}" d="${stern(g.hp[0],g.hp[1],(g.klein?6:8)/Math.sqrt(z))}"/>`).join(''):'';
-  $('lbls').innerHTML=S.namen&&S.modus==='erkunden'?beschriften():'';
+  $('meere').innerHTML=S.karte==='welt'?(S.namen?MEERE.map(([n,x,y])=>`<text class="meer" x="${x}" y="${y}" text-anchor="middle" font-size="22">${n}</text>`).join(''):'')
+   :S.karte==='deutschland'?KARTEN.deutschland.meere.map(([n,x,y])=>`<text class="meer" x="${x}" y="${y}" text-anchor="middle" font-size="${22/z}">${n}</text>`).join('')+KARTEN.deutschland.nachbarn.map(([n,x,y])=>`<text class="nachbar" x="${x}" y="${y}" text-anchor="middle" font-size="${17/z}">${n}</text>`).join(''):'';
+  $('sterne').innerHTML=S.karte!=='welt'&&S.staedte?gebiete.map(g=>`<path class="stern" style="stroke-width:${1.5/z}" d="${stern(g.hp[0],g.hp[1],(g.klein?6:8)/Math.sqrt(z))}"/>`).join(''):'';
+  $('lbls').innerHTML=S.modus==='erkunden'?beschriften():'';
   const m=$('markierung');if(m&&m.dataset.k){const g=G(m.dataset.k);if(g)m.innerHTML=label(g,true);}}
 /* Beschriftungen: große Länder zuerst, keine Überlappung, Größe bleibt am Bildschirm gleich */
 function beschriften(){const z=zoomF(),platz=[];let out='';
-  const L=[...gebiete].sort((a,b)=>(b.fl||1e9)-(a.fl||1e9));
-  for(const g of L){if(S.karte==='europa'&&(g.fl||0)*z*z<1800)continue;const fs=fsz(g)/z,w=g.n.length*fs*.56,h=fs*1.1,r=[g.c[0]-w/2,g.c[1]-h/2,g.c[0]+w/2,g.c[1]+h/2];
-    if(platz.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]))continue;platz.push(r);out+=`<text class="kl" x="${g.c[0]}" y="${g.c[1]}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" style="stroke-width:${5/z}px">${esc(g.n)}</text>`;}
+  const L=[...gebiete.filter(g=>offen.has(g.k)),...(S.namen?[...gebiete].filter(g=>!offen.has(g.k)).sort((a,b)=>(b.fl||1e9)-(a.fl||1e9)):[])];
+  for(const g of L){const auf=offen.has(g.k);if(!auf&&S.karte!=='welt'&&(g.fl||0)*z*z<1800)continue;const fs=fsz(g)/z,w=g.n.length*fs*.56,h=fs*1.1,r=[g.c[0]-w/2,g.c[1]-h/2,g.c[0]+w/2,g.c[1]+h/2];
+    if(!auf&&platz.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]))continue;platz.push(r);out+=`<text class="kl" x="${g.c[0]}" y="${g.c[1]}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" style="stroke-width:${5/z}px">${esc(g.n)}</text>`;}
   return out;}
-const fsz=g=>S.karte==='welt'?26:Math.max(15,Math.min(22,Math.sqrt((g.fl||4000)*zoomF()*zoomF())/8));
+const fsz=g=>S.karte==='welt'?26:Math.max(16,Math.min(22,Math.sqrt((g.fl||4000)*zoomF()*zoomF())/8));
 /* Verschieben, wenn vergrößert; Mausrad zoomt */
-function verschiebbar(){const k=$('karte');k.onpointerdown=e=>{if(S.karte!=='europa'||e.target.closest('.zoom'))return;gezogen=false;const x0=e.clientX,y0=e.clientY,v0={...V},sv=$('ksvg').getBoundingClientRect(),sk=Math.max(V.w/sv.width,V.h/sv.height);
+function verschiebbar(){const k=$('karte');k.onpointerdown=e=>{if(S.karte==='welt'||e.target.closest('.zoom'))return;gezogen=false;const x0=e.clientX,y0=e.clientY,v0={...V},sv=$('ksvg').getBoundingClientRect(),sk=Math.max(V.w/sv.width,V.h/sv.height);
   const mv=ev=>{const dx=ev.clientX-x0,dy=ev.clientY-y0;if(!gezogen&&Math.hypot(dx,dy)<8)return;if(zoomF()<=1.001)return;gezogen=true;k.classList.add('zieh');V.x=Math.max(0,Math.min(1540-V.w,v0.x-dx*sk));V.y=Math.max(0,Math.min(630-V.h,v0.y-dy*sk));$('ksvg').setAttribute('viewBox',`${V.x} ${V.y} ${V.w} ${V.h}`);};
   const up=()=>{k.removeEventListener('pointermove',mv);k.removeEventListener('pointerup',up);k.removeEventListener('pointercancel',up);k.classList.remove('zieh');if(gezogen){ansicht();setTimeout(()=>gezogen=false,50);}};
   k.addEventListener('pointermove',mv);k.addEventListener('pointerup',up);k.addEventListener('pointercancel',up);};
-  k.onwheel=e=>{if(S.karte!=='europa')return;e.preventDefault();const sv=$('ksvg').getBoundingClientRect(),sk=Math.max(V.w/sv.width,V.h/sv.height);const cx=V.x+(e.clientX-sv.left-(sv.width-V.w/sk)/2)*sk,cy=V.y+(e.clientY-sv.top-(sv.height-V.h/sk)/2)*sk;zoom(e.deltaY<0?1.25:1/1.25,cx,cy);};}
+  k.onwheel=e=>{if(S.karte==='welt')return;e.preventDefault();const sv=$('ksvg').getBoundingClientRect(),sk=Math.max(V.w/sv.width,V.h/sv.height);const cx=V.x+(e.clientX-sv.left-(sv.width-V.w/sk)/2)*sk,cy=V.y+(e.clientY-sv.top-(sv.height-V.h/sk)/2)*sk;zoom(e.deltaY<0?1.25:1/1.25,cx,cy);};}
 const stern=(x,y,r)=>{let d='';for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rr=i%2?r*.45:r;d+=(i?'L':'M')+(x+rr*Math.cos(a)).toFixed(1)+','+(y+rr*Math.sin(a)).toFixed(1);}return d+'Z';};
 function label(g,gross){const z=zoomF(),fs=(S.karte==='welt'?34:28)/z;return `<text class="kl" x="${g.c[0]}" y="${g.c[1]}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" style="stroke-width:${6/z}px">${esc(g.n)}</text>`;}
 const setzeMark=g=>{const m=$('markierung');if(!m)return;m.dataset.k=g?g.k:'';m.innerHTML=g?label(g,true):'';};
@@ -104,10 +110,10 @@ const G=k=>gebiete.find(g=>g.k===k),P=k=>$('karte').querySelector(`.gebiet[data-
 function markiere(k,cls,dauer){const p=P(k);if(!p)return;p.classList.add(cls);if(dauer)setTimeout(()=>p.classList.remove(cls),dauer);}
 function tippe(k){const g=G(k);
   if(S.modus==='erkunden'){$('karte').querySelectorAll('.gebiet.aus').forEach(p=>p.classList.remove('aus'));markiere(k,'aus');
-    const i=$('info');i.hidden=false;i.innerHTML=`${esc(g.n)}${g.h?`<small>Hauptstadt: ${esc(g.h)}</small>`:''}`;klang('tipp');
-    if(!S.namen||g.klein)setzeMark(g);else setzeMark(null);return;}
+    const i=$('info');i.hidden=false;i.innerHTML=`${esc(g.n)}${g.h?`<small>${LAND().hs}: ${esc(g.h)}</small>`:''}`;klang('tipp');
+    offen.add(k);$('lbls').innerHTML=beschriften();$('bReset').disabled=false;return;}
   if(S.modus==='wo'&&quiz&&!quiz.fertig){if(k===quiz.ziel.k){quiz.fertig=true;quiz.richtig++;markiere(k,'ok');klang('ja');setzeMark(g);
-      fb(`Richtig – das ist ${g.n}!${g.h?` Die Hauptstadt ist ${g.h}.`:''}`,'ok');setTimeout(naechste,2200);}
+      fb(`Richtig – das ist ${g.n}!${g.h?` ${LAND().hs}: ${g.h}`:''}`,'ok');setTimeout(naechste,2200);}
     else{quiz.fehler++;markiere(k,'no',1200);klang('nein');fb(`Das ist ${g.n}. Versuch es noch einmal!`,'no');setzeMark(g);setTimeout(()=>{if(!quiz.fertig)setzeMark(null);},1200);}
     zaehler();}}
 /* ===== Quiz ===== */
@@ -116,22 +122,23 @@ function naechste(){$('karte').querySelectorAll('.gebiet').forEach(p=>p.classLis
   const P2=pool().filter(g=>!quiz.gehabt.includes(g.k));if(!P2.length)quiz.gehabt=[];const z=pick(P2.length?P2:pool());quiz.gehabt.push(z.k);quiz.ziel=z;quiz.fertig=false;quiz.nr++;
   if(S.modus==='wo'){$('auftrag').textContent=`Wo liegt ${z.n}?`;}
   else{markiere(z.k,'ziel');const opts=shuffle([z,...take(pool().filter(g=>g.k!==z.k),2)]);
-    $('auftrag').textContent=S.karte==='welt'?'Wie heißt der markierte Kontinent?':'Wie heißt das markierte Land?';$('wahl').innerHTML=opts.map(o=>`<button class="opt" data-k="${o.k}">${esc(o.n)}</button>`).join('');
-    $('wahl').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(quiz.fertig)return;if(b.dataset.k===z.k){quiz.fertig=true;quiz.richtig++;b.classList.add('right');P(z.k).classList.remove('ziel');markiere(z.k,'ok');klang('ja');setzeMark(z);fb(z.h?`Richtig! Hauptstadt: ${z.h}`:'Richtig!','ok');setTimeout(naechste,2000);}
+    $('auftrag').textContent=S.karte==='welt'?'Wie heißt der markierte Kontinent?':`Wie heißt ${LAND().das}?`;$('wahl').innerHTML=opts.map(o=>`<button class="opt" data-k="${o.k}">${esc(o.n)}</button>`).join('');
+    $('wahl').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(quiz.fertig)return;if(b.dataset.k===z.k){quiz.fertig=true;quiz.richtig++;b.classList.add('right');P(z.k).classList.remove('ziel');markiere(z.k,'ok');klang('ja');setzeMark(z);fb(z.h?`Richtig! ${LAND().hs}: ${z.h}`:'Richtig!','ok');setTimeout(naechste,2000);}
       else{quiz.fehler++;b.classList.add('wrong');klang('nein');fb('Schau noch einmal genau hin.','no');}zaehler();});}
   zaehler();}
 const zaehler=()=>{if($('zaehler'))$('zaehler').textContent=`${quiz.richtig} richtig · ${quiz.fehler} daneben`;};
-const fb=(t,c)=>{const f=$('fbx');if(f){f.className='fb'+(c?' '+c:'');f.textContent=t||'';}};
+const fb=(t,c)=>{const f=$('fbx');if(f){f.className='fb kfb'+(c?' '+c:'');f.textContent=t||'';f.hidden=!t;}};
 /* ===== Steuerung ===== */
 function kopf(){document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.k===S.karte)));
   $('modus').innerHTML=[['erkunden','🔎 Erkunden'],['wo','📍 Wo liegt …?'],['wie','❓ Wie heißt …?']].map(([m,t])=>`<button class="chip" data-m="${m}" aria-pressed="${S.modus===m}">${t}</button>`).join('');
-  $('schalter').innerHTML=(S.modus==='erkunden'?`<button class="chip" data-s="namen" aria-pressed="${S.namen}">Namen</button>`:'')+(S.karte==='europa'?`<button class="chip" data-s="staedte" aria-pressed="${S.staedte}">★ Hauptstädte</button>`:'');
+  $('schalter').innerHTML=(S.modus==='erkunden'?`<button class="chip" data-s="namen" aria-pressed="${S.namen}">Namen</button>`:'')+(S.karte!=='welt'?`<button class="chip" data-s="staedte" aria-pressed="${S.staedte}">★ ${S.karte==='deutschland'?'Landeshauptstädte':'Hauptstädte'}</button>`:'');
   $('modus').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.modus=b.dataset.m;sp();start();});
   $('schalter').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S[b.dataset.s]=!S[b.dataset.s];sp();start();});
-  $('unten').innerHTML=S.modus==='erkunden'?`<div class="auftrag" style="font-size:26px;color:var(--soft)">Tippe auf ${S.karte==='welt'?'einen Kontinent':'ein Land'}.</div>`
-   :`<div class="auftrag" id="auftrag"></div><div class="wahl" id="wahl"></div><div class="fb" id="fbx" style="flex:1"></div><span class="zaehler" id="zaehler"></span><button class="btn small" id="bWeiter">Überspringen ▶</button>`;
-  if($('bWeiter'))$('bWeiter').onclick=naechste;}
-function start(){kopf();zeichne();verschiebbar();quiz=null;if(S.modus!=='erkunden'){quiz={richtig:0,fehler:0,nr:0,gehabt:[]};naechste();}}
+  $('unten').innerHTML=S.modus==='erkunden'?`<div class="auftrag" style="font-size:26px;color:var(--soft);flex:1">Tippe auf ${S.karte==='welt'?'einen Kontinent':LAND().ein} – der Name bleibt stehen.</div><button class="btn small" id="bReset" ${offen.size?'':'disabled'}>↺ Zurücksetzen</button>`
+   :`<div class="auftrag" id="auftrag"></div><div class="wahl" id="wahl"></div><span style="flex:1"></span><span class="zaehler" id="zaehler"></span><button class="btn small" id="bWeiter">Überspringen ▶</button>`;
+  if($('bWeiter'))$('bWeiter').onclick=naechste;
+  if($('bReset'))$('bReset').onclick=()=>{offen.clear();$('karte').querySelectorAll('.gebiet.aus').forEach(p=>p.classList.remove('aus'));$('info').hidden=true;$('lbls').innerHTML=beschriften();$('bReset').disabled=true;};}
+function start(){offen.clear();kopf();zeichne();verschiebbar();quiz=null;if(S.modus!=='erkunden'){quiz={richtig:0,fehler:0,nr:0,gehabt:[]};naechste();}}
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{S.karte=t.dataset.k;sp();start();});
 /* ===== Ton ===== */
 let AC=null;function klang(a){if(!S.ton)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime;

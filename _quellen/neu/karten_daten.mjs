@@ -46,7 +46,17 @@ const nb=neighbors(w50.objects.countries.geometries);const idx={};all50.forEach(
 const farbe={};const ordnung=[...EU].sort((a,b)=>(nb[idx[b.k]]||[]).length-(nb[idx[a.k]]||[]).length);
 for(const e of ordnung){const benutzt=new Set((nb[idx[e.k]]||[]).map(j=>{const a2=countries.numericToAlpha2(all50[j].id)||(all50[j].properties.name==='Kosovo'?'XK':null);return farbe[a2];}));let c=0;while(benutzt.has(c))c++;farbe[e.k]=c;}
 EU.forEach(e=>e.f=farbe[e.k]);
-const out={welt:{kugel,netz,kont:kontOut,meere},europa:{laender:EU,rest:rund(rest.join(''))}};
+// ===== Deutschland =====
+const DEJ=JSON.parse(fs.readFileSync('de_laender.json'));
+const pd=d3.geoMercator().fitExtent([[30,14],[1510,616]],DEJ);pd.clipExtent([[0,0],[1540,630]]);const PD=d3.geoPath(pd);
+const LH={'DE-BW':['Stuttgart',9.18,48.78],'DE-BY':['München',11.58,48.14],'DE-BE':['Berlin',13.4,52.52],'DE-BB':['Potsdam',13.06,52.39],'DE-HB':['Bremen',8.8,53.08],'DE-HH':['Hamburg',9.99,53.55],'DE-HE':['Wiesbaden',8.24,50.08],'DE-MV':['Schwerin',11.41,53.63],'DE-NI':['Hannover',9.73,52.37],'DE-NW':['Düsseldorf',6.77,51.23],'DE-RP':['Mainz',8.27,50.0],'DE-SL':['Saarbrücken',7.0,49.24],'DE-SN':['Dresden',13.74,51.05],'DE-ST':['Magdeburg',11.63,52.13],'DE-SH':['Kiel',10.14,54.32],'DE-TH':['Erfurt',11.03,50.98]};
+const FARBE_DE={'DE-NI':0,'DE-SH':1,'DE-HH':2,'DE-HB':1,'DE-MV':3,'DE-BB':1,'DE-BE':2,'DE-ST':3,'DE-SN':0,'DE-TH':1,'DE-HE':2,'DE-NW':1,'DE-RP':0,'DE-SL':1,'DE-BW':1,'DE-BY':3};
+const DEL=DEJ.features.map(f=>{const iso=f.properties.iso_3166_2,h=LH[iso];const polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;let best=null,ba=-1;for(const p of polys){const g={type:'Polygon',coordinates:p};const a=PD.area(g);if(a>ba){ba=a;best=g;}}
+  const n=f.properties.name_de==='Freie Hansestadt Bremen'?'Bremen':f.properties.name_de;return {k:iso.slice(3),n,h:h[0],hp:pd([h[1],h[2]]).map(v=>+v.toFixed(1)),c:PD.centroid(best).map(v=>+v.toFixed(1)),fl:Math.round(PD.area(f)),f:FARBE_DE[iso],d:rund(PD(f))};});
+const deRest=all50.filter(f=>countries.numericToAlpha2(f.id)!=='DE').map(f=>PD(f)).filter(Boolean).join('');
+const deText=[['Dänemark',9.3,55.55],['Niederlande',5.7,52.45],['Belgien',4.7,50.65],['Frankreich',6.1,48.45],['Schweiz',8.05,47.4],['Österreich',13.4,47.75],['Tschechien',14.6,49.9],['Polen',16.2,52.5],['Luxemburg',6.12,49.68]].map(([n,a,b])=>[n,...pd([a,b]).map(Math.round)]);
+const deMeer=[['Nordsee',7.2,54.55],['Ostsee',12.4,54.75]].map(([n,a,b])=>[n,...pd([a,b]).map(Math.round)]);
+const out={welt:{kugel,netz,kont:kontOut,meere},europa:{laender:EU,rest:rund(rest.join(''))},deutschland:{laender:DEL,rest:rund(deRest),nachbarn:deText,meere:deMeer}};
 const js='/* Karten aus Natural Earth (gemeinfrei) über world-atlas; Kontinent-Zuordnung nach countries-list (MIT), deutsche Ländernamen nach i18n-iso-countries (MIT) */\nconst KARTEN='+JSON.stringify(out)+';\n';
 fs.writeFileSync('/home/claude/neu/karten.data.js',js);
 console.log('Bytes',js.length,'Länder',EU.length,EU.filter(e=>e.fl<300).map(e=>e.n).join(', '));
