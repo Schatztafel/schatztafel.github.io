@@ -225,7 +225,7 @@ function rechnung(c){const z=S.zeige;let h=`<div class="rech"><div class="sag">$
 let deck=[],pos=0,phase=0,timer=null,paused=false,tEnd=0,tLeft=0,pend=null;const bar=$('timebar'),card=$('card'),inh=$('inhalt');
 function runBar(ms){bar.style.transition='none';bar.style.transform='scaleX(1)';void bar.offsetWidth;bar.style.transition=`transform ${ms}ms linear`;bar.style.transform='scaleX(0)';}
 const ruf=$('ruf');let rufAb=0;
-function rufSetzen(ms,an){ruf.hidden=!(an&&S.ruf==='an'&&S.auto==='auto');ruf.classList.remove('jetzt');if(!ruf.hidden){rufAb=Math.min(.35,Math.max(.15,1000/ms));ruf.style.left=(rufAb*100)+'%';}}
+function rufSetzen(ms,an){ruf.hidden=!(an&&S.ruf==='an'&&S.auto==='auto');ruf.classList.remove('jetzt');if(!ruf.hidden){rufAb=Math.min(.5,Math.max(.04,700/ms));ruf.style.left=(rufAb*100)+'%';}}
 (function rufLauf(){if(!ruf.hidden){const m=getComputedStyle(bar).transform,a=m&&m!=='none'?parseFloat(m.slice(7)):1;const an=a<=rufAb+.002&&a>0;if(an!==ruf.classList.contains('jetzt'))ruf.classList.toggle('jetzt',an);}requestAnimationFrame(rufLauf);})();
 function schedule(ms,fn,immer,mitRuf){clearTimeout(timer);rufSetzen(ms,mitRuf);pend=fn;tEnd=Date.now()+ms;if(S.auto==='auto'||immer){runBar(ms);timer=setTimeout(()=>{pend=null;fn();},ms);}else{bar.style.transition='none';bar.style.transform='scaleX(0)';}}
 function zeige(){clearTimeout(timer);if(pos>=deck.length)return ende();const c=deck[pos];card.className='card';void card.offsetWidth;card.classList.add('flash');

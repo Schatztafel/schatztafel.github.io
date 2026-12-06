@@ -339,7 +339,7 @@ function stopBar(){const m=getComputedStyle(bar).transform;bar.style.transition=
 const ruf=$('ruf');let rufAb=0;
 function schedule(ms,fn,mitRuf){clearTimeout(timer);tDur=ms;tEnd=Date.now()+ms;
   ruf.hidden=!(mitRuf&&S.ruf==='an'&&S.auto==='auto');ruf.classList.remove('jetzt');
-  if(!ruf.hidden){rufAb=Math.min(.35,Math.max(.15,1000/ms));ruf.style.left=(rufAb*100)+'%';}
+  if(!ruf.hidden){rufAb=Math.min(.5,Math.max(.04,700/ms));ruf.style.left=(rufAb*100)+'%';}
   if(S.auto==='auto'){runBar(ms);timer=setTimeout(fn,ms);}else{bar.style.transition='none';bar.style.transform='scaleX(0)';}}
 (function rufLauf(){if(!ruf.hidden){const m=getComputedStyle(bar).transform,a=m&&m!=='none'?parseFloat(m.slice(7)):1;const an=a<=rufAb+.002&&a>0;if(an!==ruf.classList.contains('jetzt'))ruf.classList.toggle('jetzt',an);}requestAnimationFrame(rufLauf);})();
 const zaehl=()=>deck.slice(0,pos+1).filter(c=>!c.akt).length,gesamt=()=>deck.filter(c=>!c.akt).length;

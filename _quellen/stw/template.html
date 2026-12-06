@@ -92,6 +92,12 @@ h3{margin:10px 0 0;font-size:17px;color:var(--soft)}
 .end p{font-size:clamp(20px,2.2vw,30px);color:var(--soft);margin:8px 0 20px}
 @media(max-width:700px){header h1{font-size:20px}.tabs{flex-basis:100%;order:3}.tab{font-size:16px;padding:0 10px}.tafel{overflow-x:auto}.sp .kopf small{display:none}}
 @media(prefers-reduced-motion:reduce){.pl{animation:none!important}}
+.zeitw{position:relative}
+.ruf{position:absolute;top:-7px;bottom:-7px;width:5px;margin-left:-2px;border-radius:3px;background:rgba(255,255,255,.9);box-shadow:0 0 0 1px rgba(0,0,0,.18);pointer-events:none;transition:background .2s,box-shadow .2s}
+.ruf span{position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);font-size:24px;line-height:1;transition:transform .25s}
+.ruf.jetzt{background:var(--yellow);box-shadow:0 0 14px 4px rgba(255,210,63,.9)}
+.ruf.jetzt span{transform:translateX(-50%) scale(1.5);animation:rufen .5s ease-in-out infinite alternate}
+@keyframes rufen{to{transform:translateX(-50%) scale(1.7) rotate(-12deg)}}
 </style>
 </head>
 <body>
@@ -132,7 +138,7 @@ h3{margin:10px 0 0;font-size:17px;color:var(--soft)}
       <div class="anz" id="lAnz"></div>
       <div class="tafel lese" id="lTafel"></div>
       <div id="lEnde" hidden></div>
-      <div class="time"><i id="lBar"></i></div>
+      <div class="zeitw"><div class="time"><i id="lBar"></i></div><div class="ruf" id="ruf" hidden><span>📣</span></div></div>
       <div class="hint" id="lHint"></div>
     </div>
   </section>
@@ -216,10 +222,14 @@ $('tLeer').onclick=()=>{tA=Array(anzSt()).fill(0);tMalen();};
 /* ===== Welche Zahl? ===== */
 let deck=[],pos=0,phase=0,timer=null,paused=false,tEnd=0,tLeft=0,pend=null;const bar=$('lBar');
 function runBar(ms){bar.style.transition='none';bar.style.transform='scaleX(1)';void bar.offsetWidth;bar.style.transition=`transform ${ms}ms linear`;bar.style.transform='scaleX(0)';}
-function schedule(ms,fn){clearTimeout(timer);pend=fn;tEnd=Date.now()+ms;if(S.lAuto==='auto'){runBar(ms);timer=setTimeout(()=>{pend=null;fn();},ms);}else{bar.style.transition='none';bar.style.transform='scaleX(0)';}}
+let schedule=function(ms,fn){clearTimeout(timer);pend=fn;tEnd=Date.now()+ms;if(S.lAuto==='auto'){runBar(ms);timer=setTimeout(()=>{pend=null;fn();},ms);}else{bar.style.transition='none';bar.style.transform='scaleX(0)';}}
+/* 📣 Ruf-Zeichen: leuchtet ca. 0,7 s vor Ende der Denkzeit auf – dann dürfen alle die Antwort sagen */
+const ruf=document.getElementById('ruf');let rufAb=0;
+const schedule0=schedule;schedule=function(ms,fn,mitRuf){schedule0(ms,fn);const an=(S.lAuto??S.vAuto??S.auto)==='auto';ruf.hidden=!(mitRuf&&an);ruf.classList.remove('jetzt');if(!ruf.hidden){rufAb=Math.min(.5,Math.max(.04,700/ms));ruf.style.left=(rufAb*100)+'%';}};
+(function rufLauf(){if(!ruf.hidden){const m=getComputedStyle(bar).transform,a=m&&m!=='none'?parseFloat(m.slice(7)):1;const jetzt=a<=rufAb+.002&&a>0;if(jetzt!==ruf.classList.contains('jetzt'))ruf.classList.toggle('jetzt',jetzt);}requestAnimationFrame(rufLauf);})();
 function lAufgabe(){clearTimeout(timer);if(pos>=deck.length)return lEnde();const c=deck[pos];$('lCnt').textContent=`${pos+1} / ${deck.length}`;
   tafelHTML('lTafel',c.a,false,false);$('lAnz').innerHTML='<span class="zahl" style="color:#cfc9bd">?</span>';phase=1;
-  $('lHint').textContent=S.lAuto==='auto'?'':'Tippe für die Lösung';schedule(S.lt*1000,lLoes);}
+  $('lHint').textContent=S.lAuto==='auto'?'':'Tippe für die Lösung';schedule(S.lt*1000,lLoes,true);}
 function lLoes(){clearTimeout(timer);const c=deck[pos],i=c.a.findIndex(d=>d>9);$('lAnz').innerHTML=anzeigeHTML(ziffern(c.n,c.a.length))+(i>=0?`<span class="warn">10 ${STELLEN[i][1]} = 1 ${STELLEN[i+1][1].replace(/er$/,'er')}</span>`:'');tafelHTML('lTafel',c.a,false,true);phase=2;
   $('lHint').textContent=S.lAuto==='auto'?'':'Tippe für die nächste Zahl';schedule(4000,lWeiter);}
 function lWeiter(){clearTimeout(timer);pos++;lAufgabe();}
@@ -230,7 +240,7 @@ function lPause(){if(S.lAuto!=='auto'||!pend)return;
 function lStart(){deck=[];let alt=-1;for(let i=0;i<S.lAnz;i++){const z=zufall(alt);alt=z.n;deck.push(z);}
   pos=0;paused=false;$('lSetup').hidden=true;$('lPlay').hidden=false;$('lTafel').hidden=false;$('lAnz').hidden=false;$('lEnde').hidden=true;$('einst').open=false;
   $('lPause').hidden=S.lAuto!=='auto';$('lPause').textContent='⏸ Pause';lAufgabe();}
-function lEnde(){clearTimeout(timer);pend=null;bar.style.transition='none';bar.style.transform='scaleX(0)';phase=-1;$('lHint').textContent='';$('lTafel').hidden=true;$('lAnz').hidden=true;$('lEnde').hidden=false;
+function lEnde(){ruf.hidden=true;clearTimeout(timer);pend=null;bar.style.transition='none';bar.style.transform='scaleX(0)';phase=-1;$('lHint').textContent='';$('lTafel').hidden=true;$('lAnz').hidden=true;$('lEnde').hidden=false;
   $('lEnde').innerHTML=`<div class="end"><span class="emo">🌟</span><h2>Super gemacht!</h2><p>${deck.length} Zahlen gelesen.</p><div class="reihe" style="justify-content:center"><button class="big" id="lAgain">Nochmal</button><button class="big grau" id="lSet">Einstellungen</button></div></div>`;
   $('lAgain').onclick=lStart;$('lSet').onclick=lStop;}
 function lStop(){clearTimeout(timer);pend=null;paused=false;phase=0;$('lPlay').hidden=true;$('lSetup').hidden=false;}

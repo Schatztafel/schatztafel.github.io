@@ -157,10 +157,11 @@ const KF={EU:'#ef8f8f',AS:'#ffd76e',AF:'#f8b26a',NA:'#7cc8b8',SA:'#9fd36b',OC:'#
 const LF=['#f7c59f','#a8d8b9','#f6e3a1','#b9c8f0','#e7b6d6'];
 const MEERE=KARTEN.welt.meere;
 /* Beschriftungs-Korrekturen (Pixel) für langgestreckte Länder */
-const VERSCH={NO:[-40,40],HR:[-20,-18],SE:[-6,30],FI:[0,20],IT:[14,-20],GR:[-10,-14],RU:[-120,40],GB:[14,20]};
+const VERSCH={NO:[-40,40],HR:[-20,-18],SE:[-6,30],FI:[0,20],IT:[-6,12],GR:[-10,-14],RU:[-120,40],GB:[14,20]};
+const VERSCH_DE={BB:[18,55],MV:[30,-12]};
 let gebiete=[],quiz=null;
 function gebietListe(){if(S.karte==='welt')return KARTEN.welt.kont.map(k=>({k:k.k,n:k.n,d:k.d,f:KF[k.k],c:k.c,klein:false}));
-  const V2=S.karte==='europa'?VERSCH:{};return KARTEN[S.karte].laender.map(l=>({k:l.k,n:l.n,h:l.h,hp:l.hp,d:l.d,f:LF[l.f%5],c:[l.c[0]+(V2[l.k]||[0,0])[0],l.c[1]+(V2[l.k]||[0,0])[1]],klein:l.fl<300,fl:l.fl}));}
+  const V2=S.karte==='europa'?VERSCH:VERSCH_DE;return KARTEN[S.karte].laender.map(l=>({k:l.k,n:l.n,h:l.h,hp:l.hp,d:l.d,f:LF[l.f%5],c:[l.c[0]+(V2[l.k]||[0,0])[0],l.c[1]+(V2[l.k]||[0,0])[1]],klein:S.karte==='europa'&&l.fl<300,fl:l.fl}));}
 let V={x:0,y:0,w:1540,h:630},gezogen=false;
 const zoomF=()=>1540/V.w;
 function zeichne(){gebiete=gebietListe();V={x:0,y:0,w:1540,h:630};let s='';
@@ -182,11 +183,16 @@ function ansicht(){const sv=$('ksvg');if(!sv)return;sv.setAttribute('viewBox',`$
   const m=$('markierung');if(m&&m.dataset.k){const g=G(m.dataset.k);if(g)m.innerHTML=label(g,true);}}
 /* Beschriftungen: große Länder zuerst, keine Überlappung, Größe bleibt am Bildschirm gleich */
 function beschriften(){const z=zoomF(),platz=[];let out='';
-  const L=[...gebiete.filter(g=>offen.has(g.k)),...(S.namen?[...gebiete].filter(g=>!offen.has(g.k)).sort((a,b)=>(b.fl||1e9)-(a.fl||1e9)):[])];
-  for(const g of L){const auf=offen.has(g.k);if(!auf&&S.karte!=='welt'&&(g.fl||0)*z*z<1800)continue;const fs=fsz(g)/z,w=g.n.length*fs*.56,h=fs*1.1,r=[g.c[0]-w/2,g.c[1]-h/2,g.c[0]+w/2,g.c[1]+h/2];
-    if(!auf&&platz.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]))continue;platz.push(r);out+=`<text class="kl" x="${g.c[0]}" y="${g.c[1]}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" style="stroke-width:${5/z}px">${esc(g.n)}</text>`;}
-  return out;}
-const fsz=g=>S.karte==='welt'?26:Math.max(16,Math.min(22,Math.sqrt((g.fl||4000)*zoomF()*zoomF())/8));
+  const L=[...gebiete.filter(g=>offen.has(g.k)),...(S.namen?gebiete.filter(g=>!offen.has(g.k)&&!(g.klein&&z<2)).sort((a,b)=>(b.fl||1e9)-(a.fl||1e9)):[])];let unten='';
+  const frei=r=>!platz.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]);
+  for(const g of L){const fs=fsz(g)/z,w=g.n.length*fs*.56,h=fs*1.15;let pos=null;
+    /* Platz suchen: erst genau auf dem Land, sonst etwas darüber/darunter/daneben; findet sich keiner, trotzdem zeigen */
+    for(const [dx,dy] of [[0,0],[0,-1],[0,1],[-.4,-1],[.4,-1],[-.4,1],[.4,1],[-.7,0],[.7,0],[0,-1.8],[0,1.8],[-.6,-1.8],[.6,-1.8],[-.6,1.8],[.6,1.8],[0,-2.7],[0,2.7]]){const cx=g.c[0]+dx*h*3,cy=g.c[1]+dy*h,r=[cx-w/2,cy-h/2,cx+w/2,cy+h/2];if(frei(r)){pos=[cx,cy,r];break;}}
+    const t=p=>`<text class="kl" x="${p[0]}" y="${p[1]}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" style="stroke-width:${5/z}px">${esc(g.n)}</text>`;
+    if(!pos){unten+=t([g.c[0],g.c[1]]);continue;}
+    platz.push(pos[2]);out+=`<text class="kl" x="${pos[0]}" y="${pos[1]}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" style="stroke-width:${5/z}px">${esc(g.n)}</text>`;}
+  return unten+out;}
+const fsz=g=>S.karte==='welt'?26:(g.fl||4000)<300?13:(g.fl||4000)<2500&&S.karte==='europa'?15:Math.max(16,Math.min(22,Math.sqrt((g.fl||4000)*zoomF()*zoomF())/8));
 /* Verschieben, wenn vergrößert; Mausrad zoomt */
 function verschiebbar(){const k=$('karte');k.onpointerdown=e=>{if(S.karte==='welt'||e.target.closest('.zoom'))return;gezogen=false;const x0=e.clientX,y0=e.clientY,v0={...V},sv=$('ksvg').getBoundingClientRect(),sk=Math.max(V.w/sv.width,V.h/sv.height);
   const mv=ev=>{const dx=ev.clientX-x0,dy=ev.clientY-y0;if(!gezogen&&Math.hypot(dx,dy)<8)return;if(zoomF()<=1.001)return;gezogen=true;k.classList.add('zieh');V.x=Math.max(0,Math.min(1540-V.w,v0.x-dx*sk));V.y=Math.max(0,Math.min(630-V.h,v0.y-dy*sk));$('ksvg').setAttribute('viewBox',`${V.x} ${V.y} ${V.w} ${V.h}`);};

@@ -91,6 +91,12 @@ h3{margin:10px 0 0;font-size:17px;color:var(--soft)}
 .end p{font-size:clamp(20px,2.2vw,30px);color:var(--soft);margin:8px 0 20px}
 @media(max-width:800px){#v-box{grid-template-columns:1fr}header h1{font-size:20px}.tabs{flex-basis:100%;order:3}.tab{font-size:16px;padding:0 10px}}
 @media(prefers-reduced-motion:reduce){.box.schuettel,.pl,.et.neu{animation:none!important}.deckel{transition:none}}
+.zeitw{position:relative}
+.ruf{position:absolute;top:-7px;bottom:-7px;width:5px;margin-left:-2px;border-radius:3px;background:rgba(255,255,255,.9);box-shadow:0 0 0 1px rgba(0,0,0,.18);pointer-events:none;transition:background .2s,box-shadow .2s}
+.ruf span{position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);font-size:24px;line-height:1;transition:transform .25s}
+.ruf.jetzt{background:var(--yellow);box-shadow:0 0 14px 4px rgba(255,210,63,.9)}
+.ruf.jetzt span{transform:translateX(-50%) scale(1.5);animation:rufen .5s ease-in-out infinite alternate}
+@keyframes rufen{to{transform:translateX(-50%) scale(1.7) rotate(-12deg)}}
 </style>
 </head>
 <body>
@@ -136,7 +142,7 @@ h3{margin:10px 0 0;font-size:17px;color:var(--soft)}
       <svg class="box" id="vBox" viewBox="0 0 1000 560" role="img" aria-label="Box mit Deckel"></svg>
       <div class="gl" id="vGl"></div>
       <div id="vEnde" hidden></div>
-      <div class="time"><i id="vBar"></i></div>
+      <div class="zeitw"><div class="time"><i id="vBar"></i></div><div class="ruf" id="ruf" hidden><span>📣</span></div></div>
       <div class="hint" id="vHint"></div>
     </div>
   </section>
@@ -200,11 +206,15 @@ $('bNeuHaus').onclick=()=>{gefunden=new Set();zuletzt=null;hausMalen();};
 /* ===== Versteckt ===== */
 let deck=[],pos=0,phase=0,timer=null,paused=false,tEnd=0,tLeft=0,pend=null;const bar=$('vBar');
 function runBar(ms){bar.style.transition='none';bar.style.transform='scaleX(1)';void bar.offsetWidth;bar.style.transition=`transform ${ms}ms linear`;bar.style.transform='scaleX(0)';}
-function schedule(ms,fn){clearTimeout(timer);pend=fn;tEnd=Date.now()+ms;if(S.vAuto==='auto'){runBar(ms);timer=setTimeout(()=>{pend=null;fn();},ms);}else{bar.style.transition='none';bar.style.transform='scaleX(0)';}}
+let schedule=function(ms,fn){clearTimeout(timer);pend=fn;tEnd=Date.now()+ms;if(S.vAuto==='auto'){runBar(ms);timer=setTimeout(()=>{pend=null;fn();},ms);}else{bar.style.transition='none';bar.style.transform='scaleX(0)';}}
+/* 📣 Ruf-Zeichen: leuchtet ca. 0,7 s vor Ende der Denkzeit auf – dann dürfen alle die Antwort sagen */
+const ruf=document.getElementById('ruf');let rufAb=0;
+const schedule0=schedule;schedule=function(ms,fn,mitRuf){schedule0(ms,fn);const an=(S.lAuto??S.vAuto??S.auto)==='auto';ruf.hidden=!(mitRuf&&an);ruf.classList.remove('jetzt');if(!ruf.hidden){rufAb=Math.min(.5,Math.max(.04,700/ms));ruf.style.left=(rufAb*100)+'%';}};
+(function rufLauf(){if(!ruf.hidden){const m=getComputedStyle(bar).transform,a=m&&m!=='none'?parseFloat(m.slice(7)):1;const jetzt=a<=rufAb+.002&&a>0;if(jetzt!==ruf.classList.contains('jetzt'))ruf.classList.toggle('jetzt',jetzt);}requestAnimationFrame(rufLauf);})();
 function vAufgabe(){clearTimeout(timer);if(pos>=deck.length)return vEnde();const c=deck[pos];$('vCnt').textContent=`${pos+1} / ${deck.length}`;
   $('vFrage').innerHTML=`In der Box liegen <b>${c.n}</b> Plättchen. Wie viele sind versteckt?`;
   boxSVG($('vBox'),c.l,c.n-c.l,{deckel:true});$('vGl').innerHTML=`<span class="r">${c.l}</span><span>+</span><span class="q">?</span><span>=</span><span>${c.n}</span>`;phase=1;
-  $('vHint').textContent=S.vAuto==='auto'?'':'Tippe, um den Deckel zu öffnen';schedule(S.vt*1000,vLoes);}
+  $('vHint').textContent=S.vAuto==='auto'?'':'Tippe, um den Deckel zu öffnen';schedule(S.vt*1000,vLoes,true);}
 function vLoes(){clearTimeout(timer);const c=deck[pos];$('deckel').classList.add('auf');
   $('vGl').innerHTML=`<span class="r">${c.l}</span><span>+</span><span class="b">${c.n-c.l}</span><span>=</span><span>${c.n}</span>`;phase=2;
   $('vHint').textContent=S.vAuto==='auto'?'':'Tippe für die nächste Box';schedule(3500,vWeiter);}
@@ -219,7 +229,7 @@ function vStart(){if(!S.vZahlen.length)return;deck=[];const alle=S.vZahlen.flatM
     if(v&&v.n===c.n&&v.l===c.l&&alle.length>1){vorrat.unshift(c);continue;}deck.push(c);}
   pos=0;paused=false;$('vSetup').hidden=true;$('vPlay').hidden=false;['vFrage','vBox','vGl'].forEach(id=>$(id).hidden=false);$('vEnde').hidden=true;
   $('vPause').hidden=S.vAuto!=='auto';$('vPause').textContent='⏸ Pause';vAufgabe();}
-function vEnde(){clearTimeout(timer);pend=null;bar.style.transition='none';bar.style.transform='scaleX(0)';phase=-1;$('vHint').textContent='';['vFrage','vBox','vGl'].forEach(id=>$(id).hidden=true);$('vEnde').hidden=false;
+function vEnde(){ruf.hidden=true;clearTimeout(timer);pend=null;bar.style.transition='none';bar.style.transform='scaleX(0)';phase=-1;$('vHint').textContent='';['vFrage','vBox','vGl'].forEach(id=>$(id).hidden=true);$('vEnde').hidden=false;
   $('vEnde').innerHTML=`<div class="end"><span class="emo">🌟</span><h2>Super gemacht!</h2><p>${deck.length} Boxen geöffnet.</p><div class="reihe" style="justify-content:center"><button class="big" id="vAgain">Nochmal</button><button class="big grau" id="vSet">Einstellungen</button></div></div>`;
   $('vAgain').onclick=vStart;$('vSet').onclick=vStop;}
 function vStop(){clearTimeout(timer);pend=null;paused=false;phase=0;$('vPlay').hidden=true;$('vSetup').hidden=false;}
