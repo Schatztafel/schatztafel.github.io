@@ -74,6 +74,7 @@ h3{margin:10px 0 0;font-size:17px;color:var(--soft)}
       <div><h3>Rechenart</h3><div class="chips" data-k="op"></div></div>
       <div><h3>Übergang</h3><div class="chips" data-k="ue"></div></div>
     </div>
+    <h3>Aufgaben</h3><div class="chips" data-k="b"></div>
     <h3>Rechenweg</h3><div class="chips" data-k="weg"></div>
   </details>
   <div class="kopf"><div class="aufg" id="aufg"></div>
@@ -88,16 +89,19 @@ h3{margin:10px 0 0;font-size:17px;color:var(--soft)}
 const $=id=>document.getElementById(id);
 const rnd=n=>Math.floor(Math.random()*n),ri=(a,b)=>a+rnd(b-a+1),pick=a=>a[rnd(a.length)];
 const WEGE={schritt:['Schrittweise','erst Zehner, dann Einer'],zehner:['Über den Zehner','Einer in zwei Schritten'],hilf:['Hilfsaufgabe','z. B. + 30 − 1'],erg:['Ergänzen','nur Minus: von der kleinen zur großen Zahl'],selbst:['Selbst springen','die Kinder wählen die Sprünge']};
-const DEF={raum:'100',op:'plus',ue:'mit',weg:'schritt'};
+const DEF={raum:'100',op:'plus',ue:'mit',weg:'schritt',b:'ZE'};
 let S=Object.assign({},DEF);try{const x=JSON.parse(localStorage.getItem('rechenstrich')||'null');if(x)S=Object.assign(S,x);}catch(e){}
 const save=()=>{try{localStorage.setItem('rechenstrich',JSON.stringify(S));}catch(e){}};
 const M=n=>n<0?'−':'+';
 /* ===== Aufgaben ===== */
 function ueber(a,b,op){return op==='plus'?(a%10)+(b%10)>9:(a%10)<(b%10);}
+/* Art der zweiten Zahl: E (einstellig), ZE (zweistellig), HZE (dreistellig, nur bis 1000), gem (gemischt) */
+const artB=gross=>{const k=S.b||'ZE';if(k==='gem')return gross?pick(['E','ZE','ZE','HZE','HZE']):pick(['E','ZE','ZE']);return !gross&&k==='HZE'?'ZE':k;};
+const zahlB=(k,max)=>k==='E'?ri(2,9):k==='ZE'?ri(11,Math.min(99,max)):ri(101,max);
 function zufall(){const gross=S.raum==='1000',op=S.op==='gem'?pick(['plus','minus']):S.op,weg=S.weg;
-  for(let t=0;t<800;t++){let a,b;
-    if(!gross){if(op==='plus'){a=ri(11,89);b=weg==='zehner'&&Math.random()<.4?ri(3,9):ri(11,69);if(a+b>100)continue;}else{a=ri(31,99);b=weg==='zehner'&&Math.random()<.4?ri(3,9):ri(11,a-5);if(weg==='erg'&&a-b>45)continue;}}
-    else{if(op==='plus'){a=ri(101,899);b=pick([ri(11,99),ri(101,399)]);if(a+b>1000)continue;}else{a=ri(301,999);b=pick([ri(11,99),ri(101,a-50)]);if(b>=a)continue;if(weg==='erg'&&a-b>300)continue;}}
+  for(let t=0;t<800;t++){let a,b;const k=artB(gross);
+    if(!gross){if(op==='plus'){a=ri(11,89);b=zahlB(k,69);if(a+b>100)continue;}else{a=ri(31,99);b=zahlB(k,a-5);if(b>=a)continue;if(weg==='erg'&&a-b>45)continue;}}
+    else{if(op==='plus'){a=ri(101,899);b=zahlB(k,399);if(a+b>1000)continue;}else{a=ri(301,999);b=zahlB(k,a-50);if(b>=a)continue;if(weg==='erg'&&a-b>300)continue;}}
     if(a%10===0||b%10===0)continue;
     if(weg==='hilf'&&b%10<8)continue;
     const u=ueber(a,b,op);if(weg==='zehner'&&(op==='plus'?(a%10)+(b%10)<11:!u))continue;
@@ -156,7 +160,7 @@ function zeichne(){const liste=selbst()?eigene:P.list.slice(0,gezeigt),start=sel
   $('weg').innerHTML=wegT;
   $('knoepfe').querySelectorAll('#bNext,#bAlle').forEach(b=>b.hidden=selbst());$('spr').hidden=!selbst();
   $('bNext').disabled=gezeigt>=P.list.length;$('bVerd').textContent=verdeckt?'Zahlen zeigen':'Zahlen verdecken';
-  $('kurz').textContent=`· bis ${S.raum} · ${WEGE[S.weg][0]}`;}
+  const vb=S.raum==='1000'?'HZE':'ZE';$('kurz').textContent=`· bis ${S.raum} · ${S.b==='gem'?'gemischt':vb+' ± '+(S.b||'ZE')} · ${WEGE[S.weg][0]}`;}
 /* Selbst springen */
 function sprKnoepfe(){const gross=S.raum==='1000',reihe=(k,werte,cls)=>`<div class="r"><b>${k}</b>${werte.map(w=>`<button class="sb ${cls}" data-w="${w}">${vorz>0?'+':'−'}${w}</button>`).join('')}</div>`;
   $('spr').innerHTML=`<div class="r"><button class="vz" id="vz">${vorz>0?'+':'−'}</button><span style="color:#5d646e;font-weight:700">Vorzeichen wechseln</span><button class="big grau" id="rueck" style="margin-left:auto">⟲ Sprung zurücknehmen</button></div>`
@@ -177,8 +181,10 @@ const chip=(v,label,sub)=>`<button class="chip" data-v="${v}" aria-pressed="fals
 function bauen(){const set=(k,h)=>document.querySelector(`[data-k=${k}]`).innerHTML=h;
   set('raum',chip('100','bis 100')+chip('1000','bis 1000'));set('op',chip('plus','Plus')+chip('minus','Minus')+chip('gem','Gemischt'));
   set('ue',chip('mit','mit Übergang')+chip('ohne','ohne Übergang')+chip('gem','gemischt'));
+  const g=S.raum==='1000',vorn=g?'HZE':'ZE';
+  set('b',chip('E',`${vorn} ± E`,'zweite Zahl einstellig')+chip('ZE',`${vorn} ± ZE`,'zweite Zahl zweistellig')+(g?chip('HZE','HZE ± HZE','zweite Zahl dreistellig'):'')+chip('gem','gemischt'));
   set('weg',Object.entries(WEGE).map(([k,v])=>chip(k,v[0],v[1])).join(''));
-  document.querySelectorAll('.chips[data-k]').forEach(g=>{const k=g.dataset.k;g.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{S[k]=c.dataset.v;if(k==='weg'&&S.weg==='erg')S.op='minus';save();malen();if(k==='weg'&&S.weg==='selbst'){gezeigt=0;eigene=[];sprKnoepfe();P=spruenge(A);zeichne();}else neu();}));});}
+  document.querySelectorAll('.chips[data-k]').forEach(g=>{const k=g.dataset.k;g.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{S[k]=c.dataset.v;if(k==='weg'&&S.weg==='erg')S.op='minus';if(k==='raum'&&S.raum==='100'&&S.b==='HZE')S.b='ZE';save();if(k==='raum'){bauen();}malen();if(k==='weg'&&S.weg==='selbst'){gezeigt=0;eigene=[];sprKnoepfe();P=spruenge(A);zeichne();}else neu();}));});}
 function malen(){document.querySelectorAll('.chips[data-k]').forEach(g=>{const k=g.dataset.k;g.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(S[k]===c.dataset.v)));});}
 $('bFull').onclick=()=>{const d=document;if(!d.fullscreenElement)(d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen||function(){}).call(d.documentElement);else(d.exitFullscreen||d.webkitExitFullscreen).call(d);};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key===' '||e.key==='ArrowRight'){e.preventDefault();$('bNext').click();}});
