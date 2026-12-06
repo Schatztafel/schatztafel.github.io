@@ -255,6 +255,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .zfig figcaption small{display:block;font-size:24px;font-weight:400;color:var(--soft)}
 .zopt{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:34px}
 .legende{display:flex;gap:22px;justify-content:center;flex-wrap:wrap}
+.seitl{display:flex;flex-direction:column;gap:26px;font-size:34px;line-height:1.4}.seitl p{margin:0}.seitl .legende{flex-direction:column;align-items:flex-start;gap:14px}
 .legende span{display:flex;align-items:center;gap:10px;font-size:30px;font-weight:700}
 .legende i{width:34px;height:34px;border-radius:9px;border:4px solid var(--k);background:var(--kb)}
 /* Stimmt das? */
@@ -380,61 +381,74 @@ const quiet=()=>{TM.forEach(clearTimeout);TM.clear();IV.forEach(clearInterval);I
    Fakten geprüft 06.12.2026: Milchgebiss 20 Zähne (je Kiefer 4 Schneide-, 2 Eck-, 4 Backenzähne),
    bleibendes Gebiss 32 (mit 4 Weisheitszähnen), erster bleibender Zahn meist der Backenzahn hinter der
    Milchzahnreihe (5–7 Jahre), Putzen ab dem ersten Zahn 2 × täglich, 2–3 Minuten, Zahnpasta mit Fluorid. */
-const ZF={S:{n:'Schneidezahn',pl:'Schneidezähne',c:'#2f6fd0',bg:'#dce8fb'},E:{n:'Eckzahn',pl:'Eckzähne',c:'#cf5d16',bg:'#fde1c6'},B:{n:'Backenzahn',pl:'Backenzähne',c:'#14806f',bg:'#cdeee5'}};
+const ZF={S:{n:'Schneidezahn',pl:'Schneidezähne',c:'#2f6fd0',bg:'#dce8fb',f:'#a9c8f2'},E:{n:'Eckzahn',pl:'Eckzähne',c:'#cf5d16',bg:'#fde1c6',f:'#f6bd84'},B:{n:'Backenzahn',pl:'Backenzähne',c:'#14806f',bg:'#cdeee5',f:'#93d3c1'}};
 const ZT={S:'S',E:'E',b:'B',V:'B',M:'B',W:'B'};
-const LIN='#6f6452',KR='#fffdf7',WU='#f1e2bf';
-/* Seitenansicht eines Zahns (Krone oben, Wurzel unten) */
+const LIN='#2b2b2b',KR='#fbf6ea',VB='#cdeee4';
+let ZID=0;const f1=v=>Math.round(v*10)/10;
+/* Seitenansicht eines Zahns (Krone oben, Wurzel unten), eigene Zeichnung im Handzeichen-Stil:
+   ein Umriss, die Kronengrenze als geschwungene Linie, flache Farbe */
 const ZP={
- S:{k:'M56 50Q56 38 68 38L132 38Q144 38 144 50L134 150Q100 160 66 150Z',w:'M66 150Q100 160 134 150Q128 235 100 292Q72 235 66 150Z',g:'M74 58Q74 50 84 50'},
- E:{k:'M58 116Q56 78 100 26Q144 78 142 116L134 150Q100 160 66 150Z',w:'M66 150Q100 160 134 150Q130 252 100 320Q70 252 66 150Z',g:'M80 84Q88 60 100 46'},
- B:{k:'M38 66Q40 40 60 46Q72 30 88 44Q100 36 112 44Q128 30 140 46Q160 40 162 66L150 150Q100 162 50 150Z',w:'M50 150Q100 162 150 150Q152 238 132 288Q114 240 108 182Q100 172 92 182Q86 240 68 288Q48 238 50 150Z',g:'M58 74Q60 62 70 62'}};
-function zahn(t,o={}){const f=o.farbe?ZF[t]:null,st=o.weiss?'#ffffff':f?f.c:LIN,kf=o.weiss?'rgba(255,255,255,.18)':f?f.bg:KR,w=o.w||150;
-  const vb=o.ohneW?[0,20,200,150]:[0,16,200,312],h=Math.round(w*vb[3]/vb[2]);
-  const zf=o.zf?'<rect x="0" y="146" width="200" height="190" rx="18" fill="#f6c0c8" opacity=".75"/><path d="M0 146Q100 172 200 146" stroke="#e48c9c" stroke-width="5" fill="none"/>':'';
-  const wz=o.ohneW?'':`<path d="${ZP[t].w}" fill="${o.weiss?'rgba(255,255,255,.1)':o.wHl?'#ffd23f':WU}" stroke="${st}" stroke-width="5" stroke-linejoin="round"/>`;
-  const gl=o.weiss?'':`<path d="${ZP[t].g}" stroke="#fff" stroke-width="10" stroke-linecap="round" fill="none"/>`;
-  return `<svg class="zs" viewBox="${vb.join(' ')}" width="${w}" height="${h}" aria-hidden="true">${zf}${wz}<path d="${ZP[t].k}" fill="${kf}" stroke="${st}" stroke-width="${o.weiss?7:5}" stroke-linejoin="round"/>${gl}</svg>`;}
+ S:{p:'M64 150C58 120 54 80 56 50C56 40 64 36 72 37C90 34 112 34 128 37C138 38 144 42 144 52C144 82 140 120 134 150C132 200 120 250 106 292C102 300 96 300 94 292C82 250 68 200 64 150Z',k:[62,144,86,162,114,162,136,144],d:'M76 45C86 42 94 42 100 45C106 42 114 42 124 45',g:'M68 58Q66 82 70 106'},
+ E:{p:'M66 150C56 120 58 90 70 70C80 52 92 36 102 26C114 40 130 60 138 84C144 104 142 128 134 150C132 210 120 270 104 316C100 324 92 322 92 314C84 260 70 210 66 150Z',k:[64,144,88,160,114,160,136,144],d:'',g:'M76 86Q80 68 92 50'},
+ B:{p:'M52 150C40 120 36 82 44 58C50 40 70 34 84 40C92 44 108 44 116 40C130 34 152 40 158 58C166 82 162 120 150 150C150 200 146 250 136 290C133 300 120 300 118 290C114 250 112 215 104 205C98 198 92 200 88 208C82 225 80 260 76 288C74 300 60 300 58 290C50 250 50 200 52 150Z',k:[50,146,80,166,124,166,152,146],d:'M82 47C90 55 106 55 116 47M98 53L100 62',g:'M54 74Q51 94 57 114'},
+ V:{p:'M64 150C54 120 52 84 60 62C66 44 84 36 98 44C110 36 134 42 140 62C148 86 146 120 136 150C136 200 124 260 108 300C104 308 96 308 94 300C80 260 66 200 64 150Z',k:[62,146,86,162,116,162,138,146],d:'M86 51C94 57 106 57 114 51',g:'M68 74Q65 94 71 114'}};
+function zahn(t,o={}){const P=ZP[t],w=o.w||150,ty=ZT[t]||t,fill=o.weiss?'rgba(255,255,255,.16)':o.farbe?(t==='V'?VB:ZF[ty].f):KR,st=o.weiss?'#fff':LIN;
+  const vb=o.ohneW?[0,18,200,146]:[0,16,200,312],h=Math.round(w*vb[3]/vb[2]),[x1,y1,c1x,c1y,c2x,c2y,x2,y2]=P.k,kl=`M${x1} ${y1}C${c1x} ${c1y} ${c2x} ${c2y} ${x2} ${y2}`;
+  let s=`<svg class="zs" viewBox="${vb.join(' ')}" width="${w}" height="${h}"${o.ohneW?' style="overflow:hidden"':''} aria-hidden="true">`;
+  if(o.zf)s+='<path d="M0 150Q50 140 100 154Q150 140 200 150L200 330L0 330Z" fill="#f6b9be" opacity=".85"/>';
+  s+=`<path d="${P.p}" fill="${fill}"/>`;
+  if(o.wHl){const id='zc'+(++ZID);s+=`<clipPath id="${id}"><path d="M0 330L0 ${y1}L${x1} ${y1}C${c1x} ${c1y} ${c2x} ${c2y} ${x2} ${y2}L200 ${y2}L200 330Z"/></clipPath><path d="${P.p}" fill="#ffd23f" clip-path="url(#${id})"/>`;}
+  if(!o.weiss)s+=`<path d="${P.g}" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none" opacity=".75"/>`;
+  s+=`<path d="${P.p}" fill="none" stroke="${st}" stroke-width="${o.weiss?7:4.5}" stroke-linejoin="round"/><path d="${kl}" fill="none" stroke="${st}" stroke-width="${o.weiss?5:3.5}" stroke-linecap="round"/>`;
+  if(P.d)s+=`<path d="${P.d}" fill="none" stroke="${st}" stroke-width="${o.weiss?4:2.5}" stroke-linecap="round"/>`;
+  return s+'</svg>';}
 /* Gebiss von oben (Zahnbogen), Oberkiefer oben, Unterkiefer unten */
 const GEO={};
+const kurve=(p,zu)=>{/* Catmull-Rom durch Punkte */const n=p.length;let d=`M${f1(p[0][0])} ${f1(p[0][1])}`;
+  for(let i=0;i<n-1;i++){const a=p[Math.max(0,i-1)],b=p[i],c=p[i+1],e=p[Math.min(n-1,i+2)];
+    d+=`C${f1(b[0]+(c[0]-a[0])/6)} ${f1(b[1]+(c[1]-a[1])/6)} ${f1(c[0]-(e[0]-b[0])/6)} ${f1(c[1]-(e[1]-b[1])/6)} ${f1(c[0])} ${f1(c[1])}`;}return d;};
 function gebissGeo(art){if(GEO[art])return GEO[art];
   const bl=art==='bleibend',half=bl?['S','S','E','V','V','M','M','W']:['S','S','E','b','b'];
-  const DIM={S:[30,21],E:[30,29],b:[38,36],V:[32,32],M:[42,40],W:[38,36]};
-  const a=bl?175:138,b=bl?160:120,TM=1.6,N=360,pts=[];let L=0;
+  const DIM={S:[30,22],E:[29,30],b:[38,37],V:[31,33],M:[42,41],W:[38,37]};
+  const a=bl?140:112,b=bl?205:150,TM=1.62,N=360,pts=[];let L=0;
   for(let k=0;k<=N;k++){const th=TM*k/N,x=a*Math.sin(th),y=b*(1-Math.cos(th));if(k)L+=Math.hypot(x-pts[k-1][0],y-pts[k-1][1]);pts.push([x,y,L,th]);}
-  const gap=4,need=half.reduce((s,t)=>s+DIM[t][0]+gap,0),sc=L/need;
+  const gap=2.5,need=half.reduce((s,t)=>s+DIM[t][0]+gap,0),sc=L/need;
   const at=s=>{let k=pts.findIndex(p=>p[2]>=s);if(k<0)k=N;const p=pts[k];return [p[0],p[1],Math.atan2(b*Math.sin(p[3]),a*Math.cos(p[3]))*180/Math.PI];};
-  const dmax=Math.max(...half.map(t=>DIM[t][1]))*sc,archH=b*(1-Math.cos(TM))+dmax,top=dmax*0.75+10,gapJ=92,H=Math.round(2*archH+gapJ+18);
+  const dmax=Math.max(...half.map(t=>DIM[t][1]))*sc,archH=b*(1-Math.cos(TM))+dmax,top=dmax*0.7+12,gapJ=30,bul=22,H=Math.round(2*(archH+bul)+gapJ);
   const W=Math.round(2*(a*Math.sin(TM)+dmax*.85)+16),cx=W/2;
   const yF={1:top,'-1':H-top};const teeth=[];let i=0;
   [1,-1].forEach(sy=>{let s=gap/2*sc;half.forEach((t,j)=>{const w=DIM[t][0]*sc,d=DIM[t][1]*sc,c=s+w/2;s+=w+gap*sc;const [px,py,ang]=at(c);
     [-1,1].forEach(sx=>teeth.push({i:i++,t,typ:ZT[t],sx,sy,x:cx+sx*px,y:yF[sy]+sy*py,ang,w,d,j}));});});
-  /* Zahnfleisch-Bogen */
-  const bogen=sy=>{const p=[];for(let k=N;k>=0;k-=6)p.push([cx-pts[k][0],yF[sy]+sy*pts[k][1]]);for(let k=0;k<=N;k+=6)p.push([cx+pts[k][0],yF[sy]+sy*pts[k][1]]);return 'M'+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L');};
-  return GEO[art]={art,teeth,H,W,dmax,yF,bogen,half,b,cx};}
+  /* Mundraum: Fläche hinter den Zähnen, außen um die Zähne herum */
+  const mund=sy=>{const zs=teeth.filter(z=>z.sy===sy).sort((p,q)=>(p.sx*(p.j+.5))-(q.sx*(q.j+.5)));
+    const hinten=z=>{const r=z.ang*Math.PI/180,dx=z.sx*Math.cos(r),dy=z.sy*Math.sin(r),q=zPunkt(z,-1,6);return [q[0]+dx*(z.w/2+4),q[1]+dy*(z.w/2+4)];};
+    const p=[hinten(zs[0]),...zs.map(z=>zPunkt(z,-1,6)),hinten(zs[zs.length-1])],l=p[0],r=p[p.length-1],yb=Math.max(l[1]*sy,r[1]*sy)*sy;
+    return kurve(p)+`C${f1(r[0]+6)} ${f1(yb+sy*bul*1.7)} ${f1(l[0]-6)} ${f1(yb+sy*bul*1.7)} ${f1(l[0])} ${f1(l[1])}Z`;};
+  return GEO[art]={art,teeth,H,W,dmax,yF,mund,half,b,cx};}
 /* Punkt neben einem Zahn: seite -1 außen, +1 innen */
 function zPunkt(z,seite,extra=4){const r=z.ang*Math.PI/180,nx=-Math.sin(r)*z.sx,ny=Math.cos(r)*z.sy,off=z.d/2+extra;return [z.x+nx*off*seite,z.y+ny*off*seite];}
-function zForm(t,w,d){const x=w/2,y=d/2;
-  if(t==='S')return [`M${-x} ${-y+6}Q${-x} ${-y} ${-x+6} ${-y}L${x-6} ${-y}Q${x} ${-y} ${x} ${-y+6}L${x-3} ${y-6}Q${x-3} ${y} ${x-10} ${y}L${-x+10} ${y}Q${-x+3} ${y} ${-x+3} ${y-6}Z`,`M${-x+6} ${-y*.3}L${x-6} ${-y*.3}`];
-  if(t==='E')return [`M${-x} ${y*.15}C${-x} ${-y*.35} ${-x*.35} ${-y*.75} 0 ${-y*1.3}C${x*.35} ${-y*.75} ${x} ${-y*.35} ${x} ${y*.15}C${x} ${y*.8} ${x*.5} ${y} 0 ${y}C${-x*.5} ${y} ${-x} ${y*.8} ${-x} ${y*.15}Z`,`M0 ${-y*.75}L0 ${y*.25}`];
-  const r=Math.min(x,y)*.55,rr=`M${-x+r} ${-y}L${x-r} ${-y}Q${x} ${-y} ${x} ${-y+r}L${x} ${y-r}Q${x} ${y} ${x-r} ${y}L${-x+r} ${y}Q${-x} ${y} ${-x} ${y-r}L${-x} ${-y+r}Q${-x} ${-y} ${-x+r} ${-y}Z`;
-  return [rr,t==='V'?`M${-x*.45} 0L${x*.45} 0`:`M${-x*.5} ${-y*.1}L${x*.5} ${y*.1}M${-x*.08} ${-y*.5}L${x*.08} ${y*.5}`];}
-const f1=v=>Math.round(v*10)/10;
+function zForm(t,w,d,i){const x=w/2,y=d/2,q=.82;
+  if(t==='S')return [`M${-x} ${-y*.45}C${-x} ${-y} ${-x*.55} ${-y} 0 ${-y}C${x*.55} ${-y} ${x} ${-y} ${x} ${-y*.45}C${x} ${y*.25} ${x*.55} ${y} 0 ${y}C${-x*.55} ${y} ${-x} ${y*.25} ${-x} ${-y*.45}Z`,''];
+  if(t==='E')return [`M${-x} ${y*.1}C${-x} ${-y*.5} ${-x*.4} ${-y*.85} 0 ${-y*1.12}C${x*.4} ${-y*.85} ${x} ${-y*.5} ${x} ${y*.1}C${x} ${y*.75} ${x*.55} ${y} 0 ${y}C${-x*.55} ${y} ${-x} ${y*.75} ${-x} ${y*.1}Z`,''];
+  const sq=`M${-x} 0C${-x} ${-y*q} ${-x*q} ${-y} 0 ${-y}C${x*q} ${-y} ${x} ${-y*q} ${x} 0C${x} ${y*q} ${x*q} ${y} 0 ${y}C${-x*q} ${y} ${-x} ${y*q} ${-x} 0Z`;
+  if(t==='V')return [sq,`M${-x*.42} ${-y*.04}C${-x*.12} ${y*.16} ${x*.12} ${-y*.16} ${x*.42} ${y*.04}`];
+  const k=i%2?1:-1;return [sq,`M${x*.04*k} ${-y*.46}L${x*.06*k} ${-y*.02}L${-x*.42} ${y*.34}M${x*.06*k} ${-y*.02}L${x*.44} ${y*.28}`];}
 function gebiss(o={}){const G=gebissGeo(o.art||'milch'),hl=o.hl,hj=o.hlJ||'beide',inJ=sy=>hj==='beide'||(hj==='oben'?sy===1:sy===-1);
   const jaws=o.kiefer==='oben'?[1]:o.kiefer==='unten'?[-1]:[1,-1];
-  const vh=jaws.length===1?Math.round(G.H/2+2):G.H,y0=o.kiefer==='unten'?G.H-vh:0;let w=o.w||600,h=Math.round(w*vh/G.W);if(o.h){h=o.h;w=Math.round(h*G.W/vh);}
+  const vh=jaws.length===1?Math.round(G.H/2):G.H,y0=o.kiefer==='unten'?G.H-vh:0;let w=o.w||600,h=Math.round(w*vh/G.W);if(o.h){h=o.h;w=Math.round(h*G.W/vh);}
   let s=`<svg class="gb${o.tap?' tap':''}" ${o.id?`id="${o.id}"`:''} viewBox="0 ${f1(y0)} ${G.W} ${vh}" width="${w}" height="${h}" aria-hidden="true">`;
-  jaws.forEach(sy=>{s+=`<path d="${G.bogen(sy)}" stroke="#f6b9c2" stroke-width="${f1(G.dmax*1.55)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;});
+  jaws.forEach(sy=>{s+=`<path d="${G.mund(sy)}" fill="#f5a9ab"/>`;});
   if(hl==='A'||hl==='I')jaws.filter(inJ).forEach(sy=>{const zs=G.teeth.filter(z=>z.sy===sy).sort((p,q)=>(p.sx*(p.j+.5))-(q.sx*(q.j+.5)));
-    const p=zs.map(z=>zPunkt(z,hl==='A'?-1:1,7));s+=`<path d="M${p.map(q=>f1(q[0])+' '+f1(q[1])).join('L')}" stroke="#ffcf1f" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;});
-  G.teeth.filter(z=>jaws.includes(z.sy)).forEach(z=>{const [d,fis]=zForm(z.t,z.w,z.d),f=o.farbe?(z.t==='V'?{c:'#4aa898',bg:'#effaf6'}:ZF[z.typ]):null;
-    const gelb=hl==='K'&&z.typ==='B'&&inJ(z.sy);
-    s+=`<g class="zn" data-i="${z.i}" data-t="${z.typ}" transform="translate(${f1(z.x)} ${f1(z.y)}) scale(${z.sx} ${z.sy}) rotate(${f1(z.ang)})"><path class="zk" d="${d}" fill="${gelb?'#ffe14d':f?f.bg:KR}" stroke="${gelb?'#a88300':f?f.c:LIN}" stroke-width="3"${z.t==='W'?' stroke-dasharray="6 4"':''}/><path d="${fis}" stroke="${f?f.c:'#b3a991'}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/></g>`;});
-  if(o.beschr!==false)jaws.forEach(sy=>{s+=`<text x="${f1(G.cx)}" y="${f1(G.yF[sy]+sy*G.b*.62+7)}" text-anchor="middle" font-size="${G.art==='milch'?19:22}" font-weight="700" fill="#c4949c" font-family="AndikaL,Arial">${sy===1?'Oberkiefer':'Unterkiefer'}</text>`;});
+    s+=`<path d="${kurve(zs.map(z=>zPunkt(z,hl==='A'?-1:1,6)))}" stroke="#ffd000" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;});
+  G.teeth.filter(z=>jaws.includes(z.sy)).forEach(z=>{const [d,fis]=zForm(z.t,z.w,z.d,z.i),gelb=hl==='K'&&z.typ==='B'&&inJ(z.sy);
+    const fill=gelb?'#ffe14d':o.farbe?(z.t==='V'?VB:ZF[z.typ].f):KR;
+    s+=`<g class="zn" data-i="${z.i}" data-t="${z.typ}" transform="translate(${f1(z.x)} ${f1(z.y)}) scale(${z.sx} ${z.sy}) rotate(${f1(z.ang)})"><path class="zk" d="${d}" fill="${fill}" stroke="${LIN}" stroke-width="2.6"${z.t==='W'?' stroke-dasharray="5 4"':''}/>${fis?`<path d="${fis}" stroke="${LIN}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>`:''}</g>`;});
+  if(o.beschr!==false)jaws.forEach(sy=>{s+=`<text x="${f1(G.cx)}" y="${f1(G.yF[sy]+sy*G.b*.55+7)}" text-anchor="middle" font-size="${G.art==='milch'?19:22}" font-weight="700" fill="#9c3f4a" opacity=".8" font-family="AndikaL,Arial">${sy===1?'Oberkiefer':'Unterkiefer'}</text>`;});
   return s+(o.extra||'')+'</svg>';}
 /* kleine Zeichnungen */
-const BUERSTE=(w=260,c='#2f9e4f')=>`<svg class="zs" viewBox="0 0 260 90" width="${w}" height="${Math.round(w*90/260)}" aria-hidden="true"><path d="M78 52Q90 46 110 48L246 52Q254 53 254 60Q254 67 246 68L110 70Q90 72 78 66Z" fill="${c}"/><rect x="8" y="52" width="80" height="16" rx="8" fill="${c}"/>${Array.from({length:11},(_,k)=>`<rect x="${13+k*6.6}" y="20" width="4.6" height="33" rx="2" fill="${k%2?'#9fd3ff':'#ffffff'}" stroke="#8aa0b4" stroke-width="1.2"/>`).join('')}<circle cx="232" cy="60" r="4" fill="#fff" opacity=".6"/></svg>`;
-const TUBE=(w=200)=>`<svg class="zs" viewBox="0 0 220 110" width="${w}" height="${Math.round(w*110/220)}" aria-hidden="true"><path d="M30 20L170 30Q180 31 180 40L180 70Q180 79 170 80L30 90Z" fill="#fff" stroke="#6f7a86" stroke-width="4" stroke-linejoin="round"/><rect x="14" y="16" width="18" height="78" rx="4" fill="#d8dee6" stroke="#6f7a86" stroke-width="4"/><rect x="180" y="42" width="30" height="26" rx="5" fill="#2f6fd0"/><path d="M60 40L150 46M60 70L150 64" stroke="#2f6fd0" stroke-width="7" stroke-linecap="round"/><path d="M58 55L152 55" stroke="#e0453b" stroke-width="7" stroke-linecap="round"/></svg>`;
-const BECHER=(w=110)=>`<svg class="zs" viewBox="0 0 110 130" width="${w}" height="${Math.round(w*130/110)}" aria-hidden="true"><path d="M14 24L96 24L86 120Q85 126 78 126L32 126Q25 126 24 120Z" fill="#ffd23f" stroke="#a88300" stroke-width="4" stroke-linejoin="round"/><path d="M22 52L88 52" stroke="#fff" stroke-width="6" opacity=".7"/></svg>`;
+const BUERSTE=(w=260,c='#2f9e4f')=>`<svg class="zs" viewBox="0 0 260 96" width="${w}" height="${Math.round(w*96/260)}" aria-hidden="true"><path d="M10 58C10 52 14 50 20 50L82 50C90 50 96 52 104 54L240 56C250 56 254 60 254 64C254 69 250 72 240 72L104 74C96 76 90 78 82 78L20 78C14 78 10 74 10 68Z" fill="${c}" stroke="${LIN}" stroke-width="3.5" stroke-linejoin="round"/><path d="M118 62L232 63" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/>${Array.from({length:10},(_,k)=>`<path d="M${17+k*6.4} 50L${16+k*6.4} 22Q${19+k*6.4} 18 ${22+k*6.4} 22L${21.5+k*6.4} 50" fill="${k%3===1?'#9fd3ff':'#ffffff'}" stroke="${LIN}" stroke-width="1.8" stroke-linejoin="round"/>`).join('')}<path d="M14 22Q46 14 80 22" stroke="${LIN}" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`;
+const TUBE=(w=200)=>`<svg class="zs" viewBox="0 0 220 110" width="${w}" height="${Math.round(w*110/220)}" aria-hidden="true"><path d="M34 22C80 22 130 28 168 34C176 35 180 38 180 44L180 66C180 72 176 75 168 76C130 82 80 88 34 88Z" fill="#fff" stroke="${LIN}" stroke-width="3.5" stroke-linejoin="round"/><path d="M14 18L36 22L36 88L14 92Z" fill="#dfe4ea" stroke="${LIN}" stroke-width="3.5" stroke-linejoin="round"/><path d="M20 28L20 82M27 26L27 85" stroke="${LIN}" stroke-width="2" stroke-linecap="round" opacity=".6"/><path d="M180 44L206 46C210 46 212 48 212 52L212 58C212 62 210 64 206 64L180 66Z" fill="#2f6fd0" stroke="${LIN}" stroke-width="3.5" stroke-linejoin="round"/><path d="M62 44C92 44 126 47 156 50M62 66C92 66 126 63 156 60" stroke="#2f6fd0" stroke-width="7" stroke-linecap="round"/><path d="M60 55C92 55 126 55 158 55" stroke="#e0453b" stroke-width="7" stroke-linecap="round"/></svg>`;
+const BECHER=(w=110)=>`<svg class="zs" viewBox="0 0 110 134" width="${w}" height="${Math.round(w*134/110)}" aria-hidden="true"><path d="M14 22L96 22L86 120C85 126 82 128 76 128L34 128C28 128 25 126 24 120Z" fill="#ffd23f" stroke="${LIN}" stroke-width="3.5" stroke-linejoin="round"/><path d="M12 22L98 22" stroke="${LIN}" stroke-width="5" stroke-linecap="round"/><path d="M30 40L36 112" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".55"/></svg>`;
 const KEIM=(x,y,r=13,id='')=>`<g class="bl"${id!==''?` data-b="${id}"`:''} transform="translate(${f1(x)} ${f1(y)})"><path d="M0 ${-r}C${r*.7} ${-r} ${r} ${-r*.5} ${r} 0C${r*1.05} ${r*.7} ${r*.5} ${r} 0 ${r}C${-r*.6} ${r*1.05} ${-r} ${r*.6} ${-r} 0C${-r*1.05} ${-r*.6} ${-r*.6} ${-r} 0 ${-r}Z" fill="#d6c04f" stroke="#9a8524" stroke-width="2"/><circle cx="${-r*.32}" cy="${-r*.2}" r="${r*.17}" fill="#3d3214"/><circle cx="${r*.32}" cy="${-r*.2}" r="${r*.17}" fill="#3d3214"/><path d="M${-r*.3} ${r*.3}Q0 ${r*.55} ${r*.3} ${r*.3}" stroke="#3d3214" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>`;
 const KAI={K:{n:'Kauflächen',wie:'hin und her schrubben',c:'#2f6fd0'},A:{n:'Außenflächen',wie:'Zähne aufeinander – kleine Kreise',c:'#cf5d16'},I:{n:'Innenflächen',wie:'von Rot nach Weiß auswischen',c:'#14806f'}};
 const farbWort=t=>`<b style="color:${ZF[t].c}">${ZF[t].pl}</b>`;
@@ -462,8 +476,8 @@ const EXTRA_T={
     svg.onpointermove=e=>{if(unten)wisch(e,svg,e);};svg.onpointerup=svg.onpointercancel=()=>{unten=false;letzt=null;};};
   let letzt=null;
   const wisch=(e,svg)=>{if(fertig||warte)return;const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());
-    const weg=letzt?Math.hypot(q.x-letzt.x,q.y-letzt.y):6;letzt=q;
-    blobs.forEach((b,i)=>{if(b.ph!==ph||b.hp<=0)return;if(Math.hypot(q.x-b.x,q.y-b.y)<24){b.hp-=Math.min(weg,30)/70;const el=svg.querySelector(`[data-b="${i}"]`);
+    const weg=letzt?Math.hypot(q.x-letzt.x,q.y-letzt.y):22;letzt=q;
+    blobs.forEach((b,i)=>{if(b.ph!==ph||b.hp<=0)return;if(Math.hypot(q.x-b.x,q.y-b.y)<40){b.hp-=Math.min(weg,45)/50;const el=svg.querySelector(`[data-b="${i}"]`);
       if(b.hp<=0){if(el){el.style.transition='opacity .25s, transform .25s';el.style.opacity='0';}}else if(el)el.style.opacity=String(.35+.65*b.hp);}});
     if(blobs.every(b=>b.ph!==ph||b.hp<=0)){unten=false;warte=true;if(ph<2){say(true,`${KAI[PH[ph]].n} sind sauber! Weiter mit ${KAI[PH[ph+1]].n}.`);ph++;later(zeichne,900);}
       else{fertig=true;const sek=Math.round((Date.now()-t0)/1000);say(true,`Alles sauber! ✨ Super geputzt! Zeit: ${Math.floor(sek/60)}:${String(sek%60).padStart(2,'0')}`);later(zeichne,500);}}};
@@ -504,10 +518,10 @@ const ZTHEMEN=[
   impuls:{q:'Drei Zähne – drei Formen.<br>Was kann welcher Zahn wohl gut?',fig:`<div class="zfig">${zahn('S',{w:180})}${zahn('E',{w:180})}${zahn('B',{w:180})}</div>`,sub:'Fühlt mit der Zunge: Wo sind eure Zähne flach, spitz oder breit?'},
   info:[
    `<div class="prompt">Wir haben drei Zahnarten.</div><div class="zfig" style="gap:70px">${['S','E','B'].map(t=>`<figure>${zahn(t,{w:150,farbe:true})}<figcaption style="color:${ZF[t].c}">${ZF[t].pl}<small>${{S:'flach und scharf',E:'spitz',B:'breit mit Höckern'}[t]}</small></figcaption><div class="job" style="--k:${ZF[t].c}"><span class="emo">${{S:'🍎',E:'🍗',B:'🥜'}[t]}</span> ${{S:'beißen ab',E:'halten fest',B:'zermahlen'}[t]}</div></figure>`).join('')}</div>`,
-   `<div class="prompt">Wo sitzen die Zähne?</div>${gebiss({h:420,farbe:true})}${legende()}<div class="sub" style="margin:0">Vorne die Schneidezähne, daneben die Eckzähne, hinten die Backenzähne.</div>`,
+   `<div class="prompt">Wo sitzen die Zähne?</div><div class="zfig" style="align-items:center;gap:70px">${gebiss({h:530,farbe:true})}<div class="seitl">${legende()}<p>Vorne die <b style="color:${ZF.S.c}">Schneidezähne</b>,<br>daneben die <b style="color:${ZF.E.c}">Eckzähne</b>,<br>hinten die <b style="color:${ZF.B.c}">Backenzähne</b>.</p></div></div>`,
    `<div class="merk"><span class="lbl">MERKE</span>Die Form passt zur Aufgabe.<small>${farbWort('S')} schneiden wie eine Schere.<br>${farbWort('E')} halten fest wie eine Gabel.<br>${farbWort('B')} mahlen wie eine Mühle.</small></div>`,
    {mehr:true,html:`<div class="prompt">Unter dem Zahnfleisch steckt die Wurzel.</div><div class="zfig">${['S','E','B'].map(t=>`<figure>${zahn(t,{w:150,farbe:true,zf:true,wHl:true})}<figcaption style="color:${ZF[t].c}">${ZF[t].n}<small>${{S:'eine Wurzel',E:'eine lange Wurzel',B:'zwei oder drei Wurzeln'}[t]}</small></figcaption></figure>`).join('')}</div><div class="sub" style="margin:0">Der Eckzahn hat die längste Wurzel – er sitzt besonders fest.</div>`},
-   {mehr:true,html:`<div class="prompt">Das bleibende Gebiss: zwei Sorten Backenzähne</div>${gebiss({art:'bleibend',h:360,farbe:true})}<div class="sub" style="margin:0;max-width:1300px">Vorne die hellen <b>vorderen Backenzähne</b>, dahinter die großen <b>hinteren Backenzähne</b> – manche sagen auch Mahlzähne. Ganz hinten wachsen bei vielen Erwachsenen die <b>Weisheitszähne</b> (gestrichelt).</div>`}],
+   {mehr:true,html:`<div class="prompt">Das bleibende Gebiss: zwei Sorten Backenzähne</div><div class="zfig" style="align-items:center;gap:60px">${gebiss({art:'bleibend',h:540,farbe:true})}<div class="sub seitl" style="margin:0;max-width:720px;text-align:left"><p>Vorne die hellen <b>vorderen Backenzähne</b>, dahinter die großen <b>hinteren Backenzähne</b> – manche sagen auch Mahlzähne. Ganz hinten wachsen bei vielen Erwachsenen die <b>Weisheitszähne</b> (gestrichelt).</p></div></div>`}],
   mit:[
    {q:'Mund zu – wir fühlen mit der Zunge.',steps:[`Ganz vorne: flach und scharf – die ${farbWort('S')}.`,`Daneben: spitz – die ${farbWort('E')}.`,`Ganz hinten: breit mit Hügeln – die ${farbWort('B')}.`,'Die Form passt zur Aufgabe!']},
    {q:'Stell dir vor: Du isst einen Apfel. 🍎',steps:[`Die ${farbWort('S')} beißen ein Stück ab.`,'Die Zunge schiebt das Stück nach hinten.',`Die ${farbWort('B')} zermahlen es zu Brei.`,'Jetzt kannst du schlucken.']}],
@@ -543,7 +557,7 @@ const ZTHEMEN=[
  {t:'Zähne putzen',kurz:'KAI · 2 × am Tag · 2 Minuten',c:'#2f9e4f',sym:symBuerste,
   impuls:{q:'Wie putzt du deine Zähne?<br>Zeig es uns – ohne Zahnbürste!',fig:`<div class="zfig" style="align-items:center">${BUERSTE(300)}${TUBE(190)}<span class="emo" style="font-size:120px">⏳</span></div>`,sub:'Womit fängst du an? Wie lange putzt du?'},
   info:[
-   `<div class="prompt">Die KAI-Regel</div><div class="zfig" style="align-items:stretch;gap:28px">${['K','A','I'].map(k=>`<figure style="background:var(--paper);border-radius:26px;padding:18px 22px;width:420px"><b style="font-size:64px;color:#fff;background:${KAI[k].c};border-radius:50%;width:92px;height:92px;display:grid;place-items:center">${k}</b>${gebiss({h:250,hl:k,beschr:false})}<figcaption style="color:${KAI[k].c}">${KAI[k].n}<small>${KAI[k].wie}</small></figcaption></figure>`).join('')}</div>`,
+   `<div class="prompt">Die KAI-Regel</div><div class="zfig" style="align-items:stretch;gap:28px">${['K','A','I'].map(k=>`<figure style="background:var(--paper);border-radius:26px;padding:18px 22px;width:420px"><b style="font-size:64px;color:#fff;background:${KAI[k].c};border-radius:50%;width:92px;height:92px;display:grid;place-items:center">${k}</b>${gebiss({h:190,hl:k,kiefer:'oben',beschr:false})}<figcaption style="color:${KAI[k].c}">${KAI[k].n}<small>${KAI[k].wie}</small></figcaption></figure>`).join('')}</div>`,
    `<div class="prompt">Wie oft? Wie lange?</div><div class="tbl">${[['☀️','morgens','nach dem Frühstück'],['🌙','abends','vor dem Schlafen'],['⏳','2 Minuten','so lange wie die Sanduhr']].map(([e,a,b])=>`<div style="--k:#2f9e4f;min-width:340px"><p class="emo" style="font-size:90px;margin:0">${e}</p><h3 style="font-size:40px">${a}</h3><p>${b}</p></div>`).join('')}</div><div class="sub" style="margin:0">Mit Zahnpasta mit Fluorid – sie macht die Zähne stark.</div>`,
    `<div class="merk"><span class="lbl">MERKE</span>Sanft putzen – nicht fest drücken.<small>Jedes Kind hat seine eigene Zahnbürste.<br>Stehen die Borsten ab, braucht man eine neue.</small></div>`,
    {mehr:true,html:`<div class="merk"><span class="lbl">MEHR WISSEN</span>Abends ist Putzen besonders wichtig.<small>In der Nacht machen wir wenig Spucke.<br>Spucke spült die Zähne und schützt sie.<br>Nach dem Putzen am Abend: nur noch Wasser trinken.</small></div>`},
