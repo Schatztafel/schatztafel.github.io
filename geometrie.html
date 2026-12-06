@@ -167,6 +167,10 @@ svg.ko{overflow:visible}svg.ko.drehbar{touch-action:none;cursor:grab}svg.ko.dreh
 .dingbild svg{width:270px;height:270px}
 .dingname{font-size:30px;font-weight:700;text-align:center}
 .zahlwahl{display:grid;grid-template-columns:repeat(5,82px);gap:10px}
+.zahlwahl.quer{grid-template-columns:repeat(13,58px);gap:6px}.zahlwahl.quer .opt.kl{min-width:0;padding:6px 0;font-size:28px}
+.zspalte{display:flex;flex-direction:column;gap:18px}.zreihe{display:flex;flex-direction:column;gap:6px}
+.zlbl{font-size:26px;font-weight:700}.z-ecken{color:#0f7c90}.z-kanten{color:#a65400}.z-flaechen{color:#8e44ad}
+.frage.klein{font-size:40px}.spitze{font-size:22px;font-weight:700;fill:#0f7c90}
 .kohinweis{font-size:20px;color:var(--soft)}
 </style>
 </head>
@@ -644,13 +648,12 @@ const Koerper=(()=>{
   const ARTEN=[['name','Wie heißt der Körper?'],['ding','Welche Form hat das?'],['zaehl','Ecken, Kanten, Flächen']];
   const KD={wuerfel:{n:'Würfel',a:'ein',d:'der',e:8,k:12,f:6,fl:'6 Quadrate, alle gleich groß.',eig:'Alle 6 Flächen sind gleich große Quadrate.'},
     quader:{n:'Quader',a:'ein',d:'der',e:8,k:12,f:6,fl:'6 Rechtecke – gegenüberliegende sind gleich groß.',eig:'Seine 6 Flächen sind Rechtecke, gegenüberliegende sind gleich groß.'},
-    kugel:{n:'Kugel',a:'eine',d:'die',rund:1,eig:'Sie ist überall rund, hat keine Ecken und keine Kanten und rollt in alle Richtungen.'},
-    zylinder:{n:'Zylinder',a:'ein',d:'der',rund:1,eig:'Oben und unten hat er einen Kreis als Fläche, dazwischen eine gewölbte Fläche. Er kann rollen.'},
-    kegel:{n:'Kegel',a:'ein',d:'der',rund:1,eig:'Unten hat er einen Kreis als Fläche, dazu eine gewölbte Fläche und oben eine Spitze.'},
+    kugel:{n:'Kugel',a:'eine',d:'die',rund:1,e:0,k:0,f:1,fl:'Sie hat nur eine einzige, gewölbte Fläche.',eig:'Sie ist überall rund, hat keine Ecken und keine Kanten und rollt in alle Richtungen.'},
+    zylinder:{n:'Zylinder',a:'ein',d:'der',rund:1,e:0,k:2,f:3,fl:'2 Kreise oben und unten und 1 gewölbte Fläche.',eig:'Oben und unten hat er einen Kreis als Fläche, dazwischen eine gewölbte Fläche. Er kann rollen.'},
+    kegel:{n:'Kegel',a:'ein',d:'der',rund:1,e:0,k:1,f:2,fl:'1 Kreis unten und 1 gewölbte Fläche.',eig:'Unten hat er einen Kreis als Fläche, dazu eine gewölbte Fläche und oben eine Spitze.'},
     pyramide:{n:'Pyramide',a:'eine',d:'die',e:5,k:8,f:5,fl:'1 Quadrat unten und 4 Dreiecke.',eig:'Unten ein Quadrat, an den Seiten Dreiecke, die oben in einer Spitze zusammenkommen.'},
     prisma:{n:'Prisma',a:'ein',d:'das',e:6,k:9,f:5,fl:'2 Dreiecke und 3 Rechtecke.',eig:'Vorne und hinten ist je ein Dreieck, dazwischen liegen 3 Rechtecke.'}};
   const LISTE=[null,['wuerfel','quader','kugel','zylinder'],['wuerfel','quader','kugel','zylinder','kegel','pyramide'],['wuerfel','quader','kugel','zylinder','kegel','pyramide','prisma']];
-  const ECKIG=[null,['wuerfel','quader'],['wuerfel','quader','pyramide'],['wuerfel','quader','pyramide','prisma']];
   const FARBEN=['#4f8fe0','#e0564f','#f2b705','#43a047','#9b59d0','#fb8c00','#00a5a8'];
   const DINGE=[{t:'kugel',e:'⚽',n:'Fußball'},{t:'kugel',e:'🏀',n:'Basketball'},{t:'kugel',e:'🎾',n:'Tennisball'},{t:'kugel',e:'🍊',n:'Orange'},{t:'kugel',e:'🌍',n:'Globus'},
     {t:'zylinder',e:'🥫',n:'Dose'},{t:'zylinder',e:'🔋',n:'Batterie'},{t:'zylinder',e:'🥁',n:'Trommel'},{t:'zylinder',e:'🧻',n:'Klopapierrolle'},{t:'zylinder',e:'🕯️',n:'Kerze'},
@@ -708,6 +711,7 @@ const Koerper=(()=>{
       const n=64,R=[];for(let k=0;k<=n;k++){const t=2*Math.PI*k/n,v=[Math.cos(t)*K.r,0,Math.sin(t)*K.r];R.push({p:P(v),s:sicht(einh(v))});}
       let vorn='',hint='';for(let k=0;k<n;k++){const seg=`M${pt(R[k].p)}L${pt(R[k+1].p)}`;if(R[k].s&&R[k+1].s)vorn+=seg;else hint+=seg;}
       g+=`<path d="${hint}" fill="none" stroke="${LIN}" stroke-width="2" stroke-dasharray="7 7" opacity=".35"/><path d="${vorn}" fill="none" stroke="${LIN}" stroke-width="2.5" opacity=".55"/>`;
+      if(zeige==='flaechen')g+=marker([{p:[0,0],s:true,farbe:'#8e44ad'}]);
       return g;}
     const Q=K.V.map(P),vis=K.F.map(f=>sicht(f.n)),tief=j=>P(K.F[j].c)[2];
     K.F.map((f,j)=>j).filter(j=>vis[j]).sort((a,b)=>tief(b)-tief(a)).forEach(j=>{const f=K.F[j],c=ton(K.farbe,hell(f.n));
@@ -720,13 +724,26 @@ const Koerper=(()=>{
       for(let k=0;k<n;k++)if(man(k-1)!==man(k))voll+=K.typ==='zylinder'?linie(k,n+k):linie(k,n);}
     if(gestr&&strich)g+=`<path d="${strich}" fill="none" stroke="${LIN}" stroke-width="3" stroke-dasharray="9 8" stroke-linecap="round" opacity=".55"/>`;
     g+=`<path d="${voll}" fill="none" stroke="${LIN}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`;
-    if(zeige){const mitte=P(K.M);let L=[];
+    if(zeige&&!K.E.length){const n=RUNDN,L=[],man=k=>vis[(k+n)%n];
+      const ringe=K.typ==='zylinder'?[[0,K.F.findIndex(f=>f.g==='boden')],[n,K.F.findIndex(f=>f.g==='deckel')]]:[[0,K.F.findIndex(f=>f.g==='boden')]];
+      if(zeige==='kanten')ringe.forEach(([o,fk])=>{let v='',h='',vorn=null;for(let k=0;k<n;k++){const s=linie(o+k,o+(k+1)%n);if(man(k)||vis[fk])v+=s;else h+=s;if(!vorn||Q[o+k][2]<vorn[2])vorn=Q[o+k];}
+        g+=`<path d="${h}" fill="none" stroke="#e07b00" stroke-width="5" stroke-dasharray="9 8" opacity=".75"/><path d="${v}" fill="none" stroke="#e07b00" stroke-width="7" stroke-linecap="round"/>`;
+        L.push({p:[vorn[0],vorn[1]+(o===0?26:0)],s:true,farbe:'#e07b00'});});
+      if(zeige==='flaechen'){ringe.forEach(([o,fk])=>L.push({p:P(K.F[fk].c),s:vis[fk],farbe:'#8e44ad'}));
+        let best=-1;for(let k=0;k<n;k++)if(vis[k]&&(best<0||P(K.F[k].c)[2]<P(K.F[best].c)[2]))best=k;
+        if(best>=0){const c=K.F[best].c,M=K.M,q=K.typ==='kegel'?[c[0]*.75+M[0]*.25,c[1]*.75+M[1]*.25+.25,c[2]*.75+M[2]*.25]:c;L.push({p:P(q),s:true,farbe:'#8e44ad'});}}
+      if(zeige==='ecken'&&K.typ==='kegel'){const a=Q[n];g+=`<g><circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="9" fill="#0f7c90"/><text x="${(a[0]+16).toFixed(1)}" y="${(a[1]-6).toFixed(1)}" class="spitze">Spitze</text></g>`;}
+      g+=marker(L);}
+    if(zeige&&K.E.length){const mitte=P(K.M);let L=[];
       if(zeige==='ecken')K.V.forEach((v,j)=>{const s=K.F.some((f,q)=>vis[q]&&f.i.includes(j));L.push({p:Q[j],s,farbe:'#0f7c90'});});
       if(zeige==='kanten')K.E.forEach(e=>{const s=vis[e.f[0]]||vis[e.f[1]],a=Q[e.a],b=Q[e.b],m=[(a[0]+b[0])/2,(a[1]+b[1])/2],dx=m[0]-mitte[0],dy=m[1]-mitte[1],l=Math.hypot(dx,dy)||1;
         L.push({p:[m[0]+dx/l*(s?16:8),m[1]+dy/l*(s?16:8)],s,farbe:'#e07b00'});});
       if(zeige==='flaechen')K.F.forEach((f,j)=>L.push({p:P(f.c),s:vis[j],farbe:'#8e44ad'}));
-      L.sort((a,b)=>b.s-a.s);
-      L.slice().reverse().forEach((m,i)=>{const nr=L.length-i;g+=`<g opacity="${m.s?1:.6}"><circle cx="${m.p[0].toFixed(1)}" cy="${m.p[1].toFixed(1)}" r="19" fill="${m.s?m.farbe:'#fff'}" stroke="${m.farbe}" stroke-width="3" ${m.s?'':'stroke-dasharray="5 4"'}/><text x="${m.p[0].toFixed(1)}" y="${(m.p[1]+8).toFixed(1)}" text-anchor="middle" class="konr" fill="${m.s?'#fff':m.farbe}">${nr}</text></g>`;});}
+      g+=marker(L);}
+    return g;}
+  /* nummerierte Marker: sichtbare zuerst, versteckte gestrichelt */
+  function marker(L){let g='';L.sort((a,b)=>b.s-a.s);
+    L.slice().reverse().forEach((m,i)=>{const nr=L.length-i;g+=`<g opacity="${m.s?1:.6}"><circle cx="${m.p[0].toFixed(1)}" cy="${m.p[1].toFixed(1)}" r="19" fill="${m.s?m.farbe:'#fff'}" stroke="${m.farbe}" stroke-width="3" ${m.s?'':'stroke-dasharray="5 4"'}/><text x="${m.p[0].toFixed(1)}" y="${(m.p[1]+8).toFixed(1)}" text-anchor="middle" class="konr" fill="${m.s?'#fff':m.farbe}">${nr}</text></g>`;});
     return g;}
   let koNr=0;const KO=new Map();
   function rahmenBox(K){const {P}=kamera(0,0);let pts;if(K.typ==='kugel'){const r=K.r*S;pts=[[-r,-r],[r,r]];}else pts=K.V.map(P);
@@ -771,20 +788,31 @@ const Koerper=(()=>{
     if(b.dataset.t===soll){b.classList.add('right');A.fertig=true;fb(gut(),'ok');}
     else{b.classList.add('wrong');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');fb(schlecht,'no');}});}
   const WORT={ecken:['Ecken','Ecke'],kanten:['Kanten','Kante'],flaechen:['Flächen','Fläche']};
-  function aufgabeZaehl(){const typ=ziehe(ECKIG[ST],'zaehl'+ST),K=neuerKoerper(typ),soll=KD[typ][FRAGE[0]],W=WORT[FRAGE][0];A={typ,K,soll};
-    $('feld').innerHTML=`<div class="frage">Wie viele ${W} hat ${KD[typ].d} ${KD[typ].n}?</div><div class="koreihe"><div id="kozeich">${box(koerperSVG(K,{breite:540,hoehe:380,max:1.9,gestr:true}),'gestr')}</div>
-      <div class="zahlwahl">${Array.from({length:13},(_,i)=>`<button class="opt kl" data-n="${i}">${i}</button>`).join('')}</div></div>`;
+  const FRAGEN={ecken:'Ecken',kanten:'Kanten',flaechen:'Flächen',alle:'Alle'};
+  const kegelEcke=(typ,k,n)=>typ==='kegel'&&k==='ecken'&&n===1;/* manche Lehrwerke zählen die Spitze als Ecke */
+  function aufgabeZaehl(){const typ=ziehe(LISTE[ST],'zaehl'+ST),K=neuerKoerper(typ),arten=FRAGE==='alle'?['ecken','kanten','flaechen']:[FRAGE];
+    A={typ,K,arten,soll:{ecken:KD[typ].e,kanten:KD[typ].k,flaechen:KD[typ].f},offen:new Set(arten)};
+    const alle=arten.length>1,titel=alle?`Wie viele Ecken, Kanten und Flächen hat ${KD[typ].d} ${KD[typ].n}?`:`Wie viele ${WORT[FRAGE][0]} hat ${KD[typ].d} ${KD[typ].n}?`;
+    const reihe=k=>`<div class="zreihe">${alle?`<span class="zlbl z-${k}">${WORT[k][0]}</span>`:''}<div class="zahlwahl${alle?' quer':''}">${Array.from({length:13},(_,i)=>`<button class="opt kl" data-k="${k}" data-n="${i}">${i}</button>`).join('')}</div></div>`;
+    $('feld').innerHTML=`<div class="frage${alle?' klein':''}">${titel}</div><div class="koreihe"><div id="kozeich">${box(koerperSVG(K,{breite:alle?440:540,hoehe:alle?360:380,max:1.9,gestr:true}),'gestr')}</div>
+      <div class="zspalte">${arten.map(reihe).join('')}</div></div>`;
     drehbarMachen();
-    $('feld').querySelectorAll('.zahlwahl .opt').forEach(b=>b.onclick=()=>{if(A.fertig)return;const n=+b.dataset.n;
-      if(n===soll){b.classList.add('right');zaehlLoesung(false);}
+    $('feld').querySelectorAll('.zahlwahl .opt').forEach(b=>b.onclick=()=>{if(A.fertig)return;const k=b.dataset.k,n=+b.dataset.n;if(!A.offen.has(k))return;
+      if(n===A.soll[k]||kegelEcke(typ,k,n)){b.classList.add('right');A.offen.delete(k);$('feld').querySelectorAll(`.opt[data-k="${k}"]`).forEach(x=>x.classList.remove('wrong'));
+        zeigeMarker(k);if(!A.offen.size)zaehlFertig(false,n);
+        else fb(`Richtig: ${typ==='kegel'&&k==='ecken'?'oben ist eine Spitze, aber keine echte Ecke':(n===0?'keine':n)+' '+(n===1?WORT[k][1]:WORT[k][0])}.${kegelHinweis(typ,k)} Jetzt noch ${[...A.offen].map(x=>WORT[x][0]).join(' und ')}.`,'ok');}
       else{b.classList.add('wrong');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
-        fb({ecken:'Zähle noch einmal – auch die versteckten Ecken hinten zählen. Dreh den Körper!',kanten:'Zähle noch einmal – die gestrichelten Kanten sind hinten versteckt.',flaechen:'Zähle noch einmal – denk auch an die Flächen hinten und unten. Dreh den Körper!'}[FRAGE],'no');}});}
-  function zaehlLoesung(zeigen){if(!A||A.fertig)return;A.fertig=true;const {typ,K,soll}=A;
-    $('kozeich').innerHTML=box(koerperSVG(K,{breite:540,hoehe:380,max:1.9,gestr:true,zeige:FRAGE}),'gestr');drehbarMachen();
-    if(zeigen)$('feld').querySelectorAll(`.zahlwahl .opt[data-n="${soll}"]`).forEach(b=>b.classList.add('right'));
-    const satz=`${KD[typ].d[0].toUpperCase()+KD[typ].d.slice(1)} ${KD[typ].n} hat ${soll} ${WORT[FRAGE][0]}.`;
-    fb((zeigen?'So geht es: ':'Richtig! ')+satz+(FRAGE==='flaechen'?' '+KD[typ].fl:'')+' Gestrichelte Kreise sind hinten versteckt.',zeigen?'':'ok');}
-  function loesung(){if(!A||A.fertig)return;if(ART==='zaehl'){zaehlLoesung(true);return;}
+        fb({ecken:typ==='kegel'?'Schau genau: Ist die Spitze eine Ecke? Dort treffen keine Kanten zusammen.':'Zähle noch einmal – auch die versteckten Ecken hinten zählen. Dreh den Körper!',kanten:KD[typ].rund?'Kanten sind dort, wo zwei Flächen zusammenstoßen – auch runde Kanten zählen.':'Zähle noch einmal – die gestrichelten Kanten sind hinten versteckt.',flaechen:'Zähle noch einmal – denk auch an die Flächen hinten und unten und an gewölbte Flächen. Dreh den Körper!'}[k],'no');}});}
+  const kegelHinweis=(typ,k)=>typ==='kegel'&&k==='ecken'?' Manche zählen die Spitze als Ecke – dann stimmt auch 1.':'';
+  function zeigeMarker(k){$('kozeich').innerHTML=box(koerperSVG(A.K,{breite:A.arten.length>1?440:540,hoehe:A.arten.length>1?360:380,max:1.9,gestr:true,zeige:k}),'gestr');drehbarMachen();}
+  function zaehlFertig(zeigen){A.fertig=true;const {typ,soll,arten}=A;
+    const D=KD[typ].d[0].toUpperCase()+KD[typ].d.slice(1),teile=arten.map(k=>typ==='kegel'&&k==='ecken'?'eine Spitze, aber keine echte Ecke':`${soll[k]===0?'keine':soll[k]} ${soll[k]===1?WORT[k][1]:WORT[k][0]}`);
+    const satz=`${D} ${KD[typ].n} hat ${teile.length>1?teile.slice(0,-1).join(', ')+' und '+teile[teile.length-1]:teile[0]}.`;
+    const extra=(arten.includes('flaechen')?' '+KD[typ].fl:'')+(arten.includes('ecken')?kegelHinweis(typ,'ecken'):'')+(KD[typ].rund&&typ!=='kugel'?'':(typ==='kugel'?'':' Gestrichelte Kreise sind hinten versteckt.'));
+    fb((zeigen?'So geht es: ':'Richtig! ')+satz+extra,zeigen?'':'ok');}
+  function zaehlLoesung(){if(!A||A.fertig)return;A.arten.forEach(k=>{if(A.offen.has(k))$('feld').querySelectorAll(`.opt[data-k="${k}"][data-n="${A.soll[k]}"]`).forEach(b=>b.classList.add('right'));});
+    zeigeMarker(A.arten[A.arten.length-1]);zaehlFertig(true);}
+  function loesung(){if(!A||A.fertig)return;if(ART==='zaehl'){zaehlLoesung();return;}
     A.fertig=true;$('feld').querySelectorAll(`.kowahl .opt[data-t="${A.typ}"]`).forEach(b=>b.classList.add('right'));
     fb(ART==='name'?`Das ist ${KD[A.typ].a} ${KD[A.typ].n}. ${KD[A.typ].eig}`:A.d.z==='aegypten'?'Die Pyramiden in Ägypten haben die Form einer Pyramide.':`${artikelNom(A.d.n)} hat die Form ${KD[A.typ].d==='die'?'einer':'eines'} ${genitiv(A.typ)}.`);}
   function naechste(){fb('');A=null;({name:aufgabeName,ding:aufgabeDing,zaehl:aufgabeZaehl})[ART]();
@@ -792,7 +820,7 @@ const Koerper=(()=>{
     $('bNeu').onclick=naechste;$('bLsg').onclick=loesung;}
   function startK(){const s=STUFEN.find(x=>x[0]===ST);
     rahmen(`<span class="lbl">Stufe</span>${STUFEN.map(x=>`<button class="chip" data-s="${x[0]}" aria-pressed="${x[0]===ST}">${x[0]} ${x[1]}</button>`).join('')}<span class="lbl" style="margin-left:14px">Übung</span>${ARTEN.map(([k,t])=>`<button class="chip" data-a="${k}" aria-pressed="${k===ART}">${t}</button>`).join('')}`,
-      s[2]+(ART==='zaehl'?`<span class="wahl"><span class="lbl">Frage</span>${Object.keys(WORT).map(k=>`<button class="chip" data-q="${k}" aria-pressed="${k===FRAGE}">${WORT[k][0]}</button>`).join('')}</span>`:''),'');
+      s[2]+(ART==='zaehl'?`<span class="wahl"><span class="lbl">Frage</span>${Object.keys(FRAGEN).map(k=>`<button class="chip" data-q="${k}" aria-pressed="${k===FRAGE}">${FRAGEN[k]}</button>`).join('')}</span>`:''),'');
     $('page').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{FRAGE=b.dataset.q;store('geo-ko-frage',FRAGE);startK();});
     $('page').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ST=+b.dataset.s;store('geo-ko-stufe',ST);startK();});
     $('page').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ART=b.dataset.a;store('geo-ko-art',ART);startK();});naechste();}

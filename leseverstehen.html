@@ -97,6 +97,19 @@ mark{background:#ffe27a;color:inherit;border-radius:6px;padding:0 4px;font-weigh
 .erkl{font-size:30px;text-align:center;line-height:1.4;min-height:44px}
 .ende{display:flex;flex-direction:column;align-items:center;gap:26px}
 .ende .prompt{font-size:52px}
+/* Lesen und malen */
+.malen{display:grid;grid-template-columns:820px 1fr;gap:30px;align-items:center;width:100%;max-width:1520px}
+.bild.malbild{width:100%;cursor:default}
+.malbild .mal{cursor:pointer}
+.malbild .mal.falsch{filter:drop-shadow(0 0 4px #e07b00) drop-shadow(0 0 4px #e07b00)}
+.maltext{font-weight:700;line-height:1.3;text-align:center}
+.maltext span{display:block}.maltext small{display:block;font-size:26px;color:var(--soft);font-weight:700;margin-bottom:4px}
+.maltext.s1{font-size:76px}.maltext.s2{font-size:58px}.maltext.s3{font-size:44px}.maltext.s4{font-size:38px}.maltext.s5{font-size:34px;text-align:left}
+.maltext.s4 span+span,.maltext.s5 span+span{margin-top:10px}
+.palette{display:flex;gap:16px;justify-content:center}
+.farbe{width:84px;height:84px;border-radius:50%;border:5px solid #fff;box-shadow:0 0 0 3px #d6cfc4;cursor:pointer;font-size:40px;padding:0;display:grid;place-items:center;touch-action:manipulation}
+.farbe[aria-pressed=true]{box-shadow:0 0 0 6px var(--theme);transform:scale(1.1)}
+.farbe.weg{background:#fff}
 </style>
 </head>
 <body>
@@ -266,14 +279,14 @@ function beschreibe(v,ziel){const s=saetze(v),z=saetze(ziel);if(v.st===1)return 
 /* ===== Ablauf ===== */
 let MODUS=store('lv-modus')||'finde',ST=store('lv-stufe')||2,NB=store('lv-bilder')||3;
 const RD={liste:[],k:0,ok:0,erst:true};
-function neueRunde(){const L=[],ks=new Set();let t=0;while(L.length<8&&t<200){t++;const a=aufgabe(ST),s=schluessel(a);if(ks.has(s))continue;ks.add(s);L.push(a);}RD.liste=L;RD.k=0;RD.ok=0;zeige();}
+function neueRunde(){const L=[],ks=new Set();let t=0;while(L.length<8&&t<200){t++;const a=MODUS==='malen'?malAufgabe(ST):aufgabe(ST),s=a.mal?a.text.join(' ')+JSON.stringify(a.sc.gruppen):schluessel(a);if(ks.has(s))continue;ks.add(s);L.push(a);}RD.liste=L;RD.k=0;RD.ok=0;zeige();}
 function kopf(){
-  $('tabs').innerHTML=[['finde','🔎 Finde das Bild'],['stimmt','✅ Stimmt das?']].map(([k,t])=>`<button class="tab" data-m="${k}" aria-pressed="${k===MODUS}">${t}</button>`).join('');
+  $('tabs').innerHTML=[['finde','🔎 Finde das Bild'],['stimmt','✅ Stimmt das?'],['malen','🖍️ Lesen und malen']].map(([k,t])=>`<button class="tab" data-m="${k}" aria-pressed="${k===MODUS}">${t}</button>`).join('');
   $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{MODUS=b.dataset.m;store('lv-modus',MODUS);aufbau();});
   const s=STUFEN.find(x=>x[0]===ST);
   $('page').innerHTML=`<div class="lv"><div class="ukopf"><span class="lbl">Stufe</span>${STUFEN.map(x=>`<button class="chip" data-s="${x[0]}" aria-pressed="${x[0]===ST}">${x[0]} ${x[1]}</button>`).join('')}
     ${MODUS==='finde'?`<span class="lbl" style="margin-left:14px">Bilder</span>${[3,4].map(n=>`<button class="chip" data-b="${n}" aria-pressed="${n===NB}">${n}</button>`).join('')}`:''}
-    <span class="sp"></span><div id="zaehl"></div></div><div class="info">${s[2]}</div><div class="karte" id="aufg"></div></div>`;
+    <span class="sp"></span><div id="zaehl"></div></div><div class="info">${MODUS==='malen'?MALINFO[ST]:s[2]}</div><div class="karte" id="aufg"></div></div>`;
   $('page').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ST=+b.dataset.s;store('lv-stufe',ST);aufbau();});
   $('page').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{NB=+b.dataset.b;store('lv-bilder',NB);aufbau();});}
 function aufbau(){kopf();neueRunde();}
@@ -285,7 +298,7 @@ let loesung=()=>{};
 function geloest(){if(RD.erst)RD.ok++;RD.erst=null;$('bWeiter').classList.add('prim');$('bLsg').disabled=true;}
 function zeige(){const a=RD.liste[RD.k],m=$('aufg');RD.erst=true;zaehler();
   if(!a){$('zaehl').innerHTML='';m.innerHTML=`<div class="ende"><div class="prompt">${RD.ok} von ${RD.liste.length} beim ersten Versuch richtig! 🎉</div><button class="btn prim" id="bNeu">Neue Runde</button></div>`;$('bNeu').onclick=neueRunde;return;}
-  MODUS==='finde'?finde(a,m):stimmt(a,m);}
+  MODUS==='finde'?finde(a,m):MODUS==='stimmt'?stimmt(a,m):malen(a,m);}
 function finde(a,m){const bilder=shuffle([{a,ok:true},...distraktoren(a,NB-1).map(x=>({a:x,ok:false}))]);
   m.innerHTML=`${textHTML(a)}<div class="bilder n${bilder.length}">${bilder.map((b,i)=>`<button class="bild" data-i="${i}" aria-label="Bild ${i+1}"><span class="nr">${i+1}</span>${bildVon(b.a)}<div class="kap"></div></button>`).join('')}</div>${untenHTML}`;
   const karten=[...m.querySelectorAll('.bild')];
@@ -303,6 +316,60 @@ function stimmt(a,m){const wahr=Math.random()<.5,b=wahr?a:distraktoren(a,1)[0];
   m.querySelectorAll('.jn .opt').forEach(x=>x.onclick=()=>{if((x.dataset.j==='1')===wahr){aufloesen();const f=$('afb');f.className='fb ok';f.innerHTML='Richtig!';}
     else{RD.erst=false;x.classList.add('wrong');x.classList.remove('shake');void x.offsetWidth;x.classList.add('shake');const f=$('afb');f.className='fb no';f.innerHTML='Schau noch einmal genau hin – Wort für Wort.';}});
   loesung=()=>{RD.erst=false;aufloesen();const f=$('afb');f.className='fb';f.innerHTML='';};weiterKnopf();}
+/* ===== Lesen und malen ===== */
+const MALF=['rot','blau','gelb','gruen'];
+let PINSEL=store('lv-pinsel')||'rot';
+const nomDef=(o,n)=>{const I=DINGE[o];return n===1?{m:'der',f:'die',n:'das'}[I.g]+' '+I.n:'die '+I.pl;};
+const akkDef=(o,n)=>{const I=DINGE[o];return n===1?{m:'den',f:'die',n:'das'}[I.g]+' '+I.n:'die '+I.pl;};
+const akkZahl=(o,k)=>{const I=DINGE[o];return k===1?{m:'einen',f:'eine',n:'ein'}[I.g]+' '+I.n:ZAHL[k]+' '+I.pl;};
+const MALINFO=['','ab Klasse 1: Ding und Farbe lesen, das richtige Ding anmalen (Ball – rot)','ab Klasse 1/2: genau so viele anmalen (drei rote Bälle)',
+  'ab Klasse 2: Wo ist es? (Male den Ball unter dem Tisch rot.)','ab Klasse 2/3: zwei Aufträge, auch mit Anzahl (Male zwei Sterne auf dem Tisch gelb.)','ab Klasse 3/4: kurzer Text – alles so anmalen, wie es dasteht'];
+function malAufgabe(st){const typen=Object.keys(DINGE),gk=g=>g.o+'|'+g.r;
+  if(st===1){const os=take(shuffle(typen),3),i=rnd(3),f=pick(MALF),gruppen=os.map((o,j)=>({o,r:'p'+j,n:1}));
+    return {st,mal:true,sc:{ort:null,gruppen},ziel:{[gk(gruppen[i])]:{[f]:1}},text:[DINGE[os[i]].n+' – '+FNAME[f]]};}
+  if(st===2){const o=pick(typen),k=rint(1,4),n=Math.min(6,k+rint(1,3)),f=pick(MALF);
+    return {st,mal:true,sc:{ort:null,gruppen:[{o,r:'alle',n}]},ziel:{[o+'|alle']:{[f]:k}},text:[nP({k:'ding',o,n:k,f},'indef',true)]};}
+  const orte=Object.keys(ORTE).filter(o=>st<5||ORTE[o].rel.length===3),ort=pick(orte),rels=shuffle(ORTE[ort].rel),seite=Math.random()<.5?'l':'r';
+  if(st===3){const o=pick(typen),f=pick(MALF),gruppen=[{o,r:rels[0],n:1},{o,r:rels[1],n:1}];
+    return {st,mal:true,sc:{ort,seite,gruppen},ziel:{[gk(gruppen[0])]:{[f]:1}},text:[`Male ${akkDef(o,1)} ${ortP(rels[0],ort)} ${FNAME[f]}.`]};}
+  if(st===4){const o1=pick(typen),o2=Math.random()<.5?o1:pick(typen.filter(x=>x!==o1)),gruppen=[{o:o1,r:rels[0],n:rint(1,4)},{o:o2,r:rels[1],n:rint(1,3)}];
+    const fs=take(shuffle(MALF),2),ziel={},text=[];
+    gruppen.forEach((g,i)=>{const k=g.n>1&&Math.random()<.6?rint(1,g.n-1):g.n;ziel[gk(g)]={[fs[i]]:k};
+      text.push(`Male ${k===g.n?akkDef(g.o,g.n):akkZahl(g.o,k)} ${ortP(g.r,ort)} ${FNAME[fs[i]]}.`);});
+    return {st,mal:true,sc:{ort,seite,gruppen},ziel,text};}
+  const gruppen=rels.map(r=>({o:pick(typen),r,n:rint(1,3)})),ziel={},text=[],fs=take(shuffle(MALF),gruppen.length);
+  gruppen.forEach((g,i)=>{const f=fs[i];ziel[gk(g)]={[f]:g.n};text.push(`${cap(nomDef(g.o,g.n))} ${ortP(g.r,ort)} ${g.n>1?'sind':'ist'} ${FNAME[f]}.`);});
+  return {st,mal:true,sc:{ort,seite,gruppen},ziel,text};}
+function malSzene(a,F){const sc=a.sc,M=sc.ort?MOEBEL[sc.ort]:null;
+  let g=`<rect width="${W}" height="${H}" fill="#fdfcf8"/><rect y="${BODEN}" width="${W}" height="${H-BODEN}" fill="#efe7da"/><line x1="0" y1="${BODEN}" x2="${W}" y2="${BODEN}" stroke="#d6ccbb" stroke-width="3"/>`;
+  if(M)g+=M.bild();
+  sc.gruppen.forEach(gr=>{let R;if(!M)R=gr.r==='alle'?{x:30,w:540,b:384,h:330}:{x:12+(+gr.r[1])*192,w:184,b:330,h:230};else{R=M.R[gr.r];if(typeof R==='function')R=R(sc.seite);}
+    packe(gr.n,R,!M?(gr.r==='alle'?120:170):100).forEach((p,i)=>{const id=gr.o+'|'+gr.r+'|'+i,f=F[id];
+      g+=`<g class="mal" data-id="${id}" transform="translate(${(p.x-p.s/2).toFixed(1)},${(p.b-p.s).toFixed(1)}) scale(${(p.s/100).toFixed(3)})"><rect width="100" height="100" fill="transparent"/>${DSVG[gr.o](f?FARBEN[f]:'#ffffff')}</g>`;});});
+  if(M&&M.vorn)g+=M.vorn();
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bild zum Anmalen">${g}</svg>`;}
+function malFehler(a,F){const fehler=new Set();a.sc.gruppen.forEach(gr=>{const key=gr.o+'|'+gr.r,soll=a.ziel[key]||{},ist={};
+    for(let i=0;i<gr.n;i++){const f=F[key+'|'+i];if(f)ist[f]=(ist[f]||0)+1;}
+    if(!MALF.every(f=>(ist[f]||0)===(soll[f]||0)))fehler.add(key);});return fehler;}
+function malLoesungF(a){const F={};a.sc.gruppen.forEach(gr=>{const key=gr.o+'|'+gr.r,soll=a.ziel[key]||{};let i=0;
+    Object.entries(soll).forEach(([f,n])=>{for(let j=0;j<n;j++)F[key+'|'+(i++)]=f;});});return F;}
+function malen(a,m){let F={},fertig=false;
+  m.innerHTML=`<div class="malen"><div class="bild malbild" id="malbild">${malSzene(a,F)}</div><div class="rechts">
+      <div class="maltext s${a.st}">${a.st<=2?'<small>Male:</small>':''}${a.text.map(x=>`<span>${esc(x)}</span>`).join('')}</div>
+      <div class="palette" role="group" aria-label="Farben">${MALF.map(f=>`<button class="farbe" data-f="${f}" aria-pressed="${f===PINSEL}" style="background:${FARBEN[f]}" aria-label="${FNAME[f]}"></button>`).join('')}<button class="farbe weg" data-f="" aria-pressed="${PINSEL===''}" aria-label="Radierer"><span class="emo">🧽</span></button></div>
+      <div class="erkl" id="erkl">Farbe antippen – dann die Dinge im Bild.</div></div></div>
+    <div class="unten" style="width:100%"><div class="fb" id="afb"></div><button class="btn small" id="bLsg">👁 Lösung</button><button class="btn" id="bPruef">Prüfen</button><button class="btn" id="bWeiter">Weiter ▶</button></div>`;
+  const neu=()=>{$('malbild').innerHTML=malSzene(a,F);};
+  m.querySelectorAll('.farbe').forEach(b=>b.onclick=()=>{PINSEL=b.dataset.f;store('lv-pinsel',PINSEL);m.querySelectorAll('.farbe').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
+  $('malbild').addEventListener('click',e=>{if(fertig)return;const el=e.target.closest('.mal');if(!el)return;const id=el.dataset.id;
+    F[id]=F[id]===PINSEL||!PINSEL?undefined:PINSEL;if(!F[id])delete F[id];neu();const f=$('afb');f.className='fb';f.innerHTML='';});
+  const pruefe=()=>{if(fertig)return;const fe=malFehler(a,F),f=$('afb');
+    if(!fe.size){fertig=true;f.className='fb ok';f.innerHTML='Richtig! Alles genau nach dem Text angemalt. 🎨';$('bPruef').disabled=true;geloest();return;}
+    RD.erst=false;neu();fe.forEach(key=>$('malbild').querySelectorAll(`.mal[data-id^="${key}|"]`).forEach(x=>x.classList.add('falsch')));
+    f.className='fb no';f.innerHTML=a.st<=2?'Noch nicht ganz. Lies noch einmal: Welches Ding? Welche Farbe? Wie viele?':'Noch nicht ganz – die orange leuchtenden Dinge stimmen noch nicht. Lies noch einmal: Wo? Wie viele? Welche Farbe?';};
+  $('bPruef').onclick=pruefe;
+  loesung=()=>{if(fertig)return;RD.erst=false;F=malLoesungF(a);neu();fertig=true;$('bPruef').disabled=true;geloest();const f=$('afb');f.className='fb';f.innerHTML='So ist es richtig angemalt.';};
+  weiterKnopf();$('bLsg').onclick=loesung;}
 aufbau();
 
 }
