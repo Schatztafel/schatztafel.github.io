@@ -154,6 +154,20 @@ button.zf.wrong{border-color:var(--orange);background:var(--orangebg);color:var(
 .gross.klein{width:470px;height:336px}.gross.mittel{width:504px;height:360px}
 .esl{font-size:30px;font-weight:700;width:110px;text-align:right}
 .opt.kl{font-size:32px;padding:8px 20px;min-width:64px}
+/* Körper */
+.koreihe{display:flex;align-items:center;justify-content:center;gap:44px}
+.kobox{display:flex;flex-direction:column;align-items:center;gap:4px}
+svg.ko{overflow:visible}svg.ko.drehbar{touch-action:none;cursor:grab}svg.ko.dreht{cursor:grabbing}
+.konr{font-size:22px;font-weight:700}
+.kowahl{display:grid;grid-template-columns:1fr 1fr;gap:14px}.kowahl .opt{min-width:230px}
+.kowahl.icons{grid-template-columns:repeat(var(--sp,2),1fr)}
+.opt.optk{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 12px 10px;font-size:26px;min-width:160px}
+.optk svg{width:120px;height:86px}
+.dingbild{width:300px;height:300px;border-radius:30px;background:#fff;border:3px solid #e4dfd6;display:grid;place-items:center;font-size:210px;line-height:1}
+.dingbild svg{width:270px;height:270px}
+.dingname{font-size:30px;font-weight:700;text-align:center}
+.zahlwahl{display:grid;grid-template-columns:repeat(5,82px);gap:10px}
+.kohinweis{font-size:20px;color:var(--soft)}
 </style>
 </head>
 <body>
@@ -209,9 +223,9 @@ function animiere(pfade,{tempo=1,stift=null,fertig=null,map=null}={}){let abbruc
 let TAB=store('geo-tab')||'spiegel';
 const fb=(t,c)=>{const f=$('afb');if(!f)return;f.className='fb'+(c?' '+c:'');f.innerHTML=t||'';};
 function rahmen(chips,info,unten){$('page').innerHTML=`<div class="gm"><div class="ukopf">${chips}<span class="sp"></span></div><div class="info" id="info">${info}</div><div class="karte" id="feld"></div><div class="unten">${unten}</div></div>`;}
-function tabs(){$('tabs').innerHTML=[['spiegel','🪞 Spiegeln'],['formen','🔷 Formen'],['wuerfel','🎲 Würfelgebäude'],['muster','🔁 Muster']].map(([k,t])=>`<button class="tab" data-t="${k}" aria-pressed="${k===TAB}">${t}</button>`).join('');
+function tabs(){$('tabs').innerHTML=[['spiegel','🪞 Spiegeln'],['formen','🔷 Formen'],['koerper','🧊 Körper'],['wuerfel','🎲 Würfelgebäude'],['muster','🔁 Muster']].map(([k,t])=>`<button class="tab" data-t="${k}" aria-pressed="${k===TAB}">${t}</button>`).join('');
   $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;store('geo-tab',TAB);start();});}
-function start(){tabs();({spiegel:Spiegel,formen:Formen,wuerfel:Wuerfel,muster:Muster})[TAB].start();}
+function start(){tabs();({spiegel:Spiegel,formen:Formen,koerper:Koerper,wuerfel:Wuerfel,muster:Muster})[TAB].start();}
 
 /* ================= Spiegeln auf dem Gitter ================= */
 const Spiegel=(()=>{
@@ -294,7 +308,12 @@ const Formen=(()=>{
   function svgForm(f,cx,cy,fill,attr=''){if(f.kreis)return `<g class="fo" ${attr}><circle class="kante" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${f.r.toFixed(1)}" fill="${fill}"/></g>`;
     return `<g class="fo" ${attr}><polygon class="kante" points="${f.P.map(([x,y])=>(cx+x).toFixed(1)+','+(cy+y).toFixed(1)).join(' ')}" fill="${fill}"/></g>`;}
   const namen=()=>ST===1?NAMEN1:NAMEN2;
-  function zufallsTyp(){const N=namen();return pick(N);}
+  /* Ziehbeutel: jede Form kommt einmal dran, bevor der Beutel neu gemischt wird – kaum Wiederholungen */
+  let BEUTEL=[],BK='',LETZTE=null;
+  function zufallsTyp(ohne=[]){const A=namen(),N=A.filter(n=>!ohne.includes(n));if(BK!==A.join()){BK=A.join();BEUTEL=[];}
+    const such=()=>BEUTEL.findIndex(t=>N.includes(t)&&t!==LETZTE);let i=such();
+    if(i<0){BEUTEL=BEUTEL.filter(t=>N.includes(t)).concat(shuffle(N));i=such();}
+    if(i<0)i=BEUTEL.findIndex(t=>N.includes(t));const t=BEUTEL.splice(i,1)[0];LETZTE=t;return t;}
   /* --- Wie heißt die Form? --- */
   function aufgabeName(){const typ=zufallsTyp(),f=form(typ,150),N=namen();
     $('feld').innerHTML=`<div class="frage">Wie heißt diese Form?</div><svg class="gross" viewBox="-280 -200 560 400">${svgForm(f,0,0,pick(FARBEN))}</svg><div class="optz">${N.map(n=>`<button class="opt" data-n="${n}">${n}</button>`).join('')}</div>`;
@@ -305,7 +324,7 @@ const Formen=(()=>{
         fb(n==='Quadrat'&&typ==='Rechteck'?'Schau genau: Sind alle Seiten gleich lang?':n==='Rechteck'&&typ==='Quadrat'?'Fast! Hier sind alle vier Seiten gleich lang.':'Zähle die Ecken.','no');}});}
   /* --- Finde alle --- */
   let F=null;
-  function aufgabeFinde(){const N=namen(),ziel=pick(N);const anz=13;const typen=[];const nZiel=3+rnd(3);for(let i=0;i<nZiel;i++)typen.push(ziel);
+  function aufgabeFinde(){const N=namen(),ziel=zufallsTyp();const anz=13;const typen=[];const nZiel=3+rnd(3);for(let i=0;i<nZiel;i++)typen.push(ziel);
     while(typen.length<anz){const t=pick(N);if(t===ziel&&!(ST===2&&ziel==='Viereck'))continue;if(ST===2&&ziel==='Viereck'&&t==='Viereck')continue;typen.push(t);}
     const W=1480,H=540,plaetze=[];const formen=shuffle(typen).map(t=>{const r=42+Math.random()*30;let x,y,ok=false,tr=0;
       while(!ok&&tr<400){tr++;x=r+10+Math.random()*(W-2*r-20);y=r+10+Math.random()*(H-2*r-20);ok=plaetze.every(p=>Math.hypot(p[0]-x,p[1]-y)>p[2]+r+16);}
@@ -324,7 +343,7 @@ const Formen=(()=>{
   /* --- Ecken zählen --- */
   /* --- Ecken und Seiten zählen --- */
   let FRAGE=store('geo-fo-frage')||'ecken';
-  function aufgabeEcken(){let typ;do{typ=zufallsTyp();}while(typ==='Kreis'&&(FRAGE!=='ecken'||Math.random()<.7));const f=form(typ,160),fill=pick(FARBEN);const max=ST===1?6:8;
+  function aufgabeEcken(){const vor=LETZTE;let typ=zufallsTyp(FRAGE==='ecken'?[]:['Kreis']);if(typ==='Kreis'&&Math.random()<.6){LETZTE=vor;typ=zufallsTyp(['Kreis']);}const f=form(typ,160),fill=pick(FARBEN);const max=ST===1?6:8;
     const n=f.P?f.P.length:0,mitte=f.P?[f.P.reduce((a,p)=>a+p[0],0)/n,f.P.reduce((a,p)=>a+p[1],0)/n]:[0,0];
     const zeigeE=(eck,seit)=>{let g=svgForm(f,0,0,fill);
       if(seit&&f.P)g+=f.P.map((p,i)=>{const q=f.P[(i+1)%n],mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,dx=mx-mitte[0],dy=my-mitte[1],l=Math.hypot(dx,dy)||1,x=mx+dx/l*30,y=my+dy/l*30;
@@ -368,16 +387,19 @@ const Wuerfel=(()=>{
   const ARTEN=[['zaehl','Wie viele Würfel?'],['plan','Welcher Bauplan?'],['bau','Nach Plan bauen'],['ansicht','Ansichten']];
   const GR=[null,{c:3,r:2,h:2,min:3,max:6,fl:[2,4]},{c:3,r:3,h:3,min:6,max:10,fl:[3,6]},{c:4,r:3,h:4,min:9,max:16,fl:[4,8]}];
   let ST=store('geo-wu-stufe')||1,ART=store('geo-wu-art')||'zaehl';
-  const S=70,GRUND={yaw:-30,pitch:26};/* Würfelkante in px; Blick leicht von rechts oben */
+  const S=70,GRUND={yaw:0,pitch:0};/* Würfelkante in px; Grundansicht = Schrägbild wie im Schulbuch */
   /* Gebäude: H[d][i], d=0 ist die vordere Reihe */
   const leer=(r,c)=>Array.from({length:r},()=>Array(c).fill(0));
   const summe=H=>H.flat().reduce((a,b)=>a+b,0);
   const gleich=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-  /* Echte 3D-Ansicht (senkrechte Projektion): Drehung um die Hochachse (yaw) und Blick von oben (pitch) */
-  const grad=g=>g*Math.PI/180;
-  function kamera(yaw,pitch){const t=grad(yaw),a=grad(pitch),ct=Math.cos(t),st=Math.sin(t),ca=Math.cos(a),sa=Math.sin(a);
-    const P=(X,Y,Z)=>{const x1=X*ct-Z*st,z1=X*st+Z*ct;return [x1*S,-(Y*ca+z1*sa)*S,z1*ca-Y*sa];};
-    P.sicht=(nx,ny,nz)=>(nx*st+nz*ct)*ca-ny*sa<-1e-6;return P;}
+  /* Grundansicht: Schrägbild wie im Schulbuch (Vorderseiten unverzerrt, Tiefe unter 45° auf die Hälfte verkürzt).
+     Beim Ziehen (yaw/pitch = Abweichung von der Ruhelage) geht das Bild weich in eine echte 3D-Drehung über. */
+  const grad=g=>g*Math.PI/180,KC=.5*Math.cos(grad(45)),KS=.5*Math.sin(grad(45)),O3D={yaw:-22,pitch:22};
+  function kamera(yaw,pitch){const b=Math.min(1,Math.hypot(yaw,pitch)/25),t=grad(O3D.yaw+yaw),a=grad(O3D.pitch+pitch),ct=Math.cos(t),st=Math.sin(t),ca=Math.cos(a),sa=Math.sin(a);
+    const r1=[(1-b)+b*ct,0,(1-b)*KC-b*st],r2=[-b*st*sa,-(1-b)-b*ca,-(1-b)*KS-b*ct*sa];
+    const d=[r2[1]*r1[2]-r2[2]*r1[1],r2[2]*r1[0]-r2[0]*r1[2],r2[0]*r1[1]-r2[1]*r1[0]];/* Blickrichtung in die Szene */
+    const P=(X,Y,Z)=>[(r1[0]*X+r1[1]*Y+r1[2]*Z)*S,(r2[0]*X+r2[1]*Y+r2[2]*Z)*S,X*d[0]+Y*d[1]+Z*d[2]];
+    P.sicht=(nx,ny,nz)=>nx*d[0]+ny*d[1]+nz*d[2]<-1e-6;return P;}
   const NORMALE={vorn:[0,0,-1],hinten:[0,0,1],links:[-1,0,0],rechts:[1,0,0],oben:[0,1,0]};
   function flaechenListe(H,yaw,pitch){const r=H.length,c=H[0].length,P=kamera(yaw,pitch),hoch=(i,d)=>(i<0||d<0||i>=c||d>=r)?0:H[d][i],W=[];
     for(let d=0;d<r;d++)for(let i=0;i<c;i++)for(let z=0;z<H[d][i];z++){const X0=i-c/2,X1=X0+1,Z0=d-r/2,Z1=Z0+1,Y0=z,Y1=z+1;
@@ -420,7 +442,7 @@ const Wuerfel=(()=>{
     const male=()=>{raf=0;svg.innerHTML=szene(o.holeH(),{yaw,pitch,klick:o.klick,markiere:o.markiere});};
     svg.addEventListener('pointerdown',e=>{cancelAnimationFrame(anim);st={x:e.clientX,y:e.clientY,yaw,pitch,ziehen:false};try{svg.setPointerCapture(e.pointerId);}catch(_){}});
     svg.addEventListener('pointermove',e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!st.ziehen&&Math.hypot(dx,dy)<9)return;st.ziehen=true;svg.classList.add('dreht');
-      yaw=Math.max(-115,Math.min(85,st.yaw+dx*.45));pitch=Math.max(6,Math.min(72,st.pitch+dy*.3));if(!raf)raf=requestAnimationFrame(male);});
+      yaw=Math.max(-90,Math.min(90,st.yaw+dx*.45));pitch=Math.max(-14,Math.min(48,st.pitch+dy*.3));if(!raf)raf=requestAnimationFrame(male);});
     const los=e=>{if(!st)return;const gezogen=st.ziehen;st=null;svg.classList.remove('dreht');
       if(gezogen){const y0=yaw,p0=pitch,t0=performance.now();const schritt=t=>{const q=Math.min(1,(t-t0)/450),f=1-Math.pow(1-q,3);yaw=y0+(GRUND.yaw-y0)*f;pitch=p0+(GRUND.pitch-p0)*f;male();if(q<1)anim=requestAnimationFrame(schritt);};anim=requestAnimationFrame(schritt);}
       else if(o.tipp&&e.type==='pointerup'){const el=document.elementFromPoint(e.clientX,e.clientY);if(el&&el.dataset&&el.dataset.t)o.tipp(el.dataset.t);}};
@@ -616,6 +638,165 @@ const Muster=(()=>{
     $('page').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ST=+b.dataset.s;store('geo-mu-stufe',ST);startM();});
     $('page').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ART=b.dataset.a;store('geo-mu-art',ART);startM();});naechste();}
   return {start:startM,zahlenfolge,band,FIG,folge,set ST(v){ST=v;},get M(){return M;},soll:(x,y)=>soll(x,y),pruefeBand};})();
+/* ================= Körper ================= */
+const Koerper=(()=>{
+  const STUFEN=[[1,'Grundkörper','ab Klasse 1/2: Würfel, Quader, Kugel, Zylinder'],[2,'Mehr Körper','ab Klasse 2/3: dazu Kegel und Pyramide'],[3,'Mit Prisma','ab Klasse 3/4: dazu das Prisma (Dreiecksprisma)']];
+  const ARTEN=[['name','Wie heißt der Körper?'],['ding','Welche Form hat das?'],['zaehl','Ecken, Kanten, Flächen']];
+  const KD={wuerfel:{n:'Würfel',a:'ein',d:'der',e:8,k:12,f:6,fl:'6 Quadrate, alle gleich groß.',eig:'Alle 6 Flächen sind gleich große Quadrate.'},
+    quader:{n:'Quader',a:'ein',d:'der',e:8,k:12,f:6,fl:'6 Rechtecke – gegenüberliegende sind gleich groß.',eig:'Seine 6 Flächen sind Rechtecke, gegenüberliegende sind gleich groß.'},
+    kugel:{n:'Kugel',a:'eine',d:'die',rund:1,eig:'Sie ist überall rund, hat keine Ecken und keine Kanten und rollt in alle Richtungen.'},
+    zylinder:{n:'Zylinder',a:'ein',d:'der',rund:1,eig:'Oben und unten hat er einen Kreis als Fläche, dazwischen eine gewölbte Fläche. Er kann rollen.'},
+    kegel:{n:'Kegel',a:'ein',d:'der',rund:1,eig:'Unten hat er einen Kreis als Fläche, dazu eine gewölbte Fläche und oben eine Spitze.'},
+    pyramide:{n:'Pyramide',a:'eine',d:'die',e:5,k:8,f:5,fl:'1 Quadrat unten und 4 Dreiecke.',eig:'Unten ein Quadrat, an den Seiten Dreiecke, die oben in einer Spitze zusammenkommen.'},
+    prisma:{n:'Prisma',a:'ein',d:'das',e:6,k:9,f:5,fl:'2 Dreiecke und 3 Rechtecke.',eig:'Vorne und hinten ist je ein Dreieck, dazwischen liegen 3 Rechtecke.'}};
+  const LISTE=[null,['wuerfel','quader','kugel','zylinder'],['wuerfel','quader','kugel','zylinder','kegel','pyramide'],['wuerfel','quader','kugel','zylinder','kegel','pyramide','prisma']];
+  const ECKIG=[null,['wuerfel','quader'],['wuerfel','quader','pyramide'],['wuerfel','quader','pyramide','prisma']];
+  const FARBEN=['#4f8fe0','#e0564f','#f2b705','#43a047','#9b59d0','#fb8c00','#00a5a8'];
+  const DINGE=[{t:'kugel',e:'⚽',n:'Fußball'},{t:'kugel',e:'🏀',n:'Basketball'},{t:'kugel',e:'🎾',n:'Tennisball'},{t:'kugel',e:'🍊',n:'Orange'},{t:'kugel',e:'🌍',n:'Globus'},
+    {t:'zylinder',e:'🥫',n:'Dose'},{t:'zylinder',e:'🔋',n:'Batterie'},{t:'zylinder',e:'🥁',n:'Trommel'},{t:'zylinder',e:'🧻',n:'Klopapierrolle'},{t:'zylinder',e:'🕯️',n:'Kerze'},
+    {t:'wuerfel',e:'🎲',n:'Spielwürfel'},{t:'wuerfel',e:'🧊',n:'Eiswürfel'},{t:'wuerfel',z:'geschenk',n:'Geschenk'},
+    {t:'quader',e:'🧱',n:'Ziegelstein'},{t:'quader',e:'🧃',n:'Saftpäckchen'},{t:'quader',e:'📦',n:'Paket'},{t:'quader',e:'🧈',n:'Butter'},
+    {t:'kegel',e:'🍦',n:'Eiswaffel'},{t:'kegel',z:'partyhut',n:'Partyhut'},{t:'kegel',z:'leitkegel',n:'Leitkegel'},
+    {t:'pyramide',z:'aegypten',n:'Pyramide in Ägypten'},{t:'pyramide',z:'turm',n:'Turmdach'},
+    {t:'prisma',e:'🧀',n:'Käsestück'},{t:'prisma',z:'zelt',n:'Zelt'}];
+  let ST=store('geo-ko-stufe')||1,ART=store('geo-ko-art')||'name',FRAGE=store('geo-ko-frage')||'ecken';
+  /* Ziehbeutel gegen Wiederholungen */
+  const BEU={};
+  function ziehe(liste,schluessel){let b=BEU[schluessel];if(!b||b.k!==liste.join()){b=BEU[schluessel]={k:liste.join(),rest:[],letzt:null};}
+    if(!b.rest.length){b.rest=shuffle(liste);if(b.rest.length>1&&b.rest[0]===b.letzt)b.rest.push(b.rest.shift());}
+    const t=b.rest.shift();b.letzt=t;return t;}
+  /* ---- 3D: Netz eines Körpers ---- */
+  const grad=g=>g*Math.PI/180,sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],kreuz=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+    skal=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],einh=a=>{const l=Math.hypot(...a)||1;return a.map(x=>x/l);},mittel=P=>P.reduce((s,p)=>[s[0]+p[0]/P.length,s[1]+p[1]/P.length,s[2]+p[2]/P.length],[0,0,0]);
+  const RUNDN=48;
+  function netz(typ,m,kipp=0){let V=[],F=[];
+    if(typ==='wuerfel'||typ==='quader'){const [a,b,c]=m,I=(x,y,z)=>(x*2+y)*2+z;for(const x of [-a,a])for(const y of [-b,b])for(const z of [-c,c])V.push([x,y,z]);
+      F=[[I(0,0,0),I(1,0,0),I(1,1,0),I(0,1,0)],[I(0,0,1),I(0,1,1),I(1,1,1),I(1,0,1)],[I(0,0,0),I(0,1,0),I(0,1,1),I(0,0,1)],[I(1,0,0),I(1,0,1),I(1,1,1),I(1,1,0)],[I(0,0,0),I(0,0,1),I(1,0,1),I(1,0,0)],[I(0,1,0),I(1,1,0),I(1,1,1),I(0,1,1)]].map(i=>({i,g:'eben'}));}
+    else if(typ==='pyramide'){const [a,h]=m;V=[[-a,-h/2,-a],[a,-h/2,-a],[a,-h/2,a],[-a,-h/2,a],[0,h/2,0]];F=[[0,1,2,3],[0,1,4],[1,2,4],[2,3,4],[3,0,4]].map(i=>({i,g:'eben'}));}
+    else if(typ==='prisma'){const [a,h,d]=m;V=[[-a,-h/2,-d],[a,-h/2,-d],[0,h/2,-d],[-a,-h/2,d],[a,-h/2,d],[0,h/2,d]];F=[[0,1,2],[3,4,5],[0,1,4,3],[1,2,5,4],[2,0,3,5]].map(i=>({i,g:'eben'}));}
+    else if(typ==='zylinder'){const [r,h]=m,n=RUNDN;for(const y of [-h/2,h/2])for(let k=0;k<n;k++){const t=2*Math.PI*k/n;V.push([r*Math.cos(t),y,r*Math.sin(t)]);}
+      for(let k=0;k<n;k++){const k2=(k+1)%n;F.push({i:[k,k2,n+k2,n+k],g:'mantel'});}F.push({i:[...Array(n).keys()],g:'boden'});F.push({i:[...Array(n).keys()].map(k=>n+k),g:'deckel'});}
+    else if(typ==='kegel'){const [r,h]=m,n=RUNDN;for(let k=0;k<n;k++){const t=2*Math.PI*k/n;V.push([r*Math.cos(t),-h/2,r*Math.sin(t)]);}V.push([0,h/2,0]);
+      for(let k=0;k<n;k++)F.push({i:[k,(k+1)%n,n],g:'mantel'});F.push({i:[...Array(n).keys()],g:'boden'});}
+    if(kipp){const c=Math.cos(grad(kipp)),s=Math.sin(grad(kipp));V=V.map(([x,y,z])=>[x*c-y*s,x*s+y*c,z]);}
+    const M=mittel(V);
+    F.forEach(f=>{const P=f.i.map(j=>V[j]);let n=einh(kreuz(sub(P[1],P[0]),sub(P[2],P[0])));f.c=mittel(P);if(skal(n,sub(f.c,M))<0)n=n.map(x=>-x);f.n=n;});
+    /* Kanten der eckigen Körper mit ihren zwei Flächen */
+    const E=[];if(!['zylinder','kegel'].includes(typ)){const map=new Map();F.forEach((f,j)=>f.i.forEach((a,q)=>{const b=f.i[(q+1)%f.i.length],k=Math.min(a,b)+','+Math.max(a,b);if(!map.has(k)){map.set(k,{a,b,f:[j]});E.push(map.get(k));}else map.get(k).f.push(j);}));}
+    return {typ,V,F,E,M};}
+  function neuerKoerper(typ){const farbe=pick(FARBEN);let m,kipp=0;
+    if(typ==='wuerfel')m=[1,1,1];
+    else if(typ==='quader'){const L=[1.5+Math.random()*.6,.75+Math.random()*.25,.9+Math.random()*.3];m=Math.random()<.5?[L[0],L[1],L[2]]:[L[1],L[0],L[2]];}
+    else if(typ==='pyramide')m=[1,1.9+Math.random()*.6];
+    else if(typ==='prisma'){m=[1.1,1.6+Math.random()*.4,1.3+Math.random()*.5];if(ST===3&&Math.random()<.35)kipp=90;}
+    else if(typ==='zylinder'){m=[.85+Math.random()*.2,2+Math.random()*.6];if(ST>1&&Math.random()<.3)kipp=90;}
+    else if(typ==='kegel')m=[1,2.2+Math.random()*.5];
+    else m=[1.25];
+    const K=typ==='kugel'?{typ,r:m[0],M:[0,0,0]}:netz(typ,m,kipp);K.farbe=farbe;return K;}
+  /* ---- Kamera (senkrechte Projektion) und Licht ---- */
+  const BASIS={yaw:-32,pitch:24},S=100,LICHT=einh([-.35,1,-.45]);
+  function kamera(yaw,pitch){const t=grad(BASIS.yaw+yaw),a=grad(BASIS.pitch+pitch),ct=Math.cos(t),st=Math.sin(t),ca=Math.cos(a),sa=Math.sin(a),f=[st*ca,-sa,ct*ca];
+    return {P:([X,Y,Z])=>{const x1=X*ct-Z*st,z1=X*st+Z*ct;return [x1*S,-(Y*ca+z1*sa)*S,z1*ca-Y*sa];},sicht:n=>skal(n,f)<-1e-9};}
+  function ton(hex,k){const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));const r=k<=1?c.map(x=>x*k):c.map(x=>x+(255-x)*(k-1));return '#'+r.map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('');}
+  const hell=n=>Math.max(.54,.64+.44*skal(n,LICHT));
+  const pt=p=>p[0].toFixed(1)+','+p[1].toFixed(1);
+  let kugelNr=0;
+  /* zeichnet den Körper; zeige: null | 'ecken' | 'kanten' | 'flaechen'; gestr: versteckte Kanten gestrichelt */
+  function innen(K,{yaw=0,pitch=0,zeige=null,gestr=false}={}){const {P,sicht}=kamera(yaw,pitch);let g='';const LIN='#1c2b44';
+    if(K.typ==='kugel'){const id='kg'+(++kugelNr),r=K.r*S;
+      g+=`<defs><radialGradient id="${id}" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="${ton(K.farbe,1.55)}"/><stop offset=".55" stop-color="${K.farbe}"/><stop offset="1" stop-color="${ton(K.farbe,.62)}"/></radialGradient></defs><circle cx="0" cy="0" r="${r}" fill="url(#${id})" stroke="${LIN}" stroke-width="3"/>`;
+      const n=64,R=[];for(let k=0;k<=n;k++){const t=2*Math.PI*k/n,v=[Math.cos(t)*K.r,0,Math.sin(t)*K.r];R.push({p:P(v),s:sicht(einh(v))});}
+      let vorn='',hint='';for(let k=0;k<n;k++){const seg=`M${pt(R[k].p)}L${pt(R[k+1].p)}`;if(R[k].s&&R[k+1].s)vorn+=seg;else hint+=seg;}
+      g+=`<path d="${hint}" fill="none" stroke="${LIN}" stroke-width="2" stroke-dasharray="7 7" opacity=".35"/><path d="${vorn}" fill="none" stroke="${LIN}" stroke-width="2.5" opacity=".55"/>`;
+      return g;}
+    const Q=K.V.map(P),vis=K.F.map(f=>sicht(f.n)),tief=j=>P(K.F[j].c)[2];
+    K.F.map((f,j)=>j).filter(j=>vis[j]).sort((a,b)=>tief(b)-tief(a)).forEach(j=>{const f=K.F[j],c=ton(K.farbe,hell(f.n));
+      g+=`<polygon points="${f.i.map(k=>pt(Q[k])).join(' ')}" fill="${c}" ${f.g==='mantel'?`stroke="${c}" stroke-width="1.4" stroke-linejoin="round"`:''}/>`;});
+    let voll='',strich='';const linie=(a,b)=>`M${pt(Q[a])}L${pt(Q[b])}`;
+    if(K.E.length){K.E.forEach(e=>{if(vis[e.f[0]]||vis[e.f[1]])voll+=linie(e.a,e.b);else strich+=linie(e.a,e.b);});}
+    else{const n=RUNDN,man=k=>vis[(k+n)%n],kap=K.F.filter(f=>f.g!=='mantel');
+      const ringe=K.typ==='zylinder'?[[0,K.F.findIndex(f=>f.g==='boden')],[n,K.F.findIndex(f=>f.g==='deckel')]]:[[0,K.F.findIndex(f=>f.g==='boden')]];
+      ringe.forEach(([o,fk])=>{for(let k=0;k<n;k++){const s=linie(o+k,o+(k+1)%n);if(man(k)||vis[fk])voll+=s;else strich+=s;}});
+      for(let k=0;k<n;k++)if(man(k-1)!==man(k))voll+=K.typ==='zylinder'?linie(k,n+k):linie(k,n);}
+    if(gestr&&strich)g+=`<path d="${strich}" fill="none" stroke="${LIN}" stroke-width="3" stroke-dasharray="9 8" stroke-linecap="round" opacity=".55"/>`;
+    g+=`<path d="${voll}" fill="none" stroke="${LIN}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if(zeige){const mitte=P(K.M);let L=[];
+      if(zeige==='ecken')K.V.forEach((v,j)=>{const s=K.F.some((f,q)=>vis[q]&&f.i.includes(j));L.push({p:Q[j],s,farbe:'#0f7c90'});});
+      if(zeige==='kanten')K.E.forEach(e=>{const s=vis[e.f[0]]||vis[e.f[1]],a=Q[e.a],b=Q[e.b],m=[(a[0]+b[0])/2,(a[1]+b[1])/2],dx=m[0]-mitte[0],dy=m[1]-mitte[1],l=Math.hypot(dx,dy)||1;
+        L.push({p:[m[0]+dx/l*(s?16:8),m[1]+dy/l*(s?16:8)],s,farbe:'#e07b00'});});
+      if(zeige==='flaechen')K.F.forEach((f,j)=>L.push({p:P(f.c),s:vis[j],farbe:'#8e44ad'}));
+      L.sort((a,b)=>b.s-a.s);
+      L.slice().reverse().forEach((m,i)=>{const nr=L.length-i;g+=`<g opacity="${m.s?1:.6}"><circle cx="${m.p[0].toFixed(1)}" cy="${m.p[1].toFixed(1)}" r="19" fill="${m.s?m.farbe:'#fff'}" stroke="${m.farbe}" stroke-width="3" ${m.s?'':'stroke-dasharray="5 4"'}/><text x="${m.p[0].toFixed(1)}" y="${(m.p[1]+8).toFixed(1)}" text-anchor="middle" class="konr" fill="${m.s?'#fff':m.farbe}">${nr}</text></g>`;});}
+    return g;}
+  let koNr=0;const KO=new Map();
+  function rahmenBox(K){const {P}=kamera(0,0);let pts;if(K.typ==='kugel'){const r=K.r*S;pts=[[-r,-r],[r,r]];}else pts=K.V.map(P);
+    const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];}
+  function koerperSVG(K,{breite=520,hoehe=380,max=1.4,zeige=null,gestr=false,dreh=true,rand=34}={}){const [x0,y0,x1,y1]=rahmenBox(K),w=x1-x0+2*rand,h=y1-y0+2*rand,k=Math.min(max,breite/w,hoehe/h),id='k'+(++koNr);
+    KO.set(id,{K,zeige,gestr});
+    return `<svg class="ko${dreh?' drehbar':''}" data-kid="${id}" viewBox="${(x0-rand).toFixed(0)} ${(y0-rand).toFixed(0)} ${w.toFixed(0)} ${h.toFixed(0)}" width="${(w*k).toFixed(0)}" height="${(h*k).toFixed(0)}" role="img" aria-label="Körper">${innen(K,{zeige,gestr})}</svg>`;}
+  function neuZeichnen(id){const svg=document.querySelector(`svg.ko[data-kid="${id}"]`),o=KO.get(id);if(svg&&o)svg.innerHTML=innen(o.K,{yaw:o.yaw||0,pitch:o.pitch||0,zeige:o.zeige,gestr:o.gestr});}
+  function drehbarMachen(){document.querySelectorAll('svg.ko.drehbar').forEach(svg=>{if(svg.dataset.an)return;svg.dataset.an='1';const id=svg.dataset.kid,o=KO.get(id);if(!o)return;
+    let st=null,anim=0,raf=0;o.yaw=0;o.pitch=0;
+    svg.addEventListener('pointerdown',e=>{cancelAnimationFrame(anim);st={x:e.clientX,y:e.clientY,yaw:o.yaw,pitch:o.pitch};try{svg.setPointerCapture(e.pointerId);}catch(_){}svg.classList.add('dreht');});
+    svg.addEventListener('pointermove',e=>{if(!st)return;o.yaw=st.yaw+(e.clientX-st.x)*.5;o.pitch=Math.max(-60,Math.min(60,st.pitch+(e.clientY-st.y)*.4));if(!raf)raf=requestAnimationFrame(()=>{raf=0;neuZeichnen(id);});});
+    const los=()=>{if(!st)return;st=null;svg.classList.remove('dreht');const y0=((o.yaw+180)%360+360)%360-180,p0=o.pitch,t0=performance.now();
+      const s=t=>{const q=Math.min(1,(t-t0)/500),f=1-Math.pow(1-q,3);o.yaw=y0*(1-f);o.pitch=p0*(1-f);neuZeichnen(id);if(q<1)anim=requestAnimationFrame(s);};anim=requestAnimationFrame(s);};
+    svg.addEventListener('pointerup',los);svg.addEventListener('pointercancel',los);});}
+  const box=(svg,tipp=true)=>`<div class="kobox">${svg}${tipp?`<div class="drehtipp">↔ Zum Drehen ziehen${tipp==='gestr'?' · gestrichelt = hinten versteckt':''}</div>`:''}</div>`;
+  /* ---- gezeichnete Dinge ---- */
+  const ZD={
+    partyhut:`<svg viewBox="0 0 300 300"><ellipse cx="150" cy="250" rx="90" ry="22" fill="#c2185b"/><path d="M60 250L150 40 240 250Z" fill="#ff8fab"/><path d="M84 194L172 92 186 124 104 220Z M122 238L198 152 214 190 162 246Z" fill="#ffd166"/><path d="M60 250Q150 288 240 250" fill="none" stroke="#c2185b" stroke-width="8"/><circle cx="150" cy="36" r="20" fill="#7bdcb5"/><path d="M60 250L150 40 240 250" fill="none" stroke="#8c1243" stroke-width="4" stroke-linejoin="round"/></svg>`,
+    leitkegel:`<svg viewBox="0 0 300 300"><path d="M40 262h220l-14 22H54Z" fill="#e65100"/><path d="M78 252L136 46h28l58 206Z" fill="#ff7a1a"/><path d="M112 130h76l12 42H100Z M92 200h116l10 36H82Z" fill="#fff"/><ellipse cx="150" cy="252" rx="72" ry="14" fill="#ff7a1a"/><ellipse cx="150" cy="46" rx="14" ry="5" fill="#e65100"/></svg>`,
+    aegypten:`<svg viewBox="0 0 300 300"><rect width="300" height="300" rx="24" fill="#bfe3ff"/><circle cx="246" cy="58" r="26" fill="#ffd54f"/><rect y="214" width="300" height="86" fill="#f0d08a"/><path d="M40 226L150 70 196 238Z" fill="#e2b45f"/><path d="M150 70L262 220 196 238Z" fill="#c4913f"/><path d="M60 198h70M82 168h56M104 136h40M168 196l52-12M168 160l36-8" stroke="#b68134" stroke-width="3" opacity=".6"/></svg>`,
+    turm:`<svg viewBox="0 0 300 300"><rect x="78" y="150" width="144" height="140" fill="#d9c7a8"/><rect x="128" y="196" width="44" height="64" rx="22" fill="#6d4c41"/><path d="M60 156L150 22 150 176Z" fill="#c0392b"/><path d="M150 22L240 156 150 176Z" fill="#922b21"/><path d="M60 156L150 176 240 156" fill="none" stroke="#7b241c" stroke-width="5"/><rect x="146" y="6" width="8" height="22" fill="#555"/></svg>`,
+    zelt:`<svg viewBox="0 0 300 300"><path d="M30 236L104 92 268 112 230 224Z" fill="#2e7d32"/><path d="M30 236L104 92 150 250Z" fill="#43a047"/><path d="M104 92L268 112" stroke="#1b5e20" stroke-width="5"/><path d="M80 240L104 150 128 244Z" fill="#1b5e20"/><path d="M20 252h270" stroke="#8d6e63" stroke-width="6" stroke-linecap="round"/></svg>`,
+    geschenk:`<svg viewBox="0 0 300 300"><path d="M60 110L150 74 240 110 150 146Z" fill="#ff8fab"/><path d="M60 110V230L150 270V146Z" fill="#f06292"/><path d="M240 110V230L150 270V146Z" fill="#d81b60"/><path d="M105 92L195 128V250M195 92L105 128V250" stroke="#ffd166" stroke-width="14" fill="none"/><path d="M150 110c-40-50-80-20-40 0zM150 110c40-50 80-20 40 0z" fill="#ffd166" stroke="#e0a800" stroke-width="3"/></svg>`};
+  function dingBild(d){return d.e?`<div class="dingbild"><span class="emo">${d.e}</span></div>`:`<div class="dingbild">${ZD[d.z]}</div>`;}
+  /* ---- Aufgaben ---- */
+  let A=null;
+  function aufgabeName(){const typ=ziehe(LISTE[ST],'name'+ST),K=neuerKoerper(typ);A={typ,K};
+    $('feld').innerHTML=`<div class="frage">Wie heißt dieser Körper?</div><div class="koreihe">${box(koerperSVG(K,{breite:560,hoehe:400,max:1.9}))}<div class="kowahl">${LISTE[ST].map(t=>`<button class="opt" data-t="${t}">${KD[t].n}</button>`).join('')}</div></div>`;
+    drehbarMachen();wahlAn(typ,()=>`Richtig! Das ist ${KD[typ].a} ${KD[typ].n}. ${KD[typ].eig}`,'Schau noch einmal genau – dreh den Körper und achte auf seine Flächen.');}
+  function aufgabeDing(){const moegl=DINGE.filter(d=>LISTE[ST].includes(d.t)),idx=ziehe(moegl.map((_,i)=>String(i)),'ding'+ST),d=moegl[+idx];A={typ:d.t,d};
+    const sp={4:2,6:3,7:4}[LISTE[ST].length]||3;
+    $('feld').innerHTML=`<div class="frage">Welche Form hat das?</div><div class="koreihe"><div class="kobox">${dingBild(d)}<div class="dingname">${esc(d.n)}</div></div>
+      <div class="kowahl icons" style="--sp:${sp}">${LISTE[ST].map(t=>{const K=neuerKoerper(t);K.farbe='#8fb8ea';return `<button class="opt optk" data-t="${t}">${koerperSVG(K,{breite:120,hoehe:86,dreh:false,rand:14})}<span>${KD[t].n}</span></button>`;}).join('')}</div></div>`;
+    wahlAn(d.t,()=>d.z==='aegypten'?'Richtig! Die Pyramiden in Ägypten haben die Form einer Pyramide – daher kommt der Name.':`Richtig! ${artikelNom(d.n)} hat die Form ${KD[d.t].d==='die'?'einer':'eines'} ${genitiv(d.t)}.`,'Nicht ganz. Stell dir vor, du hältst es in der Hand: Ist es rund? Hat es Ecken? Kann es rollen?');}
+  const GEN={wuerfel:'Würfels',quader:'Quaders',kugel:'Kugel',zylinder:'Zylinders',kegel:'Kegels',pyramide:'Pyramide',prisma:'Prismas'};
+  const genitiv=t=>GEN[t];
+  const ARTN={Fußball:'Der Fußball',Basketball:'Der Basketball',Tennisball:'Der Tennisball',Orange:'Die Orange',Globus:'Der Globus',Dose:'Die Dose',Batterie:'Die Batterie',Trommel:'Die Trommel',Klopapierrolle:'Die Klopapierrolle',Kerze:'Die Kerze',
+    Spielwürfel:'Der Spielwürfel',Eiswürfel:'Der Eiswürfel',Geschenk:'Das Geschenk',Ziegelstein:'Der Ziegelstein',Saftpäckchen:'Das Saftpäckchen',Paket:'Das Paket',Butter:'Die Butter',Eiswaffel:'Die Eiswaffel',Partyhut:'Der Partyhut',Leitkegel:'Der Leitkegel',Turmdach:'Das Turmdach','Käsestück':'Das Käsestück',Zelt:'Das Zelt'};
+  const artikelNom=n=>ARTN[n]||n;
+  function wahlAn(soll,gut,schlecht){$('feld').querySelectorAll('.kowahl .opt').forEach(b=>b.onclick=()=>{if(A.fertig)return;
+    if(b.dataset.t===soll){b.classList.add('right');A.fertig=true;fb(gut(),'ok');}
+    else{b.classList.add('wrong');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');fb(schlecht,'no');}});}
+  const WORT={ecken:['Ecken','Ecke'],kanten:['Kanten','Kante'],flaechen:['Flächen','Fläche']};
+  function aufgabeZaehl(){const typ=ziehe(ECKIG[ST],'zaehl'+ST),K=neuerKoerper(typ),soll=KD[typ][FRAGE[0]],W=WORT[FRAGE][0];A={typ,K,soll};
+    $('feld').innerHTML=`<div class="frage">Wie viele ${W} hat ${KD[typ].d} ${KD[typ].n}?</div><div class="koreihe"><div id="kozeich">${box(koerperSVG(K,{breite:540,hoehe:380,max:1.9,gestr:true}),'gestr')}</div>
+      <div class="zahlwahl">${Array.from({length:13},(_,i)=>`<button class="opt kl" data-n="${i}">${i}</button>`).join('')}</div></div>`;
+    drehbarMachen();
+    $('feld').querySelectorAll('.zahlwahl .opt').forEach(b=>b.onclick=()=>{if(A.fertig)return;const n=+b.dataset.n;
+      if(n===soll){b.classList.add('right');zaehlLoesung(false);}
+      else{b.classList.add('wrong');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+        fb({ecken:'Zähle noch einmal – auch die versteckten Ecken hinten zählen. Dreh den Körper!',kanten:'Zähle noch einmal – die gestrichelten Kanten sind hinten versteckt.',flaechen:'Zähle noch einmal – denk auch an die Flächen hinten und unten. Dreh den Körper!'}[FRAGE],'no');}});}
+  function zaehlLoesung(zeigen){if(!A||A.fertig)return;A.fertig=true;const {typ,K,soll}=A;
+    $('kozeich').innerHTML=box(koerperSVG(K,{breite:540,hoehe:380,max:1.9,gestr:true,zeige:FRAGE}),'gestr');drehbarMachen();
+    if(zeigen)$('feld').querySelectorAll(`.zahlwahl .opt[data-n="${soll}"]`).forEach(b=>b.classList.add('right'));
+    const satz=`${KD[typ].d[0].toUpperCase()+KD[typ].d.slice(1)} ${KD[typ].n} hat ${soll} ${WORT[FRAGE][0]}.`;
+    fb((zeigen?'So geht es: ':'Richtig! ')+satz+(FRAGE==='flaechen'?' '+KD[typ].fl:'')+' Gestrichelte Kreise sind hinten versteckt.',zeigen?'':'ok');}
+  function loesung(){if(!A||A.fertig)return;if(ART==='zaehl'){zaehlLoesung(true);return;}
+    A.fertig=true;$('feld').querySelectorAll(`.kowahl .opt[data-t="${A.typ}"]`).forEach(b=>b.classList.add('right'));
+    fb(ART==='name'?`Das ist ${KD[A.typ].a} ${KD[A.typ].n}. ${KD[A.typ].eig}`:A.d.z==='aegypten'?'Die Pyramiden in Ägypten haben die Form einer Pyramide.':`${artikelNom(A.d.n)} hat die Form ${KD[A.typ].d==='die'?'einer':'eines'} ${genitiv(A.typ)}.`);}
+  function naechste(){fb('');A=null;({name:aufgabeName,ding:aufgabeDing,zaehl:aufgabeZaehl})[ART]();
+    document.querySelector('.unten').innerHTML=`<div class="fb" id="afb"></div><button class="btn small" id="bLsg">👁 Lösung</button><button class="btn" id="bNeu">Neue Aufgabe ▶</button>`;
+    $('bNeu').onclick=naechste;$('bLsg').onclick=loesung;}
+  function startK(){const s=STUFEN.find(x=>x[0]===ST);
+    rahmen(`<span class="lbl">Stufe</span>${STUFEN.map(x=>`<button class="chip" data-s="${x[0]}" aria-pressed="${x[0]===ST}">${x[0]} ${x[1]}</button>`).join('')}<span class="lbl" style="margin-left:14px">Übung</span>${ARTEN.map(([k,t])=>`<button class="chip" data-a="${k}" aria-pressed="${k===ART}">${t}</button>`).join('')}`,
+      s[2]+(ART==='zaehl'?`<span class="wahl"><span class="lbl">Frage</span>${Object.keys(WORT).map(k=>`<button class="chip" data-q="${k}" aria-pressed="${k===FRAGE}">${WORT[k][0]}</button>`).join('')}</span>`:''),'');
+    $('page').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{FRAGE=b.dataset.q;store('geo-ko-frage',FRAGE);startK();});
+    $('page').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ST=+b.dataset.s;store('geo-ko-stufe',ST);startK();});
+    $('page').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ART=b.dataset.a;store('geo-ko-art',ART);startK();});naechste();}
+  return {start:startK,get A(){return A;},KD,netz,neuerKoerper,set ST(v){ST=v;}};})();
 start();
 
 }
