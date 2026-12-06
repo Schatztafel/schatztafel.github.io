@@ -135,7 +135,7 @@ function positionen(werte,links){const u=[...new Set(werte)].sort((x,y)=>x-y),n=
   const m=new Map([[u[0],X0]]);let x=X0;for(let i=1;i<n;i++){x+=min+Math.max(0,frei)*raw[i-1]/sum;m.set(u[i],x);}return m;}
 function zeichne(){const liste=selbst()?eigene:P.list.slice(0,gezeigt),start=selbst()?A.a:P.start;const werte=[start];let v=start;liste.forEach(d=>{v+=d;werte.push(v);});
   const alle=[start];let w=start;(selbst()?eigene:P.list).forEach(d=>{w+=d;alle.push(w);});if(!selbst())alle.push(...werte);
-  const pos=positionen(selbst()?werte:alle,A.op==='plus');let svg=`<line x1="30" y1="${Y}" x2="1570" y2="${Y}" stroke="#1f2328" stroke-width="6" stroke-linecap="round"/>`;
+  const pos=positionen(selbst()?[...werte,ergebnis(A)]:alle,A.op==='plus');/* Ziel mitrechnen: der erste eigene Sprung füllt nicht den ganzen Strich */let svg=`<line x1="30" y1="${Y}" x2="1570" y2="${Y}" stroke="#1f2328" stroke-width="6" stroke-linecap="round"/>`;
   const vor=P.erg||A.op==='plus'?1:-1;
   const oben_=new Set(),unten_=new Map();{let u=start;liste.forEach(d=>{const n=u+d,ob=Math.sign(d)===vor;if(ob){oben_.add(u);oben_.add(n);}else{unten_.set(u,n>u?1:-1);unten_.set(n,n>u?-1:1);}u=n;});}
   const lbl=(wert,t,i)=>{const x=pos.get(wert);let y=Y+58,anc='middle',dx=0;if(unten_.has(wert)){if(!oben_.has(wert))y=Y-58;else{anc=unten_.get(wert)>0?'end':'start';dx=unten_.get(wert)>0?-14:14;}}
