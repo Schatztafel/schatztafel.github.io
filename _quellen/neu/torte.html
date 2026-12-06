@@ -112,9 +112,10 @@ const HG=[
   {k:'konfetti',n:'Konfetti',wand:['#ffffff','#fff7fb'],muster:'konfetti',tisch:['#f4a6c0','#f8c6d7'],wimpel:1,ballons:1},
   {k:'ballons',n:'Ballons',wand:['#bfe3ff','#e6f4ff'],muster:'wolken',tisch:['#8fd3a8','#b5e3c5'],viele:1}];
 /* ===== Zustand ===== */
-let T=store('torte-v3')||Object.assign({kuchen:'vanille',name:'',alter:7,hg:'lila'},store('torte-v2')||{},{deko:[]});
+const GRUND=()=>({kuchen:'vanille',name:'',alter:7,hg:'lila',platz:[null,null,null,null]});
+let T=store('torte-v4')||Object.assign(GRUND(),store('torte-v3')||{},{platz:[null,null,null,null]});delete T.deko;
 let SCHRITT=1,TON=store('torte-ton')!==false;
-const speichern=()=>store('torte-v3',T);
+const speichern=()=>store('torte-v4',T);
 const KU=()=>KUCHEN.find(k=>k.k===T.kuchen)||KUCHEN[0];
 /* fester Zufall, damit Krümel und Muster beim Neuzeichnen nicht springen */
 const zufall=s=>()=>(s=(s*16807)%2147483647)/2147483647;
@@ -235,9 +236,12 @@ const DKDEFS=`<defs><radialGradient id="dkBeere" cx=".35" cy=".3" r=".8"><stop o
   <radialGradient id="dkKugel" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></radialGradient></defs>`;
 const dekoGr=e=>['streusel','linsen','perlen'].includes(e)?125:115;
 function dekoSVG(d){const s=d.s||115,Z=ZEICH[d.e];if(!Z)return '';return `<g class="deko" data-id="${d.id}" transform="translate(${d.x-s/2} ${d.y-s/2}) scale(${s/100})"><rect width="100" height="100" fill="transparent"/>${Z.g()}</g>`;}
-function szeneSVG({aus=new Set(),mitKerzen=true}={}){const items=mitKerzen?kerzenItems(T.alter,aus):[];
-  T.deko.filter(d=>ZEICH[d.e]).forEach(d=>items.push({y:d.y+(d.s||115)*.3,svg:dekoSVG(d)}));items.sort((a,b)=>a.y-b.y);
-  return `<svg class="szene" id="szene" viewBox="0 0 1200 700" role="img" aria-label="Geburtstagstorte">${DEFS}${DKDEFS}${hintergrund(T.hg)}${torteSVG(KU())}${items.map(i=>i.svg).join('')}</svg>`;}
+/* vier feste Plätze vorne auf der Torte (Mitte des Dings) */
+const PLAETZE=[[345,428],[515,456],[685,456],[855,428]];
+function platzRahmen(i,ziel){const [x,y]=PLAETZE[i];return `<g class="platz${ziel?' ziel':''}" data-p="${i}"><ellipse cx="${x}" cy="${y+30}" rx="66" ry="28" fill="#fff" fill-opacity="${ziel?.45:.18}" stroke="${ziel?'#c2185b':'#ffffff'}" stroke-width="${ziel?5:4}" stroke-dasharray="12 9" stroke-linecap="round"/><ellipse cx="${x}" cy="${y+30}" rx="66" ry="28" fill="none" stroke="#5b4636" stroke-opacity=".38" stroke-width="2.5" stroke-dasharray="12 9" stroke-dashoffset="10"/></g>`;}
+function szeneSVG({aus=new Set(),mitKerzen=true,plaetze=false,ziel=-1}={}){const items=mitKerzen?kerzenItems(T.alter,aus):[];
+  T.platz.forEach((e,i)=>{if(!e||!ZEICH[e])return;const [x,y]=PLAETZE[i],s=dekoGr(e);items.push({y:y+s*.3,svg:dekoSVG({id:'p'+i,e,x,y,s})});});items.sort((a,b)=>a.y-b.y);
+  return `<svg class="szene" id="szene" viewBox="0 0 1200 700" role="img" aria-label="Geburtstagstorte">${DEFS}${DKDEFS}${hintergrund(T.hg)}${torteSVG(KU())}${plaetze?PLAETZE.map((_,i)=>platzRahmen(i,i===ziel)).join(''):''}${items.map(i=>i.svg).join('')}</svg>`;}
 const fb=(t,c)=>{const f=$('afb');if(f){f.className='fb'+(c?' '+c:'');f.innerHTML=t||'';}};
 /* ===== Ton ===== */
 let AC=null;const ac=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;};
@@ -290,31 +294,36 @@ document.addEventListener('keydown',e=>{if(SCHRITT===4&&(e.key===' '||e.key==='E
 /* ===== 3: Verzieren ===== */
 const neueId=()=>'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function dkInhalt(e){return `<svg viewBox="0 0 100 100">${DKDEFS}${ZEICH[e].g()}</svg>`;}
-function schritt3(){$('page').innerHTML=`<div class="tt"><div class="schritt"><div class="links" id="szbox">${szeneSVG()}</div>
-    <div class="rechts"><div class="lbl2">Zieh die Sachen auf die Torte!</div><div class="kiste" id="kiste">${DEKO.map(e=>`<div class="dk" data-e="${e}" title="${ZEICH[e].n}" aria-label="${ZEICH[e].n}">${dkInhalt(e)}</div>`).join('')}</div>
-      <div class="tipp">Zurück in die Kiste ziehen = wieder weg.</div>
+function schritt3(){$('page').innerHTML=`<div class="tt"><div class="schritt"><div class="links" id="szbox">${szeneSVG({plaetze:true})}</div>
+    <div class="rechts"><div class="lbl2">Such 4 Sachen für die Torte aus!</div><div class="kiste" id="kiste">${DEKO.map(e=>`<div class="dk" data-e="${e}" title="${ZEICH[e].n}" aria-label="${ZEICH[e].n}">${dkInhalt(e)}</div>`).join('')}</div>
+      <div class="tipp">Antippen oder auf einen Platz ziehen. Zurück in die Kiste ziehen = wieder weg.</div>
       <div class="lbl2" style="font-size:20px">Hintergrund</div><div class="hgwahl" id="hgw"></div></div></div>${unten('<button class="btn small" id="bLeer">🧽 Alles runter</button><button class="btn" id="bZur">◀ Zurück</button>','🎉 Party starten!')}</div>`;
   $('kiste').querySelectorAll('.dk').forEach(el=>el.addEventListener('pointerdown',ev=>ziehenStart(ev,{neu:el.dataset.e})));
   $('hgw').innerHTML=HG.map(h=>`<button class="hg" data-h="${h.k}" aria-pressed="${h.k===T.hg}" aria-label="Hintergrund ${h.n}" style="background:linear-gradient(${h.wand[0]} 55%,${h.tisch[0]} 55%)">${h.mond?'🌙':h.viele?'🎈':h.muster==='konfetti'?'🎊':''}</button>`).join('');
   $('hgw').querySelectorAll('.hg').forEach(b=>b.onclick=()=>{T.hg=b.dataset.h;speichern();neuMalen();$('hgw').querySelectorAll('.hg').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
-  $('bLeer').onclick=()=>{T.deko=[];speichern();neuMalen();};$('bZur').onclick=()=>zeige(2);$('bWeiter').onclick=()=>zeige(4);
+  $('bLeer').onclick=()=>{T.platz=[null,null,null,null];speichern();neuMalen();};$('bZur').onclick=()=>zeige(2);$('bWeiter').onclick=()=>zeige(4);
   bindeDekos();}
-function neuMalen(){$('szbox').innerHTML=szeneSVG();bindeDekos();}
-function bindeDekos(){const svg=$('szene');svg.querySelectorAll('.deko').forEach(el=>el.addEventListener('pointerdown',ev=>ziehenStart(ev,{id:el.dataset.id})));}
+function neuMalen(ziel=-1){$('szbox').innerHTML=szeneSVG({plaetze:true,ziel});bindeDekos();}
+function bindeDekos(){const svg=$('szene');svg.querySelectorAll('.deko').forEach(el=>el.addEventListener('pointerdown',ev=>ziehenStart(ev,{platz:+el.dataset.id.slice(1)})));}
 function svgPunkt(svg,x,y){const pt=svg.createSVGPoint();pt.x=x;pt.y=y;const m=svg.getScreenCTM();if(!m)return null;return pt.matrixTransform(m.inverse());}
-function ziehenStart(ev,{neu,id}){ev.preventDefault();const svg=$('szene');const d=id?T.deko.find(x=>x.id===id):null;const e=neu||(d&&d.e);if(!e||!ZEICH[e])return;
-  const geist=document.createElement('div');geist.className='geist';geist.innerHTML=dkInhalt(e);document.body.appendChild(geist);
-  const m=svg.getScreenCTM(),skala=m?m.a:svg.getBoundingClientRect().width/1200,gr=(d?d.s:dekoGr(e))*skala;const sv=geist.querySelector('svg');sv.style.width=gr+'px';sv.style.height=gr+'px';
-  /* beim Verschieben bleibt der Griffpunkt unter dem Finger – nichts springt */
-  let off={x:0,y:0};if(d&&m){off={x:m.a*d.x+m.c*d.y+m.e-ev.clientX,y:m.b*d.x+m.d*d.y+m.f-ev.clientY};const el=svg.querySelector(`[data-id="${id}"]`);if(el)el.style.opacity='.25';}
-  const bewege=x=>{geist.style.left=(x.clientX+off.x)+'px';geist.style.top=(x.clientY+off.y)+'px';};bewege(ev);
-  const mv=x=>bewege(x);
+/* Ziehen: Ablegen rastet immer im nächsten Platz ein; Antippen in der Kiste legt auf den nächsten freien Platz */
+function naechsterPlatz(p){let best=0,bd=1e9;PLAETZE.forEach(([x,y],i)=>{const d=Math.hypot(p.x-x,(p.y-y)*1.6);if(d<bd){bd=d;best=i;}});return best;}
+function legeAb(e,ziel,von){if(von!=null&&von!==ziel){const alt=T.platz[ziel];T.platz[ziel]=e;T.platz[von]=alt||null;}else T.platz[ziel]=e;speichern();}
+function ziehenStart(ev,{neu,platz}){ev.preventDefault();const svg=$('szene'),von=neu?null:platz,e=neu||T.platz[platz];if(!e||!ZEICH[e])return;
+  const m=svg.getScreenCTM(),skala=m?m.a:svg.getBoundingClientRect().width/1200,gr=dekoGr(e)*skala,x0=ev.clientX,y0=ev.clientY;
+  const geist=document.createElement('div');geist.className='geist';geist.innerHTML=dkInhalt(e);const sv=geist.querySelector('svg');sv.style.width=gr+'px';sv.style.height=gr+'px';
+  let gezogen=false,ziel=-1;
+  const drin=x=>{const rr=svg.getBoundingClientRect();return x.clientX>=rr.left&&x.clientX<=rr.right&&x.clientY>=rr.top&&x.clientY<=rr.bottom;};
+  const mv=x=>{if(!gezogen&&Math.hypot(x.clientX-x0,x.clientY-y0)<8)return;
+    if(!gezogen){gezogen=true;document.body.appendChild(geist);if(von!=null){const el=svg.querySelector(`[data-id="p${von}"]`);if(el)el.style.opacity='.25';}}
+    geist.style.left=x.clientX+'px';geist.style.top=x.clientY+'px';
+    const z=drin(x)?naechsterPlatz(svgPunkt(svg,x.clientX,x.clientY)):-1;
+    if(z!==ziel){ziel=z;svg.querySelectorAll('.platz').forEach(g=>{const an=+g.dataset.p===ziel;g.querySelector('ellipse').setAttribute('fill-opacity',an?.45:.18);g.querySelector('ellipse').setAttribute('stroke',an?'#c2185b':'#ffffff');g.querySelector('ellipse').setAttribute('stroke-width',an?5:4);});}};
   const up=x=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);geist.remove();
-    const rr=svg.getBoundingClientRect(),drin=x.clientX>=rr.left&&x.clientX<=rr.right&&x.clientY>=rr.top&&x.clientY<=rr.bottom;
-    if(drin){const p=svgPunkt(svg,x.clientX+off.x,x.clientY+off.y);if(d){d.x=Math.round(p.x);d.y=Math.round(p.y);T.deko=T.deko.filter(q=>q!==d).concat(d);}
-      else{if(T.deko.length>=60)T.deko.shift();T.deko.push({id:neueId(),e,x:Math.round(p.x),y:Math.round(p.y),s:dekoGr(e)});}}
-    else if(d)T.deko=T.deko.filter(q=>q!==d);
-    speichern();neuMalen();};
+    if(!gezogen){if(von==null){const frei=T.platz.indexOf(null);if(frei<0){fb('Alle 4 Plätze sind voll. Zieh etwas zurück in die Kiste oder auf einen Platz.','no');return;}legeAb(e,frei,null);fb('');}neuMalen();return;}
+    if(drin(x))legeAb(e,naechsterPlatz(svgPunkt(svg,x.clientX,x.clientY)),von);
+    else if(von!=null){T.platz[von]=null;speichern();}
+    fb('');neuMalen();};
   document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);}
 /* ===== 4: Party ===== */
 let P=null;
@@ -323,8 +332,10 @@ function schritt4(){P={aus:new Set(),wert:0,dir:1,stopp:false,raf:0,t:0,letzte:p
   $('page').innerHTML=`<div class="tt"><div class="party"><div class="links" id="plinks"><div class="banner" id="banner">🎉 Alles Gute zum ${T.alter}. Geburtstag, ${esc(T.name||'Geburtstagskind')}! 🎉</div><div id="pszbox">${szeneSVG({aus:P.aus})}</div>
       <div class="konf" id="konf"></div><div class="noten" id="noten"></div></div>
     <div class="pustbox" id="pustbox"><div class="ptext" id="ptext">Stoppe den Balken ganz oben – dann gehen alle Kerzen auf einmal aus!</div><div class="balken"><div class="ziel"></div><div class="zeiger" id="zeiger"></div></div><button class="pusten" id="bPust">🌬️ Pusten!</button></div></div>
-    ${unten('<button class="btn small" id="bAn">🕯️ Kerzen anzünden</button><button class="btn small" id="bLied">🎵 Lied</button><button class="btn" id="bZur">✏️ Torte ändern</button>','')}</div>`;
-  $('bZur').onclick=()=>zeige(3);$('bAn').onclick=()=>zeige(4);$('bLied').onclick=()=>singen();
+    ${unten('<button class="btn small" id="bAn">🕯️ Kerzen anzünden</button><button class="btn small" id="bLied">🎵 Lied</button><button class="btn" id="bZur">✏️ Torte ändern</button><button class="btn" id="bReset">🔄 Neue Torte</button>','')}</div>`;
+  $('bZur').onclick=()=>zeige(3);
+  let resetT=0;$('bReset').onclick=()=>{const b=$('bReset');if(!resetT){b.textContent='Wirklich? Nochmal tippen';b.classList.add('prim');resetT=setTimeout(()=>{resetT=0;if($('bReset')){b.textContent='🔄 Neue Torte';b.classList.remove('prim');}},3500);return;}
+    clearTimeout(resetT);T=GRUND();speichern();zeige(1);};$('bAn').onclick=()=>zeige(4);$('bLied').onclick=()=>singen();
   $('bPust').onclick=pusten;lauf();}
 function lauf(){const z=$('zeiger');if(!z||!P)return;const jetzt=performance.now(),dt=Math.min(50,jetzt-P.letzte);P.letzte=jetzt;
   if(!P.stopp){P.wert+=P.dir*dt/750;if(P.wert>=1){P.wert=1;P.dir=-1;}if(P.wert<=0){P.wert=0;P.dir=1;}}
