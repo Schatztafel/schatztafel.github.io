@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Memory</title>
+<style>
+/*FONTS*/
+/*COMMON_CSS*/
+/* VOICE: gemütlich, spannend, fair – Teams spielen gegeneinander, niemand wird bloßgestellt.
+   IDEA: klassisches Memory an der Tafel, auch als Lernspiel (Wort–Bild, A–a, Aufgabe–Ergebnis).
+   PICTURE: Kartenraster mit eigenem Muster auf der Rückseite, Teamanzeige oben.
+   COLOUR and TYPE: Violett als Grundfarbe, Teams in Rot, Blau, Grün; Andika.
+   LAYOUT: oben Teams und Züge, Mitte Karten, Einstellungen als Klappfeld. */
+:root{--theme:#7b4fc4}
+#page{padding:8px 30px 16px;display:flex;flex-direction:column;gap:10px}
+.oben{display:flex;align-items:center;gap:12px;min-height:60px}
+.team{display:flex;align-items:center;gap:10px;border-radius:16px;padding:6px 16px;font-size:26px;font-weight:700;border:4px solid transparent;background:#f3f0f8}
+.team b{font-size:34px}
+.team.dran{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,#fff)}
+.team i{width:22px;height:22px;border-radius:50%;background:var(--tc)}
+.oben .sp{flex:1}
+.info{font-size:24px;color:var(--soft);font-weight:700}
+.feld{flex:1;display:grid;gap:12px;align-content:center;justify-content:center;min-height:0}
+.karte2{perspective:900px;cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+.dreh{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.karte2.offen .dreh{transform:rotateY(180deg)}
+.seite{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+.rueck{background:#7b4fc4;overflow:hidden}
+.rueck svg{width:100%;height:100%}
+.vorn{background:#fff;transform:rotateY(180deg);border:4px solid #e2ddd3;text-align:center;line-height:1.05;font-weight:700;padding:4px}
+.karte2.paar .vorn{border-color:var(--tc,#2f9e4f);background:color-mix(in srgb,var(--tc,#2f9e4f) 10%,#fff)}
+.karte2.paar{cursor:default}
+.karte2.weg{animation:pop .5s ease}
+@keyframes pop{50%{transform:scale(1.08)}}
+.emo{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.einst{position:absolute;right:30px;top:180px;width:820px;background:#fff;border-radius:24px;box-shadow:0 10px 40px rgba(0,0,0,.25);padding:20px 24px;display:flex;flex-direction:column;gap:10px;z-index:20}
+.einst h3{margin:4px 0 0;font-size:22px;color:var(--soft)}
+.ende{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:28px;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:30px 50px;text-align:center;z-index:10}
+.ende h2{font-size:56px;margin:0 0 6px}
+.ende p{font-size:28px;color:var(--soft);margin:0 0 18px}
+@media (prefers-reduced-motion:reduce){.dreh{transition:none}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<header><div class="hbar"><h1>🃏 Memory</h1><span class="sp"></span>
+  <button class="btn small" id="bEinst">⚙️ Einstellungen</button><button class="btn small prim" id="bNeu">↺ Neues Spiel</button>
+  <button class="btn small" id="bTon" aria-label="Ton an oder aus">🔊</button><button class="btn small" id="bFull" aria-label="Vollbild">⛶</button></div></header>
+<section id="page"><div class="oben" id="oben"></div><div class="feld" id="feld"></div></section>
+<div class="einst" id="einst" hidden></div>
+</div></div>
+<script>
+{
+/*COMMON_JS*/
+/*DATA*/
+const BILD=Object.fromEntries(BILDW);
+const THEMEN={
+ tiere:'Affe Ameise Bär Biene Delfin Eule Ente Elefant Fisch Fuchs Frosch Giraffe Hase Hund Hahn Igel Kamel Katze Kuh Koala Löwe Lama Maus Pferd Pinguin Panda Raupe Schaf Schnecke Schlange Spinne Tiger Vogel Wal Wolf Zebra Ziege Pfau Hai',
+ essen:'Ananas Apfel Banane Brot Ei Eis Gurke Käse Kuchen Keks Möhre Melone Milch Nuss Nudeln Orange Pilz Pizza Tomate Wurst Zitrone Kiwi Mais Kirsche Birne Traube Torte',
+ dinge:'Auto Ball Boot Buch Bus Fahrrad Geschenk Haus Hut Jacke Kerze Krone Lampe Löffel Rakete Ring Schiff Schere Schuh Sofa Socke Tasse Uhr Würfel Taxi Zug Zelt Brief Mütze Glocke Stiefel Anker Teddy Schlüssel Stift Vase Pinsel'};
+const ARTEN={bild:{n:'Gleiche Bilder'},wortbild:{n:'Wort – Bild'},abc:{n:'Groß – klein',sub:'A – a'},plus:{n:'Plus bis 20',sub:'7 + 5 – 12'},mal:{n:'Einmaleins',sub:'6 · 4 – 24'}};
+const TEAMF=['#d93a2f','#2f6fd0','#2f9e4f'],TEAMN=['Team Rot','Team Blau','Team Grün'];
+const S=Object.assign({art:'bild',thema:'tiere',paare:8,teams:2,ton:true},store('memory')||{});
+const sp=()=>store('memory',S);
+let K=[],offen=[],dran=0,punkte=[0,0,0],zuege=0,sperre=false;
+/* ===== Paare erzeugen ===== */
+function paare(){const n=S.paare;const P=[];
+  if(S.art==='bild'){const pool=S.thema==='alle'?BILDW.map(x=>x[0]):THEMEN[S.thema].split(' ').filter(w=>BILD[w]);take(pool,n).forEach(w=>P.push([{t:'e',v:BILD[w],l:w},{t:'e',v:BILD[w],l:w}]));}
+  else if(S.art==='wortbild'){const pool=S.thema==='alle'?BILDW.map(x=>x[0]):THEMEN[S.thema].split(' ').filter(w=>BILD[w]);take(pool,n).forEach(w=>P.push([{t:'w',v:w},{t:'e',v:BILD[w],l:w}]));}
+  else if(S.art==='abc'){take('ABDEFGHIJKLMNQRTU'.split(''),n).forEach(b=>P.push([{t:'w',v:b},{t:'w',v:b.toLowerCase()}]));}
+  else if(S.art==='plus'){const erg=take([...Array(17)].map((_,i)=>i+4),n);erg.forEach(e=>{const a=1+rnd(e-2);P.push([{t:'w',v:`${a} + ${e-a}`},{t:'w',v:String(e)}]);});}
+  else{const erg=new Map();for(let t=0;t<400&&erg.size<n;t++){const a=2+rnd(9),b=2+rnd(9),e=a*b;if(!erg.has(e))erg.set(e,`${a} · ${b}`);}[...erg].forEach(([e,a])=>P.push([{t:'w',v:a},{t:'w',v:String(e)}]));}
+  return P;}
+/* ===== Spiel ===== */
+function neu(){K=[];paare().forEach((p,i)=>p.forEach(c=>K.push(Object.assign({paar:i,offen:false,fertig:false},c))));K=shuffle(K);offen=[];dran=0;punkte=[0,0,0];zuege=0;sperre=false;
+  const e=document.querySelector('.ende');if(e)e.remove();zeige();}
+const RUECK=`<svg viewBox="0 0 100 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="100" height="130" fill="#7b4fc4"/><g fill="#9c78dd">${[...Array(7)].map((_,r)=>[...Array(6)].map((_,c)=>`<circle cx="${c*20+(r%2?10:0)}" cy="${r*22}" r="5"/>`).join('')).join('')}</g>
+  <circle cx="50" cy="65" r="26" fill="#fff" opacity=".95"/><path d="M50 47l5.3 10.8 11.9 1.7-8.6 8.4 2 11.8L50 74.1l-10.6 5.6 2-11.8-8.6-8.4 11.9-1.7z" fill="#ffd23f"/></svg>`;
+function masse(){const n=K.length,W=1540,H=696;let best=null;for(let c=2;c<=10;c++){const r=Math.ceil(n/c),w=Math.min((W-(c-1)*12)/c,(H-(r-1)*12)/r/1.25);if(!best||w>best.w)best={c,r,w};}return best;}
+function zeige(){const m=masse(),f=$('feld');f.style.gridTemplateColumns=`repeat(${m.c},${Math.floor(m.w)}px)`;f.style.gridAutoRows=Math.floor(m.w*1.25)+'px';
+  f.innerHTML=K.map((k,i)=>{const fs=k.t==='e'?m.w*.62:Math.min(m.w*.3,m.w*1.3/Math.max(2,k.v.length));
+    return `<button class="karte2${k.offen||k.fertig?' offen':''}${k.fertig?' paar':''}" data-i="${i}" aria-label="Karte ${i+1}" ${k.fertig?`style="--tc:${k.tc}"`:''}><div class="dreh"><div class="seite rueck">${RUECK}</div><div class="seite vorn"><span class="${k.t==='e'?'emo':''}" style="font-size:${Math.round(fs)}px">${esc(k.v)}</span></div></div></button>`;}).join('');
+  f.querySelectorAll('.karte2').forEach(b=>b.onclick=()=>tippe(+b.dataset.i));oben();}
+function oben(){const o=$('oben');const fertig=K.every(k=>k.fertig);
+  o.innerHTML=(S.teams>1?[...Array(S.teams)].map((_,t)=>`<div class="team${t===dran&&!fertig?' dran':''}" style="--tc:${TEAMF[t]}"><i></i>${TEAMN[t]} <b>${punkte[t]}</b></div>`).join(''):`<div class="team dran" style="--tc:#7b4fc4">Gefundene Paare <b>${punkte[0]}</b></div>`)+
+   `<span class="sp"></span><span class="info">${S.teams>1&&!fertig?`${TEAMN[dran]} ist dran · `:''}${zuege} ${zuege===1?'Zug':'Züge'}</span>`;}
+function tippe(i){const k=K[i];if(sperre||k.offen||k.fertig)return;k.offen=true;offen.push(i);karte(i);klang('dreh');
+  if(offen.length<2)return;zuege++;const [a,b]=offen.map(x=>K[x]);
+  if(a.paar===b.paar){a.fertig=b.fertig=true;a.tc=b.tc=S.teams>1?TEAMF[dran]:'#2f9e4f';punkte[dran]++;offen=[];setTimeout(()=>zeigePaar(a,b),350);klang('ja');
+    if(K.every(k=>k.fertig))setTimeout(ende,900);oben();}
+  else{sperre=true;setTimeout(()=>{offen.forEach(x=>{K[x].offen=false;karte(x);});offen=[];sperre=false;if(S.teams>1)dran=(dran+1)%S.teams;oben();},1500);oben();}}
+function karte(i){const b=document.querySelector(`.karte2[data-i="${i}"]`);const k=K[i];b.classList.toggle('offen',k.offen||k.fertig);}
+function zeigePaar(a,b){K.forEach((k,i)=>{if(k===a||k===b){const el=document.querySelector(`.karte2[data-i="${i}"]`);el.classList.add('paar','weg');el.style.setProperty('--tc',k.tc);}});}
+function ende(){const max=Math.max(...punkte.slice(0,S.teams)),sieger=punkte.slice(0,S.teams).map((p,t)=>p===max?t:-1).filter(t=>t>=0);klang('sieg');
+  const d=document.createElement('div');d.className='ende';
+  d.innerHTML=S.teams>1?`<h2>${sieger.length>1?'Unentschieden!':`🏆 ${TEAMN[sieger[0]]} gewinnt!`}</h2><p>${punkte.slice(0,S.teams).map((p,t)=>`${TEAMN[t]}: ${p}`).join(' · ')}</p>`:`<h2>🎉 Alle Paare gefunden!</h2><p>${zuege} Züge für ${K.length/2} Paare</p>`;
+  d.innerHTML+=`<button class="btn prim" id="eNeu">Noch einmal ▶</button>`;$('stage').appendChild(d);$('eNeu').onclick=neu;oben();}
+/* ===== Ton ===== */
+let AC=null;function klang(art){if(!S.ton)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime;
+  const n={dreh:[520],ja:[660,880],sieg:[523,659,784,1047]}[art];n.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=art==='dreh'?'sine':'triangle';o.frequency.value=f;const s=t+i*.1;
+    g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(art==='dreh'?.06:.16,s+.015);g.gain.exponentialRampToValueAtTime(.001,s+(art==='dreh'?.12:.4));o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+.45);});}catch(e){}}
+const tonK=()=>{$('bTon').textContent=S.ton?'🔊':'🔇';};$('bTon').onclick=()=>{S.ton=!S.ton;sp();tonK();};tonK();
+/* ===== Einstellungen ===== */
+function einst(){const e=$('einst'),chip=(k,v,t,sub)=>`<button class="chip" data-k="${k}" data-v="${v}" aria-pressed="${String(S[k])===String(v)}">${t}${sub?`<small style="display:block;font-weight:400;font-size:16px;color:var(--soft)">${sub}</small>`:''}</button>`;
+  e.innerHTML=`<h3>Was wird gesucht?</h3><div class="chips">${Object.entries(ARTEN).map(([k,a])=>chip('art',k,a.n,a.sub)).join('')}</div>
+   ${S.art==='bild'||S.art==='wortbild'?`<h3>Bilder</h3><div class="chips">${chip('thema','tiere','Tiere')}${chip('thema','essen','Essen')}${chip('thema','dinge','Dinge')}${chip('thema','alle','Gemischt')}</div>`:''}
+   <h3>Paare</h3><div class="chips">${[6,8,10,12,15].map(n=>chip('paare',n,n)).join('')}</div>
+   <h3>Wer spielt?</h3><div class="chips">${chip('teams',1,'Alle zusammen')}${chip('teams',2,'2 Teams')}${chip('teams',3,'3 Teams')}</div>
+   <div style="display:flex;justify-content:flex-end"><button class="btn small prim" id="eZu">Fertig</button></div>`;
+  e.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;S[k]=isNaN(+v)?v:+v;sp();einst();neu();});$('eZu').onclick=()=>e.hidden=true;}
+$('bEinst').onclick=()=>{const e=$('einst');if(e.hidden){einst();e.hidden=false;}else e.hidden=true;};$('bNeu').onclick=neu;
+neu();
+/*HOOK*/
+}
+</script>
+</body>
+</html>

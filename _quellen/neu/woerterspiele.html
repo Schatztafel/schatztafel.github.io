@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Wörterspiele</title>
+<style>
+/*FONTS*/
+/*COMMON_CSS*/
+/* VOICE: fröhlich und spannend, aber nie gemein – niemand „stirbt“, der Ballon landet höchstens sanft.
+   IDEA: Ballonfahrt: Für jeden falschen Buchstaben platzt ein Ballon. Wörtersuche: Wörter im Buchstabengitter finden.
+   PICTURE: Himmel mit Wolken, ein Korb mit einem Kind, bunte Ballons; daneben ein großes Buchstabengitter.
+   COLOUR and TYPE: Himmelblau, bunte Ballons, Andika.
+   LAYOUT: Ballonfahrt: oben Szene, Mitte Wort, unten Tastatur. Wörtersuche: links Gitter, rechts Wörter und Knöpfe. */
+:root{--theme:#2b8fd6}
+#page{padding:0}
+.szene{position:absolute;left:0;right:0;top:0;height:430px;overflow:hidden}
+.szene svg{width:100%;height:100%;display:block}
+.wort{position:absolute;left:0;right:0;top:442px;display:flex;justify-content:center;gap:12px;flex-wrap:nowrap}
+.bu{width:72px;height:92px;border-bottom:7px solid #22252a;font-size:66px;font-weight:700;display:grid;place-items:end center;padding-bottom:2px;line-height:1}
+.bu.offen{color:#c8362e}
+.bu.neu{animation:auf .35s ease}
+@keyframes auf{from{transform:translateY(-16px);opacity:0}}
+.wort.klein .bu{width:56px;font-size:52px;height:80px}
+.tast{position:absolute;left:30px;right:30px;top:576px;display:grid;grid-template-columns:repeat(15,1fr);gap:10px}
+.taste{height:76px;border:0;border-radius:14px;background:var(--theme);color:#fff;font-size:40px;font-weight:700;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 #1d6aa3}
+.taste:active{transform:translateY(3px);box-shadow:0 1px 0 #1d6aa3}
+.taste.ja{background:#2f9e4f;box-shadow:0 4px 0 #1f7339}
+.taste.nein{background:#d9d4cb;color:#8a847a;box-shadow:none;text-decoration:line-through}
+.taste:disabled{cursor:default}
+.leiste{position:absolute;left:30px;right:30px;top:12px;display:flex;gap:10px;align-items:flex-start;z-index:3;pointer-events:none}
+.leiste>*{pointer-events:auto}
+.leiste .sp{flex:1;pointer-events:none}
+.bildhilfe{font-size:92px;line-height:1;background:#fff;border-radius:22px;padding:6px 14px;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.leben{background:rgba(255,255,255,.88);border-radius:16px;padding:6px 14px;font-size:24px;font-weight:700;color:#22252a}
+.meldung{position:absolute;left:50%;top:140px;transform:translateX(-50%);background:#fff;border-radius:24px;padding:18px 34px;font-size:40px;font-weight:700;box-shadow:0 8px 30px rgba(0,0,0,.2);z-index:4;text-align:center}
+.meldung small{display:block;font-size:24px;color:var(--soft)}
+.plopp{transform-box:fill-box;transform-origin:center;animation:plopp .45s ease-out forwards}
+@keyframes plopp{60%{transform:scale(1.3);opacity:.8}100%{transform:scale(1.6);opacity:0}}
+.flieg{transition:transform 2.6s cubic-bezier(.4,0,.6,1)}
+.sinken{transition:transform .8s ease}
+/* Wörtersuche */
+.ws{position:absolute;left:30px;right:30px;top:12px;bottom:22px;display:grid;grid-template-columns:760px 1fr;gap:30px}
+.gitter{position:relative;background:#fff;border-radius:24px;box-shadow:0 4px 16px rgba(0,0,0,.08);padding:14px;touch-action:none}
+.gitter svg{width:100%;height:100%;display:block}
+.gitter text{font-family:AndikaL,Arial,sans-serif;font-weight:700;pointer-events:none}
+.rechts{display:flex;flex-direction:column;gap:14px;min-height:0}
+.liste{flex:1;background:#fff;border-radius:24px;box-shadow:0 4px 16px rgba(0,0,0,.08);padding:18px 26px;display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden}
+.liste h2{margin:0 0 6px;font-size:30px}
+.liste .w{font-size:34px;font-weight:700;display:flex;align-items:center;gap:12px}
+.liste .w.ok{color:#9a948a;text-decoration:line-through;text-decoration-thickness:4px}
+.liste .w i{width:18px;height:18px;border-radius:50%;flex:none}
+.knz{display:flex;gap:10px;flex-wrap:wrap}
+/* Wörter-Auswahl */
+.panel{position:absolute;inset:104px 0 0 0;background:rgba(34,37,42,.35);z-index:30;display:flex;align-items:center;justify-content:center}
+.panel .in{width:1400px;max-height:770px;background:#fff;border-radius:26px;padding:22px 28px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+.panel h3{margin:6px 0 0;font-size:22px;color:var(--soft)}
+.panel .in>*{flex:none}
+.panel textarea,.panel input[type=password],.panel input[type=text]{width:100%;font-size:24px;border:3px solid var(--line);border-radius:14px;padding:10px 14px;font-family:inherit}
+.panel textarea{height:110px;resize:none}
+.panel .reihe{display:flex;gap:10px;align-items:center}
+@media print{
+ body,html{overflow:visible;background:#fff}#wrap{position:static;display:block}#stage{transform:none!important;box-shadow:none;width:auto;height:auto}
+ header,.knz,.szene,.wort,.tast,.leiste,.panel{display:none!important}
+ .ws{position:static;display:block}.gitter{box-shadow:none;width:170mm;height:170mm;margin:0 auto}.liste{box-shadow:none;margin-top:8mm}
+ .gitter .fund{display:none}.liste .w.ok{color:#000;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<header><div class="hbar"><h1>🔤 Wörterspiele</h1><span class="sp"></span>
+  <div class="tabs"><button class="tab" data-t="ballon">🎈 Ballonfahrt</button><button class="tab" data-t="suche">🔍 Wörtersuche</button></div>
+  <button class="btn small" id="bWoerter">📚 Wörter</button><button class="btn small" id="bTon" aria-label="Ton an oder aus">🔊</button>
+  <button class="btn small" id="bFull" aria-label="Vollbild">⛶</button></div></header>
+<section id="page"></section>
+<div class="panel" id="panel" hidden><div class="in" id="pin"></div></div>
+</div></div>
+<script>
+{
+/*COMMON_JS*/
+/*DATA*/
+const S=Object.assign({tab:'ballon',liste:'bild',leben:8,ersterB:false,bild:true,groesse:10,richt:'mittel',anz:6,ton:true,eigene:''},store('woerterspiele')||{});
+const sp=()=>store('woerterspiele',S);
+const BILD=Object.fromEntries(BILDW.map(([w,e])=>[w,e]));
+function woerter(){if(S.liste==='bild')return BILDW.map(x=>x[0]);if(S.liste==='eigene')return S.eigene.split(/[\s,;]+/).map(x=>x.trim()).filter(x=>/^[\p{L}]+$/u.test(x));const l=LISTEN.find(x=>x.id===S.liste);return l?l.w:BILDW.map(x=>x[0]);}
+const listenName=()=>S.liste==='bild'?'Bildwörter':S.liste==='eigene'?'Eigene Wörter':(LISTEN.find(x=>x.id===S.liste)||{n:'Bildwörter'}).n;
+/* ===== Ton ===== */
+let AC=null;function klang(art){if(!S.ton)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime;
+  const noten={ja:[660,880],nein:[300],plopp:[],sieg:[523,659,784,1047,1319],ende:[392,330,262]}[art];
+  if(art==='plopp'){const b=AC.createBuffer(1,AC.sampleRate*.12,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=.5;s.buffer=b;s.connect(g);g.connect(AC.destination);s.start(t);return;}
+  noten.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;const s=t+i*.11;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.16,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+.45);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+.5);});}catch(e){}}
+const tonK=()=>{$('bTon').textContent=S.ton?'🔊':'🔇';};$('bTon').onclick=()=>{S.ton=!S.ton;sp();tonK();};tonK();
+/* ===================== Ballonfahrt ===================== */
+const FARB=['#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#8e24aa','#ec407a','#00acc1','#7cb342','#ff7043'];
+let B=null,geheim=null;
+function ballonPos(n){const P=[];const reihen=n<=6?[3,3]:n<=8?[3,3,2]:[4,3,3];let k=0;reihen.forEach((m,r)=>{for(let i=0;i<m&&k<n;i++,k++){P.push([800+(i-(m-1)/2)*92+(r===1?0:0),110+r*72+(r%2?8:0)]);}});return P;}
+function szene(){const n=S.leben,P=ballonPos(n);
+  const wolke=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="#fff" opacity=".92"><ellipse cx="0" cy="0" rx="60" ry="26"/><ellipse cx="-34" cy="8" rx="38" ry="20"/><ellipse cx="38" cy="8" rx="42" ry="20"/><ellipse cx="6" cy="-18" rx="34" ry="24"/></g>`;
+  let b='';P.forEach(([x,y],i)=>{b+=`<g class="ballon" data-i="${i}"><path d="M${x} ${y+46}Q${(x+800)/2+((i%2)?6:-6)} ${(y+340)/2} 800 336" fill="none" stroke="#6b5a4a" stroke-width="2"/>
+    <ellipse cx="${x}" cy="${y}" rx="40" ry="48" fill="${FARB[i%FARB.length]}"/><path d="M${x-6} ${y+46}l6 8 6-8z" fill="${FARB[i%FARB.length]}"/><ellipse cx="${x-14}" cy="${y-18}" rx="10" ry="15" fill="#fff" opacity=".35"/></g>`;});
+  return `<svg viewBox="0 0 1600 430" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="himmel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0ff"/><stop offset="1" stop-color="#dff2ff"/></linearGradient></defs>
+   <rect width="1600" height="430" fill="url(#himmel)"/>${wolke(220,90,1.1)}${wolke(1340,70,1.3)}${wolke(1120,250,.8)}${wolke(420,260,.7)}
+   <path d="M0 400Q300 340 620 392T1240 380T1600 370V430H0z" fill="#9ccc65"/><path d="M0 418Q420 380 820 416T1600 404V430H0z" fill="#7cb342"/>
+   <g id="fahrt" class="sinken"><g id="ballons">${b}</g>
+   <g id="korb"><path d="M752 336h96l-10 54h-76z" fill="#b07a3f" stroke="#7a5228" stroke-width="3"/><path d="M752 346h96M756 362h88M760 378h80" stroke="#8a5d2e" stroke-width="2"/>
+    <circle cx="800" cy="306" r="22" fill="#f2c9a0"/><path d="M778 300q22-26 44 0z" fill="#e53935"/><rect x="776" y="296" width="48" height="7" rx="3" fill="#c62828"/>
+    <g id="gesicht"><circle cx="792" cy="309" r="2.8" fill="#3a2a1e"/><circle cx="808" cy="309" r="2.8" fill="#3a2a1e"/><path d="M792 318q8 6 16 0" fill="none" stroke="#3a2a1e" stroke-width="2.4" stroke-linecap="round"/></g>
+    <path id="armL" d="M780 332l-18-16" stroke="#f2c9a0" stroke-width="7" stroke-linecap="round"/><path id="armR" d="M820 332l18-16" stroke="#f2c9a0" stroke-width="7" stroke-linecap="round"/></g></g></svg>`;}
+function neuesWort(){const L=woerter().filter(w=>w.length>=2&&w.length<=14);let w=geheim||pick(L.length?L:['Ballon']);if(!geheim&&B&&L.length>1)while(w===B.w)w=pick(L);geheim=null;
+  B={w,geraten:new Set(),falsch:0,ende:false};zeigeBallon();if(S.ersterB)rate(w[0].toLowerCase(),true);}
+function zeigeBallon(){const p=$('page'),tasten='abcdefghijklmnopqrstuvwxyzäöüß'.split('');
+  p.innerHTML=`<div class="szene" id="szene">${szene()}</div>
+   <div class="leiste">${S.bild&&BILD[B.w]?`<div class="bildhilfe" title="Bild-Hilfe">${BILD[B.w]}</div>`:''}<span class="sp"></span><div class="leben" id="leben"></div>
+     <button class="btn small" id="bLoes">Lösung</button><button class="btn small prim" id="bNeu">Neues Wort ▶</button></div>
+   <div class="wort${B.w.length>11?' klein':''}" id="wort">${[...B.w].map((c,i)=>`<div class="bu" data-i="${i}"></div>`).join('')}</div>
+   <div class="tast">${tasten.map(t=>`<button class="taste" data-t="${t}">${t}</button>`).join('')}</div>`;
+  p.querySelectorAll('.taste').forEach(b=>b.onclick=()=>rate(b.dataset.t));$('bNeu').onclick=neuesWort;$('bLoes').onclick=()=>aufloesen(true);lebenText();}
+const lebenText=()=>{const r=S.leben-B.falsch;$('leben').textContent=r===1?'noch 1 Ballon':`noch ${r} Ballons`;};
+function rate(t,still){if(B.ende||B.geraten.has(t))return;B.geraten.add(t);const k=document.querySelector(`.taste[data-t="${t}"]`);const treffer=[...B.w].map((c,i)=>c.toLowerCase()===t?i:-1).filter(i=>i>=0);
+  if(treffer.length){k.classList.add('ja');treffer.forEach(i=>{const d=document.querySelector(`.bu[data-i="${i}"]`);d.textContent=B.w[i];d.classList.add('neu');});if(!still)klang('ja');
+    if([...B.w].every(c=>B.geraten.has(c.toLowerCase())))gewonnen();}
+  else{k.classList.add('nein');B.falsch++;klang('plopp');platzen();lebenText();if(B.falsch>=S.leben)verloren();}
+  k.disabled=true;}
+function platzen(){const ub=[...document.querySelectorAll('#ballons .ballon:not(.weg)')];const g=pick(ub);if(!g)return;g.classList.add('weg');g.querySelector('ellipse').classList.add('plopp');
+  g.querySelectorAll('path').forEach(x=>x.style.opacity=0);setTimeout(()=>g.style.display='none',460);
+  const rest=S.leben-B.falsch;$('fahrt').style.transform=`translateY(${Math.round((1-rest/S.leben)*60)}px)`;}
+function gewonnen(){B.ende=true;klang('sieg');$('fahrt').classList.remove('sinken');$('fahrt').classList.add('flieg');$('armL').setAttribute('d','M780 332l-20-30');$('armR').setAttribute('d','M820 332l20-30');
+  requestAnimationFrame(()=>{$('fahrt').style.transform='translateY(-520px)';});
+  meldung(`Geschafft! 🎉<small>${B.falsch?`${B.falsch} ${B.falsch===1?'Ballon':'Ballons'} geplatzt`:'Kein einziger Ballon geplatzt!'}</small>`);sperren();}
+function verloren(){B.ende=true;klang('ende');$('fahrt').style.transform='translateY(66px)';$('gesicht').innerHTML='<circle cx="792" cy="309" r="2.8" fill="#3a2a1e"/><circle cx="808" cy="309" r="2.8" fill="#3a2a1e"/><path d="M793 321q7 -5 14 0" fill="none" stroke="#3a2a1e" stroke-width="2.4" stroke-linecap="round"/>';
+  aufloesen(false);meldung(`Sanft gelandet.<small>Das Wort war: <b style="color:#22252a">${esc(B.w)}</b></small>`);}
+function aufloesen(knopf){[...B.w].forEach((c,i)=>{const d=document.querySelector(`.bu[data-i="${i}"]`);if(!d.textContent){d.textContent=c;d.classList.add('offen');}});if(knopf){B.ende=true;}sperren();}
+const sperren=()=>document.querySelectorAll('.taste').forEach(b=>b.disabled=true);
+function meldung(h){const m=document.createElement('div');m.className='meldung';m.innerHTML=h;$('page').appendChild(m);}
+/* ===================== Wörtersuche ===================== */
+const RICHT={leicht:[[1,0]],mittel:[[1,0],[0,1]],schwer:[[1,0],[0,1],[1,1],[1,-1],[-1,0],[0,-1]]};
+const FUELL='EEEEENNNNIIIIRRRSSSTTTAAAADDHHUULLGGOOCMMBFKWZP';
+const FARBEN=['#ffd23f','#7dea6b','#ff9fc8','#7fd3ff','#ffb347','#c9a8ff','#9fe3cf','#ffcf9e','#b4e06e','#f7a3a3'];
+let W=null;
+const gross=w=>w.replace(/ß/g,'ẞ').toUpperCase().replace(/ẞ/g,'ß');
+function raetsel(){const n=S.groesse,rs=RICHT[S.richt];for(let versuch=0;versuch<40;versuch++){
+  const kand=shuffle([...new Set(woerter())]).filter(w=>w.length>=3&&w.length<=n);const G=Array.from({length:n},()=>Array(n).fill(''));const platz=[];
+  for(const w of kand){if(platz.length>=S.anz)break;const U=gross(w);let ok=false;
+    for(let t=0;t<120&&!ok;t++){const [dx,dy]=pick(rs),x=rnd(n),y=rnd(n),ex=x+dx*(U.length-1),ey=y+dy*(U.length-1);if(ex<0||ex>=n||ey<0||ey>=n)continue;
+      let pass=true;for(let i=0;i<U.length;i++){const c=G[y+dy*i][x+dx*i];if(c&&c!==U[i]){pass=false;break;}}if(!pass)continue;
+      for(let i=0;i<U.length;i++)G[y+dy*i][x+dx*i]=U[i];platz.push({w,U,x,y,dx,dy,ok:false});ok=true;}}
+  if(platz.length>=Math.min(S.anz,kand.length)||versuch===39){for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!G[y][x])G[y][x]=pick(FUELL);return {n,G,platz,auswahl:null,loesung:false};}}}
+function neuesRaetsel(){W=raetsel();zeigeSuche();}
+function zeigeSuche(){const p=$('page');p.innerHTML=`<div class="ws"><div class="gitter" id="gitter"></div><div class="rechts"><div class="liste" id="liste"></div>
+   <div class="chips">${[8,10,12].map(g=>`<button class="chip" data-g="${g}" aria-pressed="${S.groesse===g}">${g} × ${g}</button>`).join('')}</div>
+   <div class="chips">${[['leicht','→'],['mittel','→ ↓'],['schwer','alle Richtungen']].map(([r,t])=>`<button class="chip" data-r="${r}" aria-pressed="${S.richt===r}">${t}</button>`).join('')}</div>
+   <div class="chips">${[4,6,8,10].map(a=>`<button class="chip" data-a="${a}" aria-pressed="${S.anz===a}">${a} Wörter</button>`).join('')}</div>
+   <div class="knz"><button class="btn small" id="bHin">💡 Hinweis</button><button class="btn small" id="bLsg">👁 Lösung</button><button class="btn small" id="bDruck">🖨️ Drucken</button><button class="btn small prim" id="bNeuR">Neues Rätsel ▶</button></div></div></div>`;
+  p.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.groesse=+b.dataset.g;sp();neuesRaetsel();});
+  p.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.richt=b.dataset.r;sp();neuesRaetsel();});
+  p.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{S.anz=+b.dataset.a;sp();neuesRaetsel();});
+  $('bNeuR').onclick=neuesRaetsel;$('bDruck').onclick=()=>window.print();$('bLsg').onclick=()=>{W.loesung=!W.loesung;malGitter();};
+  $('bHin').onclick=()=>{const o=W.platz.filter(q=>!q.ok);if(!o.length)return;const q=pick(o);W.hinweis=[q.x,q.y];malGitter();setTimeout(()=>{W.hinweis=null;malGitter();},1600);};
+  malGitter();malListe();gitterZiehen();}
+const ZG=56;
+function malGitter(){const n=W.n,c=Math.min(ZG,700/n),fs=c*.62;let s='';
+  const kapsel=(q,f,cls)=>{const x1=q.x*c+c/2,y1=q.y*c+c/2,x2=(q.x+q.dx*(q.U.length-1))*c+c/2,y2=(q.y+q.dy*(q.U.length-1))*c+c/2;return `<line class="${cls||''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${f}" stroke-width="${c*.8}" stroke-linecap="round" opacity="${cls==='lsg'?.35:.85}"/>`;};
+  W.platz.forEach((q,i)=>{if(q.ok)s+=kapsel(q,FARBEN[i%FARBEN.length],'fund');else if(W.loesung)s+=kapsel(q,'#9aa0a6','lsg');});
+  if(W.auswahl){const [a,b]=W.auswahl;s+=`<line x1="${a[0]*c+c/2}" y1="${a[1]*c+c/2}" x2="${b[0]*c+c/2}" y2="${b[1]*c+c/2}" stroke="#2b8fd6" stroke-width="${c*.8}" stroke-linecap="round" opacity=".35"/>`;}
+  if(W.hinweis)s+=`<circle cx="${W.hinweis[0]*c+c/2}" cy="${W.hinweis[1]*c+c/2}" r="${c*.48}" fill="none" stroke="#e07b00" stroke-width="5"/>`;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)s+=`<text x="${x*c+c/2}" y="${y*c+c/2+fs*.36}" text-anchor="middle" font-size="${fs}" fill="#22252a">${W.G[y][x]}</text>`;
+  $('gitter').innerHTML=`<svg viewBox="0 0 ${n*c} ${n*c}" id="gsvg">${s}</svg>`;}
+function malListe(){const fertig=W.platz.every(q=>q.ok);$('liste').innerHTML=`<h2>${fertig?'🎉 Alle gefunden!':`Finde ${W.platz.length} Wörter`}</h2>`+W.platz.map((q,i)=>`<div class="w${q.ok?' ok':''}"><i style="background:${q.ok?FARBEN[i%FARBEN.length]:'#e2ddd3'}"></i>${esc(q.w)}</div>`).join('');}
+function zelle(e){const sv=$('gsvg');if(!sv)return null;const r=sv.getBoundingClientRect(),n=W.n;const x=Math.floor((e.clientX-r.left)/r.width*n),y=Math.floor((e.clientY-r.top)/r.height*n);return x>=0&&y>=0&&x<n&&y<n?[x,y]:null;}
+function gerade(a,b){let dx=b[0]-a[0],dy=b[1]-a[1];if(!dx&&!dy)return [a,a];const ad=Math.abs(dx),ay=Math.abs(dy);
+  if(ad>2*ay)dy=0;else if(ay>2*ad)dx=0;else{const m=Math.max(ad,ay);dx=Math.sign(dx)*m;dy=Math.sign(dy)*m;}
+  const n=W.n;let ex=a[0]+dx,ey=a[1]+dy;ex=Math.max(0,Math.min(n-1,ex));ey=Math.max(0,Math.min(n-1,ey));return [a,[ex,ey]];}
+let tippStart=null;
+function gitterZiehen(){const g=$('gitter');g.onpointerdown=e=>{const z=zelle(e);if(!z)return;e.preventDefault();try{g.setPointerCapture(e.pointerId);}catch(x){}
+  const start=tippStart||z;let bewegt=false;W.auswahl=gerade(start,z);malGitter();
+  g.onpointermove=ev=>{const z2=zelle(ev);if(!z2)return;if(z2[0]!==z[0]||z2[1]!==z[1])bewegt=true;W.auswahl=gerade(start,z2);malGitter();};
+  g.onpointerup=ev=>{g.onpointermove=null;g.onpointerup=null;const [a,b]=W.auswahl;
+    if(!bewegt&&!tippStart&&a[0]===b[0]&&a[1]===b[1]){tippStart=a;return;}tippStart=null;pruefeAuswahl(a,b);};};}
+function pruefeAuswahl(a,b){W.auswahl=null;const dx=Math.sign(b[0]-a[0]),dy=Math.sign(b[1]-a[1]),len=Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]))+1;
+  const hit=W.platz.find(q=>!q.ok&&q.U.length===len&&((q.x===a[0]&&q.y===a[1]&&q.dx===dx&&q.dy===dy)||(q.x===b[0]&&q.y===b[1]&&q.dx===-dx&&q.dy===-dy)));
+  if(hit){hit.ok=true;klang(W.platz.every(q=>q.ok)?'sieg':'ja');}else if(len>1)klang('nein');malGitter();malListe();}
+/* ===================== Wörter-Auswahl ===================== */
+function panel(){const pin=$('pin');const chip=id=>`<button class="chip" data-l="${id}" aria-pressed="${S.liste===id}">${id==='bild'?'🖼️ Bildwörter':id==='eigene'?'✏️ Eigene Wörter':LISTEN.find(x=>x.id===id).n}</button>`;
+  pin.innerHTML=`<div class="reihe"><h2 style="margin:0;flex:1">Welche Wörter?</h2><button class="btn small prim" id="pZu">Fertig</button></div>
+   <h3>Mit Bild</h3><div class="chips">${chip('bild')}</div>
+   <h3>Themen</h3><div class="chips">${LISTEN.filter(l=>l.g==='Themen').map(l=>chip(l.id)).join('')}</div>
+   <h3>Grundwortschatz</h3><div class="chips">${LISTEN.filter(l=>l.g==='Grundwortschatz').map(l=>chip(l.id)).join('')}</div>
+   <h3>Eigene Wörter (durch Leerzeichen oder Komma getrennt – bleiben in diesem Browser gespeichert)</h3><textarea id="pEig" placeholder="z. B. Lernwörter der Woche">${esc(S.eigene)}</textarea><div class="chips">${chip('eigene')}</div>
+   <h3>Ballonfahrt</h3><div class="chips">${[6,8,10].map(n=>`<button class="chip" data-lb="${n}" aria-pressed="${S.leben===n}">${n} Ballons</button>`).join('')}
+     <button class="chip" id="pErst" aria-pressed="${S.ersterB}">Ersten Buchstaben zeigen</button><button class="chip" id="pBild" aria-pressed="${S.bild}">Bild als Hilfe</button></div>
+   <h3>Geheimes Wort für die Ballonfahrt (die Kinder sehen es nicht)</h3><div class="reihe"><input type="password" id="pGeh" autocomplete="off" placeholder="Wort eintippen …"><button class="btn small prim" id="pGehLos">Los ▶</button></div>`;
+  pin.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{S.liste=b.dataset.l;sp();panel();});
+  pin.querySelectorAll('[data-lb]').forEach(b=>b.onclick=()=>{S.leben=+b.dataset.lb;sp();panel();});
+  $('pErst').onclick=()=>{S.ersterB=!S.ersterB;sp();panel();};$('pBild').onclick=()=>{S.bild=!S.bild;sp();panel();};
+  $('pEig').oninput=e=>{S.eigene=e.target.value;sp();};
+  $('pGehLos').onclick=()=>{const v=$('pGeh').value.trim();if(!/^[\p{L}]{2,14}$/u.test(v)){$('pGeh').style.borderColor='#e07b00';return;}geheim=v;S.tab='ballon';sp();schliesse();};
+  $('pZu').onclick=schliesse;}
+function schliesse(){$('panel').hidden=true;start();}
+$('bWoerter').onclick=()=>{panel();$('panel').hidden=false;};
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{S.tab=t.dataset.t;sp();start();});
+function start(){document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.t===S.tab)));if(S.tab==='ballon')neuesWort();else neuesRaetsel();}
+addEventListener('keydown',e=>{if(S.tab!=='ballon'||!$('panel').hidden||!B)return;const k=e.key.toLowerCase();if(/^[a-zäöüß]$/.test(k))rate(k);});
+start();
+/*HOOK*/
+}
+</script>
+</body>
+</html>
