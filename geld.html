@@ -79,6 +79,8 @@ footer .nav{width:110px;font-size:40px}
 .chip.p0{border-color:#2f6fd0;background:#e4eeff}.chip.p1{border-color:#9b4dca;background:#f3e6fb}.chip.p2{border-color:#d4880f;background:#fff1d6}.chip.p3{border-color:#1f9a8a;background:#dcf5f1}
 .chip.bad{border-color:var(--orange)!important;background:var(--orangebg)!important}
 .inrow .left{display:flex;flex-direction:column;align-items:center;gap:34px}
+.tpl .umbr{flex-basis:100%;height:0}
+.tpl.zwei{font-size:44px;gap:6px 12px;justify-content:flex-start}
 .inrow{display:flex;gap:60px;align-items:center;width:100%;justify-content:center;flex:1}
 .tpl{display:flex;align-items:center;gap:14px;font-size:56px;font-weight:700;flex-wrap:wrap;justify-content:center}
 .fld{min-width:130px;height:96px;border:5px solid #b9b4aa;border-radius:18px;display:flex;align-items:center;justify-content:center;background:#fff;cursor:pointer;padding:0 12px}
@@ -377,13 +379,13 @@ let CH;const buildOld=()=>[
    more:[{q:'Tom hat 40 €. Kann er beides kaufen?',fig:shop(['ball','puzzle']),ok:[0],tip:'Rechne zuerst: 14 € + 23 € = ?'},{q:'Ida hat 30 €. Kann sie beides kaufen?',fig:shop(['puzzle','malkasten']),ok:[1],tip:'Rechne zuerst: 23 € + 8 € = ?'}]}]},
  {t:'Rückgeld',s:[
   {type:'intro',q:'Ich bezahle mit 20 €. Was bekomme ich zurück?',fig:kasse('📕','Buch','13 €','20e')},
-  {type:'merk',text:'Zähle vom Preis bis zum bezahlten Geld weiter.<br>Das ist das Rückgeld.',fig:numline+'<div class="big" style="font-size:48px">13 € + 7 € = 20 €</div>'},
+  {type:'merk',text:'Rückgeld ist eine Minusaufgabe: bezahlt − Preis.<br>Leicht rechnen: Zähle vom Preis bis zum bezahlten Geld weiter.',fig:numline+'<div class="big" style="font-size:44px;line-height:1.35">20 € − 13 € = 7 €<br><span style="color:#2f9e4f">13 € + 7 € = 20 €</span></div>'},
   {type:'input',q:'Wie viel Rückgeld bekommst du?',fig:kasse('🧸','Kuscheltier','36 €','50e'),tpl:['36 € +','F:14','€ = 50 €'],tip:'Zähle von 36 bis 40, dann bis 50.',
    more:[{fig:kasse('🎨','Farben','27 €','50e'),tpl:['27 € +','F:23','€ = 50 €'],tip:'Zähle von 27 bis 30, dann bis 50.'},{fig:kasse('⚽','Ball','14 €','20e'),tpl:['14 € +','F:6','€ = 20 €'],tip:'Zähle von 14 bis 20.'}]},
-  {type:'input',q:'Wie viel Rückgeld bekommst du?',fig:kasse('⏰','Wecker','72 €','100e'),tpl:['72 € +','F:28','€ = 100 €'],tip:'Zähle von 72 bis 80, dann bis 100.',
-   more:[{fig:kasse('🎒','Rucksack','45 €','100e'),tpl:['45 € +','F:55','€ = 100 €'],tip:'Zähle von 45 bis 50, dann bis 100.'},{fig:kasse('🛴','Roller','83 €','100e'),tpl:['83 € +','F:17','€ = 100 €'],tip:'Zähle von 83 bis 90, dann bis 100.'}]},
-  {type:'input',q:'Wie viel Rückgeld bekommst du?',fig:kasse('🍎','Apfel','65 ct','1e'),tpl:['65 ct +','F:35','ct = 1 €'],tip:'1 € sind 100 ct. Zähle von 65 bis 70, dann bis 100.',
-   more:[{fig:kasse('🍬','Bonbon','30 ct','1e'),tpl:['30 ct +','F:70','ct = 1 €'],tip:'1 € sind 100 ct. Zähle von 30 bis 100.'},{fig:kasse('🥨','Brezel','55 ct','1e'),tpl:['55 ct +','F:45','ct = 1 €'],tip:'1 € sind 100 ct. Zähle von 55 bis 60, dann bis 100.'}]},
+  {type:'input',q:'Rechne als Minusaufgabe.',fig:kasse('⏰','Wecker','72 €','100e'),tpl:['100 € − 72 € =','F:28','€'],tip:'Rechne leicht: Zähle von 72 bis 80, dann bis 100.',
+   more:[{fig:kasse('🎒','Rucksack','45 €','100e'),tpl:['100 € − 45 € =','F:55','€'],tip:'Rechne leicht: Zähle von 45 bis 50, dann bis 100.'},{fig:kasse('🛴','Roller','83 €','100e'),tpl:['100 € − 83 € =','F:17','€'],tip:'Rechne leicht: Zähle von 83 bis 90, dann bis 100.'}]},
+  {type:'input',q:'Rückgeld: Rechne beide Aufgaben.',fig:kasse('🍎','Apfel','65 ct','1e'),tpl:['65 ct +','F:35','ct = 100 ct','BR','100 ct − 65 ct =','F:35','ct'],tip:'1 € sind 100 ct. Zähle von 65 bis 70, dann bis 100. Beide Lücken haben dieselbe Zahl.',
+   more:[{fig:kasse('🍬','Bonbon','30 ct','1e'),tpl:['30 ct +','F:70','ct = 100 ct','BR','100 ct − 30 ct =','F:70','ct'],tip:'1 € sind 100 ct. Zähle von 30 bis 100. Beide Lücken haben dieselbe Zahl.'},{fig:kasse('🥨','Brezel','55 ct','1e'),tpl:['55 ct +','F:45','ct = 100 ct','BR','100 ct − 55 ct =','F:45','ct'],tip:'1 € sind 100 ct. Zähle von 55 bis 60, dann bis 100. Beide Lücken haben dieselbe Zahl.'}]},
   {type:'choice',q:'Preis 17 €. Du bezahlst mit 20 €. Welches Rückgeld ist richtig?',opts:[{m:['2e','1e']},{m:['2e','2e']},{m:['1e','1e']}],ok:[0],tip:'Von 17 bis 20 – wie viel fehlt?',
    more:[{q:'Preis 6 €. Du bezahlst mit 10 €. Welches Rückgeld ist richtig?',opts:[{m:['2e','1e']},{m:['2e','2e']},{m:['5e']}],ok:[1],tip:'Von 6 bis 10 – wie viel fehlt?'},
          {q:'Preis 80 ct. Du bezahlst mit 1 €. Welches Rückgeld ist richtig?',opts:[{m:['10ct','5ct']},{m:['20ct']},{m:['10ct','10ct','5ct']}],ok:[1],tip:'Von 80 bis 100 – wie viel fehlt?'}]},
@@ -394,7 +396,7 @@ let CH;const buildOld=()=>[
   {type:'task',q:'3. Du kaufst etwas für 24 € und etwas für 13 €.<br>Wie viel kostet beides?'},
   {type:'task',q:'4. Preis 16 €. Du bezahlst mit 20 €.<br>Wie viel Rückgeld bekommst du?',fig:kasse('🎁','Spiel','16 €','20e')},
   {type:'task',q:'5. Preis 70 ct. Du bezahlst mit 1 €.<br>Wie viel Rückgeld bekommst du?',fig:kasse('🧃','Saft','70 ct','1e')},
-  {type:'task',q:'Lösungen',fig:'<ol class="sol"><li>37 € 45 ct (37,45 €)</li><li>z. B. 50 € + 2 € und 20 € + 20 € + 10 € + 2 €</li><li>37 €</li><li>4 €</li><li>30 ct</li></ol>'}]}
+  {type:'task',q:'Lösungen',fig:'<ol class="sol"><li>37 € 45 ct (37,45 €)</li><li>z. B. 50 € + 2 € und 20 € + 20 € + 10 € + 2 €</li><li>37 €</li><li>4 € (20 € − 16 € = 4 €)</li><li>30 ct (100 ct − 70 ct = 30 ct)</li></ol>'}]}
 ];
 /* ---------- Stunden (neuer Aufbau) ---------- */
 const META=()=>[
@@ -453,6 +455,7 @@ const META=()=>[
    {t:'Zähle vom Preis weiter: 47, 48, 49, 50 €'},
    {t:'Das sind 4 €.',fig:group(['2e','2e'])},
    {t:'46 € + 4 € = 50 €'},
+   {t:'Als Minusaufgabe: 50 € − 46 € = 4 €'},
    {t:'Rückgeld: 4 €'}]}},
  {t:'Das kann ich jetzt',heft:'Restaufgaben',check:true,games:['kasse','korb'],
   impuls:{q:'Das kann ich jetzt!',fig:'<div class="sub" style="margin:0">Schreibe die Antworten auf ein Blatt.</div>'+group(['20e','5e','1e','50ct','10ct'])}}
@@ -581,8 +584,8 @@ T.pairs=s=>{
 
 T.input=s=>{
   let fi=0;const ans=[];
-  const parts=s.tpl.map(p=>{if(p.startsWith('F:')){ans.push(p.slice(2));return `<div class="fld" data-f="${ans.length-1}"></div>`;}return `<span>${p}</span>`;}).join('');
-  const html=`<div class="prompt">${s.q}</div><div class="inrow"><div class="left">${s.fig||''}<div class="tpl">${parts}</div></div>
+  const parts=s.tpl.map(p=>{if(p==='BR')return '<i class="umbr"></i>';if(p.startsWith('F:')){ans.push(p.slice(2));return `<div class="fld" data-f="${ans.length-1}"></div>`;}return `<span>${p}</span>`;}).join('');
+  const html=`<div class="prompt">${s.q}</div><div class="inrow"><div class="left">${s.fig||''}<div class="tpl${s.tpl.includes('BR')?' zwei':''}">${parts}</div></div>
    <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="del">⌫</button><button data-k="0">0</button><button data-k="nx">→</button></div></div>`;
   const flds=()=>[...main.querySelectorAll('.fld')];
   const act=()=>flds().forEach((f,i)=>f.classList.toggle('act',i===fi));

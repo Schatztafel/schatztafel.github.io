@@ -327,9 +327,14 @@ function dekoSVG(d){const s=d.s||115,Z=ZEICH[d.e];if(!Z)return '';return `<g cla
 /* vier feste Plätze vorne auf der Torte (Mitte des Dings) */
 const PLAETZE=[[345,428],[515,456],[685,456],[855,428]];
 function platzRahmen(i,ziel){const [x,y]=PLAETZE[i];return `<g class="platz${ziel?' ziel':''}" data-p="${i}"><ellipse cx="${x}" cy="${y+30}" rx="66" ry="28" fill="#fff" fill-opacity="${ziel?.45:.18}" stroke="${ziel?'#c2185b':'#ffffff'}" stroke-width="${ziel?5:4}" stroke-dasharray="12 9" stroke-linecap="round"/><ellipse cx="${x}" cy="${y+30}" rx="66" ry="28" fill="none" stroke="#5b4636" stroke-opacity=".38" stroke-width="2.5" stroke-dasharray="12 9" stroke-dashoffset="10"/></g>`;}
+const NAMEFARBE={schoko:'#fff3e3',einhorn:'#a63d97',regenbogen:'#d81b60'};
+function nameSVG(){const n=(T.name||'').trim();if(!n)return '';const fs=Math.round(Math.min(86,380/(.56*n.length)));
+  const f=NAMEFARBE[T.kuchen]||'#5d341d',sch=T.kuchen==='schoko'?'rgba(0,0,0,.35)':'rgba(0,0,0,.16)';
+  const t=(c,dy)=>`<text x="0" y="${dy}" text-anchor="middle" dominant-baseline="central" font-family="AndikaL,Andika,'Trebuchet MS',sans-serif" font-weight="700" font-size="${fs}" fill="${c}" letter-spacing="1">${esc(n)}</text>`;
+  return `<g class="tname" transform="translate(${CX} ${TY-14}) scale(1 .62)">${t(sch,5)}${t(f,0)}</g>`;}
 function szeneSVG({aus=new Set(),mitKerzen=true,plaetze=false,ziel=-1}={}){const items=mitKerzen?kerzenItems(T.alter,aus):[];
   T.platz.forEach((e,i)=>{if(!e||!ZEICH[e])return;const [x,y]=PLAETZE[i],s=dekoGr(e);items.push({y:y+s*.3,svg:dekoSVG({id:'p'+i,e,x,y,s})});});items.sort((a,b)=>a.y-b.y);
-  return `<svg class="szene" id="szene" viewBox="0 0 1200 700" role="img" aria-label="Geburtstagstorte">${DEFS}${DKDEFS}${hintergrund(T.hg)}${torteSVG(KU())}${plaetze?PLAETZE.map((_,i)=>platzRahmen(i,i===ziel)).join(''):''}${items.map(i=>i.svg).join('')}</svg>`;}
+  return `<svg class="szene" id="szene" viewBox="0 0 1200 700" role="img" aria-label="Geburtstagstorte">${DEFS}${DKDEFS}${hintergrund(T.hg)}${torteSVG(KU())}${nameSVG()}${plaetze?PLAETZE.map((_,i)=>platzRahmen(i,i===ziel)).join(''):''}${items.map(i=>i.svg).join('')}</svg>`;}
 const fb=(t,c)=>{const f=$('afb');if(f){f.className='fb'+(c?' '+c:'');f.innerHTML=t||'';}};
 /* ===== Ton ===== */
 let AC=null;const ac=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;};
@@ -370,8 +375,8 @@ function schritt2(){const tasten='ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜß'.split('');
       <div class="schnell">${[5,6,7,8,9,10,11].map(a=>`<button class="chip" data-a="${a}">${a}</button>`).join('')}</div><div id="vor" style="display:flex;justify-content:center"></div></div></div>${unten('<button class="btn" id="bZur">◀ Zurück</button>','Weiter ▶')}</div>`;
   const nf=$('nf');nf.value=T.name;
   const male=()=>{$('az').textContent=T.alter;$('page').querySelectorAll('[data-a]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.a===T.alter)));
-    $('vor').innerHTML=`<svg viewBox="230 150 740 540" width="430" height="314"><rect x="230" y="150" width="740" height="540" rx="30" fill="#fdf5fa"/>${DEFS}${torteSVG(KU())}${kerzenItems(T.alter,new Set()).map(i=>i.svg).join('')}</svg>`;speichern();};
-  const setzeName=v=>{T.name=schoen(v.replace(/[^\p{L} \-]/gu,'')).slice(0,14);nf.value=T.name;fb('');speichern();};
+    $('vor').innerHTML=`<svg viewBox="230 150 740 540" width="430" height="314"><rect x="230" y="150" width="740" height="540" rx="30" fill="#fdf5fa"/>${DEFS}${torteSVG(KU())}${nameSVG()}${kerzenItems(T.alter,new Set()).map(i=>i.svg).join('')}</svg>`;speichern();};
+  const setzeName=v=>{T.name=schoen(v.replace(/[^\p{L} \-]/gu,'')).slice(0,14);nf.value=T.name;fb('');male();};
   nf.addEventListener('input',()=>setzeName(nf.value));
   $('page').querySelectorAll('.tast button').forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(t==='⌫')setzeName(T.name.slice(0,-1));else if(t==='×')setzeName('');else if(T.name.length<14)setzeName(T.name+t);});
   $('aMinus').onclick=()=>{T.alter=Math.max(1,T.alter-1);male();};$('aPlus').onclick=()=>{T.alter=Math.min(99,T.alter+1);male();};
