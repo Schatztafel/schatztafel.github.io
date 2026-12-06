@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Rechenstrich</title>
+<style>
+/*FONTS*/
+/* VOICE: klar und geduldig – Rechenwege sichtbar machen, Sprung für Sprung.
+   IDEA: der leere Zahlenstrahl aus dem Heft, auf dem man Sprünge mit Bögen einzeichnet.
+   PICTURE: eine lange Linie, darüber farbige Bögen mit +20 und +7, darunter die Zahlen, an denen man landet.
+   COLOUR and TYPE: helles Papier, Zehnersprünge blau, Einersprünge rot, Hundertersprünge grün; Andika.
+   LAYOUT: oben Aufgabe und Einstellungen, in der Mitte der Strich, darunter Knöpfe und die Rechnung in Schritten. */
+:root{--ink:#1f2328;--soft:#5d646e;--paper:#f2efe9;--line:#e2ddd3;--yellow:#ffd23f;--board:#1f5a43;--h:#2f9e4f;--z:#1f5fbf;--e:#c8362e;--k:#7b4fc4}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font:18px/1.4 AndikaL,Andika,"Trebuchet MS",Arial,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:4px solid var(--yellow);outline-offset:3px}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px clamp(12px,2vw,28px);background:#fff;border-bottom:2px solid var(--line)}
+header h1{margin:0;font-size:26px;flex:1;display:flex;align-items:center;gap:10px}
+header h1 svg{width:46px;height:30px}
+.hb{min-height:48px;min-width:48px;border:0;border-radius:14px;background:#efece6;font-size:20px;font-weight:700;cursor:pointer;padding:0 14px}
+main>*{flex-shrink:0}
+main{flex:1;display:flex;flex-direction:column;gap:clamp(8px,1.4vh,16px);padding:clamp(10px,1.6vh,20px) clamp(12px,2vw,28px);min-height:0}
+details{background:#fff;border-radius:18px;padding:10px 16px}
+summary{font-weight:700;font-size:20px;cursor:pointer;color:var(--soft)}
+summary .kurz{font-weight:400;margin-left:8px}
+.zeile{display:flex;flex-wrap:wrap;gap:6px 22px}
+h3{margin:10px 0 0;font-size:17px;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{min-height:46px;border:3px solid var(--line);background:#fff;border-radius:14px;padding:5px 14px;font-size:18px;font-weight:700;cursor:pointer;touch-action:manipulation;text-align:left}
+.chip small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.chip[aria-pressed=true]{border-color:var(--board);background:#e3f2ea}
+.kopf{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;background:#fff;border-radius:22px;padding:10px 22px;box-shadow:0 6px 20px rgba(0,0,0,.07)}
+.aufg{font-size:clamp(44px,6vw,92px);font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+.aufg .q{color:#c9c4ba}.aufg .ok{color:#2f9e4f}
+.eing{display:flex;gap:8px;align-items:center;margin-left:auto}
+.eing input{width:11ch;min-height:56px;border:3px solid var(--line);border-radius:14px;padding:0 12px;font-size:24px;font-weight:700;text-align:center}
+.strich{display:block;width:100%;height:auto;max-height:46vh;background:#fff;border-radius:22px;box-shadow:0 6px 20px rgba(0,0,0,.07)}
+.strich text{font-family:AndikaL,Andika,"Trebuchet MS",Arial,sans-serif;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.strich .zahl{cursor:pointer}
+.bogen{animation:zeichnen .6s ease-out both}
+@keyframes zeichnen{from{stroke-dashoffset:var(--len)}}
+.reihe{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.big{min-height:58px;border:0;border-radius:18px;padding:0 22px;font-size:22px;font-weight:700;background:var(--yellow);cursor:pointer;touch-action:manipulation}
+.big.grau{background:#e2ddd3}.big.gruen{background:#d6efdd}
+.big:disabled{opacity:.45;cursor:default}
+.weg{display:flex;flex-wrap:wrap;gap:6px 26px;font-size:clamp(22px,2.4vw,34px);font-weight:700;background:#fff;border-radius:18px;padding:10px 20px;min-height:2.2em;align-items:center}
+.weg span{white-space:nowrap}
+.weg .hint{color:var(--soft);font-weight:400;font-size:18px}
+.spr{display:flex;flex-direction:column;gap:8px;background:#fff;border-radius:18px;padding:10px 14px}
+.spr .r{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.spr .r b{min-width:96px;color:var(--soft);font-size:16px}
+.sb{min-width:62px;min-height:52px;border:0;border-radius:12px;font-size:21px;font-weight:700;cursor:pointer;color:#fff;touch-action:manipulation}
+.sb.e{background:var(--e)}.sb.z{background:var(--z)}.sb.h{background:var(--h)}
+.vz{min-width:62px;min-height:52px;border:3px solid var(--ink);border-radius:12px;background:#fff8dc;font-size:26px;font-weight:700;cursor:pointer}
+.fb{font-size:clamp(20px,2vw,28px);font-weight:700;color:#1d6b35}
+@media(max-width:700px){header h1{font-size:20px}.eing{margin-left:0}.strich{max-height:none}}
+@media(prefers-reduced-motion:reduce){.bogen{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M2 24h42" stroke="#1f2328" stroke-width="3"/><path d="M6 22q8-18 18 0" fill="none" stroke="#1f5fbf" stroke-width="3"/><path d="M24 22q6-12 12 0" fill="none" stroke="#c8362e" stroke-width="3"/></svg>Rechenstrich</h1>
+  <button class="hb" id="bFull" aria-label="Vollbild">⛶</button>
+</header>
+<main>
+  <details id="einst"><summary>Einstellungen <span class="kurz" id="kurz"></span></summary>
+    <div class="zeile">
+      <div><h3>Zahlenraum</h3><div class="chips" data-k="raum"></div></div>
+      <div><h3>Rechenart</h3><div class="chips" data-k="op"></div></div>
+      <div><h3>Übergang</h3><div class="chips" data-k="ue"></div></div>
+    </div>
+    <h3>Rechenweg</h3><div class="chips" data-k="weg"></div>
+  </details>
+  <div class="kopf"><div class="aufg" id="aufg"></div>
+    <div class="eing"><input id="eigen" placeholder="z.B. 46+27" aria-label="Eigene Aufgabe"><button class="big grau" id="eigenOk">Eigene Aufgabe</button></div></div>
+  <svg class="strich" id="strich" viewBox="0 0 1600 420" role="img" aria-label="Rechenstrich"></svg>
+  <div class="reihe" id="knoepfe"><button class="big" id="bNext">▶ Nächster Sprung</button><button class="big grau" id="bAlle">Alle Sprünge</button><button class="big grau" id="bVorn">↺ Von vorn</button><button class="big grau" id="bVerd">Zahlen verdecken</button><button class="big gruen" id="bNeu">Neue Aufgabe</button></div>
+  <div class="spr" id="spr" hidden></div>
+  <div class="weg" id="weg"></div>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n),ri=(a,b)=>a+rnd(b-a+1),pick=a=>a[rnd(a.length)];
+const WEGE={schritt:['Schrittweise','erst Zehner, dann Einer'],zehner:['Über den Zehner','Einer in zwei Schritten'],hilf:['Hilfsaufgabe','z. B. + 30 − 1'],erg:['Ergänzen','nur Minus: von der kleinen zur großen Zahl'],selbst:['Selbst springen','die Kinder wählen die Sprünge']};
+const DEF={raum:'100',op:'plus',ue:'mit',weg:'schritt'};
+let S=Object.assign({},DEF);try{const x=JSON.parse(localStorage.getItem('rechenstrich')||'null');if(x)S=Object.assign(S,x);}catch(e){}
+const save=()=>{try{localStorage.setItem('rechenstrich',JSON.stringify(S));}catch(e){}};
+const M=n=>n<0?'−':'+';
+/* ===== Aufgaben ===== */
+function ueber(a,b,op){return op==='plus'?(a%10)+(b%10)>9:(a%10)<(b%10);}
+function zufall(){const gross=S.raum==='1000',op=S.op==='gem'?pick(['plus','minus']):S.op,weg=S.weg;
+  for(let t=0;t<800;t++){let a,b;
+    if(!gross){if(op==='plus'){a=ri(11,89);b=weg==='zehner'&&Math.random()<.4?ri(3,9):ri(11,69);if(a+b>100)continue;}else{a=ri(31,99);b=weg==='zehner'&&Math.random()<.4?ri(3,9):ri(11,a-5);if(weg==='erg'&&a-b>45)continue;}}
+    else{if(op==='plus'){a=ri(101,899);b=pick([ri(11,99),ri(101,399)]);if(a+b>1000)continue;}else{a=ri(301,999);b=pick([ri(11,99),ri(101,a-50)]);if(b>=a)continue;if(weg==='erg'&&a-b>300)continue;}}
+    if(a%10===0||b%10===0)continue;
+    if(weg==='hilf'&&b%10<8)continue;
+    const u=ueber(a,b,op);if(weg==='zehner'&&(op==='plus'?(a%10)+(b%10)<11:!u))continue;
+    if(weg!=='zehner'&&weg!=='hilf'){if(S.ue==='mit'&&!u)continue;if(S.ue==='ohne'&&u)continue;}
+    return {a,b,op};}
+  return {a:46,b:27,op:'plus'};}
+/* Sprünge: Liste von Schritten d (mit Vorzeichen) */
+function spruenge(A){const {a,b,op}=A,s=op==='plus'?1:-1,H=Math.floor(b/100)*100,Z=Math.floor(b/10)%10*10,E=b%10,w=S.weg;
+  if(w==='erg'&&op==='minus'){const out=[];let v=b;const zu=x=>{out.push(x);v+=x;};
+    if(v%10){const bis=Math.min(a,Math.ceil(v/10)*10);zu(bis-v);}
+    if(v%100&&a-v>=10&&S.raum==='1000'){const bis=Math.min(Math.floor(a/10)*10,Math.ceil(v/100)*100);if(bis>v)zu(bis-v);}
+    const hs=Math.floor((a-v)/100)*100;if(hs)zu(hs);const zs=Math.floor((a-v)/10)*10;if(zs)zu(zs);if(a-v)zu(a-v);return {start:b,list:out,erg:true};}
+  if(w==='hilf'&&E>=7){const auf=b+(10-E);return {start:a,list:[s*auf,-s*(10-E)].filter(Boolean)};}
+  const list=[];if(H)list.push(s*H);if(Z)list.push(s*Z);
+  if(E){if(w==='zehner'){let v=a+s*(H+Z);const bisZ=s>0?(10-v%10)%10:v%10;if(bisZ&&bisZ<E){list.push(s*bisZ);list.push(s*(E-bisZ));}else list.push(s*E);}else list.push(s*E);}
+  return {start:a,list};}
+const ergebnis=A=>A.op==='plus'?A.a+A.b:A.a-A.b;
+/* ===== Zustand ===== */
+let A=zufall(),P=spruenge(A),gezeigt=0,verdeckt=false,auf=new Set(),eigene=[],vorz=1;
+const selbst=()=>S.weg==='selbst';
+function startHinweis(){const E=A.b%10,pl=A.op==='plus';
+  if(S.weg==='hilf'&&E>=7){const auf=A.b+10-E;return `${A.b} ist fast ${auf}. Ich ${pl?'rechne':'nehme'} erst ${auf} ${pl?'dazu':'weg'} – dann ${pl?'nehme':'gebe'} ich ${10-E} ${pl?'wieder weg':'wieder dazu'}.`;}
+  if(S.weg==='zehner')return `Erst ${A.b>=100?'die Hunderter und Zehner, dann ':A.b>=10?'die Zehner, dann ':''}bis zum nächsten Zehner – und dann weiter.`;
+  return `Erst ${A.b>=100?'die Hunderter, dann die Zehner':'die Zehner'}, dann die Einer.`;}
+function neu(aufg){A=aufg||zufall();P=spruenge(A);gezeigt=0;auf=new Set();eigene=[];vorz=A.op==='plus'?1:-1;sprKnoepfe();zeichne();}
+/* ===== Zeichnen ===== */
+const X0=90,X1=1510,Y=250;
+function farbe(d){const x=Math.abs(d);return x>=100&&x%100===0?'#2f9e4f':x>=10&&x%10===0?'#1f5fbf':x<10?'#c8362e':'#7b4fc4';}
+function positionen(werte,links){const u=[...new Set(werte)].sort((x,y)=>x-y),n=u.length;if(n<2)return new Map([[u[0],links?X0+200:X1-200]]);
+  const raw=[];for(let i=1;i<n;i++)raw.push(Math.sqrt(u[i]-u[i-1]));const sum=raw.reduce((p,q)=>p+q,0),min=90,frei=(X1-X0)-min*(n-1);
+  const m=new Map([[u[0],X0]]);let x=X0;for(let i=1;i<n;i++){x+=min+Math.max(0,frei)*raw[i-1]/sum;m.set(u[i],x);}return m;}
+function zeichne(){const liste=selbst()?eigene:P.list.slice(0,gezeigt),start=selbst()?A.a:P.start;const werte=[start];let v=start;liste.forEach(d=>{v+=d;werte.push(v);});
+  const alle=[start];let w=start;(selbst()?eigene:P.list).forEach(d=>{w+=d;alle.push(w);});if(!selbst())alle.push(...werte);
+  const pos=positionen(selbst()?werte:alle,A.op==='plus');let svg=`<line x1="30" y1="${Y}" x2="1570" y2="${Y}" stroke="#1f2328" stroke-width="6" stroke-linecap="round"/>`;
+  const vor=P.erg||A.op==='plus'?1:-1;
+  const oben_=new Set(),unten_=new Map();{let u=start;liste.forEach(d=>{const n=u+d,ob=Math.sign(d)===vor;if(ob){oben_.add(u);oben_.add(n);}else{unten_.set(u,n>u?1:-1);unten_.set(n,n>u?-1:1);}u=n;});}
+  const lbl=(wert,t,i)=>{const x=pos.get(wert);let y=Y+58,anc='middle',dx=0;if(unten_.has(wert)){if(!oben_.has(wert))y=Y-58;else{anc=unten_.get(wert)>0?'end':'start';dx=unten_.get(wert)>0?-14:14;}}
+    return `<text class="zahl" data-i="${i}" x="${x+dx}" y="${y}" font-size="44" fill="#1f2328" style="text-anchor:${anc}">${t}</text>`;};
+  svg+=`<line x1="${pos.get(start)}" y1="${Y-22}" x2="${pos.get(start)}" y2="${Y+22}" stroke="#1f2328" stroke-width="6"/>`+lbl(start,start,-1);
+  v=start;liste.forEach((d,i)=>{const x1=pos.get(v),nv=v+d,x2=pos.get(nv),oben=Math.sign(d)===vor,h=Math.min(170,50+Math.abs(x2-x1)*.42),yy=oben?Y-h:Y+h,c=farbe(d);
+    const len=Math.abs(x2-x1)*1.6+h;const neuB=i===liste.length-1;
+    svg+=`<path class="${neuB?'bogen':''}" style="--len:${len}" stroke-dasharray="${len}" d="M${x1} ${Y-(oben?6:-6)} C${x1} ${yy},${x2} ${yy},${x2} ${Y-(oben?6:-6)}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/>`;
+    const sg=oben?1:-1;svg+=`<path d="M${x2} ${Y-6*sg} L${x2-12} ${Y-32*sg} L${x2+12} ${Y-32*sg}Z" fill="${c}"/>`;
+    svg+=`<text x="${(x1+x2)/2}" y="${yy+(oben?-24:28)}" font-size="42" fill="${c}">${M(d)}${Math.abs(d)}</text>`;
+    svg+=`<line x1="${x2}" y1="${Y-18}" x2="${x2}" y2="${Y+18}" stroke="#1f2328" stroke-width="4"/>`;
+    const zeig=!verdeckt||auf.has(i);svg+=lbl(nv,zeig?nv:'?',i);v=nv;});
+  $('strich').innerHTML=svg;
+  $('strich').querySelectorAll('.zahl').forEach(t=>t.onclick=()=>{const i=+t.dataset.i;if(i>=0){auf.has(i)?auf.delete(i):auf.add(i);zeichne();}});
+  /* Aufgabe und Weg */
+  const fertig=selbst()?werte[werte.length-1]===ergebnis(A)&&eigene.length>0:gezeigt>=P.list.length;const r=ergebnis(A);
+  $('aufg').innerHTML=`${A.a} ${A.op==='plus'?'+':'−'} ${A.b} = ${fertig&&(!verdeckt||selbst())?`<span class="ok">${r}</span>`:'<span class="q">?</span>'}`;
+  let wegT='';v=start;const sicht=i=>i<0||!verdeckt||auf.has(i);liste.forEach((d,i)=>{const nv=v+d;wegT+=`<span>${sicht(i-1)?v:'?'} ${d<0?'−':'+'} ${Math.abs(d)} = ${sicht(i)?nv:'?'}</span>`;v=nv;});
+  if(P.erg&&!selbst()&&fertig)wegT+=`<span>Zusammen: ${P.list.map(Math.abs).join(' + ')} = ${r}</span>`;
+  if(!liste.length)wegT=`<span class="hint">${selbst()?`Starte bei ${A.a}. Tippe unten auf einen Sprung – wie springst du am geschicktesten?`:P.erg?`Wir ergänzen: Von ${A.b} bis ${A.a} – wie weit ist es?`:startHinweis()}</span>`;
+  if(selbst()&&eigene.length){const ist=werte[werte.length-1];wegT+=ist===r?`<span class="fb">Geschafft! ${A.a} ${A.op==='plus'?'+':'−'} ${A.b} = ${r} 🎉</span>`:`<span class="hint">Du bist bei ${ist}. Das Ziel liegt weiter ${ist<r?'rechts':'links'}.</span>`;}
+  $('weg').innerHTML=wegT;
+  $('knoepfe').querySelectorAll('#bNext,#bAlle').forEach(b=>b.hidden=selbst());$('spr').hidden=!selbst();
+  $('bNext').disabled=gezeigt>=P.list.length;$('bVerd').textContent=verdeckt?'Zahlen zeigen':'Zahlen verdecken';
+  $('kurz').textContent=`· bis ${S.raum} · ${WEGE[S.weg][0]}`;}
+/* Selbst springen */
+function sprKnoepfe(){const gross=S.raum==='1000',reihe=(k,werte,cls)=>`<div class="r"><b>${k}</b>${werte.map(w=>`<button class="sb ${cls}" data-w="${w}">${vorz>0?'+':'−'}${w}</button>`).join('')}</div>`;
+  $('spr').innerHTML=`<div class="r"><button class="vz" id="vz">${vorz>0?'+':'−'}</button><span style="color:#5d646e;font-weight:700">Vorzeichen wechseln</span><button class="big grau" id="rueck" style="margin-left:auto">⟲ Sprung zurücknehmen</button></div>`
+    +(gross?reihe('Hunderter',[100,200,300,400,500],'h'):'')+reihe('Zehner',[10,20,30,40,50,60,70,80,90],'z')+reihe('Einer',[1,2,3,4,5,6,7,8,9],'e');
+  $('vz').onclick=()=>{vorz=-vorz;sprKnoepfe();};$('rueck').onclick=()=>{eigene.pop();zeichne();};
+  $('spr').querySelectorAll('.sb').forEach(b=>b.onclick=()=>{if(eigene.length>=8)return;eigene.push(vorz*+b.dataset.w);zeichne();});}
+/* ===== Knöpfe ===== */
+$('bNext').onclick=()=>{if(gezeigt<P.list.length){gezeigt++;zeichne();}};
+$('bAlle').onclick=()=>{gezeigt=P.list.length;zeichne();};
+$('bVorn').onclick=()=>{gezeigt=0;eigene=[];auf=new Set();zeichne();};
+$('bVerd').onclick=()=>{verdeckt=!verdeckt;auf=new Set();zeichne();};
+$('bNeu').onclick=()=>neu();
+$('eigenOk').onclick=()=>{const m=$('eigen').value.replace(/\s/g,'').match(/^(\d{1,3})([+\-−])(\d{1,3})$/);if(!m){$('eigen').value='';$('eigen').placeholder='z. B. 46+27';return;}
+  const a=+m[1],b=+m[3],op=m[2]==='+'?'plus':'minus';if(op==='minus'&&b>a){$('eigen').value='';$('eigen').placeholder='erst die größere Zahl';return;}neu({a,b,op});$('eigen').value='';};
+$('eigen').addEventListener('keydown',e=>{if(e.key==='Enter')$('eigenOk').click();});
+/* ===== Einstellungen ===== */
+const chip=(v,label,sub)=>`<button class="chip" data-v="${v}" aria-pressed="false">${label}${sub?`<small>${sub}</small>`:''}</button>`;
+function bauen(){const set=(k,h)=>document.querySelector(`[data-k=${k}]`).innerHTML=h;
+  set('raum',chip('100','bis 100')+chip('1000','bis 1000'));set('op',chip('plus','Plus')+chip('minus','Minus')+chip('gem','Gemischt'));
+  set('ue',chip('mit','mit Übergang')+chip('ohne','ohne Übergang')+chip('gem','gemischt'));
+  set('weg',Object.entries(WEGE).map(([k,v])=>chip(k,v[0],v[1])).join(''));
+  document.querySelectorAll('.chips[data-k]').forEach(g=>{const k=g.dataset.k;g.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{S[k]=c.dataset.v;if(k==='weg'&&S.weg==='erg')S.op='minus';save();malen();if(k==='weg'&&S.weg==='selbst'){gezeigt=0;eigene=[];sprKnoepfe();P=spruenge(A);zeichne();}else neu();}));});}
+function malen(){document.querySelectorAll('.chips[data-k]').forEach(g=>{const k=g.dataset.k;g.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(S[k]===c.dataset.v)));});}
+$('bFull').onclick=()=>{const d=document;if(!d.fullscreenElement)(d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen||function(){}).call(d.documentElement);else(d.exitFullscreen||d.webkitExitFullscreen).call(d);};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key===' '||e.key==='ArrowRight'){e.preventDefault();$('bNext').click();}});
+bauen();malen();sprKnoepfe();neu();
+}
+</script>
+</body>
+</html>

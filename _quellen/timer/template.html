@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Timer und Arbeitsphasen</title>
+<style>
+/*FONTS*/
+/* VOICE: ruhig und verlässlich – die Tafel zeigt, was jetzt dran ist und wie lange noch.
+   IDEA: eine große Zeit-Scheibe neben einem Schild mit der Arbeitsform.
+   PICTURE: ein Kreis, der langsam kleiner wird; daneben ein klares Symbol für die Arbeitsform und die Lautstärke.
+   COLOUR and TYPE: helles Papier, Zeit-Scheibe in der Farbe der Phase, Gelb für Knöpfe; Andika.
+   LAYOUT: links die Uhr, rechts die Phase, unten die Bedienleiste. */
+:root{--ink:#1f2328;--soft:#5d646e;--paper:#f2efe9;--line:#e2ddd3;--yellow:#ffd23f;--board:#1f5a43;--c:#2f6fd0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font:18px/1.4 AndikaL,Andika,"Trebuchet MS",Arial,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:4px solid var(--yellow);outline-offset:3px}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px clamp(12px,2vw,28px);background:#fff;border-bottom:2px solid var(--line)}
+header h1{margin:0 12px 0 0;font-size:26px;display:flex;align-items:center;gap:10px;flex:1}
+header h1 svg{width:36px;height:36px}
+.hb{min-height:48px;min-width:48px;border:0;border-radius:14px;background:#efece6;font-size:20px;font-weight:700;cursor:pointer;padding:0 14px}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(14px,2.4vw,40px);padding:clamp(12px,2vh,26px) clamp(12px,2vw,28px);align-items:center;min-height:0;overflow:hidden}
+.uhr{position:relative;width:min(100%,68vh);aspect-ratio:1;margin:0 auto;flex:none}
+.uhr svg{width:100%;height:100%;display:block}
+.uhr .zeit{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.uhr .zeit b{font-size:clamp(48px,11vh,150px);line-height:1;font-variant-numeric:tabular-nums}
+.uhr .zeit small{display:block;font-size:clamp(16px,2.2vh,26px);color:var(--soft);font-weight:700;margin-top:6px}
+.uhr.um{animation:um 1s ease-in-out 3}
+@keyframes um{50%{transform:scale(1.04)}}
+.phase{background:#fff;border-radius:28px;padding:clamp(16px,2.4vw,34px);box-shadow:0 8px 24px rgba(0,0,0,.08);border-top:14px solid var(--c);display:flex;flex-direction:column;gap:12px}
+.pkopf{display:flex;align-items:center;gap:clamp(12px,2vw,28px)}
+.pkopf svg{width:clamp(90px,14vh,170px);height:auto;flex:none}
+.pkopf h2{margin:0;font-size:clamp(36px,5.4vh,72px);line-height:1.05}
+.pkopf p{margin:6px 0 0;font-size:clamp(20px,3vh,36px);color:var(--soft);font-weight:700}
+.laut{display:flex;gap:8px;flex-wrap:wrap}
+.laut span{padding:6px 14px;border-radius:999px;background:#efece6;color:#6b6459;font-weight:700;font-size:clamp(15px,2vh,22px)}
+.laut span.an{background:var(--c);color:#fff}
+.aufg{font-size:clamp(22px,3.2vh,40px);font-weight:700;border-top:3px dashed var(--line);padding-top:10px;min-height:1.2em;outline:none}
+.aufg:empty::before{content:attr(data-ph);color:#b5afa5}
+.naechst{color:var(--soft);font-weight:700;font-size:clamp(16px,2vh,22px)}
+footer{background:#fff;border-top:2px solid var(--line);padding:10px clamp(12px,2vw,28px);display:flex;flex-direction:column;gap:8px}
+.reihe{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.big{min-height:56px;border:0;border-radius:16px;padding:0 22px;font-size:22px;font-weight:700;background:var(--yellow);cursor:pointer;touch-action:manipulation}
+.big.grau{background:#e2ddd3}
+.mini{min-height:48px;min-width:56px;border:3px solid var(--line);background:#fff;border-radius:14px;padding:0 12px;font-size:19px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.mini[aria-pressed=true]{border-color:var(--ink);background:#fff8dc}
+.ph{display:inline-flex;align-items:center;gap:8px;min-height:48px;border:3px solid var(--line);background:#fff;border-radius:14px;padding:0 12px 0 6px;font-size:17px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.ph svg{width:34px;height:34px}
+.ph[aria-pressed=true]{border-color:var(--pc);box-shadow:inset 0 0 0 2px var(--pc)}
+.lbl{color:var(--soft);font-weight:700;font-size:16px;margin-right:4px}
+details{border-top:2px solid var(--line);padding-top:6px}
+summary{font-weight:700;color:var(--soft);cursor:pointer;font-size:17px}
+.ablauf{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.ab{display:inline-flex;align-items:center;gap:6px;border-radius:14px;background:#f6f4ef;padding:6px 6px 6px 12px;font-weight:700;border:3px solid transparent}
+.ab.jetzt{border-color:var(--ink);background:#fff8dc}
+.ab button{border:0;background:#e2ddd3;border-radius:10px;min-width:34px;min-height:34px;cursor:pointer;font-weight:700}
+.leer{color:var(--soft)}
+@media(max-width:900px){main{grid-template-columns:1fr;overflow:visible}body{height:auto}}
+@media(prefers-reduced-motion:reduce){.uhr.um{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="22" r="16" fill="#fff" stroke="#1f2328" stroke-width="3"/><path d="M20 22V11A11 11 0 0 1 31 22Z" fill="#2f6fd0"/><path d="M16 3h8" stroke="#1f2328" stroke-width="3" stroke-linecap="round"/></svg>Timer und Arbeitsphasen</h1>
+  <button class="hb" id="bTon" aria-label="Ton">🔔 Ton an</button>
+  <button class="hb" id="bFull" aria-label="Vollbild">⛶</button>
+</header>
+<main>
+  <div class="uhr" id="uhr"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="#fff" stroke="#e2ddd3" stroke-width="4"/><path id="scheibe" style="fill:var(--c)" opacity=".85"/><circle cx="100" cy="100" r="58" fill="#fff"/></svg>
+    <div class="zeit"><div><b id="zeit">5:00</b><small id="zinfo">bereit</small></div></div></div>
+  <div class="phase" id="phase">
+    <div class="pkopf"><span id="pIcon"></span><div><h2 id="pName"></h2><p id="pRegel"></p></div></div>
+    <div class="laut" id="laut"></div>
+    <div class="aufg" id="aufg" contenteditable="true" data-ph="Was ist zu tun? (antippen und schreiben)" spellcheck="false"></div>
+    <div class="naechst" id="naechst"></div>
+  </div>
+</main>
+<footer>
+  <div class="reihe"><button class="big" id="bStart">▶ Start</button><button class="big grau" id="bReset">↺ Zurück</button>
+    <span class="lbl">Minuten:</span><span class="reihe" id="presets"></span><button class="mini" id="mMinus">− 1</button><button class="mini" id="mPlus">+ 1</button></div>
+  <div class="reihe"><span class="lbl">Phase:</span><span class="reihe" id="phasen"></span></div>
+  <details id="dAblauf"><summary>Ablauf aus mehreren Phasen <span id="abKurz" style="font-weight:400"></span></summary>
+    <div class="ablauf" id="ablauf"></div>
+    <div class="reihe"><button class="mini" id="abAdd">＋ Aktuelle Phase mit dieser Zeit anhängen</button><button class="mini" id="abStart">▶ Ablauf starten</button><button class="mini" id="abLeer">Ablauf leeren</button></div>
+  </details>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+/* ===== Phasen ===== */
+const person=(x,y,s,f)=>`<circle cx="${x}" cy="${y-s*1.25}" r="${s*.55}" fill="${f}"/><path d="M${x-s} ${y+s*.9}v-${s*.6}a${s} ${s} 0 0 1 ${2*s} 0v${s*.6}z" fill="${f}"/>`;
+const PH={
+ einzel:{n:'Einzelarbeit',r:'Ich arbeite allein und leise.',l:0,c:'#2f6fd0',i:f=>`<svg viewBox="0 0 100 100">${person(50,52,22,f)}<rect x="14" y="78" width="72" height="8" rx="4" fill="${f}"/></svg>`},
+ partner:{n:'Partnerarbeit',r:'Wir flüstern.',l:1,c:'#18877a',i:f=>`<svg viewBox="0 0 100 100">${person(30,54,17,f)}${person(70,54,17,f)}<rect x="8" y="78" width="84" height="8" rx="4" fill="${f}"/></svg>`},
+ gruppe:{n:'Gruppenarbeit',r:'Wir sprechen leise.',l:2,c:'#7b4fc4',i:f=>`<svg viewBox="0 0 100 100">${person(24,42,11,f)}${person(76,42,11,f)}${person(24,80,11,f)}${person(76,80,11,f)}<rect x="38" y="44" width="24" height="34" rx="5" fill="${f}" opacity=".5"/></svg>`},
+ kreis:{n:'Sitzkreis',r:'Wir hören einander zu.',l:3,c:'#d64535',i:f=>`<svg viewBox="0 0 100 100">${[0,1,2,3,4,5,6,7].map(k=>{const a=k*Math.PI/4;return `<circle cx="${50+34*Math.cos(a)}" cy="${50+34*Math.sin(a)}" r="9" fill="${f}"/>`;}).join('')}<circle cx="50" cy="50" r="12" fill="none" stroke="${f}" stroke-width="4" stroke-dasharray="4 5"/></svg>`},
+ tafel:{n:'Alle schauen nach vorn',r:'Wir hören zu und melden uns.',l:3,c:'#1f5a43',i:f=>`<svg viewBox="0 0 100 100"><rect x="12" y="12" width="76" height="46" rx="6" fill="${f}"/><path d="M26 30h30M26 42h44" stroke="#fff" stroke-width="5" stroke-linecap="round"/>${person(30,86,9,f)}${person(50,86,9,f)}${person(70,86,9,f)}</svg>`},
+ aufraeumen:{n:'Aufräumen',r:'Alles kommt an seinen Platz.',l:2,c:'#e07a1f',i:f=>`<svg viewBox="0 0 100 100"><path d="M20 46h60l-6 40H26z" fill="${f}"/><path d="M14 40h72" stroke="${f}" stroke-width="7" stroke-linecap="round"/><path d="M38 24l6 14M62 20l-4 18M50 16v22" stroke="${f}" stroke-width="6" stroke-linecap="round"/></svg>`},
+ pause:{n:'Frühstückspause',r:'Wir essen und trinken in Ruhe.',l:2,c:'#c2407e',i:f=>`<svg viewBox="0 0 100 100"><path d="M50 32c-10-10-34-6-32 22 2 22 18 34 32 26 14 8 30-4 32-26 2-28-22-32-32-22z" fill="${f}"/><path d="M50 32c0-10 4-16 12-20" stroke="${f}" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`},
+ bewegung:{n:'Bewegungspause',r:'Wir bewegen uns und kommen zur Ruhe.',l:2,c:'#d4880f',i:f=>`<svg viewBox="0 0 100 100"><circle cx="50" cy="18" r="10" fill="${f}"/><path d="M50 30v30M50 40L26 26M50 40l24-14M50 60L34 88M50 60l16 28" stroke="${f}" stroke-width="9" stroke-linecap="round"/></svg>`}
+};
+const LAUT=['🤫 Still','Flüstern','Leise sprechen','Zuhören'];
+const PRESETS=[1,2,3,5,10,15,20,30];
+
+/* ===== Zustand ===== */
+const DEF={min:10,phase:'einzel',ton:true,ablauf:[]};
+let S=Object.assign({},DEF);
+try{const x=JSON.parse(localStorage.getItem('timer-phasen')||'null');if(x)S=Object.assign(S,x);}catch(e){}
+if(!PH[S.phase])S.phase='einzel';S.ablauf=(S.ablauf||[]).filter(a=>PH[a.p]);
+const save=()=>{try{localStorage.setItem('timer-phasen',JSON.stringify(S));}catch(e){}};
+let dauer=S.min*60,ende=0,rest=dauer,laeuft=false,tick=null,abIdx=-1;
+
+/* ===== Anzeige ===== */
+function scheibe(anteil){const a=Math.max(0,Math.min(1,anteil))*360,r=92;
+  if(a>=359.99)return `M100 8A92 92 0 1 1 99.99 8Z`;if(a<=0)return '';
+  const rad=(a-90)*Math.PI/180,x=100+r*Math.cos(rad),y=100+r*Math.sin(rad);return `M100 100L100 8A92 92 0 ${a>180?1:0} 1 ${x.toFixed(2)} ${y.toFixed(2)}Z`;}
+const mmss=s=>{s=Math.max(0,Math.ceil(s));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;};
+function zeichneZeit(){$('zeit').textContent=mmss(rest);$('scheibe').setAttribute('d',scheibe(dauer?rest/dauer:0));
+  $('zinfo').textContent=laeuft?'läuft':rest<=0?'Zeit ist um!':rest<dauer?'Pause':'bereit';
+  $('bStart').textContent=laeuft?'⏸ Pause':rest<=0?'▶ Nochmal':'▶ Start';}
+function zeichnePhase(){const p=PH[S.phase];document.documentElement.style.setProperty('--c',p.c);
+  $('pIcon').innerHTML=p.i(p.c);$('pName').textContent=p.n;$('pRegel').textContent=p.r;
+  $('laut').innerHTML=LAUT.map((t,i)=>`<span class="${i===p.l?'an':''}">${t}</span>`).join('');
+  document.querySelectorAll('.ph').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p===S.phase)));
+  document.querySelectorAll('#presets .mini').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.m===S.min)));
+  if(abIdx>=0&&S.ablauf[abIdx+1]){const n=S.ablauf[abIdx+1];$('naechst').textContent=`Schritt ${abIdx+1} von ${S.ablauf.length} · danach: ${PH[n.p].n} (${n.m} Min.)`;}
+  else if(abIdx>=0)$('naechst').textContent=`Schritt ${abIdx+1} von ${S.ablauf.length} · letzter Schritt`;else $('naechst').textContent='';
+  zeichneAblauf();}
+function zeichneAblauf(){$('ablauf').innerHTML=S.ablauf.length?S.ablauf.map((a,i)=>`<span class="ab${i===abIdx?' jetzt':''}">${PH[a.p].n} · ${a.m} Min.<button data-x="${i}" aria-label="entfernen">✕</button></span>`).join('')
+    :'<span class="leer">Noch leer. Phase und Minuten wählen, dann „anhängen“. Der Ablauf läuft danach Schritt für Schritt von allein weiter.</span>';
+  $('abKurz').textContent=S.ablauf.length?`· ${S.ablauf.length} Schritte, ${S.ablauf.reduce((s,a)=>s+a.m,0)} Min.`:'';
+  $('ablauf').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{S.ablauf.splice(+b.dataset.x,1);abIdx=-1;save();zeichnePhase();});}
+
+/* ===== Ton ===== */
+let ctx=null;
+function gong(){if(!S.ton)return;try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();const t=ctx.currentTime;
+  [[523.25,0],[659.25,.35],[783.99,.7]].forEach(([f,d])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f;
+    g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.35,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+1.6);o.connect(g).connect(ctx.destination);o.start(t+d);o.stop(t+d+1.7);});}catch(e){}}
+
+/* ===== Ablauf der Zeit ===== */
+function setze(min){S.min=min;dauer=Math.round(min*60);rest=dauer;stopp();save();zeichneZeit();zeichnePhase();}
+function stopp(){laeuft=false;clearInterval(tick);tick=null;}
+function los(){if(rest<=0){rest=dauer;}ende=Date.now()+rest*1000;laeuft=true;$('uhr').classList.remove('um');clearInterval(tick);
+  tick=setInterval(()=>{rest=(ende-Date.now())/1000;if(rest<=0){rest=0;stopp();fertig();}zeichneZeit();},200);zeichneZeit();
+  try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+function fertig(){gong();const u=$('uhr');u.classList.remove('um');void u.offsetWidth;u.classList.add('um');
+  if(abIdx>=0&&abIdx<S.ablauf.length-1){setTimeout(()=>{abIdx++;starteSchritt();},2500);}else if(abIdx>=0){abIdx=-1;setTimeout(zeichnePhase,2500);}}
+function starteSchritt(){const a=S.ablauf[abIdx];S.phase=a.p;S.min=a.m;dauer=a.m*60;rest=dauer;save();zeichnePhase();los();}
+$('bStart').onclick=()=>{if(laeuft){rest=(ende-Date.now())/1000;stopp();zeichneZeit();}else los();};
+$('bReset').onclick=()=>{stopp();rest=dauer;abIdx=-1;$('uhr').classList.remove('um');zeichneZeit();zeichnePhase();};
+const pausiert=()=>!laeuft&&rest>0&&rest<dauer;
+$('mMinus').onclick=()=>{if(laeuft){if(rest<=61)return;ende-=60000;dauer=Math.max(60,dauer-60);rest=(ende-Date.now())/1000;zeichneZeit();}else if(pausiert()){if(rest<=61)return;rest-=60;dauer=Math.max(rest,dauer-60);zeichneZeit();}else setze(Math.max(1,S.min-1));};
+$('mPlus').onclick=()=>{if(laeuft){ende+=60000;dauer+=60;rest=(ende-Date.now())/1000;zeichneZeit();}else if(pausiert()){rest+=60;dauer+=60;zeichneZeit();}else setze(Math.min(90,S.min+1));};
+$('presets').innerHTML=PRESETS.map(m=>`<button class="mini" data-m="${m}" aria-pressed="false">${m}</button>`).join('');
+$('presets').querySelectorAll('.mini').forEach(b=>b.onclick=()=>{abIdx=-1;setze(+b.dataset.m);});
+$('phasen').innerHTML=Object.entries(PH).map(([k,p])=>`<button class="ph" data-p="${k}" aria-pressed="false" style="--pc:${p.c}">${p.i(p.c)}${p.n}</button>`).join('');
+$('phasen').querySelectorAll('.ph').forEach(b=>b.onclick=()=>{S.phase=b.dataset.p;save();zeichnePhase();});
+$('abAdd').onclick=()=>{if(S.ablauf.length>=8)return;S.ablauf.push({p:S.phase,m:S.min});save();zeichneAblauf();};
+$('abStart').onclick=()=>{if(!S.ablauf.length)return;abIdx=0;stopp();starteSchritt();};
+$('abLeer').onclick=()=>{S.ablauf=[];abIdx=-1;save();zeichnePhase();};
+$('bTon').onclick=()=>{S.ton=!S.ton;save();$('bTon').textContent=S.ton?'🔔 Ton an':'🔕 Ton aus';};
+$('bTon').textContent=S.ton?'🔔 Ton an':'🔕 Ton aus';
+$('bFull').onclick=()=>{const d=document;if(!d.fullscreenElement)(d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen||function(){}).call(d.documentElement);else(d.exitFullscreen||d.webkitExitFullscreen).call(d);};
+addEventListener('keydown',e=>{if(e.target.isContentEditable)return;if(e.key===' '){e.preventDefault();$('bStart').click();}});
+
+/* Uhr passt sich der freien Höhe an */
+const passe=()=>{const m=document.querySelector('main'),u=$('uhr'),cs=getComputedStyle(m);const breit=innerWidth>900;
+  const h=m.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-8,w=breit?(m.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight))/2.1:m.clientWidth-40;
+  u.style.width=Math.max(160,Math.min(w,breit?h:Math.min(h,520)))+'px';};
+try{new ResizeObserver(passe).observe(document.querySelector('main'));}catch(e){addEventListener('resize',passe);}
+$('dAblauf').addEventListener('toggle',passe);
+zeichneZeit();zeichnePhase();passe();
+}
+</script>
+</body>
+</html>

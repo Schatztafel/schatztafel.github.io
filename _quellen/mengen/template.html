@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mengen-Blitz</title>
+<style>
+/*FONTS*/
+/* VOICE: ruhig und ermutigend – sehen statt zählen.
+   IDEA: Würfel, Finger und Zehnerfeld blitzen kurz auf wie Karten an der Tafel.
+   PICTURE: große, klare Mengenbilder auf weißer Karte, die Fünf immer gut sichtbar.
+   COLOUR and TYPE: Tafelgrün, weiße Karten, rote Plättchen, Gelb für Zeitbalken; Andika.
+   LAYOUT: Einstellungen als große Knöpfe; beim Üben nur die Karte. */
+:root{--ink:#1f2328;--soft:#5d646e;--paper:#f2efe9;--line:#e2ddd3;--yellow:#ffd23f;--board:#1f5a43;--board2:#174634;--rot:#d64535;--green:#2f9e4f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--board);color:var(--ink);font:18px/1.45 AndikaL,Andika,"Trebuchet MS",Arial,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+:focus-visible{outline:4px solid var(--yellow);outline-offset:3px}
+[hidden]{display:none!important}
+#setup{min-height:100%;padding:clamp(16px,3vw,40px) max(4vw,16px) 40px}
+.sbox{max-width:1100px;margin:0 auto;background:#fff;border-radius:28px;padding:clamp(18px,3vw,40px);box-shadow:0 14px 40px rgba(0,0,0,.25)}
+.shead{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.shead svg{width:70px;height:56px}
+.shead h1{margin:0;font-size:clamp(34px,5vw,52px)}
+.shead p{margin:0;flex-basis:100%;color:var(--soft)}
+.grp{margin-top:22px}
+.grp h2{margin:0 0 10px;font-size:20px;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{min-height:56px;border:3px solid var(--line);background:#fff;border-radius:16px;padding:8px 16px;font-size:20px;font-weight:700;cursor:pointer;touch-action:manipulation;display:flex;align-items:center;gap:10px;text-align:left}
+.chip svg{width:52px;height:40px;flex:none}
+.chip small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+.chip[aria-pressed=true]{border-color:var(--board);background:#e3f2ea}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:52px;height:52px;border-radius:14px;border:0;background:var(--paper);font-size:28px;font-weight:700;cursor:pointer}
+.step output{min-width:110px;text-align:center;font-size:24px;font-weight:700}
+.go{margin-top:20px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;position:sticky;bottom:0;z-index:5;padding:14px 0 16px;background:linear-gradient(rgba(255,255,255,0),#fff 26%)}
+.big{min-height:68px;border:0;border-radius:20px;padding:0 34px;font-size:28px;font-weight:700;background:var(--yellow);cursor:pointer;touch-action:manipulation}
+.big.grau{background:#efece6}
+.big:disabled{opacity:.45}
+.note{color:var(--soft);font-size:16px}
+#play{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--board)}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 16px;color:#fff}
+.bar .cnt{flex:1;font-size:22px;font-weight:700}
+.tb{min-height:48px;min-width:48px;border:0;border-radius:14px;padding:0 16px;background:rgba(255,255,255,.16);color:#fff;font-size:20px;font-weight:700;cursor:pointer}
+.stage{flex:1;display:grid;place-items:center;padding:0 3vw;cursor:pointer;user-select:none;-webkit-user-select:none}
+.card{width:min(94vw,1500px);min-height:min(66vh,680px);background:#fff;border-radius:clamp(20px,3vw,40px);display:grid;place-items:center;padding:3vh 3vw;box-shadow:0 16px 0 var(--board2),0 20px 50px rgba(0,0,0,.3)}
+.card.flash{animation:flash .35s ease-out}
+@keyframes flash{from{transform:scale(.94);box-shadow:0 0 0 18px var(--yellow),0 20px 50px rgba(0,0,0,.3)}}
+.bild svg{display:block;height:min(56vh,560px);width:auto;max-width:86vw}
+.los{display:flex;align-items:center;justify-content:center;gap:4vw;flex-wrap:wrap}
+.los .bild svg{height:min(34vh,340px);max-width:52vw}
+.los .zahl{font-size:min(30vh,280px);font-weight:700;color:var(--green);line-height:1}
+.los .zer{font-size:min(6vh,54px);font-weight:700;color:var(--soft);text-align:center}
+.zeit{position:relative;margin:16px 3vw 18px}
+.time{height:16px;background:rgba(255,255,255,.18);border-radius:10px;overflow:hidden}
+.ruf{position:absolute;top:-7px;bottom:-7px;width:5px;margin-left:-2px;border-radius:3px;background:rgba(255,255,255,.85);pointer-events:none;transition:background .2s,box-shadow .2s}
+.ruf span{position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);font-size:24px;line-height:1;transition:transform .25s}
+.ruf.jetzt{background:var(--yellow,#ffd23f);box-shadow:0 0 14px 4px rgba(255,210,63,.9)}
+.ruf.jetzt span{transform:translateX(-50%) scale(1.5);animation:rufen .5s ease-in-out infinite alternate}
+@keyframes rufen{to{transform:translateX(-50%) scale(1.7) rotate(-12deg)}}
+.time i{display:block;height:100%;width:100%;background:var(--yellow);transform-origin:left;transform:scaleX(0)}
+.hint{color:rgba(255,255,255,.8);text-align:center;font-size:18px;margin:-8px 0 10px;min-height:1.4em}
+.end{text-align:center}
+.end .emo{font-size:min(22vh,20vw);display:block}
+.end h2{font-size:clamp(40px,6vw,80px);margin:0}
+.end p{font-size:clamp(20px,2.4vw,32px);color:var(--soft);margin:8px 0 24px}
+@media(prefers-reduced-motion:reduce){.card.flash{animation:none!important}}
+</style>
+</head>
+<body>
+<section id="setup"><div class="sbox">
+  <div class="shead"><svg viewBox="0 0 70 56" aria-hidden="true"><rect x="2" y="6" width="44" height="44" rx="9" fill="#fff" stroke="#1f2328" stroke-width="3"/><circle cx="14" cy="18" r="4.5" fill="#1f2328"/><circle cx="24" cy="28" r="4.5" fill="#1f2328"/><circle cx="34" cy="38" r="4.5" fill="#1f2328"/><path d="M60 4 50 26h8l-5 18 14-24h-8l6-16z" fill="#ffd23f" stroke="#1f2328" stroke-width="2"/></svg>
+    <h1>Mengen-Blitz</h1><p>Ein Mengenbild blitzt kurz auf – alle sagen, wie viele es sind. Sehen statt zählen!</p></div>
+  <div class="grp"><h2>Welche Bilder? (mehrere = gemischt)</h2><div class="chips" data-k="arten"></div></div>
+  <div class="grp"><h2>Zahlenraum</h2><div class="chips" data-k="raum"></div></div>
+  <div class="grp"><h2>Zeit für das Bild</h2><div class="step"><button id="tMinus" aria-label="kürzer">−</button><output id="tOut"></output><button id="tPlus" aria-label="länger">+</button></div>
+    <p class="note">Kurz einstellen (1 bis 2 Sekunden), damit die Kinder nicht abzählen, sondern die Fünf und die Struktur sehen.</p></div>
+  <div class="grp"><h2>Weiter und Anzahl</h2><div class="chips"><span class="chips" data-k="auto"></span><span class="chips" data-k="anzahl"></span></div></div>
+  <div class="grp" id="rufGrp"><h2>Ruf-Zeichen in der Zeitleiste (nur bei „Automatisch“)</h2><div class="chips" data-k="ruf"></div><p class="note">Jedes Kind überlegt still – erst wenn das 📣 aufleuchtet, sagen alle die Antwort.</p></div>
+  <div class="go"><button class="big" id="start">Los geht's! ⚡</button><span class="note" id="snote"></span></div>
+</div></section>
+<section id="play" hidden>
+  <div class="bar"><span class="cnt" id="cnt"></span><button class="tb" id="bPause">⏸ Pause</button><button class="tb" id="bNext" aria-label="Weiter">▶</button><button class="tb" id="bFull" aria-label="Vollbild">⛶</button><button class="tb" id="bStop">✕ Ende</button></div>
+  <div class="stage" id="stage"><div class="card" id="card"><div id="inhalt"></div></div></div>
+  <div class="zeit"><div class="time"><i id="timebar"></i></div><div class="ruf" id="ruf" hidden><span>📣</span></div></div>
+  <div class="hint" id="hint"></div>
+</section>
+<script>
+{
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n),ri=(a,b)=>a+rnd(b-a+1),pick=a=>a[rnd(a.length)];
+const ROT='#d64535',DUNKEL='#1f2328';
+/* ===== Bilder ===== */
+const PIPS={1:[[1,1]],2:[[0,0],[2,2]],3:[[0,0],[1,1],[2,2]],4:[[0,0],[2,0],[0,2],[2,2]],5:[[0,0],[2,0],[1,1],[0,2],[2,2]],6:[[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]]};
+function wuerfelSVG(c){const ws=c.teile,W=ws.length*240+(ws.length-1)*40+20,H=260;let d='';
+  ws.forEach((n,k)=>{const x=10+k*280;d+=`<rect x="${x}" y="10" width="240" height="240" rx="40" fill="#fff" stroke="${DUNKEL}" stroke-width="10"/>`;
+    PIPS[n].forEach(([i,j])=>d+=`<circle cx="${x+50+i*70}" cy="${60+j*70}" r="24" fill="${DUNKEL}"/>`);});
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Würfelbild">${d}</svg>`;}
+function handSVG(n,spiegel,x0){/* n Finger gestreckt, Daumen zuerst */
+  const H='fill="#f3c9a4" stroke="#b9845a" stroke-width="6"';let d=`<g transform="translate(${x0+44} 0)${spiegel?' translate(300 0) scale(-1 1)':''}">`;
+  d+=n>=1?`<rect x="56" y="166" width="40" height="128" rx="20" ${H} transform="rotate(-32 96 292)"/>`:'';
+  d+=`<rect x="80" y="180" width="172" height="150" rx="56" ${H}/>`;
+  const X=[100,142,184,226],L=[150,170,155,122];
+  for(let k=0;k<4;k++){const up=n>k+1,len=up?L[k]:34;d+=`<rect x="${X[k]-19}" y="${196-len}" width="38" height="${len+24}" rx="19" ${H}/>`;}
+  if(n<1)d+=`<rect x="92" y="236" width="110" height="38" rx="19" ${H}/>`;
+  return d+'</g>';}
+function fingerSVG(c){const l=Math.min(5,c.n),r=c.n-l,zwei=c.n>5;let d=handSVG(l,false,0);if(zwei)d+=handSVG(r,true,360);
+  return `<svg viewBox="0 0 ${zwei?748:344} 345" role="img" aria-label="Fingerbild">${d}</svg>`;}
+function feldSVG(c){const zw=c.art==='feld20',rows=2,cols=zw?10:5,R=34,G=84,gap=zw?36:0;const W=cols*G+gap+20,H=rows*G+20;let d=`<rect x="4" y="4" width="${W-8}" height="${H-8}" rx="18" fill="#fff" stroke="#8b8478" stroke-width="5"/>`;
+  if(!zw)d+=`<line x1="${10+5*G}" y1="10" x2="${10+5*G}" y2="${H-10}" stroke="#8b8478" stroke-width="0"/>`;
+  for(let r=0;r<rows;r++)for(let k=0;k<cols;k++){const i=zw?r*10+k:r*5+k,x=10+k*G+(zw&&k>4?gap:0)+G/2,y=10+r*G+G/2;
+    d+=i<c.n?`<circle cx="${x}" cy="${y}" r="${R}" fill="${ROT}"/>`:`<circle cx="${x}" cy="${y}" r="${R-4}" fill="none" stroke="#c9c4ba" stroke-width="5"/>`;}
+  if(zw)d+=`<line x1="${10+5*G+gap/2}" y1="14" x2="${10+5*G+gap/2}" y2="${H-14}" stroke="#c9c4ba" stroke-width="4" stroke-dasharray="8 8"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Zehnerfeld">${d}</svg>`;}
+function strichSVG(c){const g=Math.floor(c.n/5),r=c.n%5,GW=150;let d='',x=20;
+  for(let k=0;k<g;k++){for(let s=0;s<4;s++)d+=`<line x1="${x+s*28}" y1="30" x2="${x+s*28}" y2="210" stroke="${DUNKEL}" stroke-width="12" stroke-linecap="round"/>`;
+    d+=`<line x1="${x-14}" y1="180" x2="${x+3*28+14}" y2="60" stroke="${ROT}" stroke-width="12" stroke-linecap="round"/>`;x+=GW;}
+  for(let s=0;s<r;s++)d+=`<line x1="${x+s*28}" y1="30" x2="${x+s*28}" y2="210" stroke="${DUNKEL}" stroke-width="12" stroke-linecap="round"/>`;
+  const W=Math.max(x+(r?r*28:0)+10,200);return `<svg viewBox="0 0 ${W} 240" role="img" aria-label="Strichliste">${d}</svg>`;}
+function punkteSVG(c){const W=560,H=360,R=30,ps=[];for(let i=0;i<c.n;i++){let p,t=0;do{p=[ri(R+10,W-R-10),ri(R+10,H-R-10)];t++;}while(t<400&&ps.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<2*R+10));ps.push(p);}
+  c.ps=c.ps||ps;return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Punkte"><rect x="4" y="4" width="${W-8}" height="${H-8}" rx="18" fill="#fff" stroke="#8b8478" stroke-width="5"/>${c.ps.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${R}" fill="${ROT}"/>`).join('')}</svg>`;}
+const ARTEN={wuerfel:['Würfelbilder','1 bis 6, auch zwei Würfel',12],finger:['Fingerbilder','bis 10, die volle Hand ist 5',10],feld:['Zehnerfeld','bis 10, in Fünferreihen',10],feld20:['Zwanzigerfeld','bis 20',20],strich:['Strichliste','Fünferbündel',20],punkte:['Punkte durcheinander','zum Vergleich: schwer ohne Zählen',10]};
+const ICON={wuerfel:'<svg viewBox="0 0 52 40"><rect x="8" y="2" width="36" height="36" rx="7" fill="#fff" stroke="#1f2328" stroke-width="3"/><circle cx="17" cy="11" r="3.5" fill="#1f2328"/><circle cx="35" cy="11" r="3.5" fill="#1f2328"/><circle cx="26" cy="20" r="3.5" fill="#1f2328"/><circle cx="17" cy="29" r="3.5" fill="#1f2328"/><circle cx="35" cy="29" r="3.5" fill="#1f2328"/></svg>',
+ finger:'<svg viewBox="0 0 52 40"><rect x="14" y="18" width="24" height="20" rx="8" fill="#f3c9a4" stroke="#b9845a" stroke-width="2"/>'+[16,23,30,37].map((x,i)=>`<rect x="${x-3}" y="${i<2?2:12}" width="6" height="${i<2?22:12}" rx="3" fill="#f3c9a4" stroke="#b9845a" stroke-width="2"/>`).join('')+'</svg>',
+ feld:'<svg viewBox="0 0 52 40"><rect x="1" y="6" width="50" height="22" rx="4" fill="#fff" stroke="#8b8478" stroke-width="2"/>'+[0,1,2,3,4].map(k=>`<circle cx="${7+k*9.5}" cy="12" r="3.6" fill="#d64535"/><circle cx="${7+k*9.5}" cy="22" r="3.6" fill="${k<2?'#d64535':'#ddd'}"/>`).join('')+'</svg>',
+ feld20:'<svg viewBox="0 0 52 40"><rect x="1" y="8" width="50" height="18" rx="4" fill="#fff" stroke="#8b8478" stroke-width="2"/>'+[0,1,2,3,4,5,6,7,8,9].map(k=>`<circle cx="${5+k*4.6+(k>4?2:0)}" cy="13" r="1.9" fill="#d64535"/><circle cx="${5+k*4.6+(k>4?2:0)}" cy="21" r="1.9" fill="${k<3?'#d64535':'#ddd'}"/>`).join('')+'</svg>',
+ strich:'<svg viewBox="0 0 52 40"><path d="M8 6v28M15 6v28M22 6v28M29 6v28" stroke="#1f2328" stroke-width="3" stroke-linecap="round"/><path d="M4 30L33 10" stroke="#d64535" stroke-width="3" stroke-linecap="round"/><path d="M40 6v28M46 6v28" stroke="#1f2328" stroke-width="3" stroke-linecap="round"/></svg>',
+ punkte:'<svg viewBox="0 0 52 40">'+[[8,10],[22,6],[40,12],[14,26],[30,22],[44,32],[24,34]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#d64535"/>`).join('')+'</svg>'};
+const zeichne={wuerfel:wuerfelSVG,finger:fingerSVG,feld:feldSVG,feld20:feldSVG,strich:strichSVG,punkte:punkteSVG};
+function zerlegung(c){const n=c.n;
+  if(c.art==='wuerfel')return c.teile.length>1?c.teile.join(' und '):'';
+  if(c.art==='finger'||c.art==='feld')return n>5?`5 und ${n-5}`:'';
+  if(c.art==='feld20')return n>10?`10 und ${n-10}`:n>5?`5 und ${n-5}`:'';
+  if(c.art==='strich')return n>=5?`${Math.floor(n/5)===1?'ein':Math.floor(n/5)} Fünfer${n%5?` und ${n%5}`:''}`:'';
+  return '';}
+
+/* ===== Einstellungen ===== */
+const DEF={arten:['wuerfel','finger','feld'],raum:10,t:2,auto:'auto',ruf:'an',anzahl:10};
+let S=Object.assign({},DEF);try{const x=JSON.parse(localStorage.getItem('mengen-blitz')||'null');if(x)S=Object.assign(S,x);}catch(e){}
+const save=()=>{try{localStorage.setItem('mengen-blitz',JSON.stringify(S));}catch(e){}};
+const ZEITEN=[1,1.5,2,3,4,5,8];
+const chip=(v,label,sub,ic)=>`<button class="chip" data-v="${v}" aria-pressed="false">${ic||''}<span>${label}${sub?`<small>${sub}</small>`:''}</span></button>`;
+function bauen(){const set=(k,h)=>document.querySelector(`[data-k=${k}]`).innerHTML=h;
+  set('arten',Object.entries(ARTEN).map(([k,v])=>chip(k,v[0],v[1],ICON[k])).join(''));
+  set('raum',chip(5,'bis 5')+chip(10,'bis 10')+chip(20,'bis 20'));
+  set('auto',chip('auto','Automatisch')+chip('klick','Per Klick'));
+  set('ruf',chip('an','📣 An','leuchtet kurz vor der Lösung auf')+chip('aus','Aus'));
+  set('anzahl',chip(10,'10 Bilder')+chip(20,'20 Bilder'));
+  document.querySelectorAll('.chips[data-k]').forEach(g=>{const k=g.dataset.k;g.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{const raw=c.dataset.v,v=isNaN(+raw)?raw:+raw;
+    if(k==='arten'){const a=new Set(S.arten);a.has(v)?a.delete(v):a.add(v);S.arten=Object.keys(ARTEN).filter(x=>a.has(x));}else S[k]=v;save();malen();}));});
+  $('tMinus').onclick=()=>{const i=ZEITEN.indexOf(S.t);S.t=ZEITEN[Math.max(0,(i<0?2:i)-1)];save();malen();};
+  $('tPlus').onclick=()=>{const i=ZEITEN.indexOf(S.t);S.t=ZEITEN[Math.min(ZEITEN.length-1,(i<0?2:i)+1)];save();malen();};}
+const nutzbar=()=>S.arten.filter(a=>!(a==='feld20'&&S.raum<11));
+function malen(){$('rufGrp').hidden=S.auto!=='auto';document.querySelectorAll('.chips[data-k]').forEach(g=>{const k=g.dataset.k;g.querySelectorAll('.chip').forEach(c=>{const raw=c.dataset.v,v=isNaN(+raw)?raw:+raw;c.setAttribute('aria-pressed',String(Array.isArray(S[k])?S[k].includes(v):S[k]===v));});});
+  $('tOut').textContent=String(S.t).replace('.',',')+' s';const ok=nutzbar().length>0;$('start').disabled=!ok;
+  $('snote').textContent=!S.arten.length?'Wähle mindestens eine Bildart.':!ok?'Das Zwanzigerfeld passt erst zum Zahlenraum bis 20.':'';}
+
+/* ===== Karten ===== */
+function karte(art){const max=Math.min(ARTEN[art][2],S.raum);let n=ri(art==='feld20'?6:1,max);const c={art,n};
+  if(art==='wuerfel'){if(n<=6&&(S.raum<=5||Math.random()<.5)){n=Math.min(n,6);c.n=n;c.teile=[n];}else{n=ri(2,Math.min(12,S.raum));const a=ri(Math.max(1,n-6),Math.min(6,n-1));c.n=n;c.teile=[a,n-a];}}
+  return c;}
+function deckBauen(){const arten=nutzbar(),d=[];let alt='';for(let i=0;i<S.anzahl;i++){let c,t=0;do{c=karte(pick(arten));t++;}while(c.art+c.n===alt&&t<20);alt=c.art+c.n;d.push(c);}return d;}
+
+/* ===== Ablauf ===== */
+let deck=[],pos=0,phase=0,timer=null,paused=false,tEnd=0,tLeft=0,pend=null;const bar=$('timebar'),card=$('card'),inh=$('inhalt');
+function runBar(ms){bar.style.transition='none';bar.style.transform='scaleX(1)';void bar.offsetWidth;bar.style.transition=`transform ${ms}ms linear`;bar.style.transform='scaleX(0)';}
+const ruf=$('ruf');let rufAb=0;
+function rufSetzen(ms,an){ruf.hidden=!(an&&S.ruf==='an'&&S.auto==='auto');ruf.classList.remove('jetzt');if(!ruf.hidden){rufAb=Math.min(.35,Math.max(.15,1000/ms));ruf.style.left=(rufAb*100)+'%';}}
+(function rufLauf(){if(!ruf.hidden){const m=getComputedStyle(bar).transform,a=m&&m!=='none'?parseFloat(m.slice(7)):1;const an=a<=rufAb+.002&&a>0;if(an!==ruf.classList.contains('jetzt'))ruf.classList.toggle('jetzt',an);}requestAnimationFrame(rufLauf);})();
+function schedule(ms,fn,mitRuf){clearTimeout(timer);rufSetzen(ms,mitRuf);pend=fn;tEnd=Date.now()+ms;if(S.auto==='auto'){runBar(ms);timer=setTimeout(()=>{pend=null;fn();},ms);}else{bar.style.transition='none';bar.style.transform='scaleX(0)';}}
+function zeige(){clearTimeout(timer);if(pos>=deck.length)return ende();const c=deck[pos];card.className='card';void card.offsetWidth;card.classList.add('flash');
+  $('cnt').textContent=`${pos+1} / ${deck.length}`;inh.innerHTML=`<div class="bild">${zeichne[c.art](c)}</div>`;phase=1;$('hint').textContent=S.auto==='auto'?'':'Tippe für das Ergebnis';schedule(S.t*1000,loesung,true);}
+function loesung(){clearTimeout(timer);const c=deck[pos],z=zerlegung(c);inh.innerHTML=`<div class="los"><div class="bild">${zeichne[c.art](c)}</div><div><div class="zahl">${c.n}</div>${z?`<div class="zer">${z}</div>`:''}</div></div>`;
+  phase=2;$('hint').textContent=S.auto==='auto'?'':'Tippe für das nächste Bild';schedule(3000,weiter);}
+function weiter(){clearTimeout(timer);pos++;zeige();}
+function step(){if(paused)return pause();if(phase===1)return loesung();if(phase===2)return weiter();}
+function pause(){if(S.auto!=='auto'||!pend)return;
+  if(!paused){paused=true;tLeft=Math.max(0,tEnd-Date.now());clearTimeout(timer);const m=getComputedStyle(bar).transform;bar.style.transition='none';bar.style.transform=m;$('bPause').textContent='▶ Weiter';$('hint').textContent='Pause – tippe zum Weitermachen';}
+  else{paused=false;$('bPause').textContent='⏸ Pause';$('hint').textContent='';const fn=pend;tEnd=Date.now()+tLeft;bar.style.transition=`transform ${tLeft}ms linear`;bar.style.transform='scaleX(0)';timer=setTimeout(()=>{pend=null;fn();},tLeft);}}
+function start(){deck=deckBauen();pos=0;paused=false;$('setup').hidden=true;$('play').hidden=false;$('bPause').hidden=S.auto!=='auto';$('bPause').textContent='⏸ Pause';zeige();}
+function ende(){clearTimeout(timer);ruf.hidden=true;pend=null;bar.style.transition='none';bar.style.transform='scaleX(0)';phase=-1;$('hint').textContent='';card.className='card';
+  inh.innerHTML=`<div class="end"><span class="emo">🌟</span><h2>Super gesehen!</h2><p>${deck.length} Mengenbilder.</p><div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap"><button class="big" id="again">Nochmal</button><button class="big grau" id="toSet">Einstellungen</button></div></div>`;
+  $('again').onclick=e=>{e.stopPropagation();start();};$('toSet').onclick=e=>{e.stopPropagation();stop();};}
+function stop(){clearTimeout(timer);ruf.hidden=true;pend=null;paused=false;phase=0;$('play').hidden=true;$('setup').hidden=false;}
+$('start').onclick=start;$('bStop').onclick=stop;$('bPause').onclick=pause;
+$('bNext').onclick=()=>{if(phase<=0)return;paused=false;$('bPause').textContent='⏸ Pause';step();};
+$('stage').addEventListener('click',()=>{if(phase<=0)return;if(S.auto==='auto'&&!paused)return pause();step();});
+$('bFull').onclick=()=>{const d=document;if(!d.fullscreenElement)(d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen||function(){}).call(d.documentElement);else(d.exitFullscreen||d.webkitExitFullscreen).call(d);};
+addEventListener('keydown',e=>{if($('play').hidden)return;if(e.key===' '){e.preventDefault();if(S.auto==='auto'&&pend)pause();else step();}if(e.key==='ArrowRight')step();if(e.key==='Escape')stop();});
+bauen();malen();
+}
+</script>
+</body>
+</html>

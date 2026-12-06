@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tagesstart</title>
+<style>
+/*FONTS*/
+/*COMMON_CSS*/
+/* VOICE: freundlich und ruhig – ein guter Start in den Schultag.
+   IDEA: die Morgenkreis-Wand an der Tafel: Datum, Wetter, Jahreszeit, Tagesablauf und wie lange es noch bis zu den Ferien dauert.
+   PICTURE: helle Karten auf warmem Grund, große Symbole, die Kinder antippen.
+   COLOUR and TYPE: Morgenorange als Grundton, Fachfarben im Tagesablauf; Andika groß.
+   LAYOUT: oben Datum und Wetter, Mitte Jahreszeit/Monat und Countdown, unten der Tagesablauf über die ganze Breite. */
+:root{--theme:#e07b00;--themeText:#b86200}
+#stage{background:#fdf6ec}
+#page{display:grid;grid-template-columns:930px 1fr;grid-template-rows:340px 156px 1fr;gap:12px;padding:12px 22px 14px}
+.karte{position:relative;padding:16px 22px;overflow:hidden}
+.kt{font-size:19px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;gap:10px}
+.kt .sp{flex:1}
+.mini{height:40px;border:0;border-radius:12px;background:#efece6;font-size:18px;font-weight:700;padding:0 12px;cursor:pointer;touch-action:manipulation;text-transform:none;letter-spacing:0;color:var(--ink)}
+/* Datum */
+#kDatum .heute{font-size:46px;font-weight:700;line-height:1.15;margin-top:4px}
+#kDatum .kurz{font-size:26px;color:var(--soft);margin-top:0}
+.wtage{display:flex;gap:8px;margin:10px 0 10px}
+.wtage span{flex:1;height:46px;border-radius:12px;background:#f1ede6;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#8a8478}
+.wtage span.we{background:#f7f4ef;color:#756e63}
+.wtage span.h{background:#da7700;color:#fff;transform:scale(1.06)}
+.gm{display:flex;gap:16px;font-size:26px}
+.gm div{flex:1;background:#f7f4ef;border-radius:14px;padding:6px 16px}
+.gm b{color:var(--themeText)}
+.deck{display:inline-block;min-width:160px;background:repeating-linear-gradient(45deg,#ffe2b8 0 12px,#ffd59c 12px 24px);border-radius:12px;color:transparent!important;cursor:pointer;position:relative}
+.deck *{color:transparent!important}
+.deck::after{content:"?";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#b86a00;font-weight:700}
+/* Wetter */
+.wahl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.wb{height:62px;border:3px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;font-size:17px;font-weight:700;touch-action:manipulation;padding:0 4px;color:var(--ink)}
+.wb .emo{font-size:30px;width:36px;display:inline-flex;justify-content:center;flex:none}
+.wb[aria-pressed=true]{border-color:var(--theme);background:#fff3e0}
+#wGross{display:flex;align-items:center;justify-content:center;gap:18px;height:118px;margin-top:6px;font-size:30px;font-weight:700}
+#wGross .emo{font-size:92px}
+#wGross .leer{font-size:26px;color:var(--soft);font-weight:400}
+/* Jahreszeit/Monat */
+#kJahr{display:grid;grid-template-columns:330px 1fr;gap:8px 16px;align-items:start;padding-top:12px}
+#kJahr .kt{grid-column:1/3}
+.jz{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.jb{height:82px;border:3px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;font-weight:700;gap:2px;touch-action:manipulation;color:var(--ink)}
+.jb .emo{font-size:36px}
+.mo{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.mb{height:38px;border:3px solid var(--line);border-radius:12px;background:#fff;font-size:17px;font-weight:700;cursor:pointer;touch-action:manipulation;color:var(--ink);padding:0}
+.ok{border-color:var(--green)!important;background:var(--greenbg)!important}
+.falsch{animation:wackel .4s}
+@keyframes wackel{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+/* Countdown */
+#kCount{padding-top:12px}
+.cd{display:flex;align-items:center;gap:16px;margin-top:6px}
+.cd .emo{font-size:56px}
+.cd b.z{font-size:70px;line-height:1;color:var(--themeText);min-width:60px;text-align:center}
+.cd .tx{font-size:23px;line-height:1.3}
+.cd .tx small{display:block;font-size:18px;color:var(--soft)}
+/* Tagesablauf */
+#kPlan{grid-column:1/3}
+#kPlan{padding-top:12px}
+#plan{display:flex;gap:12px;margin-top:8px;height:176px;align-items:stretch}
+.st{flex:1 1 0;max-width:210px;border-radius:20px;border:4px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;position:relative;touch-action:manipulation;color:#22252a;padding:6px}
+.st .nr{position:absolute;top:8px;left:12px;font-size:24px;font-weight:700;opacity:.75}
+.st .emo{font-size:66px}
+.st .fn{font-size:24px;font-weight:700;text-align:center;line-height:1.1;hyphens:manual;overflow-wrap:break-word;max-width:100%}
+.st.pause{flex:.68 1 0;background:#f1ede6!important;padding:6px 2px}.st.pause .emo{font-size:50px}.st.pause .fn{font-size:17px;overflow-wrap:normal}
+.st.fertig{opacity:.38}.st.fertig::after{content:"✓";position:absolute;right:12px;top:6px;font-size:40px;font-weight:700;color:var(--green);opacity:1}
+.st.aus .fn{text-decoration:line-through}
+.st.geaendert{border-color:#22252a;border-style:dashed}
+#planLeer{font-size:26px;color:var(--soft);display:flex;align-items:center;justify-content:center;width:100%}
+/* Menüs und Einrichten */
+.menue{position:absolute;z-index:60;background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.28);padding:10px;display:flex;flex-direction:column;gap:6px;border:3px solid var(--line)}
+.menue button{height:52px;border:0;border-radius:12px;background:#efece6;font-size:21px;font-weight:700;text-align:left;padding:0 16px;cursor:pointer;white-space:nowrap;color:var(--ink)}
+.palette{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:920px}
+.palette button{height:64px;border:3px solid transparent;border-radius:14px;font-size:18px;font-weight:700;display:flex;align-items:center;gap:6px;padding:0 8px;cursor:pointer;color:#22252a;text-align:left;line-height:1.05}
+.palette button .emo{font-size:30px;width:36px;flex:none;display:inline-flex;justify-content:center}
+#ein{position:absolute;inset:0;background:rgba(30,25,15,.45);z-index:40;display:flex;align-items:center;justify-content:center}
+#einBox{width:1480px;height:820px;background:#fff;border-radius:26px;padding:20px 26px;display:flex;flex-direction:column;gap:12px;position:relative}
+#einBox h2{margin:0;font-size:30px}
+.etabs{display:flex;gap:8px;align-items:center}
+.ezeile{display:flex;align-items:center;gap:10px;min-height:96px;padding:6px 0;border-bottom:2px solid #f1ede6}
+.ezeile .tag{width:130px;font-size:24px;font-weight:700;flex:none}
+.eslots{display:flex;gap:8px;flex-wrap:wrap;flex:1;align-items:center}
+.es{height:80px;min-width:96px;border-radius:14px;border:3px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;font-weight:700;cursor:pointer;padding:0 8px;color:#22252a}
+.es .emo{font-size:30px}
+.es.sel{border-color:#22252a;box-shadow:0 0 0 3px #fff inset}
+.eplus{height:80px;width:64px;border:3px dashed var(--line);border-radius:14px;background:#fff;font-size:34px;cursor:pointer;color:var(--soft)}
+.ekopie{flex:none}
+#einInhalt{flex:1;overflow:auto}
+.evt{display:flex;gap:10px;align-items:center;font-size:22px;padding:8px 0;border-bottom:2px solid #f1ede6}
+.evt input[type=text]{height:52px;font-size:22px;border:3px solid var(--line);border-radius:12px;padding:0 12px;width:420px}
+.evt input[type=date]{height:52px;font-size:22px;border:3px solid var(--line);border-radius:12px;padding:0 10px}
+.evt label{display:flex;align-items:center;gap:6px}
+.evt input[type=checkbox]{width:28px;height:28px}
+.hinweis{font-size:19px;color:var(--soft)}
+#einZu{position:absolute;right:18px;top:16px}
+span.emo{position:relative}.duo{position:absolute;right:-.28em;bottom:-.08em;font-size:.62em;font-style:normal}
+#tipp{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:#22252a;color:#fff;font-size:22px;font-weight:700;padding:12px 24px;border-radius:14px;z-index:70}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<header><div class="hbar"><h1>🌅 Tagesstart</h1><button class="btn small" id="bKlasse" title="Klasse wechseln">Klasse <span id="klName"></span> ▾</button>
+  <span class="sp"></span><button class="btn small" id="bDeck" aria-pressed="false" title="Datum verdecken – die Kinder sagen es zuerst">🙈 Rätsel</button><button class="btn small" id="bNeu" title="Wetter, Jahreszeit und erledigte Stunden für heute zurücksetzen">↺ Neu</button><button class="btn small" id="bEin">⚙ Einrichten</button><button class="btn small" id="bFull" aria-label="Vollbild">⛶</button></div></header>
+<section id="page">
+  <div class="karte" id="kDatum"><div class="kt">Heute</div><div id="datum"></div></div>
+  <div class="karte" id="kWetter"><div class="kt">Wie ist das Wetter heute?<span class="sp"></span><button class="mini" id="wWeg" hidden>✕</button></div><div id="wGross"></div><div class="wahl" id="wWahl"></div></div>
+  <div class="karte" id="kJahr"><div class="kt">Welche Jahreszeit? Welcher Monat?</div><div class="jz" id="jz"></div><div class="mo" id="mo"></div></div>
+  <div class="karte" id="kCount"><div class="kt">Countdown</div><div id="count"></div></div>
+  <div class="karte" id="kPlan"><div class="kt">Unser Tag<span class="sp"></span><span class="hinweis" style="text-transform:none;letter-spacing:0;font-weight:400">Karte antippen: erledigt oder für heute ändern</span></div><div id="plan"></div></div>
+</section>
+<div id="ein" hidden><div id="einBox"><button class="btn small" id="einZu">✓ Fertig</button><h2 id="einTitel">Einrichten</h2><div class="etabs" id="etabs"></div><div id="einInhalt"></div></div></div>
+<div id="tipp" hidden></div>
+</div></div>
+<script>
+{
+/*COMMON_JS*/
+/* ---------- Grunddaten ---------- */
+const TAGE=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const JZ=[['fr','Frühling','🌷'],['so','Sommer','☀️'],['he','Herbst','🍂'],['wi','Winter','⛄']];
+const jzVon=m=>['wi','wi','fr','fr','fr','so','so','so','he','he','he','wi'][m];
+const WETTER=[['sonne','Sonne','☀️'],['wolkig','Sonne und Wolken','⛅'],['wolken','Wolken','☁️'],['regen','Regen','🌧️'],['schnee','Schnee','❄️'],['gewitter','Gewitter','⛈️'],['nebel','Nebel','🌫️'],['wind','Wind','💨']];
+const FAECHER=[['stunde','Unterricht','✏️','#eceef2'],['deutsch','Deutsch','📖','#ffd6d2'],['mathe','Mathe','🔢','#d6e6ff'],['sach','Sach\u00adunter\u00adricht','🌱','#d8f2d8'],['englisch','Englisch','💬','#e6dcff'],['religion','Religion','🕊️','#fff0c8'],['ethik','Ethik','🤝','#fff0c8'],['sport','Sport','⚽','#cdeff2'],['schwimmen','Schwimmen','🏊','#cdeff2'],['kunst','Kunst','🎨','#ffe0f0'],['musik','Musik','🎵','#ffe9d0'],['werken','Werken','🔨','#efe4d6'],['plan','Arbeitsplan','📋','#e4ecd4'],['lernzeit','Lernzeit','📚<i class="duo">✏️</i>','#dcefe9'],['lesen','Lesezeit','📚','#f3e3d3'],['foerder','Förder\u00adstunde','🧩','#e8e2f7'],['klassenrat','Klassenrat','🗣️','#dff1ea'],['medien','Computer','💻','#dde6ee'],['ausflug','Ausflug','🚌','#fff3b0'],['feier','Feier','🎉','#ffe0e6'],['test','Lern\u00adkontrolle','📝','#eceae4'],['fruehstueck','Frühstück','🍎','pause'],['hofpause','Hofpause','🏃','pause']];
+const F=Object.fromEntries(FAECHER.map(f=>[f[0],f]));
+const istPause=k=>F[k]&&F[k][3]==='pause';
+/* Hessische Ferien (Kultusministerium Hessen, erster und letzter Ferientag) */
+const FERIEN=[['Herbstferien','2026-10-05','2026-10-17'],['Weihnachtsferien','2026-12-23','2027-01-12'],['Osterferien','2027-03-22','2027-04-02'],['Sommerferien','2027-06-28','2027-08-06'],
+ ['Herbstferien','2027-10-04','2027-10-16'],['Weihnachtsferien','2027-12-23','2028-01-11'],['Osterferien','2028-04-03','2028-04-14'],['Sommerferien','2028-07-03','2028-08-11'],
+ ['Herbstferien','2028-10-09','2028-10-20'],['Weihnachtsferien','2028-12-27','2029-01-12'],['Osterferien','2029-03-29','2029-04-13'],['Sommerferien','2029-07-16','2029-08-24']];
+const FERIEN_EMO={Herbstferien:'🍂',Weihnachtsferien:'🎄',Osterferien:'🐣',Sommerferien:'🏖️'};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const vonIso=s=>{const [y,m,t]=s.split('-').map(Number);return new Date(y,m-1,t);};
+function ostern(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),t=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,t);}
+const FEIERTAGE=new Set();for(let y=2026;y<=2030;y++){const o=ostern(y),pl=(n)=>{const d=new Date(o);d.setDate(d.getDate()+n);return iso(d);};
+  [`${y}-01-01`,`${y}-05-01`,`${y}-10-03`,`${y}-12-25`,`${y}-12-26`,pl(-2),pl(1),pl(39),pl(50),pl(60)].forEach(t=>FEIERTAGE.add(t));}
+/* ---------- Speicher ---------- */
+const GRUND=['stunde','stunde','hofpause','fruehstueck','stunde','stunde','hofpause','stunde','stunde'];
+const STD_PLAN={1:GRUND.slice(),2:GRUND.slice(),3:GRUND.slice(),4:GRUND.slice(),5:GRUND.slice()};
+const ALT_PLAN=JSON.stringify({1:['deutsch','mathe','fruehstueck','hofpause','sach','sport'],2:['deutsch','mathe','fruehstueck','hofpause','plan','musik'],3:['deutsch','mathe','fruehstueck','hofpause','sach','kunst'],4:['deutsch','mathe','fruehstueck','hofpause','plan','religion'],5:['deutsch','mathe','fruehstueck','hofpause','klassenrat','sport']});
+let D=store('tagesstart-v1');
+if(!D||!D.klassen){D={aktiv:'2a',klassen:{'2a':{plan:JSON.parse(JSON.stringify(STD_PLAN)),termine:[],ferien:true}},heute:{}};}
+/* altes Beispiel durch die Grundstruktur ersetzen, solange es nicht verändert wurde */
+for(const k of Object.values(D.klassen))if(JSON.stringify(k.plan)===ALT_PLAN)k.plan=JSON.parse(JSON.stringify(STD_PLAN));
+const K=()=>D.klassen[D.aktiv]||D.klassen[Object.keys(D.klassen)[0]];
+const HEUTE=iso(new Date());
+const H=()=>{const k=D.aktiv;D.heute=D.heute||{};if(!D.heute[k]||D.heute[k].tag!==HEUTE)D.heute[k]={tag:HEUTE,wetter:[],jz:null,mo:null,fertig:[],aend:{}};return D.heute[k];};
+const sichern=()=>store('tagesstart-v1',D);
+let DECK=false,AUF=new Set();
+/* kleiner Ton */
+let AC=null;function ton(ok){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;(ok?[[660,0],[880,.12]]:[[220,0]]).forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ok?'sine':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.18,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.35);o.connect(g).connect(AC.destination);o.start(t+d);o.stop(t+d+.4);});}catch(e){}}
+function tipp(t){const e=$('tipp');e.textContent=t;e.hidden=false;clearTimeout(tipp.t);tipp.t=setTimeout(()=>e.hidden=true,2600);}
+/* ---------- Datum ---------- */
+function datum(){const d=new Date(),g=new Date(d),m=new Date(d);g.setDate(d.getDate()-1);m.setDate(d.getDate()+1);const wt=d.getDay();
+  const v=(k,t)=>DECK&&!AUF.has(k)?`<span class="deck" data-k="${k}">${t}</span>`:t;
+  $('datum').innerHTML=`<div class="heute">Heute ist ${v('tag',`<b>${TAGE[wt]}</b>`)},<br>der ${v('dat',`${d.getDate()}. ${MON[d.getMonth()]} ${d.getFullYear()}`)}.</div>
+   <div class="kurz">${v('kurz',`${TAGE[wt].slice(0,2)}, ${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`)}</div>
+   <div class="wtage">${[1,2,3,4,5,6,0].map(i=>`<span class="${i===wt?'h':''} ${i===0||i===6?'we':''}">${TAGE[i].slice(0,2)}</span>`).join('')}</div>
+   <div class="gm"><div>Gestern war ${v('g',`<b>${TAGE[g.getDay()]}</b>`)}.</div><div>Morgen ist ${v('m',`<b>${TAGE[m.getDay()]}</b>`)}.</div></div>`;
+  $('datum').querySelectorAll('.deck').forEach(e=>e.onclick=()=>{AUF.add(e.dataset.k);ton(true);datum();});}
+$('bDeck').onclick=()=>{DECK=!DECK;AUF.clear();$('bDeck').setAttribute('aria-pressed',DECK);$('bDeck').classList.toggle('prim',DECK);datum();};
+/* ---------- Wetter ---------- */
+function wetter(){const h=H();$('wWahl').innerHTML=WETTER.map(([k,n,e])=>`<button class="wb" data-k="${k}" aria-pressed="${h.wetter.includes(k)}"><span class="emo">${e}</span>${n.replace(' und ',' + ')}</button>`).join('');
+  $('wGross').innerHTML=h.wetter.length?h.wetter.map(k=>{const w=WETTER.find(x=>x[0]===k);return `<span class="emo">${w[2]}</span><span>${w[1]}</span>`;}).join('<span style="font-size:40px;color:#bbb">+</span>'):'<span class="leer">Ein Kind tippt das passende Wetter an (höchstens 2).</span>';
+  $('wWeg').hidden=!h.wetter.length;
+  $('wWahl').querySelectorAll('.wb').forEach(b=>b.onclick=()=>{const k=b.dataset.k,i=h.wetter.indexOf(k);if(i>=0)h.wetter.splice(i,1);else{h.wetter.push(k);if(h.wetter.length>2)h.wetter.shift();}ton(true);sichern();wetter();});}
+$('wWeg').onclick=()=>{H().wetter=[];sichern();wetter();};
+/* ---------- Jahreszeit und Monat ---------- */
+function jahr(){const h=H(),d=new Date(),soll=jzVon(d.getMonth());
+  $('jz').innerHTML=JZ.map(([k,n,e])=>`<button class="jb ${h.jz===k?'ok':''}" data-k="${k}"><span class="emo">${e}</span>${n}</button>`).join('');
+  $('mo').innerHTML=MON.map((n,i)=>`<button class="mb ${h.mo===i?'ok':''}" data-i="${i}">${n.length>6?n.slice(0,3)+'.':n}</button>`).join('');
+  $('jz').querySelectorAll('.jb').forEach(b=>b.onclick=()=>{if(b.dataset.k===soll){h.jz=soll;ton(true);sichern();jahr();if(soll==='wi'&&d.getMonth()===11&&d.getDate()<21&&!jahr.gezeigt&&(jahr.gezeigt=1))tipp('Der Wetterdienst zählt den Dezember schon zum Winter. Im Kalender beginnt er am 21. Dezember.');}else{ton(false);b.classList.remove('falsch');void b.offsetWidth;b.classList.add('falsch');}});
+  $('mo').querySelectorAll('.mb').forEach(b=>b.onclick=()=>{if(+b.dataset.i===d.getMonth()){h.mo=d.getMonth();ton(true);sichern();jahr();}else{ton(false);b.classList.remove('falsch');void b.offsetWidth;b.classList.add('falsch');}});}
+/* ---------- Countdown ---------- */
+function freieTage(){const k=K(),frei=[];if(k.ferien!==false)FERIEN.forEach(f=>frei.push([f[1],f[2]]));(k.termine||[]).forEach(t=>{if(t.frei&&t.datum)frei.push([t.datum,t.bis||t.datum]);});return frei;}
+function schultag(d){const w=d.getDay();if(w===0||w===6)return false;const s=iso(d);if(FEIERTAGE.has(s))return false;return !freieTage().some(([a,b])=>s>=a&&s<=b);}
+function ziele(){const k=K(),z=[];if(k.ferien!==false)FERIEN.forEach(f=>z.push({name:f[0],emo:FERIEN_EMO[f[0]],datum:f[1],ferien:true}));(k.termine||[]).forEach(t=>{if(t.name&&t.datum)z.push({name:t.name,emo:t.frei?'🎈':'📅',datum:t.datum});});
+  return z.filter(x=>x.datum>HEUTE).sort((a,b)=>a.datum<b.datum?-1:1);}
+function count(){const z=ziele();if(!z.length){$('count').innerHTML='<div class="hinweis" style="margin-top:20px">Kein Termin eingetragen. Unter ⚙ Einrichten → Termine kannst du einen Ausflug oder ein Fest eintragen.</div>';return;}
+  const zi=z[0],ziel=vonIso(zi.datum),heute=vonIso(HEUTE);const tage=Math.round((ziel-heute)/864e5);let st=0;const d=new Date(heute);d.setDate(d.getDate()+1);
+  while(d<ziel){if(schultag(d))st++;d.setDate(d.getDate()+1);}
+  const art=zi.ferien?'bis zu den':'bis zum Termin';
+  $('count').innerHTML=`<div class="cd"><span class="emo">${zi.emo}</span><b class="z">${st}</b><div class="tx">${st===1?'Schultag':'Schultage'} bis ${zi.ferien?'zu den':'zum Termin'} <b>${esc(zi.name)}</b><small>am ${ziel.getDate()}. ${MON[ziel.getMonth()]} · noch ${tage}× schlafen</small></div></div>`;}
+/* ---------- Tagesablauf ---------- */
+function heutePlan(){const wt=new Date().getDay(),h=H(),basis=(K().plan[wt]||[]).slice();return basis.map((f,i)=>h.aend[i]!==undefined?h.aend[i]:f).concat(h.extra||[]);}
+function plan(){const wt=new Date().getDay(),h=H(),liste=heutePlan();
+  if(wt===0||wt===6||!liste.length){$('plan').innerHTML=`<div id="planLeer">${wt===0||wt===6?'Heute ist Wochenende – schönes Wochenende!':'Für heute ist noch kein Stundenplan eingetragen. Unter ⚙ Einrichten geht das in einer Minute.'}</div>`;return;}
+  let n=0;$('plan').innerHTML=liste.map((k,i)=>{const f=F[k]||['?','?','❔','#eee'];const p=istPause(k);if(!p)n++;
+    const aus=h.aend[i]==='__aus';const fx=aus?F[(K().plan[wt]||[])[i]]||f:f;
+    return `<div class="st ${p?'pause':''} ${h.fertig.includes(i)?'fertig':''} ${h.aend[i]!==undefined?'geaendert':''} ${aus?'aus':''}" data-i="${i}" style="background:${fx[3]==='pause'?'':fx[3]}">${p?'':`<span class="nr">${n}.</span>`}<span class="emo">${aus?'🚫':fx[2]}</span><span class="fn">${aus?fx[1]+'<br><small>fällt aus</small>':fx[1]}</span></div>`;}).join('');
+  $('plan').querySelectorAll('.st').forEach(c=>c.onclick=e=>{e.stopPropagation();menue(c,+c.dataset.i);});}
+function zuMenue(){document.querySelectorAll('.menue').forEach(m=>m.remove());}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.menue')&&!e.target.closest('.st'))zuMenue();});
+function menuePos(m,ankerEl,oben){const r=ankerEl.getBoundingClientRect(),s=STAGE.getBoundingClientRect(),k=s.width/1600;STAGE.appendChild(m);const mw=m.offsetWidth,mh=m.offsetHeight;
+  let x=(r.left-s.left)/k+(r.width/k-mw)/2;x=Math.max(16,Math.min(1600-mw-16,x));let y=oben?(r.top-s.top)/k-mh-10:(r.bottom-s.top)/k+10;y=Math.max(16,Math.min(900-mh-16,y));m.style.left=x+'px';m.style.top=y+'px';}
+function menue(el,i){zuMenue();const h=H(),wt=new Date().getDay(),basisLen=(K().plan[wt]||[]).length;const m=document.createElement('div');m.className='menue';
+  const fertig=h.fertig.includes(i);m.innerHTML=`<button data-a="fertig">${fertig?'↩ Doch nicht erledigt':'✓ Erledigt'}</button><button data-a="tausch">🔁 Für heute ändern</button>${i<basisLen?`<button data-a="aus">${h.aend[i]==='__aus'?'↩ Findet doch statt':'🚫 Fällt heute aus'}</button>`:''}${h.aend[i]!==undefined?'<button data-a="zurueck">↺ Wie im Stundenplan</button>':''}${i>=basisLen?'<button data-a="weg">✕ Entfernen</button>':''}<button data-a="dazu">＋ Karte dazu</button>`;
+  m.querySelectorAll('button').forEach(b=>b.onclick=()=>{const a=b.dataset.a;zuMenue();
+    if(a==='fertig'){if(fertig)h.fertig=h.fertig.filter(x=>x!==i);else h.fertig.push(i);}
+    else if(a==='aus'){if(h.aend[i]==='__aus')delete h.aend[i];else h.aend[i]='__aus';}
+    else if(a==='zurueck'){delete h.aend[i];}
+    else if(a==='weg'){h.extra.splice(i-basisLen,1);h.fertig=h.fertig.filter(x=>x!==i).map(x=>x>i?x-1:x);}
+    else if(a==='tausch'||a==='dazu'){palette(el,k=>{if(a==='dazu'){h.extra=h.extra||[];h.extra.push(k);}else if(i<basisLen){if(k===(K().plan[wt]||[])[i])delete h.aend[i];else h.aend[i]=k;}else h.extra[i-basisLen]=k;sichern();plan();});return;}
+    sichern();plan();});
+  menuePos(m,el,true);}
+function palette(el,fertig){zuMenue();const m=document.createElement('div');m.className='menue';m.innerHTML=`<div class="palette">${FAECHER.map(f=>`<button data-k="${f[0]}" style="background:${f[3]==='pause'?'#f1ede6':f[3]}"><span class="emo">${f[2]}</span>${f[1]}</button>`).join('')}</div>`;
+  m.querySelectorAll('button').forEach(b=>b.onclick=()=>{zuMenue();fertig(b.dataset.k);});menuePos(m,el,true);}
+/* ---------- Klasse wechseln ---------- */
+$('bKlasse').onclick=e=>{e.stopPropagation();zuMenue();const m=document.createElement('div');m.className='menue';
+  m.innerHTML=Object.keys(D.klassen).map(k=>`<button data-k="${esc(k)}">${k===D.aktiv?'● ':''}Klasse ${esc(k)}</button>`).join('')+'<button data-neu="1">＋ Neue Klasse anlegen</button>';
+  m.querySelectorAll('button').forEach(b=>b.onclick=()=>{zuMenue();if(b.dataset.neu){neueKlasse();return;}D.aktiv=b.dataset.k;sichern();alles();});menuePos(m,$('bKlasse'),false);};
+function neueKlasse(){einrichten('klasse');setTimeout(()=>$('kName')&&$('kName').focus(),60);}
+$('bNeu').onclick=()=>{const k=D.aktiv;delete D.heute[k];AUF.clear();sichern();alles();tipp('Wetter, Jahreszeit und Häkchen sind zurückgesetzt.');};
+/* ---------- Einrichten ---------- */
+let ETAB='plan',SEL=null;
+function einrichten(t){ETAB=t||ETAB;SEL=null;$('ein').hidden=false;zeigeEin();}
+$('bEin').onclick=()=>einrichten('plan');$('einZu').onclick=()=>{$('ein').hidden=true;zuMenue();alles();};
+function zeigeEin(){zuMenue();$('einTitel').textContent=`Einrichten – Klasse ${D.aktiv}`;
+  $('etabs').innerHTML=[['plan','📅 Stundenplan'],['termine','⏳ Termine'],['klasse','🏫 Klasse']].map(([k,n])=>`<button class="tab" data-t="${k}" aria-pressed="${k===ETAB}">${n}</button>`).join('')+'<span class="hinweis" style="margin-left:12px">Alles wird nur auf diesem Gerät gespeichert.</span>';
+  $('etabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{ETAB=b.dataset.t;zeigeEin();});const I=$('einInhalt'),k=K();
+  if(ETAB==='plan'){I.innerHTML=`<p class="hinweis" style="margin:4px 0 8px">„Unterricht“-Karte antippen → Fach ändern. ＋ fügt eine Karte an. Frühstück und Hofpause sind Pausen-Karten ohne Nummer.</p>`+[1,2,3,4,5].map(w=>`<div class="ezeile"><div class="tag">${TAGE[w]}</div><div class="eslots">${(k.plan[w]||[]).map((f,i)=>{const x=F[f]||['?','?','❔','#eee'];return `<button class="es" data-w="${w}" data-i="${i}" style="background:${x[3]==='pause'?'#f1ede6':x[3]}"><span class="emo">${x[2]}</span>${x[1]}</button>`;}).join('')}<button class="eplus" data-w="${w}" aria-label="Karte anfügen">＋</button></div>${w>1?`<button class="mini ekopie" data-w="${w}">wie ${TAGE[w-1]}</button>`:''}</div>`).join('');
+    I.querySelectorAll('.es').forEach(b=>b.onclick=e=>{e.stopPropagation();const w=+b.dataset.w,i=+b.dataset.i;const m=document.createElement('div');m.className='menue';m.innerHTML='<button data-a="f">🔁 Fach ändern</button><button data-a="l">◀ Nach vorn</button><button data-a="r">▶ Nach hinten</button><button data-a="x">✕ Entfernen</button>';
+      m.querySelectorAll('button').forEach(x=>x.onclick=()=>{const a=x.dataset.a,p=k.plan[w];zuMenue();if(a==='f'){palette(b,f=>{p[i]=f;sichern();zeigeEin();});return;}
+        if(a==='l'&&i>0)[p[i-1],p[i]]=[p[i],p[i-1]];if(a==='r'&&i<p.length-1)[p[i+1],p[i]]=[p[i],p[i+1]];if(a==='x')p.splice(i,1);sichern();zeigeEin();});menuePos(m,b,false);});
+    I.querySelectorAll('.eplus').forEach(b=>b.onclick=e=>{e.stopPropagation();const w=+b.dataset.w;palette(b,f=>{(k.plan[w]=k.plan[w]||[]).push(f);sichern();zeigeEin();});});
+    I.querySelectorAll('.ekopie').forEach(b=>b.onclick=()=>{const w=+b.dataset.w;k.plan[w]=(k.plan[w-1]||[]).slice();sichern();zeigeEin();});}
+  else if(ETAB==='termine'){k.termine=k.termine||[];
+    I.innerHTML=`<div class="evt"><label><input type="checkbox" id="tFer" ${k.ferien!==false?'checked':''}> Hessische Ferien automatisch zählen (Herbst, Weihnachten, Ostern, Sommer bis 2029)</label></div>
+     <p class="hinweis">Eigene Termine – z. B. Ausflug, Weihnachtsfeier, bewegliche Ferientage. „schulfrei“ ankreuzen, damit der Tag nicht als Schultag gezählt wird.</p>`+
+     k.termine.map((t,i)=>`<div class="evt"><input type="text" data-i="${i}" data-f="name" value="${esc(t.name||'')}" placeholder="Name, z. B. Ausflug in den Zoo" maxlength="40"><input type="date" data-i="${i}" data-f="datum" value="${t.datum||''}"><label><input type="checkbox" data-i="${i}" data-f="frei" ${t.frei?'checked':''}> schulfrei</label><button class="mini" data-x="${i}">✕</button></div>`).join('')+
+     '<div class="evt"><button class="btn small prim" id="tNeu">＋ Termin</button></div>';
+    $('tFer').onchange=e=>{k.ferien=e.target.checked;sichern();};
+    I.querySelectorAll('input[data-i]').forEach(inp=>inp.onchange=()=>{const t=k.termine[+inp.dataset.i];t[inp.dataset.f]=inp.type==='checkbox'?inp.checked:inp.value;sichern();});
+    I.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{k.termine.splice(+b.dataset.x,1);sichern();zeigeEin();});
+    $('tNeu').onclick=()=>{k.termine.push({name:'',datum:'',frei:false});sichern();zeigeEin();setTimeout(()=>{const l=I.querySelectorAll('input[type=text]');l[l.length-1]&&l[l.length-1].focus();},50);};}
+  else{const namen=Object.keys(D.klassen);
+    I.innerHTML=`<p class="hinweis">Jede Klasse hat ihren eigenen Stundenplan und eigene Termine. So können mehrere Klassen dieselbe Tafel nutzen.</p>`+namen.map(n=>`<div class="evt"><b style="width:220px">Klasse ${esc(n)}</b>${n===D.aktiv?'<span class="hinweis">(gerade gewählt)</span>':`<button class="mini" data-w="${esc(n)}">wählen</button>`}<button class="mini" data-r="${esc(n)}">umbenennen</button>${namen.length>1?`<button class="mini" data-d="${esc(n)}">löschen</button>`:''}</div>`).join('')+'<div class="evt"><input type="text" id="kName" placeholder="Neue Klasse, z. B. 2b" maxlength="12" style="width:300px"><button class="btn small prim" id="kNeu">＋ Anlegen</button></div>';
+    I.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{D.aktiv=b.dataset.w;sichern();zeigeEin();});
+    I.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const alt=b.dataset.r,n=(prompt('Neuer Name:',alt)||'').trim().slice(0,12);if(!n||D.klassen[n])return;D.klassen[n]=D.klassen[alt];delete D.klassen[alt];if(D.heute[alt]){D.heute[n]=D.heute[alt];delete D.heute[alt];}if(D.aktiv===alt)D.aktiv=n;sichern();zeigeEin();});
+    I.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const n=b.dataset.d;if(!confirm(`Klasse ${n} mit Stundenplan löschen?`))return;delete D.klassen[n];delete D.heute[n];if(D.aktiv===n)D.aktiv=Object.keys(D.klassen)[0];sichern();zeigeEin();});
+    $('kName').onkeydown=e=>{if(e.key==='Enter')$('kNeu').click();};
+    $('kNeu').onclick=()=>{const n=$('kName').value.trim().slice(0,12);if(!n)return;if(!D.klassen[n])D.klassen[n]={plan:JSON.parse(JSON.stringify(STD_PLAN)),termine:[],ferien:true};D.aktiv=n;sichern();ETAB='plan';zeigeEin();};}}
+/* ---------- alles zeichnen ---------- */
+function alles(){$('klName').textContent=D.aktiv;datum();wetter();jahr();count();plan();}
+alles();
+/* um Mitternacht oder nach langem Ruhezustand neu laden */
+setInterval(()=>{if(iso(new Date())!==HEUTE)location.reload();},60000);
+/*HOOK*/
+}
+</script>
+</body>
+</html>

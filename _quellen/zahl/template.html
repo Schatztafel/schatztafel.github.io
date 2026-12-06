@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Zahlenstrahl</title>
+<style>
+/*FONTS*/
+/* VOICE: klar und ruhig – ein Zahlenstrahl, an dem die ganze Klasse mitdenkt.
+   IDEA: ein langer Strahl quer über die Tafel, an den man Pfeile heften kann.
+   PICTURE: der Strahl selbst mit langen, mittleren und kurzen Strichen; Pfeile mit Zahl oder Fragezeichen.
+   COLOUR and TYPE: helles Papier, dunkle Striche, Pfeile in Blau, Lösung Grün, eigener Tipp Orange; Andika.
+   LAYOUT: oben Einstellungen, in der Mitte der Strahl über die volle Breite, darunter wenige große Knöpfe. */
+:root{--ink:#1f2328;--soft:#5d646e;--paper:#f2efe9;--line:#e2ddd3;--yellow:#ffd23f;--blue:#1f5fbf;--green:#2f9e4f;--orange:#e07a1f;--board:#1f5a43}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font:18px/1.4 AndikaL,Andika,"Trebuchet MS",Arial,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:4px solid var(--yellow);outline-offset:3px}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px clamp(12px,2vw,28px);background:#fff;border-bottom:2px solid var(--line)}
+header h1{margin:0 12px 0 0;font-size:26px;display:flex;align-items:center;gap:10px}
+header h1 svg{width:44px;height:30px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;flex:1}
+.tab{min-height:48px;border:3px solid var(--line);background:#fff;border-radius:14px;padding:0 18px;font-size:20px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.tab[aria-selected=true]{border-color:var(--ink);background:#fff8dc}
+.hb{min-height:48px;min-width:48px;border:0;border-radius:14px;background:#efece6;font-size:20px;font-weight:700;cursor:pointer;padding:0 14px}
+main{flex:1;display:flex;flex-direction:column;gap:clamp(8px,1.6vh,18px);padding:clamp(10px,1.6vh,20px) clamp(12px,2vw,28px);min-height:0}
+details.einst{background:#fff;border-radius:18px;padding:10px 16px}
+summary{font-weight:700;font-size:20px;cursor:pointer;color:var(--soft)}
+summary .kurz{font-weight:400;margin-left:8px}
+.zeile{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:flex-start}
+.zeile>div{min-width:min(100%,260px)}
+h3{margin:10px 0 0;font-size:17px;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{min-height:46px;border:3px solid var(--line);background:#fff;border-radius:14px;padding:5px 14px;font-size:18px;font-weight:700;cursor:pointer;touch-action:manipulation;text-align:left}
+.chip small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.chip[aria-pressed=true]{border-color:var(--board);background:#e3f2ea}
+.strahl{display:block;width:100%;height:auto;max-height:52vh;background:#fff;border-radius:24px;box-shadow:0 6px 20px rgba(0,0,0,.07);touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+.strahl text{font-family:AndikaL,Andika,"Trebuchet MS",Arial,sans-serif;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.strahl .pf{cursor:grab}
+.reihe{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.big{min-height:58px;border:0;border-radius:18px;padding:0 24px;font-size:22px;font-weight:700;background:var(--yellow);cursor:pointer;touch-action:manipulation}
+.big.grau{background:#e2ddd3}
+.big.gruen{background:#d6efdd}
+.big:disabled{opacity:.45;cursor:default}
+.eing{display:flex;gap:8px;align-items:center}
+.eing input{width:9ch;min-height:58px;border:3px solid var(--line);border-radius:16px;padding:0 12px;font-size:26px;font-weight:700;text-align:center}
+.tipp{color:var(--soft);font-size:16px}
+.auftrag{background:#fff;border-radius:24px;padding:14px 24px;box-shadow:0 6px 20px rgba(0,0,0,.07);display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.auftrag .k{font-size:clamp(20px,2vw,28px);color:var(--soft);font-weight:700}
+.auftrag .ziel{font-size:clamp(48px,6vw,96px);font-weight:700;line-height:1.05}
+.fb{min-height:2.4em;font-size:clamp(20px,2vw,28px);font-weight:700;border-radius:18px;padding:10px 18px;display:flex;align-items:center}
+.fb.ok{background:#d6efdd;color:#1d6b35}
+.fb.no{background:#fff1bf;color:#7a5a00}
+.sbox{width:min(1100px,100%);margin:0 auto;background:#fff;border-radius:28px;padding:clamp(18px,3vw,32px);box-shadow:0 14px 40px rgba(0,0,0,.08)}
+.sbox h2{margin:0;font-size:clamp(30px,4vw,44px)}
+.note{color:var(--soft);margin:4px 0 0}
+.step{display:flex;align-items:center;gap:10px;margin-top:8px}
+.step button{width:52px;height:52px;border-radius:14px;border:0;background:var(--paper);font-size:28px;font-weight:700;cursor:pointer}
+.step output{min-width:90px;text-align:center;font-size:24px;font-weight:700}
+.go{margin-top:22px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#lPlay{flex:1;display:flex;flex-direction:column;gap:12px;justify-content:center}
+.lbar{display:flex;align-items:center;gap:10px}
+.lbar .cnt{flex:1;font-size:22px;font-weight:700;color:var(--soft)}
+.time{height:14px;background:#e4dfd6;border-radius:10px;overflow:hidden}
+.time i{display:block;height:100%;width:100%;background:var(--yellow);transform-origin:left;transform:scaleX(0)}
+.hint{color:var(--soft);text-align:center;font-size:17px;min-height:1.4em}
+.end{text-align:center;background:#fff;border-radius:24px;padding:4vh 2vw}
+.end .emo{font-size:min(16vh,14vw);display:block}
+.end h2{font-size:clamp(36px,5vw,70px);margin:0}
+.end p{font-size:clamp(20px,2.2vw,30px);color:var(--soft);margin:8px 0 20px}
+@media(max-width:700px){.strahl{max-height:none}header h1{font-size:20px}.tabs{flex-basis:100%;order:3}.tab{font-size:16px;padding:0 10px}}
+</style>
+</head>
+<body>
+<header>
+  <h1><svg viewBox="0 0 44 30" aria-hidden="true"><path d="M3 18h36" stroke="#1f2328" stroke-width="3"/><path d="M38 13l5 5-5 5" fill="none" stroke="#1f2328" stroke-width="3"/><path d="M6 12v12M20 14v8M34 12v12" stroke="#1f2328" stroke-width="3"/><path d="M27 2l-4 9-4-9z" fill="#1f5fbf"/></svg>Zahlenstrahl</h1>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="tafel">Tafel</button>
+    <button class="tab" role="tab" data-tab="lesen">Welche Zahl?</button>
+    <button class="tab" role="tab" data-tab="wo">Wo liegt die Zahl?</button>
+  </div>
+  <button class="hb" id="bFull" aria-label="Vollbild">⛶</button>
+</header>
+<main>
+  <details class="einst" id="einst"><summary>Zahlenstrahl einstellen <span class="kurz" id="kurz"></span></summary>
+    <div class="zeile">
+      <div><h3>Zahlenraum</h3><div class="chips" data-k="bereich"></div></div>
+      <div><h3>Was sieht man?</h3><div class="chips" id="ausChips"></div></div>
+      <div><h3>Zahlen am Strahl</h3><div class="chips" data-k="beschr"></div></div>
+    </div>
+  </details>
+
+  <!-- Tafel -->
+  <section id="v-tafel" class="tview">
+    <svg class="strahl" id="sTafel" viewBox="0 0 1600 360" role="img" aria-label="Zahlenstrahl – tippen setzt einen Pfeil"></svg>
+    <div class="reihe" style="margin-top:12px">
+      <span class="eing"><input id="tZahl" inputmode="numeric" aria-label="Zahl"><button class="big" id="tSetz">Pfeil setzen</button></span>
+      <button class="big grau" id="tVerd">Zahlen an Pfeilen verdecken</button>
+      <button class="big grau" id="tLeer">Pfeile löschen</button>
+      <span id="tNav" class="reihe"><button class="big gruen" id="tLinks" aria-label="Ausschnitt nach links">◀</button><button class="big gruen" id="tRechts" aria-label="Ausschnitt nach rechts">▶</button><button class="big gruen" id="tZuf">Anderer Ausschnitt</button></span>
+    </div>
+    <p class="tipp">Auf den Strahl tippen setzt einen Pfeil · Pfeil ziehen verschiebt ihn · Pfeil antippen zeigt oder verdeckt seine Zahl.</p>
+  </section>
+
+  <!-- Welche Zahl? -->
+  <section id="v-lesen" class="tview" hidden>
+    <div class="sbox" id="lSetup">
+      <h2>Welche Zahl?</h2><p class="note">Ein Pfeil zeigt auf eine Stelle – alle sagen, welche Zahl dort steht. Danach kommt die Lösung. Zahlenraum und Ansicht stellst du oben ein.</p>
+      <h3>Der Pfeil zeigt auf</h3><div class="chips" data-k="lStufe"></div>
+      <h3>Denkzeit</h3><div class="step"><button id="ltMinus" aria-label="kürzer">−</button><output id="ltOut"></output><button id="ltPlus" aria-label="länger">+</button></div>
+      <h3>Weiter</h3><div class="chips" data-k="lAuto"></div>
+      <h3>Wie viele Aufgaben?</h3><div class="chips" data-k="lAnz"></div>
+      <div class="go"><button class="big" id="lStart">Los geht's!</button></div>
+    </div>
+    <div id="lPlay" hidden>
+      <div class="lbar"><span class="cnt" id="lCnt"></span><button class="hb" id="lPause">⏸ Pause</button><button class="hb" id="lNext" aria-label="Weiter">▶</button><button class="hb" id="lStop">✕ Ende</button></div>
+      <svg class="strahl" id="sLesen" viewBox="0 0 1600 360" role="img" aria-label="Zahlenstrahl mit Pfeil"></svg>
+      <div id="lEnde" hidden></div>
+      <div class="time"><i id="lBar"></i></div>
+      <div class="hint" id="lHint"></div>
+    </div>
+  </section>
+
+  <!-- Wo liegt die Zahl? -->
+  <section id="v-wo" class="tview" hidden>
+    <div class="auftrag"><span class="k">Wo liegt die Zahl</span><span class="ziel" id="wZiel"></span></div>
+    <svg class="strahl" id="sWo" viewBox="0 0 1600 360" role="img" aria-label="Zahlenstrahl – tippen setzt deinen Pfeil" style="margin-top:12px"></svg>
+    <div class="reihe" style="margin-top:12px"><button class="big" id="wPruef">Prüfen</button><button class="big grau" id="wLoes">Lösung zeigen</button><button class="big gruen" id="wNeu">Neue Zahl</button></div>
+    <div class="fb" id="wFb" style="margin-top:10px"></div>
+    <h3>Die Zahl liegt auf</h3><div class="chips" data-k="wStufe"></div>
+  </section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+/* ===== Zahlenräume und Ansichten ===== */
+const BEREICH={'10':{max:10,n:'bis 10'},'20':{max:20,n:'bis 20'},'100':{max:100,n:'bis 100'},'1000':{max:1000,n:'bis 1000'},'1000000':{max:1000000,n:'bis 1 000 000'}};
+const AUS={
+  '10':[['ganz','0 bis 10']],
+  '20':[['ganz','0 bis 20']],
+  '100':[['ganz','Ganzer Strahl 0 bis 100'],['z','Ausschnitt: ein Zehner','z. B. 40 bis 50',10]],
+  '1000':[['ganz','Ganzer Strahl 0 bis 1000'],['h','Ausschnitt: ein Hunderter','z. B. 300 bis 400',100],['z','Ausschnitt: ein Zehner','z. B. 340 bis 350',10]],
+  '1000000':[['ganz','Ganzer Strahl 0 bis 1 000 000'],['ht','Ausschnitt: ein Hunderttausender','z. B. 300 000 bis 400 000',100000],['zt','Ausschnitt: ein Zehntausender','z. B. 340 000 bis 350 000',10000]]};
+const fmt=n=>{n=Math.round(n);return n>=10000?String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' '):String(n);};
+function spanVon(b,aus){const e=AUS[b].find(x=>x[0]===aus);return aus==='ganz'||!e?BEREICH[b].max:e[3];}
+function striche(s){return s<=20?[10,5,1]:[s/10,s/20,s/100];}
+function ansicht(b,aus,start){const s=spanVon(b,aus),max=BEREICH[b].max;let a=aus==='ganz'?0:Math.max(0,Math.min(max-s,Math.round(start/s)*s));return {a,s,e:a+s,ganz:aus==='ganz',t:striche(s)};}
+const zufStart=(b,aus)=>{const s=spanVon(b,aus);return rnd(BEREICH[b].max/s)*s;};
+
+/* ===== Einstellungen ===== */
+const DEF={tab:'tafel',bereich:'100',aus:'ganz',start:40,beschr:'lang',lStufe:'mittel',lt:6,lAuto:'auto',lAnz:10,wStufe:'mittel'};
+let S=Object.assign({},DEF);
+try{const x=JSON.parse(localStorage.getItem('zahlenstrahl')||'null');if(x)S=Object.assign(S,x);}catch(e){}
+if(!BEREICH[S.bereich])S.bereich=DEF.bereich;if(!AUS[S.bereich].some(x=>x[0]===S.aus))S.aus='ganz';
+const save=()=>{try{localStorage.setItem('zahlenstrahl',JSON.stringify(S));}catch(e){}};
+
+/* ===== Zeichnen ===== */
+const X0=90,X1=1510,Y=210;
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+const xVon=(v,A)=>X0+(v-A.a)/A.s*(X1-X0);
+const vVon=(x,A)=>A.a+(x-X0)/(X1-X0)*A.s;
+const fein=A=>A.t[2];
+function beschriftet(v,A,modus=S.beschr){const [L,M,K]=A.t;
+  if(modus==='ende')return v===A.a||v===A.e;
+  if(modus==='viel')return A.s<=20?true:v%M===0;
+  return A.s<=20?v%5===0:v%L===0;}
+function zeichneStrahl(svg,A){
+  svg.innerHTML='';const g=el('g',{},svg);
+  const links=A.ganz?X0:30,rechts=1570;
+  if(!A.ganz)el('line',{x1:10,y1:Y,x2:X0,y2:Y,stroke:'#1f2328','stroke-width':6,'stroke-dasharray':'14 12'},g);
+  el('line',{x1:links,y1:Y,x2:rechts-14,y2:Y,stroke:'#1f2328','stroke-width':6},g);
+  el('path',{d:`M${rechts-30} ${Y-18}L${rechts} ${Y}L${rechts-30} ${Y+18}`,fill:'none',stroke:'#1f2328','stroke-width':6,'stroke-linejoin':'round'},g);
+  const [L,M,K]=A.t,zeichen=fmt(A.e).length;
+  const groesse=m=>{let n=0;for(let v=A.a;v<=A.e+1e-9;v+=K)if(beschriftet(v,A,m))n++;return Math.min(36,(X1-X0)/Math.max(1,n-1)/(zeichen*.6+.5));};
+  let modus=S.beschr,fs=groesse(modus);if(fs<22&&modus==='viel'){modus='lang';fs=groesse(modus);}fs=Math.max(18,fs);
+  for(let v=A.a;v<=A.e+1e-9;v+=K){const x=xVon(v,A),h=v%L===0?46:v%M===0?32:18,w=v%L===0?6:v%M===0?4.5:3;
+    el('line',{x1:x,y1:Y-h,x2:x,y2:Y+h,stroke:'#1f2328','stroke-width':w,'stroke-linecap':'round'},g);
+    if(beschriftet(v,A,modus))el('text',{x,y:Y+82,'font-size':fs.toFixed(1),fill:'#1f2328'},g).textContent=fmt(v);}
+  return el('g',{},svg);}
+function pfeil(layer,v,A,{text,farbe='#1f5fbf',id}){
+  const x=xVon(v,A),g=el('g',{class:'pf','data-id':id??''},layer);
+  el('path',{d:`M${x-22} ${Y-104}L${x+22} ${Y-104}L${x} ${Y-58}Z`,fill:farbe},g);
+  el('line',{x1:x,y1:Y-110,x2:x,y2:Y-130,stroke:farbe,'stroke-width':6},g);
+  const w=Math.max(84,String(text).length*24+30);
+  el('rect',{x:x-w/2,y:Y-198,width:w,height:70,rx:16,fill:'#fff',stroke:farbe,'stroke-width':5},g);
+  el('text',{x,y:Y-163,'font-size':40,fill:farbe},g).textContent=text;
+  return g;}
+function svgX(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse()).x;}
+const einrasten=(x,A)=>{const k=fein(A);return Math.max(A.a,Math.min(A.e,Math.round(vVon(x,A)/k)*k));};
+
+/* ===== Einstellungs-Chips ===== */
+const chip=(v,label,sub)=>`<button class="chip" data-v="${v}" aria-pressed="false">${label}${sub?`<small>${sub}</small>`:''}</button>`;
+function chipsBauen(){
+  const set=(k,h)=>document.querySelectorAll(`[data-k=${k}]`).forEach(g=>g.innerHTML=h);
+  set('bereich',Object.entries(BEREICH).map(([k,v])=>chip(k,v.n)).join(''));
+  set('beschr',chip('viel','Viele Zahlen')+chip('lang','Nur an langen Strichen')+chip('ende','Nur Anfang und Ende'));
+  const stufen=chip('lang','Lange Striche','z. B. Zehner')+chip('mittel','Lange und mittlere Striche','auch Fünfer')+chip('alle','Alle Striche','jede Zahl');
+  set('lStufe',stufen);set('wStufe',stufen);
+  set('lAuto',chip('auto','Automatisch','Lösung und nächste Aufgabe von allein')+chip('klick','Per Klick'));
+  set('lAnz',chip(5,'5')+chip(10,'10')+chip(20,'20'));
+  document.querySelectorAll('.chips[data-k]').forEach(g=>{const k=g.dataset.k;
+    g.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{const raw=c.dataset.v;S[k]=isNaN(+raw)||k==='bereich'?raw:+raw;
+      if(k==='bereich'){S.aus='ganz';tPf=[];}
+      save();allesNeu();}));});
+}
+function ausBauen(){$('ausChips').innerHTML=AUS[S.bereich].map(x=>chip(x[0],x[1],x[2])).join('');
+  $('ausChips').querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{S.aus=c.dataset.v;if(S.aus!=='ganz')S.start=zufStart(S.bereich,S.aus);tPf=[];save();allesNeu();}));}
+function chipsMalen(){
+  document.querySelectorAll('.chips[data-k]').forEach(g=>{const k=g.dataset.k;g.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(String(S[k])===c.dataset.v)));});
+  $('ausChips').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(S.aus===c.dataset.v)));
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===S.tab)));
+  ['tafel','lesen','wo'].forEach(v=>$('v-'+v).hidden=S.tab!==v);
+  const A=ansicht(S.bereich,S.aus,S.start);
+  const ausN=(AUS[S.bereich].find(x=>x[0]===S.aus)||[,''])[1].replace('Ausschnitt: ','');
+  $('kurz').textContent=`· ${BEREICH[S.bereich].n} · ${S.aus==='ganz'?'ganzer Strahl':S.tab==='tafel'?'Ausschnitt '+fmt(A.a)+' bis '+fmt(A.e):'Ausschnitt: '+ausN+', wechselt'}`;
+  $('ltOut').textContent=S.lt+' s';$('tNav').hidden=S.aus==='ganz';
+}
+
+/* ===== Tafel ===== */
+let tPf=[],tVerd=false,tId=0;
+function tafel(){const A=ansicht(S.bereich,S.aus,S.start),svg=$('sTafel'),layer=zeichneStrahl(svg,A);
+  tPf.filter(p=>p.v>=A.a&&p.v<=A.e).forEach(p=>pfeil(layer,p.v,A,{text:(tVerd&&!p.auf)||(p.zu)?'?':fmt(p.v),id:p.id}));
+  $('tVerd').textContent=tVerd?'Zahlen an Pfeilen zeigen':'Zahlen an Pfeilen verdecken';}
+(()=>{const svg=$('sTafel');let zieh=null,bewegt=false,startX=0;
+  svg.addEventListener('pointerdown',e=>{const A=ansicht(S.bereich,S.aus,S.start),x=svgX(svg,e),g=e.target.closest('.pf');
+    svg.setPointerCapture(e.pointerId);startX=x;bewegt=false;
+    if(g){zieh=tPf.find(p=>String(p.id)===g.dataset.id);}
+    else{if(tPf.length>=12)tPf.shift();zieh={id:++tId,v:einrasten(x,A),neu:true};tPf.push(zieh);tafel();}
+    e.preventDefault();});
+  svg.addEventListener('pointermove',e=>{if(!zieh)return;const A=ansicht(S.bereich,S.aus,S.start),x=svgX(svg,e);if(Math.abs(x-startX)>8)bewegt=true;
+    if(bewegt){const v=einrasten(x,A);if(v!==zieh.v){zieh.v=v;tafel();}}});
+  const los=()=>{if(zieh&&!bewegt&&!zieh.neu){if(tVerd)zieh.auf=!zieh.auf;else zieh.zu=!zieh.zu;tafel();}if(zieh)zieh.neu=false;zieh=null;};
+  svg.addEventListener('pointerup',los);svg.addEventListener('pointercancel',los);})();
+$('tSetz').onclick=()=>{const raw=$('tZahl').value.replace(/\s/g,''),v=+raw;const max=BEREICH[S.bereich].max;
+  if(raw===''||isNaN(v)||v<0||v>max){$('tZahl').value='';$('tZahl').placeholder=`0–${fmt(max)}`;return;}
+  if(S.aus!=='ganz'){const A=ansicht(S.bereich,S.aus,S.start);if(v<A.a||v>A.e){S.start=Math.min(max-A.s,Math.floor(v/A.s)*A.s);save();}}
+  tPf.push({id:++tId,v});$('tZahl').value='';chipsMalen();tafel();};
+$('tZahl').addEventListener('keydown',e=>{if(e.key==='Enter')$('tSetz').click();});
+$('tVerd').onclick=()=>{tVerd=!tVerd;tPf.forEach(p=>{p.auf=false;p.zu=false;});tafel();};
+$('tLeer').onclick=()=>{tPf=[];tafel();};
+const schieb=d=>{const A=ansicht(S.bereich,S.aus,S.start);S.start=Math.max(0,Math.min(BEREICH[S.bereich].max-A.s,A.a+d*A.s));save();chipsMalen();tafel();};
+$('tLinks').onclick=()=>schieb(-1);$('tRechts').onclick=()=>schieb(1);
+$('tZuf').onclick=()=>{let s;do{s=zufStart(S.bereich,S.aus);}while(s===ansicht(S.bereich,S.aus,S.start).a&&BEREICH[S.bereich].max/spanVon(S.bereich,S.aus)>1);S.start=s;tPf=[];save();chipsMalen();tafel();};
+
+/* ===== Aufgaben-Zahlen ===== */
+function zufZahl(A,stufe,alt){const [L,M,K]=A.t,step=stufe==='lang'?(A.s<=20?5:L):stufe==='mittel'?M:K;const kand=[];
+  for(let v=A.a+step;v<A.e-1e-9;v+=step)kand.push(v);if(!kand.length)kand.push(A.a+step);
+  let v;for(let i=0;i<20;i++){v=pick(kand);if(v!==alt)break;}return v;}
+
+/* ===== Welche Zahl? ===== */
+let deck=[],pos=0,phase=0,timer=null,paused=false,tEnd=0,tLeft=0,pend=null;const bar=$('lBar');
+function runBar(ms){bar.style.transition='none';bar.style.transform='scaleX(1)';void bar.offsetWidth;bar.style.transition=`transform ${ms}ms linear`;bar.style.transform='scaleX(0)';}
+function schedule(ms,fn){clearTimeout(timer);pend=fn;tEnd=Date.now()+ms;if(S.lAuto==='auto'){runBar(ms);timer=setTimeout(()=>{pend=null;fn();},ms);}else{bar.style.transition='none';bar.style.transform='scaleX(0)';}}
+function lZeige(los){const c=deck[pos],layer=zeichneStrahl($('sLesen'),c.A);pfeil(layer,c.v,c.A,{text:los?fmt(c.v):'?',farbe:los?'#2f9e4f':'#1f5fbf'});}
+function lAufgabe(){clearTimeout(timer);if(pos>=deck.length)return lEnde();$('lCnt').textContent=`${pos+1} / ${deck.length}`;lZeige(false);phase=1;
+  $('lHint').textContent=S.lAuto==='auto'?'':'Tippe für die Lösung';schedule(S.lt*1000,lLoes);}
+function lLoes(){clearTimeout(timer);lZeige(true);phase=2;$('lHint').textContent=S.lAuto==='auto'?'':'Tippe für die nächste Aufgabe';schedule(3500,lWeiter);}
+function lWeiter(){clearTimeout(timer);pos++;lAufgabe();}
+function lStep(){if(paused)return lPause();if(phase===1)return lLoes();if(phase===2)return lWeiter();}
+function lPause(){if(S.lAuto!=='auto'||!pend)return;
+  if(!paused){paused=true;tLeft=Math.max(0,tEnd-Date.now());clearTimeout(timer);const m=getComputedStyle(bar).transform;bar.style.transition='none';bar.style.transform=m;$('lPause').textContent='▶ Weiter';$('lHint').textContent='Pause – tippe zum Weitermachen';}
+  else{paused=false;$('lPause').textContent='⏸ Pause';$('lHint').textContent='';const fn=pend;tEnd=Date.now()+tLeft;bar.style.transition=`transform ${tLeft}ms linear`;bar.style.transform='scaleX(0)';timer=setTimeout(()=>{pend=null;fn();},tLeft);}}
+function lStart(){deck=[];let alt=-1;for(let i=0;i<S.lAnz;i++){const A=ansicht(S.bereich,S.aus,S.aus==='ganz'?0:zufStart(S.bereich,S.aus));const v=zufZahl(A,S.lStufe,alt);alt=v;deck.push({A,v});}
+  pos=0;paused=false;$('lSetup').hidden=true;$('lPlay').hidden=false;$('sLesen').hidden=false;$('lEnde').hidden=true;$('einst').open=false;
+  $('lPause').hidden=S.lAuto!=='auto';$('lPause').textContent='⏸ Pause';lAufgabe();}
+function lEnde(){clearTimeout(timer);pend=null;bar.style.transition='none';bar.style.transform='scaleX(0)';phase=-1;$('lHint').textContent='';$('sLesen').hidden=true;$('lEnde').hidden=false;
+  $('lEnde').innerHTML=`<div class="end"><span class="emo">🌟</span><h2>Super gemacht!</h2><p>${deck.length} Zahlen gefunden.</p><div class="reihe" style="justify-content:center"><button class="big" id="lAgain">Nochmal</button><button class="big grau" id="lSet">Einstellungen</button></div></div>`;
+  $('lAgain').onclick=lStart;$('lSet').onclick=lStop;}
+function lStop(){clearTimeout(timer);pend=null;paused=false;phase=0;$('lPlay').hidden=true;$('lSetup').hidden=false;}
+$('lStart').onclick=lStart;$('lStop').onclick=lStop;$('lPause').onclick=lPause;
+$('lNext').onclick=()=>{if(phase<=0)return;paused=false;$('lPause').textContent='⏸ Pause';lStep();};
+$('sLesen').addEventListener('click',()=>{if(phase<=0)return;if(S.lAuto==='auto'&&!paused)return lPause();lStep();});
+$('ltMinus').onclick=()=>{S.lt=Math.max(2,S.lt-(S.lt>10?5:1));save();chipsMalen();};
+$('ltPlus').onclick=()=>{S.lt=Math.min(30,S.lt+(S.lt>=10?5:1));save();chipsMalen();};
+
+/* ===== Wo liegt die Zahl? ===== */
+let wA=null,wZiel=0,wTipp=null,wFertig=false;
+function woMalen(){const layer=zeichneStrahl($('sWo'),wA);
+  if(wFertig)pfeil(layer,wZiel,wA,{text:fmt(wZiel),farbe:'#2f9e4f'});
+  if(wTipp!==null&&!(wFertig&&wTipp===wZiel))pfeil(layer,wTipp,wA,{text:'?',farbe:'#e07a1f'});}
+function woNeu(){wA=ansicht(S.bereich,S.aus,S.aus==='ganz'?0:zufStart(S.bereich,S.aus));wZiel=zufZahl(wA,S.wStufe,wZiel);wTipp=null;wFertig=false;
+  $('wZiel').textContent=fmt(wZiel);$('wFb').className='fb';$('wFb').textContent='';woMalen();}
+(()=>{const svg=$('sWo');let zieh=false;
+  const setz=e=>{if(wFertig)return;wTipp=einrasten(svgX(svg,e),wA);$('wFb').className='fb';$('wFb').textContent='';woMalen();};
+  svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);zieh=true;setz(e);e.preventDefault();});
+  svg.addEventListener('pointermove',e=>{if(zieh)setz(e);});
+  const los=()=>{zieh=false;};svg.addEventListener('pointerup',los);svg.addEventListener('pointercancel',los);})();
+$('wPruef').onclick=()=>{const f=$('wFb');if(wTipp===null){f.className='fb no';f.textContent='Tippe zuerst auf den Zahlenstrahl.';return;}
+  if(wTipp===wZiel){wFertig=true;f.className='fb ok';f.textContent='Genau! 🎉';woMalen();return;}
+  const d=Math.abs(wTipp-wZiel),k=fein(wA);f.className='fb no';
+  f.textContent=d<=2*k?'Ganz knapp daneben! Schau noch einmal genau.':(wTipp<wZiel?'Die Zahl liegt weiter rechts.':'Die Zahl liegt weiter links.');};
+$('wLoes').onclick=()=>{wFertig=true;$('wFb').className='fb ok';$('wFb').textContent=`Hier liegt die ${fmt(wZiel)}.`;woMalen();};
+$('wNeu').onclick=woNeu;
+
+/* ===== Allgemein ===== */
+function allesNeu(){ausBauen();chipsMalen();tafel();if(S.tab==='wo')woNeu();if(S.tab==='lesen')lStop();}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{S.tab=b.dataset.tab;save();if(S.tab!=='lesen')lStop();chipsMalen();if(S.tab==='wo')woNeu();}));
+$('bFull').onclick=()=>{const d=document;if(!d.fullscreenElement)(d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen||function(){}).call(d.documentElement);else(d.exitFullscreen||d.webkitExitFullscreen).call(d);};
+addEventListener('keydown',e=>{if(S.tab==='lesen'&&!$('lPlay').hidden&&e.target.tagName!=='INPUT'){if(e.key===' '){e.preventDefault();if(S.lAuto==='auto'&&pend)lPause();else lStep();}if(e.key==='ArrowRight')lStep();if(e.key==='Escape')lStop();}});
+
+chipsBauen();ausBauen();chipsMalen();tafel();woNeu();
+}
+</script>
+</body>
+</html>

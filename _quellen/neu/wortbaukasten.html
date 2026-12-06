@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Wortbaukasten</title>
+<style>
+/*FONTS*/
+/*COMMON_CSS*/
+/*UEBUNG_CSS*/
+/* VOICE: verspielt und neugierig – Wörter sind Bausteine, aus denen neue Wörter entstehen.
+   IDEA: ein Baukasten mit farbigen Wortsteinen, die man aneinandersteckt.
+   PICTURE: zwei Steine, die zu einem neuen Wort einrasten; Quatschwörter dürfen sein.
+   COLOUR and TYPE: Holzfarben mit roten und blauen Steinen, Gelb für Aktion; Andika.
+   LAYOUT: Kopf mit Bauarten, links und rechts die Steine, in der Mitte das gebaute Wort. */
+:root{--theme:#b5651d}
+.bau{display:grid;grid-template-columns:1fr 600px 1fr;gap:24px;height:100%;align-items:stretch}
+.spalte{display:flex;flex-direction:column;gap:12px;padding:16px;overflow:auto}
+.spalte h3{margin:0 0 4px;font-size:26px;color:var(--soft);text-align:center}
+.stein{border:0;border-radius:14px;padding:8px 16px;font-size:32px;font-weight:700;color:#fff;cursor:pointer;touch-action:manipulation;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.stein.l{background:#c8553d}.stein.r{background:#2f6fd0}
+.stein[aria-pressed=true]{outline:6px solid var(--yellow);outline-offset:3px}
+.mitte{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:20px;text-align:center}
+.ergebnis{font-size:66px;font-weight:700;min-height:90px}
+.ergebnis .l{color:#c8553d}.ergebnis .r{color:#2f6fd0}.ergebnis .art{color:var(--soft);font-size:.75em;margin-right:10px}
+.gefunden{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.gefunden span{background:var(--greenbg);color:var(--green);font-weight:700;border-radius:10px;padding:4px 12px;font-size:22px}
+.satzl{font-size:50px;font-weight:700;text-align:center;max-width:1300px;line-height:1.35}
+.satzl .lk{display:inline-block;min-width:110px;border-bottom:6px solid var(--theme);color:var(--theme)}
+.famst{font-size:44px;font-weight:700;background:var(--theme);color:#fff;border-radius:16px;padding:6px 26px}
+.wk.an{border-color:var(--green);box-shadow:0 4px 0 var(--green);background:var(--greenbg)}
+.wk.nein{border-color:var(--orange);box-shadow:0 4px 0 var(--orange);background:var(--orangebg)}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<header><div class="hbar"><h1>🧱 Wortbaukasten</h1><span class="sp"></span>
+  <div class="tabs" id="tabs"></div><button class="btn small" id="bFull" aria-label="Vollbild">⛶</button></div></header>
+<section id="page"></section>
+</div></div>
+<script>
+{
+/*COMMON_JS*/
+/*UEBUNG_JS*/
+/* 1 Nomen zusammensetzen */
+const KAESTEN=[
+ {l:['Haus','Fuß','Schul','Kinder','Sonnen','Hand'],r:[['der','Ball'],['die','Tür'],['der','Garten'],['die','Tasche'],['das','Zimmer'],['der','Schuh'],['die','Brille'],['der','Hof'],['der','Weg'],['die','Bank']],
+  ok:['Haustür','Hausschuh','Fußball','Fußweg','Schultasche','Schulhof','Schulweg','Schulbank','Schulgarten','Kindergarten','Kinderzimmer','Kinderschuh','Sonnenbrille','Handball','Handtasche','Handschuh']},
+ {l:['Apfel','Erdbeer','Blumen','Schnee','Regen','Winter'],r:[['der','Baum'],['der','Kuchen'],['der','Saft'],['der','Topf'],['der','Mann'],['der','Ball'],['der','Bogen'],['die','Jacke']],
+  ok:['Apfelbaum','Apfelkuchen','Apfelsaft','Erdbeerkuchen','Erdbeersaft','Blumentopf','Schneemann','Schneeball','Regenbogen','Regenjacke','Winterjacke']},
+ {l:['Tier','Spiel','Lese','Tisch','Wasser','Zahn'],r:[['der','Arzt'],['das','Buch'],['der','Platz'],['die','Decke'],['die','Bürste'],['der','Ball'],['die','Flasche'],['das','Zeug']],
+  ok:['Tierarzt','Tierbuch','Spielplatz','Spielzeug','Lesebuch','Leseplatz','Tischdecke','Wasserball','Wasserflasche','Zahnarzt','Zahnbürste','Spielball']}];
+let KB={i:0,l:null,r:null,gef:new Set()};
+function nomen(){const K=KAESTEN[KB.i];
+  $('page').innerHTML=`<div class="bau"><div class="karte spalte"><h3>erstes Wort</h3>${K.l.map(w=>`<button class="stein l" data-l="${w}" aria-pressed="${KB.l===w}">${w}</button>`).join('')}</div>
+    <div class="karte mitte"><div class="prompt">Baue ein neues Nomen!</div><div class="ergebnis" id="erg"></div><div class="fb" id="afb"></div>
+      <div class="sub">Echte Wörter: <b id="anz">${KB.gef.size}</b> von ${K.ok.length}</div><div class="gefunden" id="gef">${[...KB.gef].map(w=>`<span>${w}</span>`).join('')}</div>
+      <div class="sub" style="font-size:22px">Der Begleiter gehört immer zum letzten Wort.</div><button class="btn small" id="kNeu">Anderer Baukasten</button></div>
+    <div class="karte spalte"><h3>zweites Wort</h3>${K.r.map(([a,w])=>`<button class="stein r" data-r="${w}" aria-pressed="${KB.r===w}">${a} ${w}</button>`).join('')}</div></div>`;
+  const bauen=()=>{document.querySelectorAll('.stein.l').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===KB.l)));document.querySelectorAll('.stein.r').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.r===KB.r)));
+    if(!KB.l||!KB.r){$('erg').innerHTML=`<span class="l">${KB.l||'…'}</span> + <span class="r">${KB.r?KB.r:'…'}</span>`;return;}
+    const art=K.r.find(x=>x[1]===KB.r)[0],wort=KB.l+KB.r.toLowerCase();$('erg').innerHTML=`<span class="art">${art}</span><span class="l">${KB.l}</span><span class="r">${KB.r.toLowerCase()}</span>`;
+    if(K.ok.includes(wort)){$('afb').className='fb ok';$('afb').textContent='Das Wort gibt es! ✔';if(!KB.gef.has(wort)){KB.gef.add(wort);$('anz').textContent=KB.gef.size;$('gef').innerHTML=[...KB.gef].map(w=>`<span>${w}</span>`).join('');}}
+    else{$('afb').className='fb no';$('afb').textContent='Ein Quatschwort! 😄 Was könnte das sein?';}};
+  document.querySelectorAll('.stein.l').forEach(b=>b.onclick=()=>{KB.l=b.dataset.l;bauen();});document.querySelectorAll('.stein.r').forEach(b=>b.onclick=()=>{KB.r=b.dataset.r;bauen();});
+  $('kNeu').onclick=()=>{KB={i:(KB.i+1)%KAESTEN.length,l:null,r:null,gef:new Set()};nomen();};bauen();}
+/* 2 Vorsilben im Satz */
+const VS=[['Ich muss das Wort von der Tafel ___schreiben.',['ab'],['zer','ver']],['Es ist dunkel. Kannst du das Licht ___machen?',['an'],['zer','ver']],['Es ist hell genug. Mach bitte das Licht ___.',['aus'],['an','ver']],
+ ['Hurra, ein Geschenk! Ich will es sofort ___packen.',['aus'],['ver','zer']],['Pass auf, sonst wirst du dich im Wald ___laufen!',['ver'],['ab','an']],['Die Vase ist heruntergefallen. Jetzt ist sie ___brochen.',['zer'],['ver','an']],
+ ['Kannst du mir den Ball ___werfen?',['zu'],['ver','zer']],['Morgens muss ich früh ___stehen.',['auf'],['ver','zer']],['Oh nein, ich habe meine Mütze ___gessen!',['ver'],['ab','auf']],
+ ['In der Bücherei darf ich ein Buch ___leihen.',['aus'],['zer','ab']],['Darf ich ___spielen?',['mit'],['zer','ver']],['Der Zug wird gleich ___kommen.',['an'],['zer','ver']],
+ ['Es zieht. Kannst du bitte die Tür ___machen?',['zu'],['ver','an']],['Ich muss noch mein Zimmer ___räumen.',['auf'],['zer','ver']],['Wir wollen morgen in den Urlaub ___fahren.',['ab','weg'],['zer','ver']],
+ ['Der Hund ist ___gelaufen. Wo ist er nur?',['weg'],['zer','an']],['Das Eis ist in der Sonne ___schmolzen.',['zer','ge'],['an','mit']]].filter(x=>!x[1].includes('ge'));
+function genVS(n){return take(VS,n).map(([s,ok,d])=>{const o=shuffle([ok[0],...d]);const okI=o.map((x,i)=>ok.includes(x)?i:-1).filter(i=>i>=0);
+  return {zeig(m){m.innerHTML=`<div class="prompt">Welche Vorsilbe passt?</div><div class="satzl">${esc(s).replace('___','<span class="lk" id="lk">?</span>')}</div><div class="optz">${o.map((x,i)=>`<button class="opt gr" data-i="${i}">${x}-</button>`).join('')}</div><div class="fb" id="afb"></div>`;
+    m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(okI.includes(+b.dataset.i)){b.classList.add('right');$('lk').textContent=o[+b.dataset.i];m.querySelectorAll('.opt').forEach(x=>x.onclick=null);richtig('Richtig! Die Vorsilbe verändert die Bedeutung.');}
+      else{b.classList.add('wrong');$('lk').textContent=o[+b.dataset.i];falsch(b,'Lies den Satz mit dieser Vorsilbe. Ergibt er Sinn?');}});}};});}
+/* 3 Wortfamilien */
+const FAM=[['fahr',['fahren','Fahrrad','Fahrt','Fahrer','abfahren'],['Farbe','Feder','fallen']],['spiel',['spielen','Spielzeug','Spieler','Spielplatz','mitspielen'],['Spiegel','spitz','Spinne']],
+ ['schreib',['schreiben','Schreibtisch','abschreiben','Schreibheft','aufschreiben'],['Schrank','Schreck','Schraube']],['lauf',['laufen','Läufer','weglaufen','Laufschuh','loslaufen'],['Laub','Laus','Laune']],
+ ['back',['backen','Bäcker','Bäckerei','Backofen','Backblech'],['Bach','Bank','Ball']],['les',['lesen','Lesebuch','vorlesen','Leser','Lesezeichen'],['Löwe','Lasso','leise']],
+ ['wasch',['waschen','Waschbecken','Waschlappen','abwaschen','Waschmaschine'],['Wasser','Wasserball','Wache']],['wohn',['wohnen','Wohnung','Wohnzimmer','Bewohner','Wohnwagen'],['Wolle','Wolke','wollen']]];
+function genFam(n){return take(FAM,n).map(([st,ja,nein])=>{const alle=shuffle([...ja,...nein]);const sel=new Set();
+  return {zeig(m){const draw=()=>{m.innerHTML=`<div class="prompt">Welche Wörter gehören zur Wortfamilie?</div><span class="famst">${st}</span><div class="pool" style="max-width:1300px">${alle.map(w=>`<button class="wk${sel.has(w)?' an':''}" data-w="${w}">${w}</button>`).join('')}</div>
+      <button class="btn prim" id="fP">Prüfen</button><div class="fb" id="afb"></div>`;
+      m.querySelectorAll('.wk').forEach(b=>b.onclick=()=>{const w=b.dataset.w;sel.has(w)?sel.delete(w):sel.add(w);draw();});
+      $('fP').onclick=()=>{const fehl=ja.filter(w=>!sel.has(w)),zuviel=[...sel].filter(w=>!ja.includes(w));if(!fehl.length&&!zuviel.length){m.querySelectorAll('.wk').forEach(b=>b.onclick=null);richtig(`Alle Wörter mit „${st}“ gefunden!`);}
+        else{zuviel.forEach(w=>m.querySelector(`.wk[data-w="${w}"]`).classList.add('nein'));falsch($('fP'),zuviel.length?'Ein Wort klingt ähnlich, gehört aber nicht dazu.':`Es fehlt noch ${fehl.length===1?'ein Wort':fehl.length+' Wörter'}.`);}};};draw();}};});}
+/* 4 Nachsilben */
+const NS=[['frei','heit','die Freiheit'],['krank','heit','die Krankheit'],['gesund','heit','die Gesundheit'],['dunkel','heit','die Dunkelheit'],['sauber','keit','die Sauberkeit'],['ehrlich','keit','die Ehrlichkeit'],
+ ['fröhlich','keit','die Fröhlichkeit'],['wohnen','ung','die Wohnung'],['üben','ung','die Übung'],['heizen','ung','die Heizung'],['zeichnen','ung','die Zeichnung'],['Freund','lich','freundlich'],
+ ['Gefahr','lich','gefährlich'],['Sonne','ig','sonnig'],['Wind','ig','windig'],['Lust','ig','lustig'],['Schmutz','ig','schmutzig'],['essen','bar','essbar'],['waschen','bar','waschbar'],['Kind','heit','die Kindheit'],['schön','heit','die Schönheit']];
+const NSA=['heit','keit','ung','lich','ig','bar'];
+function genNS(n){return take(NS,n).map(([b,s,e])=>{const o=shuffle([s,...take(NSA.filter(x=>x!==s),2)]);return wahlAufgabe({q:'Welche Nachsilbe passt?',fig:`<div class="satzl">${esc(b)} + <span class="lk">?</span></div>`,opts:o.map(x=>'-'+x),ok:o.indexOf(s),gross:true,
+  lob:`${esc(b)} + -${s} = <b>${esc(e)}</b>${/ heit| keit| ung/.test(' '+s)?' – ein Nomen, darum groß!':''}`});});}
+const ARTEN=[['nomen','Nomen bauen','ab Klasse 2: zusammengesetzte Nomen – auch Quatschwörter sind erlaubt',null],['vs','Vorsilben','ab Klasse 2/3: Welche Vorsilbe passt in den Satz?',genVS],
+ ['fam','Wortfamilien','ab Klasse 3: Wörter mit demselben Wortstamm',genFam],['ns','Nachsilben','ab Klasse 3/4: -heit, -keit, -ung, -lich, -ig, -bar',genNS]];
+let ART=store('wbk-art')||'nomen';
+function zeigeArt(){const a=ARTEN.find(x=>x[0]===ART)||ARTEN[0];store('wbk-art',ART);
+  $('tabs').innerHTML=ARTEN.map(x=>`<button class="tab" data-a="${x[0]}" aria-pressed="${x[0]===ART}">${x[1]}</button>`).join('');
+  $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{ART=b.dataset.a;zeigeArt();});
+  if(ART==='nomen'){nomen();return;}
+  $('page').innerHTML=`<div class="uwrap"><div class="ukopf"><span class="info">${a[2]}</span><span class="sp" style="flex:1"></span><div id="zaehl"></div></div><div class="karte" id="aufg"></div></div>`;runde(a[3],ART==='fam'?4:8);}
+zeigeArt();
+/*HOOK*/
+}
+</script>
+</body>
+</html>

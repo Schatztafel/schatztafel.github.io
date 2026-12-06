@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ziffern schreiben</title>
+<style>
+/*FONTS*/
+/*COMMON_CSS*/
+/* VOICE: ruhig, ermutigend – jede Ziffer bekommt ihren Weg.
+   IDEA: ein großes Rechenheft-Kästchen, in dem der Stift die Ziffer langsam vorschreibt.
+   PICTURE: der rote Startpunkt, der wandernde Stift, daneben das Mengenbild und Kästchen zum Nachspuren.
+   COLOUR and TYPE: Heftpapier mit hellblauen Kästchen, Stift in Blau, Startpunkt Grün; Andika.
+   LAYOUT: links das große Kästchen mit Schreibweg und Merksatz, rechts Menge und Übungskästchen, unten die Ziffernleiste. */
+:root{--theme:#2f6fd0}
+.wrapz{display:grid;grid-template-columns:640px 1fr;gap:26px;height:100%}
+.links{display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px}
+.box{width:420px;height:420px;display:block}
+.merks{font-size:30px;font-weight:700;text-align:center;min-height:80px;line-height:1.3;max-width:580px}
+.knz{display:flex;gap:10px}
+.rechts{display:flex;flex-direction:column;gap:14px;min-height:0}
+.menge{display:flex;align-items:center;gap:26px;padding:16px 24px}
+.menge .zahl{font-size:110px;font-weight:700;line-height:1;width:120px;display:grid;place-items:center;color:var(--theme)}
+.punkte{display:grid;grid-template-columns:repeat(5,52px);gap:10px}
+.punkte i{width:52px;height:52px;border-radius:50%;border:3px solid #d8d3ca}
+.punkte i.an{background:#d9473d;border-color:#b23a31}
+.punkte i.an.b{background:#2f6fd0;border-color:#244f99}
+.ueb{position:relative;flex:1;padding:0;overflow:hidden}
+.ueb svg{position:absolute;inset:0;width:100%;height:100%}
+.uebkopf{display:flex;justify-content:space-between;align-items:center;padding:0 6px}
+.leiste{position:absolute;left:30px;right:30px;bottom:18px;display:flex;gap:12px;justify-content:center}
+.zb{width:96px;height:96px;border-radius:22px;border:4px solid var(--line);background:#fff;font-size:60px;font-weight:700;cursor:pointer;touch-action:manipulation;display:grid;place-items:center}
+.zb[aria-pressed=true]{background:var(--theme);border-color:var(--theme);color:#fff}
+#page{bottom:128px}
+.raetsel .zahl{color:#c9c4ba}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<header><div class="hbar"><h1>✏️ Ziffern schreiben</h1><span class="sp"></span>
+  <div class="tabs"><button class="tab" id="tUeben" aria-pressed="true">Schreiben üben</button><button class="tab" id="tRaetsel" aria-pressed="false">Ziffern-Rätsel</button></div>
+  <button class="btn small" id="bFull" aria-label="Vollbild">⛶</button></div></header>
+<section id="page"><div class="wrapz">
+  <div class="links karte"><svg class="box" id="box" viewBox="0 0 140 140" role="img" aria-label="Schreibweg der Ziffer"></svg>
+    <div class="merks" id="merk"></div>
+    <div class="knz"><button class="btn prim" id="bZeig">▶ Zeigen</button><button class="btn" id="bLangsam">🐢 Langsam</button><button class="btn" id="bAuf" hidden>Auflösen</button><button class="btn" id="bNeu" hidden>Neue Ziffer</button></div></div>
+  <div class="rechts"><div class="menge karte" id="menge"></div>
+    <div class="uebkopf"><span class="lbl">Nachspuren und selbst schreiben – mit dem Finger oder Stift</span><div class="malbar" id="mal"></div></div>
+    <div class="ueb karte" id="ueb"><svg id="uebsvg" viewBox="0 0 860 300" preserveAspectRatio="xMidYMid meet"></svg></div></div>
+</div></section>
+<div class="leiste" id="leiste"></div>
+</div></div>
+<script>
+{
+/*COMMON_JS*/
+/* Ziffernwege im Feld 100 × 140 (wird ins Kästchen gesetzt) */
+const ZW={
+ 0:['M50 8 C10 8 10 132 50 132 C90 132 90 8 50 8'],
+ 1:['M26 42 L62 8 L62 132'],
+ 2:['M22 40 C22 4 82 2 80 40 C79 66 46 98 20 132 L84 132'],
+ 3:['M24 26 C40 2 82 6 80 36 C78 60 56 68 44 68 C64 68 84 80 82 104 C80 134 38 140 20 118'],
+ 4:['M34 8 L22 92 L78 92','M64 38 L64 132'],
+ 5:['M28 8 L24 64 C36 54 82 52 82 92 C82 132 40 138 20 118','M28 8 L80 8'],
+ 6:['M76 16 C50 0 22 24 22 84 C22 120 44 132 54 132 C78 132 86 112 84 96 C82 74 64 68 52 68 C36 68 24 78 22 92'],
+ 7:['M18 8 L82 8 L38 132','M40 72 L76 72'],
+ 8:['M74 30 C74 6 26 6 26 32 C26 58 76 62 76 98 C76 134 24 134 24 98 C24 62 74 58 74 30'],
+ 9:['M78 40 C78 8 24 8 24 40 C24 72 78 72 78 40 L76 102 C74 128 52 136 32 126']
+};
+const MERK={0:'Oben anfangen und rundherum – das ist die Null.',1:'Ein kleiner Strich hinauf, dann gerade hinunter – die Eins.',2:'Ein Bogen wie ein Schwanenhals, unten quer – die Zwei.',
+ 3:'Zwei Bäuche nach rechts – fertig ist die Drei.',4:'Hinunter und quer hinüber. Dann ein Strich von oben nach unten – die Vier.',5:'Hinunter, ein dicker Bauch – und oben der Hut: die Fünf.',
+ 6:'Von oben im Bogen hinunter, unten ein Kreis – die Sechs.',7:'Oben quer, schräg hinunter – und ein Strich durch die Mitte: die Sieben.',8:'Ein S hinunter und wieder hinauf – die Acht.',9:'Oben ein Kreis, dann hinunter und unten ein kleiner Bogen – die Neun.'};
+let Z=1,modus='ueben',stop=null,offen=true;
+const ziffer=(n,h,farbe,dicke=11)=>`<svg viewBox="-4 -4 108 148" style="height:${h}px;width:${h*108/148}px;display:block" aria-label="${n}" role="img">${ZW[n].map(d=>`<path d="${d}" fill="none" stroke="${farbe}" stroke-width="${dicke}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</svg>`;
+const kaestchen=()=>`<rect x="2" y="2" width="136" height="136" rx="4" fill="#fbfdff" stroke="#9cc1e8" stroke-width="2"/><path d="M70 2V138M2 70H138" stroke="#d3e4f5" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+function zeichneBox(zeigVorlage){const w=ZW[Z];let s=kaestchen()+'<g transform="translate(27.5 10.5) scale(.85)">';
+  if(zeigVorlage)s+=w.map(d=>`<path d="${d}" fill="none" stroke="#e6e1d6" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+  s+=w.map((d,i)=>`<path class="zug" d="${d}" fill="none" stroke="#1f5fbf" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" style="opacity:0"/>`).join('');
+  if(zeigVorlage)w.forEach((d,i)=>{const m=d.match(/^M([\d.]+) ([\d.]+)/);s+=`<circle cx="${m[1]}" cy="${m[2]}" r="7" fill="#2f9e4f"/>${w.length>1?`<text x="${+m[1]+(i?11:-11)}" y="${+m[2]+5}" font-size="13" font-weight="700" fill="#2f9e4f" text-anchor="middle" font-family="AndikaL,Arial">${i+1}</text>`:''}`;});
+  s+='<circle id="stift" r="6" fill="#ffd23f" stroke="#22252a" stroke-width="2" style="opacity:0"/></g>';$('box').innerHTML=s;}
+function zeige(tempo){stop&&stop();const ps=[...$('box').querySelectorAll('.zug')];stop=animiere(ps,{tempo,stift:$('stift'),fertig:()=>{if(modus==='raetsel')$('merk').textContent='Welche Ziffer war das? Tippt unten auf die Ziffer.';}});}
+function menge(){const z=modus==='raetsel'&&!offen?'?':Z;$('menge').className='menge karte'+(modus==='raetsel'&&!offen?' raetsel':'');
+  $('menge').innerHTML=`<div class="zahl">${z==='?'?'?':ziffer(z,110,'#2f6fd0',14)}</div>${modus==='raetsel'&&!offen?'<div class="sub">Schaut genau hin: Wie schreibt der Stift?</div>':`<div class="punkte">${Array.from({length:10},(_,i)=>`<i class="${i<Z?'an'+(i>=5?' b':''):''}"></i>`).join('')}</div><div class="sub">${Z===0?'null – kein Punkt':Z===1?'ein Punkt':Z+' Punkte'}</div>`}`;}
+function uebung(){const w=ZW[Z];let s='';const B=120,x0=10,y0=20;for(let r=0;r<2;r++)for(let c=0;c<7;c++){const x=x0+c*B,y=y0+r*(B+30);
+  s+=`<rect x="${x}" y="${y}" width="${B}" height="${B}" fill="#fbfdff" stroke="#9cc1e8" stroke-width="2"/>`;
+  if(r===0&&c<4&&offen)s+=`<g transform="translate(${x+B*20/140} ${y}) scale(${B/140})">${w.map(d=>`<path d="${d}" fill="none" stroke="#c9c4ba" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round"/>`).join('')}</g>`;}
+  $('uebsvg').innerHTML=s;}
+function leiste(){$('leiste').innerHTML=[1,2,3,4,5,6,7,8,9,0].map(n=>`<button class="zb" data-z="${n}" aria-pressed="${modus==='ueben'&&n===Z}">${ziffer(n,62,modus==='ueben'&&n===Z?'#fff':'#22252a',15)}</button>`).join('');
+  $('leiste').querySelectorAll('.zb').forEach(b=>b.onclick=()=>{const n=+b.dataset.z;
+    if(modus==='raetsel'&&!offen){if(n===Z){offen=true;alles();$('merk').textContent=`Richtig! Das ist die ${['Null','Eins','Zwei','Drei','Vier','Fünf','Sechs','Sieben','Acht','Neun'][Z]}. 🎉`;}else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');$('merk').textContent='Nein – schaut noch einmal genau hin.';}return;}
+    if(modus!=='ueben')setModus('ueben');Z=n;alles();setTimeout(()=>zeige(1),200);});}
+function alles(){stop&&stop();zeichneBox(modus==='ueben'||offen);$('merk').textContent=modus==='ueben'||offen?MERK[Z]:'Der Stift schreibt eine Ziffer …';menge();uebung();leiste();zfl.leeren();
+  $('bAuf').hidden=modus!=='raetsel'||offen;$('bNeu').hidden=modus!=='raetsel';$('bLangsam').hidden=modus==='raetsel'&&!offen;}
+function setModus(m){modus=m;$('tUeben').setAttribute('aria-pressed',String(m==='ueben'));$('tRaetsel').setAttribute('aria-pressed',String(m==='raetsel'));}
+function neuesRaetsel(){Z=pick([0,1,2,3,4,5,6,7,8,9].filter(n=>n!==Z));offen=false;alles();setTimeout(()=>zeige(.45),250);}
+const zfl=Zeichenflaeche($('ueb'));malLeiste(zfl,'mal');
+$('bZeig').onclick=()=>zeige(1);$('bLangsam').onclick=()=>zeige(.4);
+$('bAuf').onclick=()=>{offen=true;alles();zeige(1);};$('bNeu').onclick=neuesRaetsel;
+$('tUeben').onclick=()=>{setModus('ueben');offen=true;alles();};$('tRaetsel').onclick=()=>{setModus('raetsel');neuesRaetsel();};
+alles();setTimeout(()=>zeige(1),500);
+/*HOOK*/
+}
+</script>
+</body>
+</html>

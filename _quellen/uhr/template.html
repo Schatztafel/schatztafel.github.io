@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Uhr</title>
+<style>
+/*FONTS*/
+/* VOICE: ruhig, klar, zum Mitdenken – eine große Lernuhr für die Tafel.
+   IDEA: eine Schul-Lernuhr, die man an der Tafel anfassen kann.
+   PICTURE: das große Zifferblatt selbst; kurzer blauer Stundenzeiger, langer roter Minutenzeiger.
+   COLOUR and TYPE: helles Papier, weiße Uhr mit dunklem Rand, Rot = Minuten, Blau = Stunden, Gelb = abgelaufene Zeit; Andika.
+   LAYOUT: links die Uhr so groß wie möglich, rechts Uhrzeit, Sprechweise und Knöpfe. */
+:root{--ink:#1f2328;--soft:#5d646e;--paper:#f2efe9;--card:#fff;--line:#e2ddd3;--yellow:#ffd23f;--wedge:#ffe9a3;--std:#1f5fbf;--min:#c8362e;--green:#2f9e4f;--board:#1f5a43}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font:18px/1.4 AndikaL,Andika,"Trebuchet MS",Arial,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+button{font:inherit;color:inherit}
+:focus-visible{outline:4px solid var(--yellow);outline-offset:3px}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px clamp(12px,2vw,28px);background:#fff;border-bottom:2px solid var(--line)}
+header h1{margin:0 12px 0 0;font-size:26px;display:flex;align-items:center;gap:10px}
+header h1 svg{width:38px;height:38px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;flex:1}
+.tab{min-height:48px;border:3px solid var(--line);background:#fff;border-radius:14px;padding:0 18px;font-size:20px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.tab[aria-selected=true]{border-color:var(--ink);background:#fff8dc}
+.hb{min-height:48px;min-width:48px;border:0;border-radius:14px;background:#efece6;font-size:20px;font-weight:700;cursor:pointer;padding:0 14px}
+main{flex:1;display:flex;min-height:0}
+.view{flex:1;display:grid;gap:clamp(12px,2vw,28px);padding:clamp(10px,2vh,24px) clamp(12px,2vw,28px);min-height:0}
+/* Uhr */
+.uhr{display:block;touch-action:none;user-select:none;-webkit-user-select:none;max-width:100%}
+.uhr .hand{cursor:grab}
+.uhr.zieh .hand{cursor:grabbing}
+.uhr text{font-family:AndikaL,Andika,"Trebuchet MS",Arial,sans-serif;font-weight:700;dominant-baseline:central;text-anchor:middle}
+/* Tafeluhr */
+#v-tafel{grid-template-columns:auto minmax(320px,1fr);align-items:center}
+#v-tafel .uhr{height:min(calc(100vh - 110px),58vw);width:auto}
+.panel{display:flex;flex-direction:column;gap:16px;align-self:stretch;justify-content:center;max-width:620px}
+.anz{background:#fff;border-radius:24px;padding:18px 24px;box-shadow:0 6px 20px rgba(0,0,0,.07);position:relative}
+.dig{font-size:clamp(48px,6.4vw,104px);font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+.dig .u{font-size:.45em;color:var(--soft);margin-left:.2em}
+.dig2{font-size:clamp(22px,2.4vw,36px);color:var(--soft);font-weight:700}
+.wort{font-size:clamp(28px,3.2vw,52px);font-weight:700;color:var(--board);margin-top:6px;line-height:1.15}
+.alt{font-size:clamp(18px,1.8vw,26px);color:var(--soft)}
+.verd{position:absolute;inset:0;border-radius:24px;background:#fff8dc;display:grid;place-items:center;font-size:clamp(28px,3vw,48px);font-weight:700;color:var(--soft);cursor:pointer}
+.knoepfe{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px 10px;align-items:center}
+.knoepfe span{font-weight:700;color:var(--soft);font-size:18px}
+.kb{min-height:56px;border:0;border-radius:16px;background:#fff;font-size:24px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 var(--line);touch-action:manipulation}
+.kb:active{transform:translateY(2px);box-shadow:none}
+.reihe{display:flex;gap:10px;flex-wrap:wrap}
+.big{min-height:60px;border:0;border-radius:18px;padding:0 26px;font-size:24px;font-weight:700;background:var(--yellow);cursor:pointer;touch-action:manipulation}
+.big.grau{background:#e8e4dc}
+.big.gruen{background:#d6efdd}
+details{background:#fff;border-radius:18px;padding:10px 16px}
+summary{font-weight:700;font-size:20px;cursor:pointer;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{min-height:48px;border:3px solid var(--line);background:#fff;border-radius:14px;padding:6px 14px;font-size:18px;font-weight:700;cursor:pointer;touch-action:manipulation;text-align:left}
+.chip small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.chip[aria-pressed=true]{border-color:var(--board);background:#e3f2ea}
+h3{margin:14px 0 0;font-size:18px;color:var(--soft)}
+/* Uhr lesen */
+#v-lesen{grid-template-rows:1fr;place-items:center}
+.sbox{width:min(1100px,100%);background:#fff;border-radius:28px;padding:clamp(18px,3vw,36px);box-shadow:0 14px 40px rgba(0,0,0,.08);align-self:start}
+.sbox h2{margin:0;font-size:clamp(30px,4vw,44px)}
+.sbox p.note{margin:4px 0 0;color:var(--soft)}
+.step{display:flex;align-items:center;gap:10px;margin-top:8px}
+.step button{width:52px;height:52px;border-radius:14px;border:0;background:var(--paper);font-size:28px;font-weight:700;cursor:pointer}
+.step output{min-width:90px;text-align:center;font-size:24px;font-weight:700}
+.go{margin-top:24px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.snote{color:var(--min);font-weight:700}
+#lPlay{width:100%;height:100%;display:flex;flex-direction:column;gap:10px}
+.lbar{display:flex;align-items:center;gap:10px}
+.lbar .cnt{flex:1;font-size:22px;font-weight:700;color:var(--soft)}
+.lstage{flex:1;display:grid;grid-template-columns:auto minmax(280px,1fr);gap:clamp(12px,3vw,48px);align-items:center;cursor:pointer;min-height:0}
+#lPlay .uhr{height:min(calc(100vh - 170px),56vw);width:auto}
+.lantw{background:#fff;border-radius:28px;padding:24px 28px;min-height:40vh;display:grid;place-items:center;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.07)}
+.lantw .frage{font-size:clamp(90px,14vw,220px);font-weight:700;color:#cfc9bd;line-height:1}
+.lantw.zeigen{animation:pop .3s ease-out}
+@keyframes pop{from{transform:scale(.94)}}
+.time{height:14px;background:#e4dfd6;border-radius:10px;overflow:hidden}
+.time i{display:block;height:100%;width:100%;background:var(--yellow);transform-origin:left;transform:scaleX(0)}
+.hint{color:var(--soft);text-align:center;font-size:17px;min-height:1.4em}
+.end{text-align:center}
+.end .emo{font-size:min(18vh,16vw);display:block}
+.end h2{font-size:clamp(36px,5vw,70px);margin:0}
+.end p{font-size:clamp(20px,2.2vw,30px);color:var(--soft);margin:8px 0 20px}
+/* Uhr stellen */
+#v-stellen{grid-template-columns:minmax(320px,1fr) auto;align-items:center}
+#v-stellen .uhr{height:min(calc(100vh - 110px),56vw);width:auto}
+.auftrag{background:#fff;border-radius:24px;padding:20px 26px;box-shadow:0 6px 20px rgba(0,0,0,.07)}
+.auftrag .k{font-size:clamp(20px,2vw,28px);color:var(--soft);font-weight:700}
+.auftrag .ziel{font-size:clamp(40px,5vw,84px);font-weight:700;line-height:1.1;margin-top:4px}
+.fb{min-height:2.6em;font-size:clamp(20px,2vw,30px);font-weight:700;border-radius:18px;padding:12px 18px;display:flex;align-items:center}
+.fb.ok{background:#d6efdd;color:#1d6b35}
+.fb.no{background:#fff1bf;color:#7a5a00}
+@media(max-width:900px){
+ #v-tafel,#v-stellen,.lstage{grid-template-columns:1fr;justify-items:center}
+ #v-tafel .uhr,#v-stellen .uhr,#lPlay .uhr{height:auto;width:min(92vw,560px)}
+ .panel{max-width:none;width:100%}
+ html,body{height:auto;min-height:100%}
+ main{flex:none}
+ .view{min-height:auto;align-items:start}
+ #lPlay{height:auto}
+}
+@media(prefers-reduced-motion:reduce){.lantw.zeigen{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#fff" stroke="#1f2328" stroke-width="3.5"/><path d="M20 20V10" stroke="#c8362e" stroke-width="3" stroke-linecap="round"/><path d="M20 20l6 4" stroke="#1f5fbf" stroke-width="4" stroke-linecap="round"/><circle cx="20" cy="20" r="2.5" fill="#1f2328"/></svg>Uhr</h1>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="tafel">Tafeluhr</button>
+    <button class="tab" role="tab" data-tab="lesen">Uhr lesen</button>
+    <button class="tab" role="tab" data-tab="stellen">Uhr stellen</button>
+  </div>
+  <button class="hb" id="bFull" aria-label="Vollbild">⛶</button>
+</header>
+<main>
+  <!-- Tafeluhr -->
+  <section class="view" id="v-tafel">
+    <svg class="uhr" id="uTafel" viewBox="-300 -300 600 600" role="img" aria-label="Lernuhr – Zeiger mit dem Finger ziehen"></svg>
+    <div class="panel">
+      <div class="anz" id="tAnz">
+        <div class="dig" id="tDig"></div><div class="dig2" id="tDig2"></div>
+        <div class="wort" id="tWort"></div><div class="alt" id="tAlt"></div>
+        <div class="verd" id="tVerd" hidden>Wie spät ist es?</div>
+      </div>
+      <div class="reihe"><button class="big" id="tZufall">Zufällige Uhrzeit</button><button class="big grau" id="tVerdBtn">Uhrzeit verdecken</button></div>
+      <div class="knoepfe">
+        <span>Stunde</span><button class="kb" data-d="-60">− 1 Std.</button><button class="kb" data-d="60">+ 1 Std.</button>
+        <span>Minuten</span><button class="kb" data-d="-5">− 5 Min.</button><button class="kb" data-d="5">+ 5 Min.</button>
+        <span></span><button class="kb" data-d="-1">− 1 Min.</button><button class="kb" data-d="1">+ 1 Min.</button>
+      </div>
+      <details id="tOpt"><summary>Ansicht und Einstellungen</summary>
+        <h3>Auf der Uhr</h3><div class="chips" id="tAnsicht"></div>
+        <h3>Minutenzeiger rastet ein bei</h3><div class="chips" data-k="snap" data-one></div>
+        <h3>Zufällige Uhrzeit aus</h3><div class="chips" data-k="zStufen"></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- Uhr lesen -->
+  <section class="view" id="v-lesen" hidden>
+    <div class="sbox" id="lSetup">
+      <h2>Uhr lesen</h2><p class="note">Eine Uhrzeit erscheint – alle sagen, wie spät es ist. Danach kommt die Lösung.</p>
+      <h3>Welche Uhrzeiten? (mehrere = gemischt)</h3><div class="chips" data-k="lStufen"></div>
+      <h3>Denkzeit</h3><div class="step"><button id="ltMinus" aria-label="kürzer">−</button><output id="ltOut"></output><button id="ltPlus" aria-label="länger">+</button></div>
+      <h3>Weiter</h3><div class="chips" data-k="lAuto" data-one></div>
+      <h3>Lösung</h3><div class="chips" data-k="lBeide" data-one></div>
+      <h3>Wie viele Uhren?</h3><div class="chips" data-k="lAnz" data-one></div>
+      <div class="go"><button class="big" id="lStart">Los geht's!</button><span class="snote" id="lNote"></span></div>
+    </div>
+    <div id="lPlay" hidden>
+      <div class="lbar"><span class="cnt" id="lCnt"></span><button class="hb" id="lPause">⏸ Pause</button><button class="hb" id="lNext" aria-label="Weiter">▶</button><button class="hb" id="lStop">✕ Ende</button></div>
+      <div class="lstage" id="lStage"><svg class="uhr" id="uLesen" viewBox="-300 -300 600 600" role="img" aria-label="Uhr"></svg><div class="lantw" id="lAntw"></div></div>
+      <div class="time"><i id="lBar"></i></div>
+      <div class="hint" id="lHint"></div>
+    </div>
+  </section>
+
+  <!-- Uhr stellen -->
+  <section class="view" id="v-stellen" hidden>
+    <div class="panel">
+      <div class="auftrag"><div class="k">Stell die Uhr auf:</div><div class="ziel" id="sZiel"></div></div>
+      <div class="reihe"><button class="big" id="sPruef">Prüfen</button><button class="big grau" id="sLoes">Lösung zeigen</button><button class="big gruen" id="sNeu">Neue Aufgabe</button></div>
+      <div class="fb" id="sFb"></div>
+      <details><summary>Welche Aufgaben?</summary>
+        <h3>Uhrzeiten (mehrere = gemischt)</h3><div class="chips" data-k="sStufen"></div>
+        <h3>Aufgabe steht da als</h3><div class="chips" data-k="sForm" data-one></div>
+        <h3>Nachmittag</h3><div class="chips" data-k="sNach" data-one></div>
+      </details>
+    </div>
+    <svg class="uhr" id="uStellen" viewBox="-300 -300 600 600" role="img" aria-label="Lernuhr – Zeiger mit dem Finger ziehen"></svg>
+  </section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+/* ===== Zeit in Worten ===== */
+const STD=['zwölf','eins','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf','zwölf'];
+const EIN=['','ein','zwei','drei','vier','fünf','sechs','sieben','acht','neun'];
+const ZEHN={10:'zehn',11:'elf',12:'zwölf',13:'dreizehn',14:'vierzehn',15:'fünfzehn',16:'sechzehn',17:'siebzehn',18:'achtzehn',19:'neunzehn'};
+const ZIG={2:'zwanzig',3:'dreißig',4:'vierzig',5:'fünfzig'};
+function zahlWort(n){if(n===1)return 'eins';if(n<10)return EIN[n];if(n<20)return ZEHN[n];const z=Math.floor(n/10),e=n%10;return e?`${EIN[e]}und${ZIG[z]}`:ZIG[z];}
+const h12=t=>{const h=Math.floor(t/60)%12;return h===0?12:h;};
+function sprech(t){const h=h12(t),m=t%60,n=h%12+1,H=STD[h],N=STD[n];
+  const W={0:`${h===1?'ein':H} Uhr`,5:`fünf nach ${H}`,10:`zehn nach ${H}`,15:`Viertel nach ${H}`,20:`zwanzig nach ${H}`,25:`fünf vor halb ${N}`,30:`halb ${N}`,
+    35:`fünf nach halb ${N}`,40:`zwanzig vor ${N}`,45:`Viertel vor ${N}`,50:`zehn vor ${N}`,55:`fünf vor ${N}`};
+  const ALT={15:`viertel ${N}`,20:`zehn vor halb ${N}`,40:`zehn nach halb ${N}`,45:`dreiviertel ${N}`};
+  if(m in W)return {wort:W[m],alt:ALT[m]?`oder: ${ALT[m]}`:'',formen:ALT[m]&&(m===15||m===45)?[W[m],ALT[m]]:[W[m]]};
+  const w=`${h===1?'ein':H} Uhr ${zahlWort(m)}`;return {wort:w,alt:'',formen:[w]};}
+const pad=m=>String(m).padStart(2,'0');
+const digital=(t,nach)=>{const g=Math.floor(t/60)%12,h=nach?(g===0?0:g+12):(g===0?12:g),m=t%60;return `${h}:${pad(m)}`;};
+
+/* ===== Einstellungen ===== */
+const DEF={tab:'tafel',t:8*60+15,snap:5,minZahlen:true,z24:false,faerben:true,beide:false,zStufen:['voll','halb','viertel'],
+  lStufen:['voll','halb'],lt:6,lAuto:'auto',lBeide:false,lAnz:10,sStufen:['voll','halb'],sForm:'wort',sNach:false};
+let S=Object.assign({},DEF);
+try{const x=JSON.parse(localStorage.getItem('uhr')||'null');if(x)S=Object.assign(S,x);}catch(e){}
+const save=()=>{try{localStorage.setItem('uhr',JSON.stringify(S));}catch(e){}};
+const STUFEN={voll:['Volle Stunden','3 Uhr'],halb:['Halbe Stunden','halb vier'],viertel:['Viertelstunden','Viertel nach drei, viertel vier'],fuenf:['5-Minuten-Schritte','zehn nach drei'],minute:['Einzelne Minuten','drei Uhr siebzehn']};
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+function zufall(stufen,alt){for(let i=0;i<30;i++){const st=pick(stufen),h=rnd(12);let m;
+  if(st==='voll')m=0;else if(st==='halb')m=30;else if(st==='viertel')m=pick([15,45]);else if(st==='fuenf')m=pick([5,10,20,25,35,40,50,55]);else{do{m=1+rnd(59);}while(m%5===0);}
+  const t=h*60+m;if(t!==alt)return t;}return 0;}
+
+/* ===== Uhr zeichnen ===== */
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+const pol=(r,a)=>[r*Math.sin(a*Math.PI/180),-r*Math.cos(a*Math.PI/180)];
+function Uhr(svg,ziehbar,onChange){
+  const o={t:0,snap:5};
+  const gWedge=el('path',{fill:'#ffe9a3'},null);
+  function zeichne(){
+    svg.innerHTML='';
+    if(S.minZahlen){for(let i=1;i<=12;i++){const [x,y]=pol(268,i*30);el('text',{x,y,'font-size':26,fill:'#c8362e'},svg).textContent=i===12?'60':String(i*5);}}
+    el('circle',{cx:0,cy:0,r:236,fill:'#fff',stroke:'#1f2328','stroke-width':12},svg);
+    svg.appendChild(gWedge);
+    for(let i=0;i<60;i++){const gross=i%5===0,[x1,y1]=pol(gross?196:208,i*6),[x2,y2]=pol(224,i*6);
+      el('line',{x1,y1,x2,y2,stroke:'#1f2328','stroke-width':gross?7:3,'stroke-linecap':'round'},svg);}
+    for(let i=1;i<=12;i++){const [x,y]=pol(158,i*30);el('text',{x,y,'font-size':58,fill:'#1f2328'},svg).textContent=i;}
+    if(S.z24){for(let i=1;i<=12;i++){const [x,y]=pol(97,i*30);el('text',{x,y,'font-size':24,fill:'#7a828c'},svg).textContent=i===12?'24':String(i+12);}}
+    o.hStd=el('g',{class:'hand',fill:'#1f5fbf'},svg);
+    el('line',{x1:0,y1:0,x2:0,y2:-112,stroke:'#1f5fbf','stroke-width':20,'stroke-linecap':'round'},o.hStd);
+    el('path',{d:'M-22 -96 L0 -142 L22 -96 Z',fill:'#1f5fbf','stroke-linejoin':'round'},o.hStd);
+    el('line',{x1:0,y1:10,x2:0,y2:-140,stroke:'transparent','stroke-width':64},o.hStd);
+    o.hMin=el('g',{class:'hand'},svg);
+    el('line',{x1:0,y1:22,x2:0,y2:-200,stroke:'#c8362e','stroke-width':11,'stroke-linecap':'round'},o.hMin);
+    el('line',{x1:0,y1:0,x2:0,y2:-215,stroke:'transparent','stroke-width':52},o.hMin);
+    el('circle',{cx:0,cy:0,r:16,fill:'#1f2328'},svg);el('circle',{cx:0,cy:0,r:6,fill:'#fff'},svg);
+    stelle(o.t,true);
+  }
+  function stelle(t,still){o.t=((Math.round(t)%720)+720)%720;const m=o.t%60,aM=m*6,aH=o.t/2;
+    o.hMin.setAttribute('transform',`rotate(${aM})`);o.hStd.setAttribute('transform',`rotate(${aH})`);
+    if(S.faerben&&m>0){const [x,y]=pol(222,aM);gWedge.setAttribute('d',`M0 0 L0 -222 A222 222 0 ${aM>180?1:0} 1 ${x.toFixed(2)} ${y.toFixed(2)} Z`);}else gWedge.setAttribute('d','');
+    if(!still&&onChange)onChange(o.t);}
+  o.zeichne=zeichne;o.stelle=stelle;
+  if(ziehbar){let griff=null;
+    const winkel=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());
+      let a=Math.atan2(q.x,-q.y)*180/Math.PI;if(a<0)a+=360;return {a,d:Math.hypot(q.x,q.y)};};
+    const diff=(a,b)=>{const d=Math.abs(a-b)%360;return d>180?360-d:d;};
+    const bewege=(a)=>{if(griff==='min'){let m=Math.round(a/6/o.snap)*o.snap%60;let d=m-o.t%60;if(d>30)d-=60;if(d<-30)d+=60;stelle(o.t+d);}
+      else{stelle(Math.round(a*2/o.snap)*o.snap);}};
+    svg.addEventListener('pointerdown',e=>{const {a,d}=winkel(e);if(d>250)return;
+      const aM=(o.t%60)*6,aH=o.t/2;griff=d>150?'min':(diff(a,aH)<=diff(a,aM)?'std':'min');
+      svg.setPointerCapture(e.pointerId);svg.classList.add('zieh');bewege(a);e.preventDefault();});
+    svg.addEventListener('pointermove',e=>{if(!griff)return;bewege(winkel(e).a);});
+    const los=()=>{griff=null;svg.classList.remove('zieh');};
+    svg.addEventListener('pointerup',los);svg.addEventListener('pointercancel',los);}
+  return o;}
+
+const chip=(v,label,sub)=>`<button class="chip" data-v="${v}" aria-pressed="false">${label}${sub?`<small>${sub}</small>`:''}</button>`;
+const val=raw=>raw==='true'?true:raw==='false'?false:isNaN(+raw)?raw:+raw;
+function chipsBauen(){
+  const set=(k,h)=>document.querySelectorAll(`[data-k=${k}]`).forEach(g=>g.innerHTML=h);
+  const stufenHTML=Object.entries(STUFEN).map(([k,v])=>chip(k,v[0],v[1])).join('');
+  set('snap',chip(1,'1 Minute')+chip(5,'5 Minuten')+chip(15,'Viertelstunde'));
+  ['zStufen','lStufen','sStufen'].forEach(k=>set(k,stufenHTML));
+  set('lAuto',chip('auto','Automatisch','Lösung und nächste Uhr kommen von allein')+chip('klick','Per Klick','du tippst für Lösung und nächste Uhr'));
+  set('lBeide',chip('false','Nur Vormittag','z. B. 8:15 Uhr')+chip('true','Vormittag und Nachmittag','8:15 Uhr oder 20:15 Uhr'));
+  set('lAnz',chip(5,'5 Uhren')+chip(10,'10 Uhren')+chip(20,'20 Uhren'));
+  set('sForm',chip('wort','Sprechweise','Viertel nach drei')+chip('digital','Digital','3:15 Uhr')+chip('gem','Gemischt'));
+  set('sNach',chip('false','Nur bis 12 Uhr')+chip('true','Auch 13 bis 24 Uhr','z. B. 15:15 Uhr stellen'));
+  document.querySelectorAll('.chips[data-k]').forEach(g=>{const k=g.dataset.k,one=g.hasAttribute('data-one');
+    g.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{const v=val(c.dataset.v);
+      if(one)S[k]=v;else{const a=new Set(S[k]);a.has(v)?a.delete(v):a.add(v);S[k]=Object.keys(STUFEN).filter(x=>a.has(x));}
+      save();malen();}));});
+  $('tAnsicht').innerHTML=[['minZahlen','Minuten außen','5, 10, 15 …'],['z24','Zahlen 13 bis 24','innen, klein'],['faerben','Zeit färben','gelb ab 12'],['beide','Nachmittag zeigen','8:15 oder 20:15']].map(([k,l,s])=>`<button class="chip" data-t="${k}" aria-pressed="false">${l}<small>${s}</small></button>`).join('');
+  $('tAnsicht').querySelectorAll('[data-t]').forEach(c=>c.addEventListener('click',()=>{const k=c.dataset.t;S[k]=!S[k];save();alleUhren();malen();}));
+}
+function malen(){
+  document.querySelectorAll('.chips[data-k]').forEach(g=>{const k=g.dataset.k;g.querySelectorAll('.chip').forEach(c=>{const v=val(c.dataset.v);c.setAttribute('aria-pressed',String(Array.isArray(S[k])?S[k].includes(v):S[k]===v));});});
+  $('tAnsicht').querySelectorAll('[data-t]').forEach(c=>c.setAttribute('aria-pressed',String(!!S[c.dataset.t])));
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===S.tab)));
+  ['tafel','lesen','stellen'].forEach(v=>$('v-'+v).hidden=S.tab!==v);
+  $('ltOut').textContent=S.lt+' s';
+  $('lNote').textContent=S.lStufen.length?'':'Wähle mindestens eine Art von Uhrzeit.';$('lStart').disabled=!S.lStufen.length;
+  if(!S.zStufen.length)S.zStufen=['voll'];if(!S.sStufen.length)S.sStufen=['voll'];
+  uTafel.snap=S.snap;uStellen.snap=S.sStufen.includes('minute')?1:5;
+  tafelText(uTafel.t);
+}
+
+/* ===== Tafeluhr ===== */
+let verdeckt=false;
+function tafelText(t){const s=sprech(t);
+  $('tDig').innerHTML=`${digital(t,false)}<span class="u">Uhr</span>`;
+  $('tDig2').textContent=S.beide?`oder ${digital(t,true)} Uhr`:'';
+  $('tWort').textContent=s.wort;$('tAlt').textContent=s.alt;$('tVerd').hidden=!verdeckt;
+  $('tVerdBtn').textContent=verdeckt?'Uhrzeit zeigen':'Uhrzeit verdecken';}
+const uTafel=Uhr($('uTafel'),true,t=>{S.t=t;save();tafelText(t);});
+document.querySelectorAll('.kb').forEach(b=>b.addEventListener('click',()=>uTafel.stelle(uTafel.t+ +b.dataset.d)));
+$('tZufall').onclick=()=>uTafel.stelle(zufall(S.zStufen,uTafel.t));
+$('tVerdBtn').onclick=()=>{verdeckt=!verdeckt;tafelText(uTafel.t);};
+$('tVerd').onclick=()=>{verdeckt=false;tafelText(uTafel.t);};
+
+/* ===== Uhr lesen ===== */
+const uLesen=Uhr($('uLesen'),false,null);
+let deck=[],pos=0,phase=0,timer=null,paused=false,tEnd=0,tLeft=0,pend=null;
+const bar=$('lBar');
+function runBar(ms){bar.style.transition='none';bar.style.transform='scaleX(1)';void bar.offsetWidth;bar.style.transition=`transform ${ms}ms linear`;bar.style.transform='scaleX(0)';}
+function schedule(ms,fn){clearTimeout(timer);pend=fn;tEnd=Date.now()+ms;if(S.lAuto==='auto'){runBar(ms);timer=setTimeout(()=>{pend=null;fn();},ms);}else{bar.style.transition='none';bar.style.transform='scaleX(0)';}}
+function lZeige(){clearTimeout(timer);if(pos>=deck.length)return lEnde();const t=deck[pos];
+  $('lCnt').textContent=`${pos+1} / ${deck.length}`;uLesen.stelle(t,true);
+  $('lAntw').className='lantw';$('lAntw').innerHTML='<span class="frage">?</span>';phase=1;
+  $('lHint').textContent=S.lAuto==='auto'?'':'Tippe für die Lösung';schedule(S.lt*1000,lLoes);}
+function lLoes(){clearTimeout(timer);const t=deck[pos],s=sprech(t);
+  $('lAntw').className='lantw zeigen';
+  $('lAntw').innerHTML=`<div><div class="dig">${digital(t,false)}<span class="u">Uhr</span></div>${S.lBeide?`<div class="dig2">oder ${digital(t,true)} Uhr</div>`:''}<div class="wort">${s.wort}</div>${s.alt?`<div class="alt">${s.alt}</div>`:''}</div>`;
+  phase=2;$('lHint').textContent=S.lAuto==='auto'?'':'Tippe für die nächste Uhr';schedule(4000,lNext);}
+function lNext(){clearTimeout(timer);pos++;lZeige();}
+function lStep(){if(paused)return lPause();if(phase===1)return lLoes();if(phase===2)return lNext();}
+function lPause(){if(S.lAuto!=='auto'||!pend)return;
+  if(!paused){paused=true;tLeft=Math.max(0,tEnd-Date.now());clearTimeout(timer);const m=getComputedStyle(bar).transform;bar.style.transition='none';bar.style.transform=m;$('lPause').textContent='▶ Weiter';$('lHint').textContent='Pause – tippe zum Weitermachen';}
+  else{paused=false;$('lPause').textContent='⏸ Pause';$('lHint').textContent='';const fn=pend;tEnd=Date.now()+tLeft;bar.style.transition=`transform ${tLeft}ms linear`;bar.style.transform='scaleX(0)';timer=setTimeout(()=>{pend=null;fn();},tLeft);}}
+function lStart(){deck=[];let alt=-1;for(let i=0;i<S.lAnz;i++){alt=zufall(S.lStufen,alt);deck.push(alt);}
+  pos=0;paused=false;$('lSetup').hidden=true;$('lPlay').hidden=false;$('lPause').hidden=S.lAuto!=='auto';$('lPause').textContent='⏸ Pause';$('v-lesen').style.placeItems='stretch';lZeige();}
+function lEnde(){clearTimeout(timer);pend=null;bar.style.transition='none';bar.style.transform='scaleX(0)';phase=-1;$('lHint').textContent='';
+  $('lAntw').className='lantw';$('lAntw').innerHTML=`<div class="end"><span class="emo">🌟</span><h2>Super gemacht!</h2><p>${deck.length} Uhren gelesen.</p><div class="reihe" style="justify-content:center"><button class="big" id="lAgain">Nochmal</button><button class="big grau" id="lSet">Einstellungen</button></div></div>`;
+  $('lAgain').onclick=e=>{e.stopPropagation();lStart();};$('lSet').onclick=e=>{e.stopPropagation();lStop();};}
+function lStop(){clearTimeout(timer);pend=null;paused=false;phase=0;$('lPlay').hidden=true;$('lSetup').hidden=false;$('v-lesen').style.placeItems='';}
+$('lStart').onclick=lStart;$('lStop').onclick=lStop;$('lPause').onclick=lPause;
+$('lNext').onclick=()=>{if(phase===-1)return;paused=false;$('lPause').textContent='⏸ Pause';lStep();};
+$('lStage').addEventListener('click',()=>{if(phase===-1||phase===0)return;if(S.lAuto==='auto'&&!paused)return lPause();lStep();});
+$('ltMinus').onclick=()=>{S.lt=Math.max(2,S.lt-(S.lt>10?5:1));save();malen();};
+$('ltPlus').onclick=()=>{S.lt=Math.min(30,S.lt+(S.lt>=10?5:1));save();malen();};
+
+/* ===== Uhr stellen ===== */
+const uStellen=Uhr($('uStellen'),true,()=>{$('sFb').className='fb';$('sFb').textContent='';});
+let ziel=0,animiert=0;
+function neueAufgabe(){ziel=zufall(S.sStufen,ziel);const nach=S.sNach&&Math.random()<.5;
+  const form=S.sForm==='gem'?pick(['wort','digital']):S.sForm;
+  $('sZiel').textContent=form==='wort'?pick(sprech(ziel).formen):`${digital(ziel,nach)} Uhr`;
+  uStellen.stelle(0,true);$('sFb').className='fb';$('sFb').textContent='';}
+$('sNeu').onclick=neueAufgabe;
+$('sPruef').onclick=()=>{const t=uStellen.t,f=$('sFb');
+  if(t===ziel){f.className='fb ok';f.textContent='Richtig! 🎉';return;}
+  f.className='fb no';
+  if(t%60===ziel%60)f.textContent='Der lange Minutenzeiger stimmt. Schau noch auf den kurzen Stundenzeiger.';
+  else if(Math.floor(t/60)===Math.floor(ziel/60))f.textContent='Der kurze Stundenzeiger ist fast richtig. Schau auf den langen Minutenzeiger.';
+  else f.textContent='Noch nicht. Schau noch einmal genau hin.';};
+$('sLoes').onclick=()=>{cancelAnimationFrame(animiert);const von=uStellen.t;let bis=ziel;if(bis<von)bis+=720;const dauer=Math.min(2200,400+(bis-von)*4),t0=performance.now();
+  const lauf=now=>{const p=Math.min(1,(now-t0)/dauer),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;uStellen.stelle(von+(bis-von)*e,true);
+    if(p<1)animiert=requestAnimationFrame(lauf);else{uStellen.stelle(ziel,true);$('sFb').className='fb ok';$('sFb').textContent='So steht die Uhr richtig.';}};
+  animiert=requestAnimationFrame(lauf);};
+
+/* ===== Allgemein ===== */
+function alleUhren(){[uTafel,uLesen,uStellen].forEach(u=>u.zeichne());}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{S.tab=b.dataset.tab;save();if(S.tab!=='lesen')lStop();malen();}));
+$('bFull').onclick=()=>{const d=document;if(!d.fullscreenElement)(d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen||function(){}).call(d.documentElement);else(d.exitFullscreen||d.webkitExitFullscreen).call(d);};
+addEventListener('keydown',e=>{if(S.tab==='lesen'&&!$('lPlay').hidden){if(e.key===' '){e.preventDefault();if(S.lAuto==='auto'&&pend)lPause();else lStep();}if(e.key==='ArrowRight')lStep();if(e.key==='Escape')lStop();}});
+
+chipsBauen();alleUhren();uTafel.stelle(S.t,true);neueAufgabe();malen();
+}
+</script>
+</body>
+</html>

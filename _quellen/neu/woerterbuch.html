@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Wörterbuch-Training</title>
+<style>
+/*FONTS*/
+/*COMMON_CSS*/
+/*UEBUNG_CSS*/
+/* VOICE: sportlich und klar – Nachschlagen wie ein Training mit kleinen Runden.
+   IDEA: ein aufgeschlagenes Wörterbuch mit ABC-Leiste und Leitwörtern am Seitenrand.
+   PICTURE: Wortkarten, die man in die richtige Reihenfolge legt; ein Buch in drei Teilen.
+   COLOUR and TYPE: Buchrücken-Violett, Gelb für Aktion, Grün für richtig; Andika.
+   LAYOUT: Kopf mit Trainingsarten, darunter eine Aufgabe nach der anderen mit Fortschrittspunkten. */
+:root{--theme:#6a3fb0}
+.buch{display:flex;gap:0;border-radius:20px;overflow:hidden;box-shadow:0 6px 0 #4b2c80}
+.buch button{width:380px;height:220px;border:0;cursor:pointer;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:700;touch-action:manipulation}
+.buch button b{font-size:46px}.buch button span{font-size:30px;opacity:.9}
+.buch .v{background:#8a63c9}.buch .m{background:#6a3fb0}.buch .h{background:#4b2c80}
+.buch button.right{outline:8px solid var(--green);outline-offset:-8px}.buch button.wrong{outline:8px solid var(--orange);outline-offset:-8px}
+.seite{width:880px;background:#fff;border:4px solid var(--line);border-radius:18px;padding:18px 30px;box-shadow:6px 6px 0 #e8e2d6}
+.seite .lw{display:flex;justify-content:space-between;font-size:44px;font-weight:700;color:var(--theme);border-bottom:3px solid var(--line);padding-bottom:8px}
+.seite .zeilen{height:110px;background:repeating-linear-gradient(#fff 0 26px,#eee9df 26px 30px)}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<header><div class="hbar"><h1>📘 Wörterbuch-Training</h1><span class="sp"></span>
+  <div class="tabs" id="tabs"></div><button class="btn small" id="bFull" aria-label="Vollbild">⛶</button></div></header>
+<section id="page"><div class="uwrap"><div class="ukopf"><span class="info" id="info"></span><span class="sp" style="flex:1"></span><div class="chips" id="stufe"></div><div id="zaehl"></div></div>
+  <div class="karte" id="aufg"></div></div></section>
+</div></div>
+<script>
+{
+/*COMMON_JS*/
+/*UEBUNG_JS*/
+const WL=/*WL*/;
+const WOERTER=[...new Set(WL.map(w=>w.replace(/-/g,'')))].filter(w=>w.length>=3&&/^[a-zA-ZäöüÄÖÜß]+$/.test(w));
+const ABC='abcdefghijklmnopqrstuvwxyz'.split('');
+const cmp=(a,b)=>a.localeCompare(b,'de',{sensitivity:'base'});
+const norm=w=>w.toLowerCase().replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ß/g,'ss');
+/* ABC */
+function genABC(n){return Array.from({length:n},()=>{if(Math.random()<.5){const i=1+rnd(21),reihe=ABC.slice(i-1,i+4),luecke=1+rnd(3),soll=reihe[luecke];const o=shuffle([soll,...take(ABC.filter(c=>c!==soll),2)]);
+    return wahlAufgabe({q:'Welcher Buchstabe fehlt?',fig:`<div class="abc">${reihe.map((c,j)=>`<span class="${j===luecke?'leer':''}">${j===luecke?'?':c}</span>`).join('')}</div>`,opts:o,ok:o.indexOf(soll),gross:true,lob:`Richtig: ${reihe.join(' ')}`});}
+  const i=1+rnd(24),c=ABC[i],vor=Math.random()<.5,soll=vor?ABC[i-1]:ABC[i+1];const o=shuffle([soll,vor?ABC[i+1]:ABC[i-1],pick(ABC.filter(x=>![soll,c,ABC[i-1],ABC[i+1]].includes(x)))]);
+  return wahlAufgabe({q:`Welcher Buchstabe kommt ${vor?'<u>vor</u>':'<u>nach</u>'} ${c.toUpperCase()}?`,fig:`<div class="abc">${vor?'<span class="leer">?</span>':''}<span>${c}</span>${vor?'':'<span class="leer">?</span>'}</div>`,opts:o,ok:o.indexOf(soll),gross:true,lob:`${ABC[i-1]} – ${c} – ${ABC[i+1]}`});});}
+/* Ordnen */
+let STUFE=1,HILFE=false;
+function wortgruppe(st){for(let t=0;t<400;t++){const basis=pick(WOERTER);const pre=norm(basis).slice(0,st-1);
+    const kand=shuffle(WOERTER.filter(w=>norm(w).startsWith(pre)&&norm(w).length>=st));const seen=new Set(),out=[];
+    for(const w of kand){const c=norm(w)[st-1];if(!seen.has(c)){seen.add(c);out.push(w);}if(out.length===4)break;}
+    if(out.length===4)return out;}return null;}
+function genOrdnen(n){return Array.from({length:n},()=>{const ws=wortgruppe(STUFE)||wortgruppe(1);const soll=ws.slice().sort(cmp);let lage=[];
+  return {zeig(m){const mark=w=>HILFE?esc(w.slice(0,STUFE-1))+`<u>${esc(w.charAt(STUFE-1))}</u>`+esc(w.slice(STUFE)):esc(w);
+    const draw=()=>{m.innerHTML=`<div class="prompt">Lege die Wörter nach dem ABC.</div><div class="sub">Schau auf den ${STUFE}. Buchstaben.</div>
+      <div class="reihe">${lage.map((w,i)=>`<span class="wk"><small>${i+1}.</small>${mark(w)}</span>`).join('')||'<span class="info">Tippe zuerst das Wort an, das im ABC vorne steht.</span>'}</div>
+      <div class="pool">${ws.map(w=>`<button class="wk${lage.includes(w)?' weg':''}" data-w="${esc(w)}">${mark(w)}</button>`).join('')}</div><div class="fb" id="afb"></div>`;
+      m.querySelectorAll('.pool .wk').forEach(b=>b.onclick=()=>{const w=b.dataset.w;if(w===soll[lage.length]){lage.push(w);draw();if(lage.length===4)richtig('Richtig geordnet!');}else falsch(b,`Noch nicht. Welches Wort steht im ABC weiter vorne? Vergleiche den ${STUFE}. Buchstaben.`);});};draw();}};});}
+/* Wo im Wörterbuch? */
+function teil(w){const c=norm(w)[0];return c<='g'?0:c<='q'?1:2;}
+function genWo(n){return take(WOERTER,n).map(w=>({zeig(m){const t=teil(w);
+  m.innerHTML=`<div class="prompt">Wo steht das Wort im Wörterbuch?</div><div class="wort">${esc(w)}</div><div class="buch"><button class="v" data-t="0"><b>vorne</b><span>A – G</span></button><button class="m" data-t="1"><b>in der Mitte</b><span>H – Q</span></button><button class="h" data-t="2"><b>hinten</b><span>R – Z</span></button></div><div class="fb" id="afb"></div>`;
+  m.querySelectorAll('.buch button').forEach(b=>b.onclick=()=>{if(+b.dataset.t===t){b.classList.add('right');m.querySelectorAll('.buch button').forEach(x=>x.onclick=null);richtig(`${w.charAt(0).toUpperCase()} steht ${['vorne','in der Mitte','hinten'][t]}.`);}else{b.classList.add('wrong');falsch(b,'Schau auf den ersten Buchstaben. Wo steht er im ABC?');}});}}));}
+/* Grundform */
+const GF=[['läuft','laufen','läufen','lauft'],['Häuser','Haus','Häus','Hauser'],['Bäume','Baum','Bäum','Baume'],['größer','groß','größ','grösser'],['fährt','fahren','fähren','fahrt'],
+ ['liest','lesen','liesen','lest'],['Kinder','Kind','Kinde','Kindern'],['Hände','Hand','Händ','Hande'],['spielte','spielen','spielt','spielte'],['kälter','kalt','kält','kälten'],['isst','essen','issen','esst'],
+ ['Mäuse','Maus','Mäus','Mause'],['gibt','geben','giben','gebt'],['schläft','schlafen','schläfen','schlaft'],['Bücher','Buch','Büch','Bucher'],['wärmer','warm','wärm','wärmen'],['hilft','helfen','hilfen','helft'],
+ ['Äpfel','Apfel','Äpfeln','Apfeln'],['nimmt','nehmen','nimmen','nehmt'],['Vögel','Vogel','Vögeln','Vogeln'],['sieht','sehen','siehen','seht'],['länger','lang','läng','längen'],['ging','gehen','gingen','gang'],
+ ['kam','kommen','kamen','komm'],['Füße','Fuß','Füß','Fuße'],['trägt','tragen','trägen','tragt'],['wäscht','waschen','wäschen','wascht'],['höher','hoch','höh','hoher']];
+function genGF(n){return take(GF,n).map(([f,g,...d])=>{const o=shuffle([g,...d.filter(x=>x!==f)].slice(0,3));return wahlAufgabe({q:`Du liest „${esc(f)}“. Welches Wort suchst du im Wörterbuch?`,fig:`<div class="wort">${esc(f)}</div>`,opts:o.map(esc),ok:o.indexOf(g),
+  lob:`Im Wörterbuch steht die Grundform: <b>${esc(g)}</b>`,tipp:'Im Wörterbuch stehen Verben in der Grundform (wir …), Nomen in der Einzahl, Adjektive in der Grundstufe.'});});}
+/* Leitwörter */
+function genLW(n){const sor=WOERTER.slice().sort(cmp).filter((w,i,a)=>i===0||norm(a[i-1])!==norm(w));return Array.from({length:n},()=>{const i=6+rnd(sor.length-30),k=6+rnd(5),L=sor[i],R=sor[i+k];
+  const art=rnd(3),w=art===0?sor[i-1-rnd(5)]:art===1?sor[i+1+rnd(k-1)]:sor[i+k+1+rnd(5)];const opts=['davor','auf dieser Seite','danach'];
+  return wahlAufgabe({q:'Steht das Wort auf dieser Seite?',fig:`<div class="seite"><div class="lw"><span>${esc(L)}</span><span>${esc(R)}</span></div><div class="zeilen"></div></div><div class="wort" style="font-size:70px">${esc(w)}</div>`,
+    opts,ok:art,lob:art===1?`${esc(w)} steht zwischen ${esc(L)} und ${esc(R)}.`:art===0?`${esc(w)} kommt vor ${esc(L)} – weiter vorne blättern.`:`${esc(w)} kommt nach ${esc(R)} – weiter hinten blättern.`,tipp:'Vergleiche Buchstabe für Buchstabe mit den Leitwörtern oben.'});});}
+const ARTEN=[['abc','ABC','ab Klasse 1/2: Buchstaben im ABC – Lücke, davor, danach',genABC],['ordnen','Ordnen','Wörter nach dem ABC ordnen',genOrdnen],['wo','Wo im Buch?','vorne, Mitte oder hinten – ungefähr',genWo],
+ ['gf','Grundform','ab Klasse 3: Welches Wort suche ich?',genGF],['lw','Leitwörter','ab Klasse 3/4: Steht das Wort auf der Seite?',genLW]];
+let ART=store('wb-art')||'abc';
+function zeigeArt(){const a=ARTEN.find(x=>x[0]===ART)||ARTEN[0];store('wb-art',ART);
+  $('tabs').innerHTML=ARTEN.map(x=>`<button class="tab" data-a="${x[0]}" aria-pressed="${x[0]===ART}">${x[1]}</button>`).join('');
+  $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{ART=b.dataset.a;zeigeArt();});$('info').textContent=a[2];
+  $('stufe').innerHTML=ART==='ordnen'?`<span class="lbl">nach dem</span>${[1,2,3].map(s=>`<button class="chip" data-s="${s}" aria-pressed="${s===STUFE}">${s}. Buchstaben</button>`).join('')}<button class="chip" id="hilfe" aria-pressed="${HILFE}">Hilfe</button>`:'';
+  $('stufe').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{STUFE=+b.dataset.s;zeigeArt();});if($('hilfe'))$('hilfe').onclick=()=>{HILFE=!HILFE;zeigeArt();};
+  runde(a[3],ART==='ordnen'?6:8);}
+zeigeArt();
+/*HOOK*/
+}
+</script>
+</body>
+</html>

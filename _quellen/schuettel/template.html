@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Schüttelbox</title>
+<style>
+/*FONTS*/
+/* VOICE: fröhlich und ruhig – Zahlen zerlegen mit einer Schüttelbox wie im Klassenzimmer.
+   IDEA: eine Schachtel mit Trennwand; nach dem Schütteln liegen die Plättchen links oder rechts.
+   PICTURE: die Box mit roten und blauen Plättchen, daneben das Zahlenhaus, das sich füllt.
+   COLOUR and TYPE: Holzton für die Box, Rot links, Blau rechts, Gelb für Knöpfe; Andika.
+   LAYOUT: links die Box mit Knöpfen, rechts das Zahlenhaus. */
+:root{--ink:#1f2328;--soft:#5d646e;--paper:#f2efe9;--line:#e2ddd3;--yellow:#ffd23f;--board:#1f5a43;--rot:#d64535;--blau:#1f5fbf;--holz:#e9cf9f;--holz2:#b98d4f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font:18px/1.4 AndikaL,Andika,"Trebuchet MS",Arial,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+button{font:inherit;color:inherit}
+:focus-visible{outline:4px solid var(--yellow);outline-offset:3px}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px clamp(12px,2vw,28px);background:#fff;border-bottom:2px solid var(--line)}
+header h1{margin:0 12px 0 0;font-size:26px;display:flex;align-items:center;gap:10px}
+header h1 svg{width:44px;height:32px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;flex:1}
+.tab{min-height:48px;border:3px solid var(--line);background:#fff;border-radius:14px;padding:0 18px;font-size:20px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.tab[aria-selected=true]{border-color:var(--ink);background:#fff8dc}
+.hb{min-height:48px;min-width:48px;border:0;border-radius:14px;background:#efece6;font-size:20px;font-weight:700;cursor:pointer;padding:0 14px}
+main{flex:1;display:flex;flex-direction:column;gap:clamp(8px,1.4vh,16px);padding:clamp(10px,1.6vh,20px) clamp(12px,2vw,28px);min-height:0}
+.view{flex:1;display:grid;gap:clamp(12px,2vw,28px);min-height:0}
+#v-box{grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);align-items:start}
+.links{display:flex;flex-direction:column;gap:12px;min-width:0}
+.box{display:block;width:100%;height:auto;max-height:62vh;touch-action:manipulation;cursor:pointer}
+.box.schuettel{animation:schuettel .7s ease-in-out}
+@keyframes schuettel{0%,100%{transform:none}15%{transform:translate(-14px,4px) rotate(-3deg)}30%{transform:translate(12px,-6px) rotate(3deg)}45%{transform:translate(-10px,5px) rotate(-2deg)}60%{transform:translate(10px,-3px) rotate(2deg)}80%{transform:translate(-5px,2px) rotate(-1deg)}}
+.pl{animation:fall .35s ease-out both}
+@keyframes fall{from{transform:translateY(-30px);opacity:0}}
+.gl{display:flex;align-items:center;justify-content:center;gap:.3em;background:#fff;border-radius:22px;padding:8px 18px;min-height:1.6em;font-size:clamp(44px,6vw,92px);font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.07);font-variant-numeric:tabular-nums}
+.gl .r{color:var(--rot)}.gl .b{color:var(--blau)}.gl .q{color:#cfc9bd}
+.gl button{font-size:clamp(20px,2vw,28px)}
+.reihe{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.big{min-height:58px;border:0;border-radius:18px;padding:0 24px;font-size:22px;font-weight:700;background:var(--yellow);cursor:pointer;touch-action:manipulation}
+.big.grau{background:#e2ddd3}.big.gruen{background:#d6efdd}
+.step{display:inline-flex;align-items:center;gap:8px;background:#fff;border-radius:18px;padding:4px 8px}
+.step button{width:50px;height:50px;border-radius:14px;border:0;background:var(--paper);font-size:28px;font-weight:700;cursor:pointer}
+.step output{min-width:2.2ch;text-align:center;font-size:30px;font-weight:700}
+.step span{color:var(--soft);font-weight:700;padding-left:6px}
+details{background:#fff;border-radius:18px;padding:10px 16px}
+summary{font-weight:700;font-size:19px;cursor:pointer;color:var(--soft)}
+h3{margin:10px 0 0;font-size:17px;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{min-height:46px;border:3px solid var(--line);background:#fff;border-radius:14px;padding:5px 14px;font-size:18px;font-weight:700;cursor:pointer;touch-action:manipulation;text-align:left}
+.chip small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.chip[aria-pressed=true]{border-color:var(--board);background:#e3f2ea}
+/* Zahlenhaus */
+.haus{background:#fff;border-radius:22px;padding:14px 16px 18px;box-shadow:0 6px 20px rgba(0,0,0,.07)}
+.dach{position:relative;margin:0 auto;width:min(100%,320px);aspect-ratio:2.4;display:grid;place-items:end center}
+.dach svg{position:absolute;inset:0;width:100%;height:100%}
+.dach b{position:relative;font-size:clamp(34px,3.4vw,54px);line-height:1;padding-bottom:6%}
+.etagen{width:min(100%,280px);margin:0 auto;border:4px solid var(--ink);border-top:0;display:grid}
+.et{display:grid;grid-template-columns:1fr 1fr;border-top:3px solid var(--ink);font-size:clamp(22px,2.2vw,34px);font-weight:700;text-align:center;line-height:1.5}
+.et span:first-child{border-right:3px solid var(--ink);color:var(--rot)}
+.et span:last-child{color:var(--blau)}
+.et.leer span{color:transparent}
+.et.neu{animation:neu .8s ease-out}
+@keyframes neu{from{background:#fff1bf}}
+.hinfo{text-align:center;color:var(--soft);font-weight:700;margin-top:10px;min-height:1.4em}
+.hinfo.fertig{color:#1d6b35;font-size:22px}
+.tipp{color:var(--soft);font-size:16px;margin:0}
+/* Versteckt */
+#v-vers{grid-template-rows:auto 1fr;place-items:start center}
+.sbox{width:min(1000px,100%);background:#fff;border-radius:28px;padding:clamp(18px,3vw,32px);box-shadow:0 14px 40px rgba(0,0,0,.08)}
+.sbox h2{margin:0;font-size:clamp(30px,4vw,44px)}
+.note{color:var(--soft);margin:4px 0 0}
+.go{margin-top:22px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#vPlay{width:min(1200px,100%);display:flex;flex-direction:column;gap:10px}
+.vbar{display:flex;align-items:center;gap:10px}
+.vbar .cnt{flex:1;font-size:22px;font-weight:700;color:var(--soft)}
+.vfrage{font-size:clamp(26px,3vw,44px);font-weight:700;text-align:center}
+.vfrage b{font-size:1.4em}
+.time{height:14px;background:#e4dfd6;border-radius:10px;overflow:hidden}
+.time i{display:block;height:100%;width:100%;background:var(--yellow);transform-origin:left;transform:scaleX(0)}
+.hint{color:var(--soft);text-align:center;font-size:17px;min-height:1.4em}
+.deckel{transition:transform .6s ease-in-out}
+.deckel.auf{transform:translateY(-560px)}
+.end{text-align:center;background:#fff;border-radius:24px;padding:4vh 2vw}
+.end .emo{font-size:min(16vh,14vw);display:block}
+.end h2{font-size:clamp(36px,5vw,70px);margin:0}
+.end p{font-size:clamp(20px,2.2vw,30px);color:var(--soft);margin:8px 0 20px}
+@media(max-width:800px){#v-box{grid-template-columns:1fr}header h1{font-size:20px}.tabs{flex-basis:100%;order:3}.tab{font-size:16px;padding:0 10px}}
+@media(prefers-reduced-motion:reduce){.box.schuettel,.pl,.et.neu{animation:none!important}.deckel{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1><svg viewBox="0 0 44 32" aria-hidden="true"><rect x="2" y="4" width="40" height="26" rx="5" fill="#e9cf9f" stroke="#1f2328" stroke-width="2.5"/><path d="M22 4v26" stroke="#1f2328" stroke-width="2.5"/><circle cx="10" cy="14" r="3.4" fill="#d64535"/><circle cx="15" cy="22" r="3.4" fill="#d64535"/><circle cx="30" cy="18" r="3.4" fill="#1f5fbf"/></svg>Schüttelbox</h1>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="box">Schütteln</button>
+    <button class="tab" role="tab" data-tab="vers">Wie viele sind versteckt?</button>
+  </div>
+  <button class="hb" id="bFull" aria-label="Vollbild">⛶</button>
+</header>
+<main>
+  <section class="view" id="v-box">
+    <div class="links">
+      <svg class="box" id="box" viewBox="0 0 1000 560" role="img" aria-label="Schüttelbox – antippen zum Schütteln"></svg>
+      <div class="gl" id="gl"></div>
+      <div class="reihe">
+        <button class="big" id="bSchuett">Schütteln!</button>
+        <span class="step"><button id="nMinus" aria-label="weniger">−</button><output id="nOut"></output><button id="nPlus" aria-label="mehr">+</button><span>Plättchen</span></span>
+        <button class="big grau" id="bNeuHaus">Zahlenhaus leeren</button>
+      </div>
+      <details><summary>Einstellungen</summary>
+        <h3>Plättchen liegen</h3><div class="chips" data-k="lage"></div>
+        <h3>Aufgabe unter der Box</h3><div class="chips" data-k="glAuto"></div>
+        <h3>Wie fallen die Plättchen?</h3><div class="chips" data-k="zufall"></div>
+      </details>
+    </div>
+    <div class="haus" id="haus"></div>
+  </section>
+
+  <section class="view" id="v-vers" hidden>
+    <div class="sbox" id="vSetup">
+      <h2>Wie viele sind versteckt?</h2><p class="note">In der Box liegt eine bekannte Zahl von Plättchen. Ein Teil ist zugedeckt – alle sagen, wie viele darunter liegen. Dann geht der Deckel auf.</p>
+      <h3>Wie viele Plättchen insgesamt? (mehrere = gemischt)</h3><div class="chips" data-k="vZahlen"></div>
+      <h3>Denkzeit</h3><div class="step" style="margin-top:6px"><button id="vtMinus" aria-label="kürzer">−</button><output id="vtOut"></output><button id="vtPlus" aria-label="länger">+</button></div>
+      <h3>Weiter</h3><div class="chips" data-k="vAuto"></div>
+      <h3>Wie viele Aufgaben?</h3><div class="chips" data-k="vAnz"></div>
+      <div class="go"><button class="big" id="vStart">Los geht's!</button><span id="vNote" style="color:#c8362e;font-weight:700"></span></div>
+    </div>
+    <div id="vPlay" hidden>
+      <div class="vbar"><span class="cnt" id="vCnt"></span><button class="hb" id="vPause">⏸ Pause</button><button class="hb" id="vNext" aria-label="Weiter">▶</button><button class="hb" id="vStop">✕ Ende</button></div>
+      <div class="vfrage" id="vFrage"></div>
+      <svg class="box" id="vBox" viewBox="0 0 1000 560" role="img" aria-label="Box mit Deckel"></svg>
+      <div class="gl" id="vGl"></div>
+      <div id="vEnde" hidden></div>
+      <div class="time"><i id="vBar"></i></div>
+      <div class="hint" id="vHint"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const rnd=n=>Math.floor(Math.random()*n),ri=(a,b)=>a+rnd(b-a+1);
+const ROT='#d64535',BLAU='#1f5fbf';
+const DEF={tab:'box',n:7,lage:'geordnet',glAuto:'knopf',zufall:'hilft',vZahlen:[5,6,7,8,9,10],vt:5,vAuto:'auto',vAnz:10};
+let S=Object.assign({},DEF);
+try{const x=JSON.parse(localStorage.getItem('schuettelbox')||'null');if(x)S=Object.assign(S,x);}catch(e){}
+const save=()=>{try{localStorage.setItem('schuettelbox',JSON.stringify(S));}catch(e){}};
+
+/* ===== Box zeichnen ===== */
+const R=34;
+function plaetze(k,x0,x1,geordnet){
+  const out=[];if(!k)return out;
+  if(geordnet){const cols=5,dx=2*R+14,dy=2*R+14,rows=Math.ceil(k/cols),w=Math.min(k,cols)*dx-14,h=rows*dy-14;
+    const sx=(x0+x1)/2-w/2+R,sy=300-h/2+R;
+    for(let i=0;i<k;i++)out.push([sx+(i%cols)*dx,sy+Math.floor(i/cols)*dy]);return out;}
+  for(let i=0;i<k;i++){let p,tries=0;do{p=[ri(x0+R+6,x1-R-6),ri(70+R,530-R)];tries++;}while(tries<300&&out.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<2*R+8));out.push(p);}
+  return out;}
+function boxSVG(svg,l,r,opts={}){
+  const geo=S.lage==='geordnet';let h=`<rect x="14" y="40" width="972" height="506" rx="34" fill="#b98d4f"/><rect x="30" y="56" width="940" height="474" rx="24" fill="#e9cf9f"/>
+    <rect x="492" y="44" width="16" height="498" rx="6" fill="#b98d4f"/>`;
+  plaetze(l,40,492,geo).forEach((p,i)=>h+=`<circle class="pl" style="animation-delay:${i*40}ms" cx="${p[0]}" cy="${p[1]}" r="${R}" fill="${ROT}" stroke="#9c2a1f" stroke-width="4"/>`);
+  plaetze(r,508,960,geo).forEach((p,i)=>h+=`<circle class="pl" style="animation-delay:${(l+i)*40}ms" cx="${p[0]}" cy="${p[1]}" r="${R}" fill="${BLAU}" stroke="#143f80" stroke-width="4"/>`);
+  if(opts.deckel)h+=`<g class="deckel${opts.auf?' auf':''}" id="deckel"><rect x="500" y="30" width="490" height="526" rx="30" fill="#8a6433"/><rect x="516" y="46" width="458" height="494" rx="22" fill="#a67a41"/>
+    <text x="745" y="300" font-size="220" font-weight="700" fill="#f3e2bf" text-anchor="middle" dominant-baseline="central" font-family="AndikaL,Andika,Arial">?</text></g>`;
+  svg.innerHTML=h;}
+
+/* ===== Schütteln und Zahlenhaus ===== */
+let l=4,r=3,gezeigt=false,gefunden=new Set(),zuletzt=null;
+function glMalen(){const n=S.n;
+  $('gl').innerHTML=gezeigt?`<span class="r">${l}</span><span>+</span><span class="b">${r}</span><span>=</span><span>${n}</span>`
+    :`<span class="q">?</span><span>+</span><span class="q">?</span><span>=</span><span>${n}</span><button class="big grau" id="glZeig" style="margin-left:.6em">Aufgabe zeigen</button>`;
+  if(!gezeigt)$('glZeig').onclick=()=>{gezeigt=true;hausEintragen();glMalen();};}
+function hausMalen(){const n=S.n;
+  if(n>10){$('haus').innerHTML=`<div class="hinfo">Das Zahlenhaus gibt es bis zur 10.<br>Bei ${n} Plättchen einfach weiterschütteln.</div>`;return;}
+  let et='';for(let a=0;a<=n;a++){const k=a+'|'+(n-a),da=gefunden.has(k);et+=`<div class="et${da?'':' leer'}${zuletzt===k?' neu':''}"><span>${a}</span><span>${n-a}</span></div>`;}
+  const fertig=gefunden.size===n+1;
+  $('haus').innerHTML=`<div class="dach"><svg viewBox="0 0 240 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 98 L120 4 L236 98 Z" fill="#fff8dc" stroke="#1f2328" stroke-width="5" stroke-linejoin="round"/></svg><b>${n}</b></div>
+    <div class="etagen">${et}</div><div class="hinfo${fertig?' fertig':''}">${fertig?'Alle Zerlegungen gefunden! 🎉':`${gefunden.size} von ${n+1} gefunden`}</div>`;}
+function hausEintragen(){const k=l+'|'+r;zuletzt=gefunden.has(k)?null:k;gefunden.add(k);hausMalen();}
+function waehleL(n,alt){if(S.zufall==='echt'){let k=0;for(let i=0;i<n;i++)if(Math.random()<.5)k++;return k;}
+  const alle=[...Array(n+1).keys()].filter(k=>k!==alt),offen=alle.filter(k=>!gefunden.has(k+'|'+(n-k)));
+  const quelle=offen.length&&Math.random()<.85?offen:alle;return quelle[rnd(quelle.length)];}
+function schuetteln(){const n=S.n;l=waehleL(n,l);r=n-l;
+  const svg=$('box');svg.classList.remove('schuettel');void svg.getBoundingClientRect();svg.classList.add('schuettel');
+  boxSVG(svg,0,0);setTimeout(()=>{boxSVG(svg,l,r);gezeigt=S.glAuto==='sofort';if(gezeigt)hausEintragen();glMalen();},650);
+  gezeigt=false;$('gl').innerHTML=`<span class="q">?</span><span>+</span><span class="q">?</span><span>=</span><span>${n}</span>`;}
+$('bSchuett').onclick=schuetteln;$('box').addEventListener('click',schuetteln);
+const setN=n=>{S.n=Math.max(2,Math.min(20,n));save();gefunden=new Set();zuletzt=null;l=S.n;r=0;gezeigt=false;$('nOut').textContent=S.n;boxSVG($('box'),S.n,0);
+  $('gl').innerHTML=`<span class="q">?</span><span>+</span><span class="q">?</span><span>=</span><span>${S.n}</span>`;hausMalen();};
+$('nMinus').onclick=()=>setN(S.n-1);$('nPlus').onclick=()=>setN(S.n+1);
+$('bNeuHaus').onclick=()=>{gefunden=new Set();zuletzt=null;hausMalen();};
+
+/* ===== Versteckt ===== */
+let deck=[],pos=0,phase=0,timer=null,paused=false,tEnd=0,tLeft=0,pend=null;const bar=$('vBar');
+function runBar(ms){bar.style.transition='none';bar.style.transform='scaleX(1)';void bar.offsetWidth;bar.style.transition=`transform ${ms}ms linear`;bar.style.transform='scaleX(0)';}
+function schedule(ms,fn){clearTimeout(timer);pend=fn;tEnd=Date.now()+ms;if(S.vAuto==='auto'){runBar(ms);timer=setTimeout(()=>{pend=null;fn();},ms);}else{bar.style.transition='none';bar.style.transform='scaleX(0)';}}
+function vAufgabe(){clearTimeout(timer);if(pos>=deck.length)return vEnde();const c=deck[pos];$('vCnt').textContent=`${pos+1} / ${deck.length}`;
+  $('vFrage').innerHTML=`In der Box liegen <b>${c.n}</b> Plättchen. Wie viele sind versteckt?`;
+  boxSVG($('vBox'),c.l,c.n-c.l,{deckel:true});$('vGl').innerHTML=`<span class="r">${c.l}</span><span>+</span><span class="q">?</span><span>=</span><span>${c.n}</span>`;phase=1;
+  $('vHint').textContent=S.vAuto==='auto'?'':'Tippe, um den Deckel zu öffnen';schedule(S.vt*1000,vLoes);}
+function vLoes(){clearTimeout(timer);const c=deck[pos];$('deckel').classList.add('auf');
+  $('vGl').innerHTML=`<span class="r">${c.l}</span><span>+</span><span class="b">${c.n-c.l}</span><span>=</span><span>${c.n}</span>`;phase=2;
+  $('vHint').textContent=S.vAuto==='auto'?'':'Tippe für die nächste Box';schedule(3500,vWeiter);}
+function vWeiter(){clearTimeout(timer);pos++;vAufgabe();}
+function vStep(){if(paused)return vPause();if(phase===1)return vLoes();if(phase===2)return vWeiter();}
+function vPause(){if(S.vAuto!=='auto'||!pend)return;
+  if(!paused){paused=true;tLeft=Math.max(0,tEnd-Date.now());clearTimeout(timer);const m=getComputedStyle(bar).transform;bar.style.transition='none';bar.style.transform=m;$('vPause').textContent='▶ Weiter';$('vHint').textContent='Pause – tippe zum Weitermachen';}
+  else{paused=false;$('vPause').textContent='⏸ Pause';$('vHint').textContent='';const fn=pend;tEnd=Date.now()+tLeft;bar.style.transition=`transform ${tLeft}ms linear`;bar.style.transform='scaleX(0)';timer=setTimeout(()=>{pend=null;fn();},tLeft);}}
+const mischen=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+function vStart(){if(!S.vZahlen.length)return;deck=[];const alle=S.vZahlen.flatMap(n=>Array.from({length:n-1},(_,k)=>({n,l:k+1})));let vorrat=[];
+  while(deck.length<S.vAnz){if(!vorrat.length)vorrat=mischen(alle);const c=vorrat.pop();const v=deck[deck.length-1];
+    if(v&&v.n===c.n&&v.l===c.l&&alle.length>1){vorrat.unshift(c);continue;}deck.push(c);}
+  pos=0;paused=false;$('vSetup').hidden=true;$('vPlay').hidden=false;['vFrage','vBox','vGl'].forEach(id=>$(id).hidden=false);$('vEnde').hidden=true;
+  $('vPause').hidden=S.vAuto!=='auto';$('vPause').textContent='⏸ Pause';vAufgabe();}
+function vEnde(){clearTimeout(timer);pend=null;bar.style.transition='none';bar.style.transform='scaleX(0)';phase=-1;$('vHint').textContent='';['vFrage','vBox','vGl'].forEach(id=>$(id).hidden=true);$('vEnde').hidden=false;
+  $('vEnde').innerHTML=`<div class="end"><span class="emo">🌟</span><h2>Super gemacht!</h2><p>${deck.length} Boxen geöffnet.</p><div class="reihe" style="justify-content:center"><button class="big" id="vAgain">Nochmal</button><button class="big grau" id="vSet">Einstellungen</button></div></div>`;
+  $('vAgain').onclick=vStart;$('vSet').onclick=vStop;}
+function vStop(){clearTimeout(timer);pend=null;paused=false;phase=0;$('vPlay').hidden=true;$('vSetup').hidden=false;}
+$('vStart').onclick=vStart;$('vStop').onclick=vStop;$('vPause').onclick=vPause;
+$('vNext').onclick=()=>{if(phase<=0)return;paused=false;$('vPause').textContent='⏸ Pause';vStep();};
+$('vBox').addEventListener('click',()=>{if(phase<=0)return;if(S.vAuto==='auto'&&!paused)return vPause();vStep();});
+$('vtMinus').onclick=()=>{S.vt=Math.max(2,S.vt-1);save();malen();};$('vtPlus').onclick=()=>{S.vt=Math.min(20,S.vt+1);save();malen();};
+
+/* ===== Einstellungen ===== */
+const chip=(v,label,sub)=>`<button class="chip" data-v="${v}" aria-pressed="false">${label}${sub?`<small>${sub}</small>`:''}</button>`;
+function chipsBauen(){const set=(k,h)=>document.querySelectorAll(`[data-k=${k}]`).forEach(g=>g.innerHTML=h);
+  set('lage',chip('geordnet','Geordnet','in Fünferreihen')+chip('durcheinander','Durcheinander','wie echt geschüttelt'));
+  set('glAuto',chip('knopf','Erst auf Knopfdruck','Kinder sagen zuerst die Zerlegung')+chip('sofort','Sofort'));
+  set('zufall',chip('hilft','Hilft beim Finden','meist eine Zerlegung, die im Zahlenhaus noch fehlt')+chip('echt','Wie in echt','reiner Zufall, die Mitte kommt viel öfter'));
+  set('vZahlen',[3,4,5,6,7,8,9,10,12,15,20].map(n=>chip(n,String(n))).join(''));
+  set('vAuto',chip('auto','Automatisch')+chip('klick','Per Klick'));
+  set('vAnz',chip(5,'5')+chip(10,'10')+chip(20,'20'));
+  document.querySelectorAll('.chips[data-k]').forEach(g=>{const k=g.dataset.k,multi=Array.isArray(DEF[k]);
+    g.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{const raw=c.dataset.v,v=isNaN(+raw)?raw:+raw;
+      if(multi){const a=new Set(S[k]);a.has(v)?a.delete(v):a.add(v);S[k]=[...a].sort((x,y)=>x-y);}else S[k]=v;save();
+      if(k==='lage')boxSVG($('box'),l,r);malen();}));});}
+function malen(){document.querySelectorAll('.chips[data-k]').forEach(g=>{const k=g.dataset.k;g.querySelectorAll('.chip').forEach(c=>{const raw=c.dataset.v,v=isNaN(+raw)?raw:+raw;c.setAttribute('aria-pressed',String(Array.isArray(S[k])?S[k].includes(v):S[k]===v));});});
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===S.tab)));
+  $('v-box').hidden=S.tab!=='box';$('v-vers').hidden=S.tab!=='vers';$('vtOut').textContent=S.vt+' s';$('nOut').textContent=S.n;
+  $('vNote').textContent=S.vZahlen.length?'':'Wähle mindestens eine Zahl.';$('vStart').disabled=!S.vZahlen.length;}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{S.tab=b.dataset.tab;save();if(S.tab!=='vers')vStop();malen();}));
+$('bFull').onclick=()=>{const d=document;if(!d.fullscreenElement)(d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen||function(){}).call(d.documentElement);else(d.exitFullscreen||d.webkitExitFullscreen).call(d);};
+addEventListener('keydown',e=>{if(S.tab==='vers'&&!$('vPlay').hidden){if(e.key===' '){e.preventDefault();if(S.vAuto==='auto'&&pend)vPause();else vStep();}if(e.key==='ArrowRight')vStep();if(e.key==='Escape')vStop();}
+  else if(S.tab==='box'&&e.key===' '){e.preventDefault();schuetteln();}});
+
+chipsBauen();setN(S.n);malen();
+}
+</script>
+</body>
+</html>

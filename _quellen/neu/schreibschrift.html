@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Schreibschrift (SAS)</title>
+<style>
+/*FONTS*//*SAS*/
+/*COMMON_CSS*/
+/* VOICE: ruhig und sorgfältig – schöne Schrift braucht Zeit und gute Linien.
+   IDEA: das Schreibschrift-Heft der Klasse 2 an der Tafel: Vorlage oben, darunter Nachspuren und selbst schreiben.
+   PICTURE: die Schulausgangsschrift groß auf vier Linien mit gelbem Mittelband, Schreibweg als Animation.
+   COLOUR and TYPE: Heftlinien in Blau, Mittelband Gelb, Tinte Dunkelblau; eigene SAS-Strichpfade, Andika für Bedienung.
+   LAYOUT: Kopf mit Bereichen, Stiftfarben und Vorschreiben, eine große Heftseite, unten die Auswahl. */
+:root{--theme:#1d4e9e}
+.heft{position:relative;height:640px;overflow:hidden;padding:0}
+.heft svg{position:absolute;inset:0;width:100%;height:100%}
+.unten{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:nowrap}
+.bw{width:42px;height:56px;border-radius:12px;border:3px solid var(--line);background:#fff;font-family:PWSAS,cursive;font-size:28px;cursor:pointer;padding:0;touch-action:manipulation;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.bw svg{width:38px;height:50px;pointer-events:none}.bw svg path{stroke:currentColor}
+.bw[aria-pressed=true]{background:var(--theme);border-color:var(--theme);color:#fff}
+.vb{min-width:62px;height:56px;border-radius:12px;border:3px solid var(--line);background:#fff;cursor:pointer;touch-action:manipulation;padding:0 4px;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.vb svg{height:50px;pointer-events:none}.vb svg path{stroke:currentColor}
+.vb[aria-pressed=true]{background:var(--theme);border-color:var(--theme);color:#fff}
+.eing{height:56px;border:3px solid var(--line);border-radius:14px;font-size:26px;padding:0 16px;width:520px}
+.hinweis{font-size:20px;color:var(--soft)}
+.hbar .malbar .btn,#bVor{white-space:nowrap}.hbar .tab{padding:0 9px}.hbar h1{font-size:26px}
+.heft .gt{font-family:PWSAS,cursive}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<header><div class="hbar"><h1 title="Schreibschrift (Schulausgangsschrift)">✒️ SAS</h1>
+  <div class="tabs" id="tabs"></div><span class="sp"></span><div class="malbar" id="mal"></div><button class="btn small prim" id="bVor" title="Die Hohlschrift oben wird von innen ausgefüllt – Zug für Zug in Schreibrichtung">▶ Vorschreiben</button><button class="btn small" id="bFull" aria-label="Vollbild">⛶</button></div></header>
+<section id="page"><div class="karte heft" id="heft"><svg id="sv" viewBox="0 0 1540 640" preserveAspectRatio="xMidYMid meet"></svg></div>
+  <div class="unten" id="unten"></div></section>
+</div></div>
+<script>
+{
+/*COMMON_JS*/
+/*DATA*/
+const WL=/*WL*/;
+const WOERTER=[...new Set(WL.map(w=>w.replace(/-/g,'')))].filter(w=>w.length>=3&&w.length<=9&&/^[a-zA-ZäöüÄÖÜß]+$/.test(w));
+const KLEIN='abcdefghijklmnopqrstuvwxyzäöüß'.split(''),GROSS='ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ'.split('');
+const VERB=['ei','ie','en','er','ch','sch','st','ck','ll','tt','ss','au','eu','be','bi','bo','or','on','ve','wi','we','ng'];
+/* Heftzeilen: Grundlinie B in px, Maßstab s (px je Einheit). Linien wie in der Vorlage: Oberlinie -200, Mittellinie -100, Grundlinie 0, Unterlinie 100 */
+const ZB=[212,416,584],ZS0=[0.85,0.52,0.52];let ZS=[...ZS0];
+const TINTE='#14325e',GRAU='#c9c2b4';
+const linie=(B,s)=>`<rect x="20" y="${B-100*s}" width="1500" height="${100*s}" fill="#fff6d1"/>`+[[-200,'#9db8dc',2],[-100,'#9db8dc',2],[0,'#4a5a70',3],[100,'#9db8dc',2]].map(([k,c,w])=>`<line x1="20" x2="1520" y1="${B+k*s}" y2="${B+k*s}" stroke="${c}" stroke-width="${w}"/>`).join('');
+/* Ziffern und seltene Zeichen aus der freien Schrift Playwrite DE SAS; Buchstaben und Satzzeichen sind eigene Pfade */
+let GH=0.62;const cv=document.createElement('canvas').getContext('2d');
+function messeSchrift(){try{cv.font='100px PWSAS';const a=cv.measureText('H').actualBoundingBoxAscent;if(a>20)GH=200/a;}catch(e){}}
+const FS=()=>100*GH;
+function breite(ch){try{cv.font=`${FS()}px PWSAS`;return cv.measureText(ch).width;}catch(e){return 70;}}
+/* Eine Heftzeile: alle Texte gemeinsam so groß wie möglich (höchstens Standardgröße), Linien passen sich an */
+function zeile(i,items){let sk=ZS0[i];const rs=items.map(it=>{const r=SAS.setze(it.t,breite),w=r.rechts-r.links;if(w*sk>(it.max||1420))sk=(it.max||1420)/w;return r;});
+  ZS[i]=sk;return items.map((it,k)=>gruppe(rs[k],ZB[i],sk,it)).join('');}
+/* hohl: Vorlage als Hohlschrift wie im Arbeitsblatt; „Vorschreiben“ füllt sie von innen aus */
+const HOHL_A=17,HOHL_I=11.4,FUELL='#1f5fd6';
+function gruppe(r,B,sk,{x=60,mitte=false,rechts=false,farbe=TINTE,dicke=7,id='',punkte=false,hohl=false}={}){
+  const bw=(r.rechts-r.links)*sk;const x0=(mitte?x-bw/2:rechts?x-bw:x)-r.links*sk;const sw=dicke/sk;
+  const el=[];r.folge.forEach(f=>{if(f.art==='zug')el.push(hohl?`<path class="an" d="${r.zuege[f.i]}" fill="none" stroke="${FUELL}" stroke-width="${HOHL_I+0.6}" stroke-linecap="round" stroke-linejoin="round" style="opacity:0"/>`:`<path class="an" d="${r.zuege[f.i]}" fill="none" stroke="${farbe}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`);
+    else if(f.art==='ex')el.push(`<path class="an" d="${r.extra[f.i]}" fill="none" stroke="${farbe}" stroke-width="${sw}" stroke-linecap="round"/>`);
+    else{const t=r.texte[f.i];el.push(`<text class="an gt" x="${t.x}" y="0" font-size="${FS()}" fill="${farbe}">${esc(t.ch)}</text>`);}});
+  let pk='';if(punkte){const st=[...r.zuege,...r.extra].map(d=>d.match(/^M([-\d.]+) ([-\d.]+)/).slice(1).map(Number));
+    pk=st.map(([a,b],i)=>`<circle class="st" cx="${a}" cy="${b}" r="${7/sk}" fill="#2f9e4f"/>`+(st.length>1?`<text x="${a-12/sk}" y="${b-10/sk}" font-size="${20/sk}" font-weight="700" fill="#2f9e4f" text-anchor="end" style="font-family:AndikaL,Arial">${i+1}</text>`:'')).join('');}
+  const vor=hohl?`<g class="vorl"></g><g class="hohl">${r.zuege.map(d=>`<path d="${d}" fill="none" stroke="#39404d" stroke-width="${HOHL_A}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}${r.zuege.map(d=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="${HOHL_I}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</g>`
+    :`<g class="vorl" style="opacity:0">${el.join('').replace(/class="an( gt)?"/g,'class="v$1"').split(farbe).join('#e3ddd1')}</g>`;
+  return `<g ${id?`id="${id}"`:''} transform="translate(${x0.toFixed(1)} ${B}) scale(${sk.toFixed(4)})">${vor}${el.join('')}${pk}<circle class="stift" r="${11/sk}" fill="#ffd23f" stroke="#22252a" stroke-width="${3/sk}" style="opacity:0"/></g>`;}
+function glyphSVG(t,h=50){const r=SAS.setze(t,breite);const pad=8;const vb=[r.links-pad,-218,r.rechts-r.links+2*pad,336];
+  return `<svg viewBox="${vb.join(' ')}" style="width:${Math.max(30,vb[2]*h/336)}px;height:${h}px">${[...r.zuege,...r.extra].map(d=>`<path d="${d}" fill="none" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}${r.texte.map(x=>`<text x="${x.x}" y="0" font-size="${FS()}" style="font-family:PWSAS" fill="currentColor">${esc(x.ch)}</text>`).join('')}</svg>`;}
+function heft(teile){$('sv').innerHTML=ZB.map((B,i)=>linie(B,ZS[i])).join('')+teile.filter(Boolean).join('');}
+/* Vorschreiben: Vorlage oben Zug für Zug */
+let stopp=()=>{};
+function vorschreiben(){stopp();const g=$('vorlage');if(!g)return;const tempo=TAB==='buchstaben'?2.2:3.2;let ab=false;
+  const els=[...g.querySelectorAll(':scope > .an')],stift=g.querySelector('.stift'),vl=g.querySelector('.vorl'),st=[...g.querySelectorAll('.st')];
+  if(vl&&!vl.childElementCount&&!g.querySelector('.hohl'))vl.style.opacity=1;else if(vl)vl.style.opacity=1;els.forEach(e=>{if(e.tagName==='path'){const L=e.getTotalLength();e.style.strokeDasharray=`${L} ${L+20}`;e.style.strokeDashoffset=L;e.style.opacity=1;}else{e.style.transition='none';e.style.opacity=0;}});
+  const warte=ms=>new Promise(r=>setTimeout(r,ms));
+  (async()=>{await warte(300);for(const e of els){if(ab)return;
+      if(e.tagName==='path'){const L=e.getTotalLength(),d=Math.max(350,L*14/tempo),t0=performance.now();
+        await new Promise(res=>{const f=now=>{if(ab)return res();const k=Math.min(1,(now-t0)/d);e.style.strokeDashoffset=L*(1-k);const p=e.getPointAtLength(L*k);stift.setAttribute('cx',p.x);stift.setAttribute('cy',p.y);stift.style.opacity=1;k<1?requestAnimationFrame(f):res();};requestAnimationFrame(f);});}
+      else{stift.style.opacity=0;e.style.transition='opacity .5s';e.style.opacity=1;await warte(600);}
+      if(ab)return;await warte(280/tempo);}
+    stift.style.opacity=0;LAEUFT=false;})();
+  stopp=()=>{ab=true;stift.style.opacity=0;els.forEach(e=>{e.style.strokeDasharray='';e.style.strokeDashoffset='';e.style.transition='none';e.style.opacity=1;});st.forEach(c=>c.style.opacity=1);};}
+let LAEUFT=false;$('bVor').onclick=()=>{if(LAEUFT){stopp();LAEUFT=false;return;}LAEUFT=true;vorschreiben();};
+let TAB=store('sas-tab')||'buchstaben',ZEI=store('sas-zei')||'a',GK='klein',VB='ei',WORT=null,EIGEN=store('sas-eigen')||'Ich lerne die Schreibschrift.',LES={w:null,auf:false};
+function beispiele(c){const l=WOERTER.filter(w=>w.toLowerCase().includes(c)&&(()=>{const r=SAS.setze(w,breite);return (r.rechts-r.links)*ZS0[0]<=760;})());return take(l,2);}
+function zeige(){stopp();stopp=()=>{};LAEUFT=false;ZS=[...ZS0];store('sas-tab',TAB);zfl.leeren();
+  $('tabs').innerHTML=[['buchstaben','Buchstaben'],['verb','Verbindungen'],['woerter','Wörter'],['eigen','Eigenes'],['lesen','Lesen']].map(([k,n])=>`<button class="tab" data-t="${k}" aria-pressed="${k===TAB}">${n}</button>`).join('');
+  $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;zeige();});
+  const u=$('unten'),grau={farbe:GRAU,dicke:6};
+  if(TAB==='buchstaben'){const liste=GK==='klein'?KLEIN:GROSS;if(!liste.includes(ZEI))ZEI=liste[0];store('sas-zei',ZEI);
+    const paar=GK==='klein'?(ZEI==='ß'?'ß':ZEI.toUpperCase()+' '+ZEI):ZEI+' '+ZEI.toLowerCase();const bsp=beispiele(ZEI.toLowerCase());
+    const reihe=Array(6).fill(ZEI).join(' ');
+    heft([zeile(0,[{t:paar,x:70,id:'vorlage',punkte:true,max:700,hohl:true},...(bsp[0]?[{t:bsp[0],x:1500,rechts:true,farbe:'#5d6b80',max:760}]:[])]),
+      zeile(1,[{t:reihe,x:60,...grau}]),bsp[0]?zeile(2,[{t:bsp[0],x:60,...grau}]):'']);
+    u.innerHTML=`<button class="chip" id="gk" aria-pressed="true" style="min-width:110px">${GK==='klein'?'a b c':'A B C'}</button>`+liste.map(c=>`<button class="bw" data-c="${c}" aria-pressed="${c===ZEI}" aria-label="${c}">${glyphSVG(c)}</button>`).join('');
+    $('gk').onclick=()=>{GK=GK==='klein'?'gross':'klein';ZEI=GK==='klein'?ZEI.toLowerCase():ZEI.toUpperCase();if(ZEI==='SS')ZEI='ß';zeige();};
+    u.querySelectorAll('.bw').forEach(b=>b.onclick=()=>{ZEI=b.dataset.c;zeige();});}
+  else if(TAB==='verb'){const ws=take(WOERTER.filter(w=>w.toLowerCase().includes(VB)),2);
+    heft([zeile(0,[{t:VB,x:770,mitte:true,id:'vorlage',hohl:true}]),zeile(1,[{t:VB+' '+VB,x:60,...grau}]),ws.length?zeile(2,[{t:ws.join(' '),x:60,...grau}]):'']);
+    u.innerHTML=VERB.map(v=>`<button class="vb" data-v="${v}" aria-pressed="${v===VB}" aria-label="${v}">${glyphSVG(v)}</button>`).join('');
+    u.querySelectorAll('.vb').forEach(b=>b.onclick=()=>{VB=b.dataset.v;zeige();});}
+  else if(TAB==='woerter'){if(!WORT)WORT=pick(WOERTER);heft([zeile(0,[{t:WORT,x:770,mitte:true,id:'vorlage',hohl:true}]),zeile(1,[{t:WORT+' '+WORT,x:60,...grau}])]);
+    u.innerHTML=`<button class="btn prim" id="wNeu">🔀 Neues Wort</button><span class="hinweis">Wörter aus dem Grundwortschatz. Oben die Vorlage, dann nachspuren, in der letzten Zeile selbst schreiben.</span>`;
+    $('wNeu').onclick=()=>{WORT=pick(WOERTER.filter(w=>w!==WORT));zeige();};}
+  else if(TAB==='eigen'){heft([zeile(0,[{t:EIGEN,x:770,mitte:true,id:'vorlage',hohl:true}]),zeile(1,[{t:EIGEN,x:60,...grau}])]);
+    u.innerHTML=`<input class="eing" id="eIn" maxlength="40" value="${esc(EIGEN)}" aria-label="Eigener Text"><button class="btn prim" id="eOk">Zeigen</button><span class="hinweis">Tippe ein Wort, einen Namen oder einen kurzen Satz.</span>`;
+    const ok=()=>{EIGEN=$('eIn').value.trim()||EIGEN;store('sas-eigen',EIGEN);zeige();};$('eOk').onclick=ok;$('eIn').onkeydown=e=>{if(e.key==='Enter')ok();};}
+  else{if(!LES.w)LES.w=pick(WOERTER);heft([zeile(0,[{t:LES.w,x:770,mitte:true,id:'vorlage'}]),LES.auf?`<text x="770" y="${ZB[1]}" font-size="90" fill="#22252a" text-anchor="middle" style="font-family:AndikaL,Arial">${esc(LES.w)}</text>`:'']);
+    u.innerHTML=`<button class="btn prim" id="lAuf">${LES.auf?'Verdecken':'In Druckschrift zeigen'}</button><button class="btn" id="lNeu">🔀 Nächstes Wort</button><span class="hinweis">Könnt ihr das Wort in Schreibschrift lesen?</span>`;
+    $('lAuf').onclick=()=>{LES.auf=!LES.auf;zeige();};$('lNeu').onclick=()=>{LES={w:pick(WOERTER.filter(w=>w!==LES.w)),auf:false};zeige();};}}
+const zfl=Zeichenflaeche($('heft'));zfl.dicke(5);malLeiste(zfl,'mal');
+(async()=>{try{await document.fonts.load('100px PWSAS');}catch(e){}messeSchrift();zeige();})();
+zeige();
+/*HOOK*/
+}
+</script>
+</body>
+</html>

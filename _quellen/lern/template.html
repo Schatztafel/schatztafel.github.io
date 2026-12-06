@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lernwörter-Blitz</title>
+<style>
+/*FONTS*/
+/* VOICE: ruhig und klar – ein festes Ritual zum Abschreiben mit Köpfchen.
+   IDEA: Die Tafelkarte zeigt das Wort, dann verschwindet es, alle schreiben, dann wird verglichen.
+   PICTURE: großes Wort, schwierige Stelle gelb markiert, darunter das Strategie-Symbol der Klasse.
+   COLOUR and TYPE: Tafelgrün, weiße Karte, Gelb als Markierung; Silben blau und rot; Andika.
+   LAYOUT: Einstellungen als große Knopfgruppen; beim Üben nur Karte, Phase und wenige Knöpfe. */
+:root{--board:#1f5a43;--board2:#174634;--ink:#1f2328;--soft:#5d646e;--card:#ffffff;--paper:#f6f4ef;--yellow:#ffd23f;--mark:#ffe27a;--blue:#1f5fbf;--red:#c8362e;--green:#2f9e4f;--line:#e2ddd3}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--board);color:var(--ink);font:18px/1.45 AndikaL,Andika,"Trebuchet MS",Arial,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:4px solid var(--yellow);outline-offset:3px}
+[hidden]{display:none!important}
+#setup{min-height:100%;padding:clamp(16px,3vw,40px) max(4vw,16px) 40px}
+.sbox{max-width:1180px;margin:0 auto;background:var(--card);border-radius:28px;padding:clamp(18px,3vw,40px);box-shadow:0 14px 40px rgba(0,0,0,.25)}
+.shead{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:10px}
+.shead svg{width:64px;height:64px;flex:none}
+.shead h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.05}
+.shead p{margin:0;flex-basis:100%;color:var(--soft);font-size:18px}
+.grp{margin-top:22px}
+.grp h2{margin:0 0 10px;font-size:20px;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{min-height:52px;border:3px solid var(--line);background:#fff;border-radius:16px;padding:8px 18px;font-size:20px;font-weight:700;cursor:pointer;touch-action:manipulation;text-align:left}
+.chip small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+.chip[aria-pressed=true]{border-color:var(--board);background:#e3f2ea}
+.lgrp{margin-top:6px}
+.lgrp h3{margin:12px 0 8px;font-size:17px;color:var(--board)}
+.lwrap{display:inline-flex;align-items:stretch}
+.lwrap .chip{border-radius:16px 0 0 16px}
+.lwrap .ed{border:3px solid var(--line);border-left:0;border-radius:0 16px 16px 0;background:#fff;padding:0 14px;font-size:22px;cursor:pointer}
+.plus{border-style:dashed}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:52px;height:52px;border-radius:14px;border:0;background:var(--paper);font-size:28px;font-weight:700;cursor:pointer}
+.step output{min-width:110px;text-align:center;font-size:24px;font-weight:700}
+.go{margin-top:20px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;position:sticky;bottom:0;z-index:5;padding:14px 0 16px;background:linear-gradient(rgba(255,255,255,0),var(--card) 26%)}
+.big{min-height:68px;border:0;border-radius:20px;padding:0 34px;font-size:28px;font-weight:700;background:var(--yellow);cursor:pointer;touch-action:manipulation}
+.big.grau{background:#efece6}
+.note{color:var(--soft);font-size:16px}
+.sec[hidden]{display:none}
+/* Listen-Editor */
+#editor{position:fixed;inset:0;background:rgba(10,30,22,.6);display:grid;place-items:center;padding:16px;z-index:5}
+.ebox{width:min(980px,100%);max-height:100%;overflow:auto;background:#fff;border-radius:24px;padding:clamp(16px,3vw,32px)}
+.ebox h2{margin:0 0 12px;font-size:28px}
+.ebox label{display:block;font-weight:700;color:var(--soft);margin:14px 0 6px}
+.ebox input,.ebox textarea{width:100%;border:3px solid var(--line);border-radius:14px;padding:10px 14px;font-size:22px}
+.ebox textarea{min-height:220px;line-height:1.5}
+.ebox .help{font-size:16px;color:var(--soft);margin:8px 0 0;line-height:1.5}
+.ebox .help code{background:var(--paper);border-radius:6px;padding:1px 6px;font-family:inherit;font-weight:700;color:var(--ink)}
+.prev{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:8px;padding:12px;background:var(--paper);border-radius:14px;min-height:56px;font-size:30px;font-weight:700;align-items:center}
+.prev .pw{display:inline-flex;align-items:center;gap:6px}
+.prev svg{width:30px;height:30px}
+.ebtn{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.ebtn .big{min-height:56px;font-size:22px;padding:0 24px}
+.ebtn .del{background:#fbe3e1;color:#9b2c24;margin-left:auto}
+/* Üben */
+#play{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--board)}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 16px;color:#fff}
+.bar .cnt{flex:1;font-size:22px;font-weight:700}
+.tb{min-height:48px;min-width:48px;border:0;border-radius:14px;padding:0 16px;background:rgba(255,255,255,.16);color:#fff;font-size:20px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.stage{flex:1;display:grid;place-items:center;padding:0 3vw;cursor:pointer;user-select:none;-webkit-user-select:none}
+.card{width:min(94vw,1500px);min-height:min(62vh,640px);background:var(--card);border-radius:clamp(20px,3vw,40px);display:grid;place-items:center;padding:6vh 3vw 3vh;box-shadow:0 16px 0 var(--board2),0 20px 50px rgba(0,0,0,.3);position:relative;overflow:hidden}
+.phase{position:absolute;left:clamp(14px,2vw,28px);top:clamp(12px,2vh,24px);display:flex;align-items:center;gap:10px;font-size:clamp(20px,2.4vw,34px);font-weight:700;color:var(--soft)}
+.phase b{display:grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--paper);font-size:.9em}
+.phase.p1 b{background:#dbe8fb}.phase.p2 b{background:#fff1bf}.phase.p3 b{background:#d9f0e0}
+.txt{font-weight:700;line-height:1.15;text-align:center;font-size:var(--fs,120px);letter-spacing:.02em}
+.txt .s1,.prev .s1{color:var(--blue)}.txt .s2,.prev .s2{color:var(--red)}
+.mk{display:inline-block;line-height:1;background:var(--mark);border-radius:.1em;padding:0 .03em;margin:0 -.03em}
+.sym{display:flex;align-items:center;justify-content:center;gap:.4em;margin-top:.35em;font-size:max(24px,calc(var(--fs,120px)*.28));color:var(--soft);font-weight:700}
+.sym svg{width:2.2em;height:2.2em}
+.schreib{display:flex;flex-direction:column;align-items:center;gap:2vh}
+.schreib .stift{font-size:min(24vh,20vw);line-height:1}
+.schreib .st{font-size:clamp(40px,6vw,90px);font-weight:700}
+.card.flash{animation:flash .35s ease-out}
+@keyframes flash{from{transform:scale(.94);box-shadow:0 0 0 18px var(--yellow),0 20px 50px rgba(0,0,0,.3)}}
+.card.blank .txt,.card.blank .phase{visibility:hidden}
+.time{height:16px;margin:16px 3vw 18px;background:rgba(255,255,255,.18);border-radius:10px;overflow:hidden}
+.time i{display:block;height:100%;width:100%;background:var(--yellow);transform-origin:left;transform:scaleX(0)}
+.hint{color:rgba(255,255,255,.8);text-align:center;font-size:18px;margin:-8px 0 10px;min-height:1.4em}
+.end{text-align:center}
+.end .emo{font-size:min(22vh,20vw);display:block}
+.end h2{font-size:clamp(40px,6vw,80px);margin:0}
+.end p{font-size:clamp(20px,2.4vw,32px);color:var(--soft);margin:8px 0 24px}
+.end .btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+@media(max-width:600px){.chip{font-size:18px}.big{font-size:24px}}
+@media(prefers-reduced-motion:reduce){.card.flash{animation:none!important}}
+</style>
+</head>
+<body>
+<section id="setup">
+  <div class="sbox">
+    <div class="shead"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="10" width="56" height="44" rx="10" fill="#1f5a43"/><path d="M14 40h22M14 32h16M14 24h24" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M46 14 38 32h7l-4 14 12-19h-7l5-13z" fill="#ffd23f"/></svg>
+      <h1>Lernwörter-Blitz</h1><p>Abschreiben mit Köpfchen: Wort anschauen und merken – verdeckt schreiben – vergleichen.</p></div>
+    <div class="grp"><h2>Welche Wörter?</h2><div id="listen"></div>
+      <p class="note" id="lnote"></p></div>
+    <div class="grp"><h2>Wie üben wir?</h2><div class="chips" data-k="modus" data-one></div></div>
+    <div class="grp"><h2 id="tTitel">Zeit zum Merken</h2><div class="step"><button id="tMinus" aria-label="kürzer">−</button><output id="tOut"></output><button id="tPlus" aria-label="länger">+</button></div></div>
+    <div class="sec" id="secSchreib"><div class="grp"><h2>Schreibzeit</h2><div class="chips" data-k="schreib" data-one></div></div></div>
+    <div class="grp"><h2>Anzeige</h2><div class="chips"><span class="chips" data-k="silben" data-one></span><span class="chips" data-k="marken" data-one></span></div></div>
+    <div class="grp"><h2>Reihenfolge und Anzahl</h2><div class="chips"><span class="chips" data-k="mischen" data-one></span><span class="chips" data-k="anzahl" data-one></span></div></div>
+    <div class="go"><button class="big" id="start">Los geht's! ⚡</button><span class="note" id="snote"></span></div>
+  </div>
+</section>
+
+<section id="editor" hidden>
+  <div class="ebox" role="dialog" aria-modal="true" aria-labelledby="eTitel">
+    <h2 id="eTitel">Eigene Liste</h2>
+    <label for="eName">Name der Liste</label>
+    <input id="eName" placeholder="z. B. Lernwörter Woche 12">
+    <label for="eText">Wörter – ein Wort pro Zeile</label>
+    <textarea id="eText" spellcheck="false" placeholder="Blu-me&#10;Hun[d] verlängern&#10;Bäu-me ableiten"></textarea>
+    <p class="help">Silben mit Bindestrich trennen: <code>Blu-me</code> · Schwierige Stelle in eckige Klammern: <code>Hun[d]</code> · Strategie dahinter schreiben: <code>Hun[d] verlängern</code> (auch: schwingen, kurz, ableiten, merkwort, groß). Alles ist freiwillig – ein Wort allein geht auch.</p>
+    <label>Vorschau</label>
+    <div class="prev" id="ePrev"></div>
+    <p class="help">Eigene Listen werden nur in diesem Browser auf diesem Gerät gespeichert. Damit eine Liste überall da ist (auch an der Tafel), schick sie Claude – dann wird sie fest eingebaut.</p>
+    <div class="ebtn"><button class="big" id="eSave">Speichern</button><button class="big grau" id="eCancel">Abbrechen</button><button class="big del" id="eDel">Liste löschen</button></div>
+  </div>
+</section>
+
+<section id="play" hidden>
+  <div class="bar"><span class="cnt" id="cnt"></span>
+    <button class="tb" id="bPause">⏸ Pause</button><button class="tb" id="bNext" aria-label="Weiter">▶</button>
+    <button class="tb" id="bFull" aria-label="Vollbild">⛶</button><button class="tb" id="bStop">✕ Ende</button></div>
+  <div class="stage" id="stage"><div class="card" id="card"><div class="phase" id="phase"></div><div class="txt" id="txt"></div></div></div>
+  <div class="time"><i id="timebar"></i></div>
+  <div class="hint" id="hint"></div>
+</section>
+
+<script>
+{
+/* ===== Strategie-Symbole (wie im Satz des Tages) ===== */
+const SYM={
+ schw:'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26.5" fill="#fff" stroke="#1f2328" stroke-width="5"/><path d="M14 22q0 19 8 19t8-11q0 11 8 11t8-19" fill="none" stroke="#1f2328" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ verl:'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26.5" fill="#fff" stroke="#1f2328" stroke-width="5"/><path d="M14 23q0 16 8 16t8-9h9" fill="none" stroke="#1f2328" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M37 22l11 8-11 8z" fill="#1f2328"/></svg>',
+ abl:'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26.5" fill="#fff" stroke="#1f2328" stroke-width="5"/><path d="M38 11L25 28h11L24 43" fill="none" stroke="#1f2328" stroke-width="5" stroke-linejoin="miter"/><path d="M15 52l3-14 10 8z" fill="#1f2328"/></svg>',
+ merk:'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26.5" fill="#fff" stroke="#1f2328" stroke-width="5"/><path d="M18 42V18l12 14 12-14v24" fill="none" stroke="#1f2328" stroke-width="5.5" stroke-linejoin="miter"/></svg>',
+ kurz:'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26.5" fill="#fff" stroke="#1f2328" stroke-width="5"/><path d="M17 16.5l4.3 8 4.4-8 4.3 8 4.3-8 4.4 8 4.3-8V33H17z" fill="none" stroke="#1f2328" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="30" cy="43.5" r="3.9" fill="#1f2328"/></svg>',
+ gross:'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26.5" fill="#fff" stroke="#1f2328" stroke-width="5"/><text x="24" y="41" text-anchor="middle" font-family="AndikaL,Andika,Arial,sans-serif" font-weight="700" font-size="24.5" fill="#1f2328" style="letter-spacing:0;font-style:normal">Aa</text><path d="M40.6 18a4.4 4.4 0 1 1 6 4.1c-1.5.7-2.1 1.5-2.1 3.1v1.2" fill="none" stroke="#1f2328" stroke-width="3" stroke-linecap="round"/><circle cx="44.5" cy="31" r="1.9" fill="#1f2328"/></svg>'
+};
+const STRAT={schw:'Silbenschwingen',kurz:'Kurzer Selbstlaut',verl:'Verlängern',abl:'Ableiten',merk:'Merkwort',gross:'Großschreibung'};
+const SKEY={schwingen:'schw',silbenschwingen:'schw',schw:'schw',verlängern:'verl',verlaengern:'verl',verl:'verl',ableiten:'abl',abl:'abl',merkwort:'merk',merken:'merk',merk:'merk',kurz:'kurz',kurzer:'kurz',selbstlaut:'kurz',könig:'kurz',koenig:'kurz',großschreibung:'gross',grossschreibung:'gross',groß:'gross',gross:'gross'};
+
+/* ===== Feste Listen =====
+   Wörter aus dem Grundwortschatz Hessen (Modellwörter Klasse 1/2 und Funktionswörter); bei „Ableiten“ Formen dieser Wörter.
+   Lernwörter aus „Niko“ können als weitere Gruppe dazukommen. */
+const FEST=[
+ {id:'g-schw',gruppe:'stelle',name:'Silbenschwingen',text:`Blu-me schwingen
+Na-se schwingen
+Ha-se schwingen
+Ho-se schwingen
+Ta-sche schwingen
+Fens-ter schwingen
+Win-ter schwingen
+Gar-ten schwingen
+Schu-le schwingen
+Schwes-ter schwingen
+Fin-ger schwingen
+Mi-nu-te schwingen
+Ka-len-der schwingen
+Se-kun-de schwingen
+Mu-sik schwingen
+Re-gen schwingen
+Ne-bel schwingen
+Ku-chen schwingen
+ma-len schwingen
+re-den schwingen`},
+ {id:'g-dopp1',gruppe:'stelle',name:'Doppelte Mitlaute: schwingen',text:`So[n-n]e schwingen
+Mu[t-t]er schwingen
+Wa[s-s]er schwingen
+Spi[n-n]e schwingen
+Pu[p-p]e schwingen
+Hi[m-m]el schwingen
+So[m-m]er schwingen
+Zi[m-m]er schwingen
+Bu[t-t]er schwingen
+We[t-t]er schwingen
+Kla[s-s]e schwingen
+A[f-f]e schwingen
+Ka[t-z]e schwingen
+Zu-[ck]er schwingen
+le-[ck]er schwingen
+e[s-s]en schwingen
+ko[m-m]en schwingen
+re[n-n]en schwingen
+ro[l-l]en schwingen
+fa[l-l]en schwingen
+Fü[l-l]er schwingen
+si[t-z]en schwingen`},
+ {id:'g-kurz',gruppe:'stelle',name:'Kurzer Selbstlaut',text:`Ta[s-s]e kurz
+Bri[l-l]e kurz
+Ki[s-s]en kurz
+Te[l-l]er kurz
+Lö[f-f]el kurz
+Ke[l-l]er kurz
+Ri[t-t]er kurz
+Mi[t-t]e kurz
+Ha[m-m]er kurz
+Ka[n-n]e kurz
+Ta[n-n]e kurz
+Wo[l-l]e kurz
+Su[p-p]e kurz
+Mü[t-z]e kurz
+Pfü[t-z]e kurz
+Brü-[ck]e kurz
+pa[s-s]en kurz
+ho[f-f]en kurz
+bre[n-n]en kurz
+ki[t-z]eln kurz`},
+ {id:'g-gross',gruppe:'stelle',name:'Großschreibung: Nomen',text:`der [H]und groß
+die [K]at-ze groß
+das [H]aus groß
+der [B]aum groß
+die [S]chu-le groß
+das [B]uch groß
+der [T]isch groß
+die [B]lu-me groß
+das [K]ind groß
+der [B]all groß
+die [M]aus groß
+das [F]ahr-rad groß
+der [S]tift groß
+die [T]ür groß
+das [F]ens-ter groß
+der [O]n-kel groß`},
+ {id:'g-dopp2',gruppe:'stelle',name:'Doppelte Mitlaute: verlängern',text:`Ba[ll] verlängern
+Bla[tt] verlängern
+Schi[ff] verlängern
+Ma[nn] verlängern
+He[rr] verlängern
+he[ll] verlängern
+ne[tt] verlängern
+to[ll] verlängern
+sti[ll] verlängern
+Ro[ck] verlängern
+Sa[tz] verlängern
+Pla[tz] verlängern
+Scha[tz] verlängern`},
+ {id:'g-verl',gruppe:'stelle',name:'Verlängern: b, d, g am Ende',text:`Hun[d] verlängern
+Wal[d] verlängern
+Ber[g] verlängern
+Bil[d] verlängern
+Kin[d] verlängern
+Fel[d] verlängern
+Ra[d] verlängern
+Ba[d] verlängern
+Mun[d] verlängern
+Han[d] verlängern
+Win[d] verlängern
+Gel[d] verlängern
+Pfer[d] verlängern
+Klei[d] verlängern
+Hem[d] verlängern
+Freun[d] verlängern
+A-ben[d] verlängern
+Ta[g] verlängern
+We[g] verlängern
+gel[b] verlängern
+run[d] verlängern
+lie[b] verlängern
+frem[d] verlängern
+ge-sun[d] verlängern`},
+ {id:'g-abl',gruppe:'stelle',name:'Ableiten: ä und äu',text:`[Ä]p-fel ableiten
+B[ä]l-le ableiten
+Bl[ä]t-ter ableiten
+H[ä]n-de ableiten
+B[ä]n-ke ableiten
+M[ä]n-ner ableiten
+W[ä]l-der ableiten
+G[ä]r-ten ableiten
+S[ä]t-ze ableiten
+Pl[ä]t-ze ableiten
+N[ä]ch-te ableiten
+k[ä]l-ter ableiten
+f[ä]hrt ableiten
+H[äu]-ser ableiten
+l[äu]ft ableiten
+K[äu]-fer ableiten
+Str[äu]-cher ableiten`},
+ {id:'g-v',gruppe:'stelle',name:'Merkwörter mit V und v',text:`[V]a-ter merkwort
+[V]o-gel merkwort
+[v]iel merkwort
+[v]ie-le merkwort
+[v]ier merkwort
+[v]om merkwort
+[v]on merkwort
+[v]or merkwort
+[V]er-kehr merkwort
+No-[v]em-ber merkwort`},
+ {id:'g-h',gruppe:'stelle',name:'Wörter mit h',text:`U[h]r merkwort
+Za[h]l merkwort
+Za[h]n merkwort
+O[h]r merkwort
+Ja[h]r merkwort
+So[h]n merkwort
+fa[h]-ren merkwort
+ne[h]-men merkwort
+wo[h]-nen merkwort
+Ze[h] verlängern
+Ku[h] verlängern
+frü[h] verlängern
+ge-[h]en schwingen
+se-[h]en schwingen
+blü-[h]en schwingen`},
+ {id:'g-ie',gruppe:'stelle',name:'Wörter mit ie',text:`B[ie]-ne schwingen
+W[ie]-se schwingen
+s[ie]-ben schwingen
+fl[ie]-gen schwingen
+l[ie]-gen schwingen
+sp[ie]-len schwingen
+Br[ie]f verlängern
+T[ie]r verlängern
+l[ie]b verlängern
+h[ie]r merkwort
+w[ie] merkwort
+n[ie] merkwort
+d[ie] merkwort`},
+ {id:'g-spst',gruppe:'stelle',name:'Wörter mit Sp und St',text:`[Sp]in-ne merkwort
+[sp]ie-len merkwort
+[Sp]ort merkwort
+[sp]a-ren merkwort
+[sp]re-chen merkwort
+[sp]rin-gen merkwort
+[St]ein merkwort
+[St]ern merkwort
+[St]ift merkwort
+[st]ill merkwort
+[St]im-me merkwort
+[St]un-de merkwort
+[st]e-hen merkwort
+[st]el-len merkwort
+[St]rauch merkwort`},
+ {id:'g-merk',gruppe:'stelle',name:'Merkwörter: aa, ee, oo, ß, x, chs, qu …',text:`H[aa]-re merkwort
+T[ee] merkwort
+Schn[ee] merkwort
+Z[oo] merkwort
+Fu[ß] merkwort
+gro[ß] merkwort
+hei[ß] merkwort
+wei[ß] merkwort
+hei-[ß]en merkwort
+He-[x]e merkwort
+se[chs] merkwort
+[Qu]ark merkwort
+[qu]a-ken merkwort
+[Qu]a-drat merkwort
+[Qu]atsch merkwort
+[C]ent merkwort
+[C]om-pu-ter merkwort
+Pi[z-z]a merkwort
+Po-n[y] merkwort
+Ted-d[y] merkwort
+M[ai] merkwort`},
+ {id:'g-monate',gruppe:'gruppe',name:'Monate',text:`Ja-nu-ar schwingen
+Feb-ru-ar schwingen
+M[ä]rz merkwort
+A-pril schwingen
+M[ai] merkwort
+Ju-ni schwingen
+Ju-li schwingen
+Au-gust schwingen
+Sep-tem-ber schwingen
+Ok-to-ber schwingen
+No-[v]em-ber merkwort
+De-zem-ber schwingen`},
+ {id:'g-woche',gruppe:'gruppe',name:'Wochentage und Zeit',text:`Mon-ta[g] verlängern
+Diens-ta[g] verlängern
+Mi[tt]-woch merkwort
+Don-ners-ta[g] verlängern
+Frei-ta[g] verlängern
+Sams-ta[g] verlängern
+Sonn-ta[g] verlängern
+Ta[g] verlängern
+Wo-che schwingen
+Mo-nat schwingen
+heu-te schwingen
+mor-gen schwingen
+ges-tern schwingen`},
+ {id:'g-zahlen',gruppe:'gruppe',name:'Zahlwörter',text:`eins
+zwei
+drei
+[v]ier merkwort
+fünf
+se[chs] merkwort
+s[ie]-ben schwingen
+acht
+neun
+ze[h]n merkwort
+elf
+zwölf
+hun-der[t] verlängern`},
+ {id:'g-klein1',gruppe:'gruppe',name:'Häufige kleine Wörter 1',text:`un[d] merkwort
+ist
+si[nd] merkwort
+der
+d[ie] merkwort
+das
+ein
+ei-ne
+mit
+[v]on merkwort
+[v]or merkwort
+nicht
+auch
+o-der
+ich
+er
+es
+s[ie] merkwort
+wir
+i[h]r merkwort`},
+ {id:'g-klein2',gruppe:'gruppe',name:'Häufige kleine Wörter 2',text:`h[ie]r merkwort
+w[ie] merkwort
+wo
+was
+wer
+we[nn] merkwort
+de[nn] merkwort
+nach
+zu
+im
+auf
+aus
+bei
+für
+ü-ber
+schon
+se[h]r merkwort
+noch
+nur
+a-ber`}
+];
+const GRUPPEN={stelle:'Grundwortschatz Hessen – nach Rechtschreib-Stelle',gruppe:'Grundwortschatz Hessen – Wortgruppen'};
+
+/* ===== Zerlegen und Darstellen ===== */
+function parseZeile(z){
+  z=z.trim();if(!z)return null;
+  const teile=z.split(/\s+/);let strat=null;
+  if(teile.length>1){const k=SKEY[teile[teile.length-1].toLowerCase()];if(k){strat=k;teile.pop();}}
+  const roh=teile.join(' ');
+  const zeichen=[];let mk=false,syl=0,wortNr=0;
+  for(const ch of roh){
+    if(ch==='['){mk=true;continue;} if(ch===']'){mk=false;continue;}
+    if(ch==='-'){syl++;continue;}
+    if(ch===' '){zeichen.push({c:' ',syl:-1,mk:false});syl=0;wortNr++;continue;}
+    zeichen.push({c:ch,syl,mk});
+  }
+  const plain=zeichen.map(x=>x.c).join('');
+  if(!plain.trim())return null;
+  return {roh:z,zeichen,plain,strat,hatMarke:zeichen.some(x=>x.mk)};
+}
+const parseListe=t=>t.split(/\r?\n/).map(parseZeile).filter(Boolean);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function wortHTML(w,silben,marken){
+  let h='',cur=null,buf='';
+  const flush=()=>{if(!buf)return;const cls=[];if(cur.syl>=0&&silben)cls.push('s'+(cur.syl%2+1));if(cur.mk&&marken)cls.push('mk');h+=cls.length?`<span class="${cls.join(' ')}">${esc(buf)}</span>`:esc(buf);buf='';};
+  for(const z of w.zeichen){const key={syl:z.syl,mk:z.mk};
+    if(!cur||cur.syl!==key.syl||cur.mk!==key.mk){flush();cur=key;}buf+=z.c;}
+  flush();return h;
+}
+
+/* ===== Einstellungen ===== */
+const DEF={listen:['g-verl'],modus:'abschreiben',t:5,schreib:'klick',silben:true,marken:true,mischen:true,anzahl:0};
+let S=Object.assign({},DEF);
+try{const x=JSON.parse(localStorage.getItem('lernwoerter-blitz')||'null');if(x)S=Object.assign(S,x);}catch(e){}
+let EIGENE=[];try{EIGENE=JSON.parse(localStorage.getItem('lernwoerter-listen')||'[]')||[];}catch(e){EIGENE=[];}
+const save=()=>{try{localStorage.setItem('lernwoerter-blitz',JSON.stringify(S));}catch(e){}};
+const saveEigene=()=>{try{localStorage.setItem('lernwoerter-listen',JSON.stringify(EIGENE));return true;}catch(e){return false;}};
+const alleListen=()=>[...FEST,...EIGENE];
+S.listen=S.listen.filter(id=>alleListen().some(l=>l.id===id));if(!S.listen.length)S.listen=[FEST[0].id];
+const $=id=>document.getElementById(id);
+const ZEITEN=[1,2,3,4,5,6,8,10,12,15];
+
+const chipHTML=(v,label,sub)=>`<button class="chip" data-v="${v}" aria-pressed="false">${label}${sub?`<small>${sub}</small>`:''}</button>`;
+function baueListen(){
+  const chipL=l=>{const n=parseListe(l.text).length,eigen=!FEST.includes(l);
+    const chip=`<button class="chip" data-l="${esc(l.id)}" aria-pressed="${S.listen.includes(l.id)}">${esc(l.name)}<small>${n} ${n===1?'Wort':'Wörter'}</small></button>`;
+    return eigen?`<span class="lwrap">${chip}<button class="ed" data-e="${esc(l.id)}" aria-label="Liste bearbeiten">✎</button></span>`:chip;};
+  $('listen').innerHTML=Object.entries(GRUPPEN).map(([g,t])=>`<div class="lgrp"><h3>${t}</h3><div class="chips">${FEST.filter(l=>l.gruppe===g).map(chipL).join('')}</div></div>`).join('')
+    +`<div class="lgrp"><h3>Eigene Listen (nur auf diesem Gerät)</h3><div class="chips">${EIGENE.map(chipL).join('')}<button class="chip plus" id="neuListe">＋ Eigene Liste<small>Wörter selbst eintippen</small></button></div></div>`;
+  $('listen').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const id=b.dataset.l,a=new Set(S.listen);a.has(id)?a.delete(id):a.add(id);S.listen=[...a];save();baueListen();paint();});
+  $('listen').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>oeffneEditor(b.dataset.e));
+  $('neuListe').onclick=()=>oeffneEditor(null);
+  $('lnote').textContent='Mehrere Listen antippen = gemischt. Bei „Ableiten“ stehen Formen von Grundwortschatz-Wörtern (Äpfel zu Apfel).';
+}
+function buildOpts(){
+  const set=(k,h)=>{document.querySelector(`[data-k=${k}]`).innerHTML=h;};
+  set('modus',chipHTML('abschreiben','Merken – Schreiben – Kontrollieren','Abschreibtraining')+chipHTML('lesen','Nur Blitzlesen','Wörter blitzen auf, alle lesen'));
+  set('schreib',chipHTML('klick','Per Klick','du tippst, wenn alle fertig sind')+[10,15,20,30].map(s=>chipHTML(s,s+' Sekunden')).join(''));
+  set('silben',chipHTML('true','<span style="color:var(--blue)">Sil</span><span style="color:var(--red)">ben</span> bunt')+chipHTML('false','Schwarz'));
+  set('marken',chipHTML('true','<span style="background:var(--mark);border-radius:4px;padding:0 3px">Schwierige Stelle</span> zeigen')+chipHTML('false','Ohne Markierung'));
+  set('mischen',chipHTML('true','Gemischt')+chipHTML('false','Wie in der Liste'));
+  set('anzahl',chipHTML(5,'5 Wörter')+chipHTML(10,'10 Wörter')+chipHTML(0,'Alle Wörter'));
+  document.querySelectorAll('.chips[data-k]').forEach(g=>{const k=g.dataset.k;
+    g.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{const raw=c.dataset.v;S[k]=raw==='true'?true:raw==='false'?false:isNaN(+raw)?raw:+raw;save();paint();}));});
+  $('tMinus').onclick=()=>{const i=ZEITEN.indexOf(S.t);S.t=ZEITEN[Math.max(0,(i<0?4:i)-1)];save();paint();};
+  $('tPlus').onclick=()=>{const i=ZEITEN.indexOf(S.t);S.t=ZEITEN[Math.min(ZEITEN.length-1,(i<0?4:i)+1)];save();paint();};
+}
+const pool=()=>S.listen.flatMap(id=>{const l=alleListen().find(x=>x.id===id);return l?parseListe(l.text):[];});
+function paint(){
+  document.querySelectorAll('.chips[data-k]').forEach(g=>{const k=g.dataset.k;
+    g.querySelectorAll('.chip').forEach(c=>{const raw=c.dataset.v,v=raw==='true'?true:raw==='false'?false:isNaN(+raw)?raw:+raw;c.setAttribute('aria-pressed',String(S[k]===v));});});
+  $('tOut').textContent=S.t+' s';
+  $('tTitel').textContent=S.modus==='lesen'?'Zeit pro Wort':'Zeit zum Merken';
+  $('secSchreib').hidden=S.modus!=='abschreiben';
+  let msg='';
+  if(!S.listen.length)msg='Wähle mindestens eine Liste.';else if(!pool().length)msg='In dieser Liste stehen noch keine Wörter.';
+  $('snote').textContent=msg;$('start').disabled=!!msg;
+}
+
+/* ===== Editor für eigene Listen ===== */
+let edId=null;
+function vorschau(){const ws=parseListe($('eText').value);
+  $('ePrev').innerHTML=ws.length?ws.map(w=>`<span class="pw"><span>${wortHTML(w,true,true)}</span>${w.strat?SYM[w.strat]:''}</span>`).join(''):'<span class="note">Hier erscheinen die Wörter.</span>';}
+function oeffneEditor(id){edId=id;const l=id?EIGENE.find(x=>x.id===id):null;
+  $('eTitel').textContent=l?'Liste bearbeiten':'Neue eigene Liste';$('eName').value=l?l.name:'';$('eText').value=l?l.text:'';$('eDel').hidden=!l;
+  $('editor').hidden=false;vorschau();setTimeout(()=>$('eName').focus(),50);}
+$('eText').addEventListener('input',vorschau);
+$('eCancel').onclick=()=>{$('editor').hidden=true;};
+$('eSave').onclick=()=>{const name=$('eName').value.trim()||'Eigene Liste',text=$('eText').value;
+  if(edId){const l=EIGENE.find(x=>x.id===edId);l.name=name;l.text=text;}
+  else{const id='e'+Date.now().toString(36);EIGENE.push({id,name,text});S.listen=[id];}
+  if(!saveEigene())alert('Speichern ging in diesem Browser nicht. Die Liste gilt nur, bis die Seite neu geladen wird.');
+  save();$('editor').hidden=true;baueListen();paint();};
+$('eDel').onclick=()=>{if(!edId)return;EIGENE=EIGENE.filter(x=>x.id!==edId);S.listen=S.listen.filter(x=>x!==edId);saveEigene();save();$('editor').hidden=true;baueListen();paint();};
+
+/* ===== Üben ===== */
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+let deck=[],pos=0,phase=0,timer=null,paused=false,tEnd=0,tLeft=0,pendingFn=null;
+const card=$('card'),txt=$('txt'),bar=$('timebar'),ph=$('phase');
+function fit(len){const vw=innerWidth,vh=innerHeight;let fs=Math.min(vh*.22,(vw*1.5)/(len+1.5));if(len>16)fs=Math.min(vh*.16,(vw*2.3)/(len+2));txt.style.setProperty('--fs',Math.max(36,fs)+'px');}
+function runBar(ms){bar.style.transition='none';bar.style.transform='scaleX(1)';void bar.offsetWidth;bar.style.transition=`transform ${ms}ms linear`;bar.style.transform='scaleX(0)';}
+function stopBar(){const m=getComputedStyle(bar).transform;bar.style.transition='none';bar.style.transform=m;}
+function noBar(){bar.style.transition='none';bar.style.transform='scaleX(0)';}
+function schedule(ms,fn){clearTimeout(timer);pendingFn=fn;tEnd=Date.now()+ms;runBar(ms);timer=setTimeout(()=>{pendingFn=null;fn();},ms);}
+function warte(fn){clearTimeout(timer);pendingFn=null;noBar();}
+const PH={1:['1','Merken'],2:['2','Schreiben'],3:['3','Kontrollieren']};
+function setPhase(n){ph.className='phase'+(n?' p'+n:'');ph.innerHTML=n?`<b>${PH[n][0]}</b>${PH[n][1]}`:'';}
+function wortAnzeigen(w,marken){fit(w.plain.length);txt.innerHTML=wortHTML(w,S.silben,marken)+(marken&&w.strat?`<div class="sym">${SYM[w.strat]}<span>${STRAT[w.strat]}</span></div>`:'');}
+function show(){
+  clearTimeout(timer);
+  if(pos>=deck.length)return ende();
+  const w=deck[pos];card.className='card';void card.offsetWidth;card.classList.add('flash');
+  $('cnt').textContent=`${pos+1} / ${deck.length}`;$('bPause').hidden=false;
+  if(S.modus==='lesen'){setPhase(0);wortAnzeigen(w,false);phase=0;$('hint').textContent='';
+    schedule(S.t*1000,()=>{card.classList.add('blank');timer=setTimeout(next,450);});return;}
+  setPhase(1);wortAnzeigen(w,S.marken);phase=1;$('hint').textContent='Anschauen · Silben schwingen · schwierige Stelle merken';
+  schedule(S.t*1000,schreiben);
+}
+function schreiben(){clearTimeout(timer);setPhase(2);phase=2;txt.style.removeProperty('--fs');
+  txt.innerHTML='<div class="schreib"><span class="stift">✏️</span><span class="st">Jetzt schreiben!</span></div>';
+  if(S.schreib==='klick'){warte();$('hint').textContent='Tippe, wenn alle fertig sind';$('bPause').hidden=true;}
+  else{$('hint').textContent='';schedule(S.schreib*1000,kontrolle);}}
+function kontrolle(){clearTimeout(timer);const w=deck[pos];setPhase(3);phase=3;wortAnzeigen(w,S.marken);$('bPause').hidden=true;
+  $('hint').textContent='Buchstabe für Buchstabe vergleichen – tippe für das nächste Wort';warte();}
+function next(){clearTimeout(timer);pos++;show();}
+function step(){if(paused)return togglePause();if(phase===1)return schreiben();if(phase===2)return kontrolle();next();}
+function togglePause(){
+  if(!pendingFn&&!paused)return;
+  if(!paused){paused=true;tLeft=Math.max(0,tEnd-Date.now());clearTimeout(timer);stopBar();$('bPause').textContent='▶ Weiter';$('hint').textContent='Pause – tippe zum Weitermachen';}
+  else{paused=false;$('bPause').textContent='⏸ Pause';$('hint').textContent='';const fn=pendingFn;
+    tEnd=Date.now()+tLeft;bar.style.transition=`transform ${tLeft}ms linear`;bar.style.transform='scaleX(0)';timer=setTimeout(()=>{pendingFn=null;fn();},tLeft);}}
+function start(){const p=pool();let d=S.mischen?shuffle(p):p.slice();if(S.anzahl)d=d.slice(0,S.anzahl);
+  deck=d;pos=0;paused=false;$('setup').hidden=true;$('play').hidden=false;$('bPause').textContent='⏸ Pause';show();}
+function ende(){clearTimeout(timer);pendingFn=null;noBar();card.className='card';setPhase(0);$('hint').textContent='';$('bPause').hidden=true;
+  txt.style.removeProperty('--fs');
+  txt.innerHTML=`<div class="end"><span class="emo">🌟</span><h2>Super gemacht!</h2><p>${deck.length} ${deck.length===1?'Wort':'Wörter'} ${S.modus==='lesen'?'gelesen':'geübt'}.</p><div class="btns"><button class="big" id="again">Nochmal</button><button class="big grau" id="toSet">Einstellungen</button></div></div>`;
+  $('again').onclick=e=>{e.stopPropagation();start();};$('toSet').onclick=e=>{e.stopPropagation();stop();};pos=deck.length;phase=-1;}
+function stop(){clearTimeout(timer);pendingFn=null;paused=false;$('play').hidden=true;$('setup').hidden=false;}
+$('start').onclick=start;
+$('stage').addEventListener('click',()=>{if(phase===-1)return;if(pendingFn&&!paused&&(phase===1||phase===0||phase===2))return togglePause();step();});
+$('bNext').onclick=()=>{if(phase===-1)return;paused=false;$('bPause').textContent='⏸ Pause';step();};
+$('bPause').onclick=togglePause;
+$('bStop').onclick=stop;
+$('bFull').onclick=()=>{const d=document;if(!d.fullscreenElement)(d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen||function(){}).call(d.documentElement);else(d.exitFullscreen||d.webkitExitFullscreen).call(d);};
+addEventListener('keydown',e=>{if($('play').hidden)return;
+  if(e.key===' '){e.preventDefault();if(pendingFn||paused)togglePause();else if(phase!==-1)step();}
+  if(e.key==='ArrowRight'&&phase!==-1){paused=false;step();}
+  if(e.key==='Escape')stop();});
+addEventListener('resize',()=>{const w=deck[pos];if(!$('play').hidden&&w&&phase!==2&&phase!==-1)fit(w.plain.length);});
+
+buildOpts();baueListen();paint();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+pdf.js 3.11.174 (Mozilla, Apache License 2.0 – siehe LICENSE-pdfjs.txt)
+Quelle: npm-Paket pdfjs-dist@3.11.174, Ordner build/ (pdf.min.js, pdf.worker.min.js), unverändert.
+Wird nur von der Schreibtafel genutzt, wenn ein PDF-Arbeitsblatt eingefügt wird.
+Fehlt dieser Ordner, lädt die Schreibtafel pdf.js wie früher von cdnjs.cloudflare.com.

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Buchstaben lernen</title>
+<style>
+/*FONTS*/
+/*COMMON_CSS*/
+/* VOICE: warm und geduldig – ein Buchstabe nach dem anderen, wie in der Fibel.
+   IDEA: das Buchstabenhaus mit Dach, Erdgeschoss und Keller; der Stift zeigt den Weg.
+   PICTURE: großes Anlautbild, Groß- und Kleinbuchstabe im Häuschen, darunter Platz zum Nachspuren.
+   COLOUR and TYPE: Heftlineatur mit gelbem Erdgeschoss, Stift Blau, Start Grün; Andika in Druckschrift.
+   LAYOUT: Kopf mit aktuellem Buchstaben und Reitern (Schreiben, Hören, Finden, Lesen), darunter die jeweilige Tafel. */
+:root{--theme:#d2691e}
+.bz{display:flex;align-items:center;gap:6px}
+.bz .akt{min-width:120px;height:52px;border-radius:14px;border:0;background:var(--theme);color:#fff;font-size:32px;font-weight:700;cursor:pointer;padding:0 14px}
+/* Schreiben */
+.sch{display:grid;grid-template-columns:610px 1fr;gap:20px;height:100%}
+.links{display:flex;flex-direction:column;gap:12px;min-height:0}
+.lin{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px;flex:1;min-height:0}
+.lin svg{width:580px;height:304px;flex:none}
+.knz{display:flex;gap:8px;flex-wrap:nowrap;justify-content:center}
+.knz .btn{height:54px;font-size:22px;padding:0 14px;white-space:nowrap;flex:none}
+.anl{display:flex;flex-direction:column;gap:10px;min-height:0}
+.anlb{display:grid;grid-template-columns:118px 1fr auto;align-items:center;gap:14px;padding:8px 18px}
+.ebox{display:flex;align-items:center;justify-content:center;width:118px;height:110px;overflow:hidden}
+.ebox .emo{font-size:84px;line-height:1}
+.anlb .wort{font-size:42px;font-weight:700;white-space:nowrap}
+.anlb .gk{font-size:80px;font-weight:700;color:var(--theme);line-height:1;white-space:nowrap}.anlb .gk.lang{font-size:56px}
+.ueb{position:relative;flex:1;overflow:hidden}
+.ueb svg{position:absolute;inset:0;width:100%;height:100%}
+.uebk{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.uebk .lbl{white-space:nowrap;font-size:22px}
+.malbar .btn{white-space:nowrap;flex:none}
+/* Hören */
+.hoer{display:flex;flex-direction:column;align-items:center;gap:20px;height:100%;justify-content:center}
+.hoer .bild{font-size:210px;line-height:1}
+.hoer .wort{font-size:72px;font-weight:700;min-height:90px;letter-spacing:.02em}
+.hoer .wort b{color:var(--theme);text-decoration:underline;text-decoration-thickness:6px;text-underline-offset:10px}
+.hoer .opts{display:flex;gap:22px}
+.hoer .zeile{display:flex;gap:16px;align-items:center}
+.laut{display:inline-block;background:var(--theme);color:#fff;border-radius:16px;padding:0 18px;margin:0 6px}
+.zaehl{font-size:24px;color:var(--soft);font-weight:700}
+/* Finden */
+.fgrid{display:grid;gap:12px;justify-content:center}
+.fz{width:112px;height:96px;border-radius:18px;border:4px solid var(--line);background:#fff;font-size:62px;font-weight:700;cursor:pointer;touch-action:manipulation;line-height:1}
+.fz.ok{border-color:var(--green);background:var(--greenbg);color:var(--green)}
+/* Lesen */
+.lesen{display:flex;flex-direction:column;gap:14px;height:100%}
+.teppich{flex:1;display:grid;gap:12px}
+.tz{border-radius:18px;background:#fff;border:3px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.tz.an{border-color:var(--theme);box-shadow:0 0 0 4px color-mix(in srgb,var(--theme) 30%,transparent)}
+.s1{color:#1f5fbf}.s2{color:#c8362e}
+/* Buchstabenleiste unten */
+#page{bottom:116px}
+.bleiste{position:absolute;left:24px;right:24px;bottom:12px;display:grid;grid-template-columns:repeat(22,1fr);gap:5px}
+.bleiste button{height:46px;border-radius:12px;border:3px solid var(--line);background:#fff;font-size:22px;font-weight:700;cursor:pointer;padding:0;white-space:nowrap;touch-action:manipulation}
+.bleiste button.bek{background:#fff4e6;border-color:#f1d2b0}
+.bleiste button[aria-pressed=true]{background:var(--theme);border-color:var(--theme);color:#fff}
+.hoer .bild{font-size:150px;display:inline-flex;justify-content:center;width:1.3em}.hoer .wort{min-height:80px}.fz{height:84px}
+/* Auswahl-Überlagerung */
+#wahl{position:absolute;inset:0;background:rgba(20,24,30,.45);z-index:30;display:flex;align-items:center;justify-content:center}
+#wahl .box{background:#fff;border-radius:28px;padding:26px 30px;width:1400px}
+#wahl .grid{display:grid;grid-template-columns:repeat(11,1fr);gap:10px;margin-top:14px}
+#wahl .grid button{height:84px;border-radius:16px;border:3px solid var(--line);background:#fff;font-size:30px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+#wahl .grid button small{font-size:14px;color:var(--soft);font-weight:400}
+#wahl .grid button.bek{background:#fff4e6}
+#wahl .grid button[aria-pressed=true]{background:var(--theme);color:#fff;border-color:var(--theme)}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<header><div class="hbar"><h1>🔤 Buchstaben</h1>
+  <div class="bz"><button class="btn small" id="bVor" aria-label="Voriger Buchstabe">◀</button><button class="akt" id="bAkt" title="Buchstaben wählen"></button><button class="btn small" id="bNach" aria-label="Nächster Buchstabe">▶</button></div>
+  <span class="sp"></span>
+  <div class="tabs"><button class="tab" data-t="schreiben">✏️ Schreiben</button><button class="tab" data-t="hoeren">👂 Hören</button><button class="tab" data-t="finden">🔍 Finden</button><button class="tab" data-t="lesen">📖 Lesen</button></div>
+  <button class="btn small" id="bFull" aria-label="Vollbild">⛶</button></div></header>
+<section id="page"></section>
+<div class="bleiste" id="bleiste" aria-label="Buchstaben auswählen"></div>
+<div id="wahl" hidden><div class="box"><div class="prompt" style="text-align:left">Welcher Buchstabe ist dran?</div><div class="sub" style="text-align:left">Reihenfolge wie in der Niko-Fibel. Beim Lesen nehmen wir alle Buchstaben bis zum gewählten.</div><div class="grid" id="wgrid"></div>
+  <div style="text-align:right;margin-top:16px"><button class="btn" id="wZu">Schließen</button></div></div></div>
+</div></div>
+<script>
+{
+/*COMMON_JS*/
+/*DATA*/
+const GR=['sch','äu','au','ei','eu','ie','ch','ck','tz','ng','nk','pf','qu'];
+function seg(w){w=w.toLowerCase().replace(/-/g,'');const out=[];let i=0;
+  while(i<w.length){if(i===0&&/^s[pt]/.test(w)){out.push(w.slice(0,2));i=2;continue;}const g=GR.find(x=>w.startsWith(x,i));if(g){out.push(g);i+=g.length;}else{out.push(w[i]);i++;}}return out;}
+const KEY=NIKO.map(n=>n[1]);
+let IX=Math.max(0,Math.min(NIKO.length-1,store('buchstaben-ix')??0)),TAB=store('buchstaben-tab')||'schreiben';
+const N=()=>NIKO[IX];let stop=null;
+function kopf(){const n=N();$('bAkt').textContent=(n[0]?n[0]+' ':'')+n[1];document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.t===TAB)));}
+/* ---------- Schreiben ---------- */
+const LIN=(w,h,y0,s)=>`<rect x="0" y="${y0+50*s}" width="${w}" height="${50*s}" fill="#fff4d6"/>`+[0,50,100,140].map((y,i)=>`<line x1="0" x2="${w}" y1="${y0+y*s}" y2="${y0+y*s}" stroke="${i===2?'#7a7f87':'#b9c6d6'}" stroke-width="${i===2?3:2}"/>`).join('');
+function zeichen(n){/* Groß und klein als Buchstabenfolgen */const g=n[0]?[...n[0]].map(c=>c):[],k=[...n[1]];return {g,k};}
+function glyphen(chars,cls,ue){if(ue)return chars.map(c=>`<g class="gl ${cls}">${(PK[c]||[]).map(d=>`<path class="uvor" d="${d}"/>`).join('')}</g>`).join('');
+  return chars.map(c=>`<g class="gl ${cls}" data-c="${esc(c)}">${(PK[c]||[]).map(d=>`<path class="vor" d="${d}"/>`).join('')}${(PK[c]||[]).map(d=>`<path class="zug" d="${d}"/>`).join('')}${nummern(PK[c]||[])}</g>`).join('');}
+function nummern(ps){const st=ps.map(d=>d.match(/^M([-\d.]+) ([-\d.]+)/).slice(1).map(Number));
+  return st.map(([x,y],i)=>{const frueher=st.slice(0,i).some(([a,b])=>Math.hypot(a-x,b-y)<15);
+    return `<circle class="st" cx="${x}" cy="${y}" r="5"/>${ps.length>1?`<text class="nr" x="${frueher?x+9:x-9}" y="${y-7}" style="text-anchor:${frueher?'start':'end'}">${i+1}</text>`:''}`;}).join('');}
+function setzen(svg,gruppen,x0,y0,s,gap){let x=x0;gruppen.forEach(g=>{g.setAttribute('transform',`translate(${x} ${y0}) scale(${s})`);const b=g.getBBox();g.setAttribute('transform',`translate(${x-b.x*s} ${y0}) scale(${s})`);x+=b.width*s+gap;});return x;}
+function schreiben(){const n=N(),{g,k}=zeichen(n);
+  $('page').innerHTML=`<div class="sch"><div class="links"><div class="anlb karte"><span class="ebox"><span class="emo">${n[2]}</span></span><div><div class="wort">${esc(n[3])}</div>${kannSprechen()?'<button class="btn small" id="bSp">🔊 Hören</button>':''}</div><span class="gk${n[1].length>1?' lang':''}">${esc(n[0]?n[0]+' '+n[1]:n[1])}</span></div>
+      <div class="lin karte"><svg id="lin" viewBox="0 0 820 430"></svg>
+      <div class="knz">${g.length?'<button class="btn prim" id="bG">▶ Groß</button>':''}<button class="btn prim" id="bK">▶ klein</button><button class="btn" id="bL">🐢 Langsam</button><button class="btn" id="bS" aria-pressed="true">Startpunkte</button></div></div></div>
+    <div class="anl"><div class="uebk"><span class="lbl">Nachspuren, dann selbst schreiben</span><div class="malbar" id="mal"></div></div>
+      <div class="ueb karte" id="ueb"><svg id="uebsvg"></svg></div></div></div>`;
+  const svg=$('lin');svg.innerHTML=`<style>.vor{fill:none;stroke:#e3ddd1;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}.zug{fill:none;stroke:#1f5fbf;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;opacity:0}.st{fill:#2f9e4f}.nr{fill:#2f9e4f;font:700 15px AndikaL,Arial;text-anchor:end}.ohneSt .st,.ohneSt .nr{display:none}</style><g id="linien"></g>`+glyphen(g,'G')+glyphen(k,'K')+'<circle id="stift" r="11" fill="#ffd23f" stroke="#22252a" stroke-width="3" style="opacity:0"/>';
+  const GG=[...svg.querySelectorAll('.gl.G')],KK=[...svg.querySelectorAll('.gl.K')];const alle=[...GG,...KK];
+  const gap=k.length>1?10:22,zw=GG.length?64:0,luecken=gap*(alle.length-1)+zw-(GG.length?gap:0);
+  const bw=alle.reduce((t,gr)=>t+gr.getBBox().width,0);const s=Math.min(2.15,(780-luecken)/bw),y0=Math.max(40,(430-140*s)/2+14);
+  $('linien').innerHTML=LIN(820,430,y0,s);const w=bw*s+luecken,x0=(820-w)/2;
+  let x=setzen(svg,GG,x0,y0,s,gap);setzen(svg,KK,GG.length?x-gap+zw:x0,y0,s,gap);
+  /* Stift folgt im Koordinatensystem des SVG */
+  const spiel=(grp,tempo)=>{stop&&stop();svg.querySelectorAll('.zug').forEach(p=>p.style.opacity=0);const ps=grp.flatMap(gr=>[...gr.querySelectorAll('.zug')]);
+    stop=animiere(ps,{tempo,stift:$('stift'),map:(p,pt)=>{const m=svg.getScreenCTM().inverse().multiply(p.getScreenCTM());return {x:m.a*pt.x+m.c*pt.y+m.e,y:m.b*pt.x+m.d*pt.y+m.f};}});};
+  if($('bG'))$('bG').onclick=()=>spiel(GG,1);$('bK').onclick=()=>spiel(KK,1);$('bL').onclick=()=>spiel([...GG,...KK],.45);
+  $('bS').onclick=()=>{const an=svg.classList.toggle('ohneSt');$('bS').setAttribute('aria-pressed',String(!an));};
+  if($('bSp'))$('bSp').onclick=()=>sprich(n[3]);
+  /* Übungslineatur mit Vorlagen */
+  const us=$('uebsvg'),UW=$('ueb').clientWidth||900,UH=$('ueb').clientHeight||580;us.setAttribute('viewBox',`0 0 ${UW} ${UH}`);
+  const s2=Math.min(1.75,(UH-70)/(2*140+30)),y1=Math.max(28,(UH-(2*140*s2+30*s2))/2+12*s2),y2=y1+170*s2;
+  let h=`<style>.uvor{fill:none;stroke:#bdb5a6;stroke-width:4.5;stroke-dasharray:2 9;stroke-linecap:round}</style>`;
+  [y1,y2].forEach(yy=>{h+=`<g transform="translate(0 ${yy})">${LIN(UW,150,0,s2)}</g>`;});us.innerHTML=h+`<g id="ug"></g>`;
+  const reihe=(chars,yy)=>{const gs=[];const wdh=2;for(let i=0;i<wdh;i++){const t=document.createElementNS('http://www.w3.org/2000/svg','g');t.innerHTML=glyphen(chars,'U',true);gs.push(...t.children);if(chars.length>1&&i<wdh-1){}}gs.forEach(x=>$('ug').appendChild(x));setzen(us,gs,30,yy,s2,chars.length>1?14*s2:40*s2);};
+  if(g.length)reihe(g,y1);reihe(k,g.length?y2:y1);if(!g.length)reihe(k,y2);
+  const z=Zeichenflaeche($('ueb'));malLeiste(z,'mal');setTimeout(()=>spiel([...GG,...KK],1),400);}
+/* ---------- Hören ---------- */
+let HO={modus:'jn',runde:[],k:0,ok:0};
+function enthaelt(w,k){return seg(w).includes(k);}
+function hoerRunde(){const k=N()[1];const ja=BILD.filter(b=>enthaelt(b[0],k)),nein=BILD.filter(b=>!enthaelt(b[0],k));
+  const einmal=ja.filter(b=>seg(b[0]).filter(g=>g===k).length===1);HO.runde=HO.modus==='jn'?shuffle([...take(ja,Math.min(5,ja.length)),...take(nein,5)]):take(einmal,Math.min(8,einmal.length));HO.k=0;HO.ok=0;}
+function wo(w,k){const s=seg(w),i=s.indexOf(k);return i===0?'Anfang':i===s.length-1?'Ende':'Mitte';}
+function markiert(w,k){const s=seg(w);let out='',pos=0;const raw=w;s.forEach(g=>{const t=raw.slice(pos,pos+g.length);out+=g===k?`<b>${esc(t)}</b>`:esc(t);pos+=g.length;});return out;}
+function hoeren(){const n=N(),k=n[1];if(!HO.runde.length||HO.fuer!==k){HO.fuer=k;hoerRunde();}
+  const it=HO.runde[HO.k];const opts=HO.modus==='jn'?['Ja','Nein']:['Anfang','Mitte','Ende'];
+  $('page').innerHTML=`<div class="hoer"><div class="chips"><span class="lbl">Frage:</span><button class="chip" data-m="jn" aria-pressed="${HO.modus==='jn'}">Hörst du es?</button><button class="chip" data-m="wo" aria-pressed="${HO.modus==='wo'}">Wo hörst du es?</button><span class="zaehl" style="margin-left:20px">${it?`Bild ${HO.k+1} von ${HO.runde.length}`:''}</span></div>
+    ${it?`<div class="zeile"><span class="bild emo">${it[1]}</span>${kannSprechen()?'<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><button class="btn" id="hSp" style="height:90px;font-size:44px">🔊</button><span class="zaehl" id="stInfo" style="font-size:16px"></span></div>':''}</div>
+    <div class="prompt">${HO.modus==='jn'?`Hörst du <span class="laut">${esc(k)}</span> ?`:`Wo hörst du <span class="laut">${esc(k)}</span> ?`}</div>
+    <div class="opts">${opts.map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join('')}</div><div class="wort" id="hW"></div><div class="fb" id="hF"></div>`
+    :`<div class="prompt">${HO.ok} von ${HO.runde.length} richtig! 🎉</div><button class="btn prim" id="hNeu">Neue Runde</button>`}</div>`;
+  document.querySelectorAll('.hoer .chip').forEach(b=>b.onclick=()=>{HO.modus=b.dataset.m;hoerRunde();hoeren();});
+  if(!it){$('hNeu').onclick=()=>{hoerRunde();hoeren();};return;}
+  const w=it[0],soll=HO.modus==='jn'?(enthaelt(w,k)?'Ja':'Nein'):wo(w,k);let erster=true;
+  if($('hSp')){$('hSp').onclick=()=>{sprich(w);$('stInfo').textContent=stimmeInfo();};setTimeout(()=>sprich(w),300);$('stInfo').textContent=stimmeInfo();}
+  document.querySelectorAll('.hoer .opt').forEach(b=>b.onclick=()=>{if(b.dataset.o===soll){b.classList.add('right');if(erster)HO.ok++;$('hW').innerHTML=markiert(w,k);$('hF').className='fb ok';$('hF').textContent='Richtig!';
+      document.querySelectorAll('.hoer .opt').forEach(x=>x.onclick=null);setTimeout(()=>{HO.k++;hoeren();},1900);}
+    else{erster=false;b.classList.add('wrong');$('hF').className='fb no';$('hF').textContent='Hör noch einmal genau hin.';if($('hSp'))sprich(w);}});}
+/* ---------- Finden ---------- */
+const AEHNLICH={b:'dpqh',d:'bpqa',p:'qbdg',q:'pdbg',m:'nwu',n:'muh',u:'nvo',e:'coa',c:'eoa',o:'aec',i:'ljt',l:'itf',j:'ig',h:'nbk',t:'fl',f:'tl',a:'oed',r:'nv',s:'zc',z:'sx',v:'uwy',w:'vm',k:'hx',g:'qp',
+ M:'NWH',N:'MHZ',W:'MVN',E:'FB',F:'EP',O:'QCD',Q:'OG',C:'GO',G:'CO',B:'PDR',P:'RBF',R:'PB',D:'OB',I:'LT',L:'IT',T:'IL',U:'VO',V:'UY',H:'NA',A:'HV',K:'X',X:'K',S:'Z',Z:'S'};
+function finden(){const n=N();let ziel=[n[1]];if(n[0])ziel.push(n[0]);const einfach=n[1].length===1;
+  const pool=einfach?[...new Set(ziel.flatMap(z=>(AEHNLICH[z]||'')).join('').split('').concat(take('abdeghiklmnoprstuw'.split(''),5)))].filter(c=>!ziel.includes(c)&&c)
+    :shuffle(NIKO.map(x=>x[1]).filter(x=>x.length>1&&x!==n[1])).slice(0,6);
+  const anz=einfach?10:8,ges=einfach?35:24;const cells=shuffle([...Array.from({length:anz},(_,i)=>ziel[i%ziel.length]),...Array.from({length:ges-anz},()=>pick(pool))]);
+  const cols=einfach?7:6;let gef=0;
+  $('page').innerHTML=`<div class="hoer" style="gap:14px"><div class="prompt">Finde alle <span class="laut">${esc(ziel.join(' '))}</span> !</div><div class="fgrid" style="grid-template-columns:repeat(${cols},${einfach?112:160}px)">${cells.map((c,i)=>`<button class="fz" data-c="${esc(c)}" style="${einfach?'':'width:160px'}">${esc(c)}</button>`).join('')}</div>
+    <div class="zeile"><span class="zaehl" id="fZ">0 von ${anz} gefunden</span><button class="btn small" id="fNeu">Neu mischen</button></div></div>`;
+  document.querySelectorAll('.fz').forEach(b=>b.onclick=()=>{if(b.classList.contains('ok'))return;if(ziel.includes(b.dataset.c)){b.classList.add('ok');gef++;$('fZ').textContent=gef<anz?`${gef} von ${anz} gefunden`:`Alle ${anz} gefunden! 🎉`;}
+    else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');}});$('fNeu').onclick=finden;}
+/* ---------- Lesen ---------- */
+let LE={art:'silben',zelle:-1};
+const VOK=['a','e','i','o','u','ä','ö','ü','au','ei','eu','ie','äu'];
+function lesbar(w,bek){return seg(w).every(g=>bek.has(g));}
+function lesen(){const bek=new Set(KEY.slice(0,IX+1));const kons=[...bek].filter(k=>!VOK.includes(k)&&!['ch','ck','tz','ng','nk','ß','x','c','y'].includes(k));const vok=[...bek].filter(k=>VOK.includes(k));
+  let items=[];
+  if(LE.art==='silben'){const alle=[];kons.forEach(k=>vok.forEach(v=>alle.push(k+v)));vok.forEach(v=>alle.push(v));items=take(alle,20).map(x=>[x]);if(!kons.length)items=take(vok,vok.length).map(x=>[x]);}
+  else{const quelle=[...new Set([...WL,...EXTRA])];const ok=quelle.filter(w=>lesbar(w,bek));items=take(ok,20).map(w=>w.split('-'));}
+  const n=items.length,cols=n>12?5:n>6?4:3,rows=Math.ceil(n/cols)||1;
+  $('page').innerHTML=`<div class="lesen"><div class="chips"><span class="lbl">Lesen mit:</span><span style="font-size:24px;font-weight:700">${[...bek].map(esc).join(' ')}</span><span class="sp" style="flex:1"></span>
+      <button class="chip" data-a="silben" aria-pressed="${LE.art==='silben'}">Silben</button><button class="chip" data-a="woerter" aria-pressed="${LE.art==='woerter'}">Wörter</button><button class="btn small prim" id="lNeu">🔀 Neu</button></div>
+    ${n?`<div class="teppich" style="grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)">${items.map((sil,i)=>`<button class="tz" data-i="${i}" style="font-size:${n>12?52:64}px">${sil.map((x,j)=>`<span class="s${j%2+1}">${esc(i>=0?x:'')}</span>`).join('')}</button>`).join('')}</div>`
+      :`<div class="prompt" style="margin-top:80px">Mit diesen Buchstaben gibt es noch keine Wörter.<br>Probiert die Silben!</div>`}</div>`;
+  document.querySelectorAll('.lesen .chip').forEach(b=>b.onclick=()=>{LE.art=b.dataset.a;lesen();});$('lNeu').onclick=lesen;
+  document.querySelectorAll('.tz').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tz').forEach(x=>x.classList.toggle('an',x===b));});}
+/* ---------- Steuerung ---------- */
+function leiste(){$('bleiste').innerHTML=NIKO.map((n,i)=>`<button data-i="${i}" class="${i<IX?'bek':''}" aria-pressed="${i===IX}" title="${esc((n[0]?n[0]+' ':'')+n[1])}">${esc(n[0]?(n[0].length>1?n[0]:n[0]+n[1]):n[1])}</button>`).join('');
+  $('bleiste').querySelectorAll('button').forEach(b=>b.onclick=()=>{IX=+b.dataset.i;zeig();});}
+function zeig(){stop&&stop();stop=null;kopf();leiste();store('buchstaben-ix',IX);store('buchstaben-tab',TAB);({schreiben,hoeren,finden,lesen})[TAB]();}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{TAB=t.dataset.t;zeig();});
+$('bVor').onclick=()=>{if(IX>0){IX--;zeig();}};$('bNach').onclick=()=>{if(IX<NIKO.length-1){IX++;zeig();}};
+$('bAkt').onclick=()=>{$('wgrid').innerHTML=NIKO.map((n,i)=>`<button data-i="${i}" class="${i<IX?'bek':''}" aria-pressed="${i===IX}">${esc(n[0]||n[1])}<small>${esc(n[0]?n[1]:'')}</small></button>`).join('');
+  $('wgrid').querySelectorAll('button').forEach(b=>b.onclick=()=>{IX=+b.dataset.i;$('wahl').hidden=true;zeig();});$('wahl').hidden=false;};
+$('wZu').onclick=()=>$('wahl').hidden=true;
+zeig();
+/*HOOK*/
+}
+</script>
+</body>
+</html>
