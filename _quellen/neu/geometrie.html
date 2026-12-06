@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Geometrie</title>
+<style>
+/*FONTS*/
+/*COMMON_CSS*/
+/* VOICE: entdeckend – genau hinschauen, vergleichen, prüfen.
+   IDEA: Spiegeln auf dem Karogitter wie im Heft; Formen in allen Lagen erkennen.
+   PICTURE: Gitter mit roter Spiegelachse, bunte Kästchen; verstreute Formen zum Antippen.
+   COLOUR and TYPE: Petrol als Leitfarbe, Spiegelachse rot, Gelb für Aktion; Andika.
+   LAYOUT: oben Stufe, in der Mitte Gitter oder Formen, unten Rückmeldung und Knöpfe. */
+:root{--theme:#0f7c90}
+.gm{display:flex;flex-direction:column;gap:12px;height:100%}
+.ukopf{display:flex;align-items:center;gap:10px}
+.ukopf .chip{min-height:46px;font-size:20px;padding:0 12px}
+.ukopf .sp{flex:1}
+.info{font-size:20px;color:var(--soft);margin-top:-4px}
+#feld{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:12px 18px;min-height:0}
+.unten{display:flex;align-items:center;gap:12px;width:100%}
+.unten .fb{flex:1;font-size:26px}
+.unten .fb:empty{background:none}
+/* Spiegeln */
+.gitter{touch-action:none;display:block}
+.gitter .z{fill:#fff;stroke:#b9c9cf;stroke-width:1.5}
+.gitter .z.q{cursor:pointer}
+.gitter .z.q:hover{fill:#f2fafb}
+.gitter .z.links{fill:#fbfaf6}
+.achse{stroke:#d32f2f;stroke-width:7;stroke-linecap:round}
+.palette{display:flex;gap:10px;align-items:center}
+.palette .farbe{width:52px;height:52px}
+/* Formen */
+.formfeld{position:relative;width:1480px;height:540px}
+.formfeld svg{width:100%;height:100%}
+.fo{cursor:pointer}
+.fo .kante{stroke:#22252a;stroke-width:5;stroke-linejoin:round}
+.fo.an .kante{stroke:#0f7c90;stroke-width:9}
+.fo.ok .kante{stroke:var(--green);stroke-width:10}
+.fo.falsch .kante{stroke:var(--orange);stroke-width:10;stroke-dasharray:14 10}
+.fo.fehlt .kante{stroke:#d32f2f;stroke-width:9;stroke-dasharray:4 12;animation:blink 1s infinite}
+@keyframes blink{50%{stroke-opacity:.25}}
+.frage{font-size:46px;font-weight:700;text-align:center}
+.optz{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.opt{font-size:36px;padding:12px 26px}
+.gross{width:560px;height:400px}
+.ecke{font-size:26px;font-weight:700}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<header><div class="hbar"><h1>📐 Geometrie</h1><span class="sp"></span>
+  <div class="tabs" id="tabs"></div><button class="btn small" id="bFull" aria-label="Vollbild">⛶</button></div></header>
+<section id="page"></section>
+</div></div>
+<script>
+{
+/*COMMON_JS*/
+let TAB=store('geo-tab')||'spiegel';
+const fb=(t,c)=>{const f=$('afb');if(!f)return;f.className='fb'+(c?' '+c:'');f.innerHTML=t||'';};
+function rahmen(chips,info,unten){$('page').innerHTML=`<div class="gm"><div class="ukopf">${chips}<span class="sp"></span></div><div class="info" id="info">${info}</div><div class="karte" id="feld"></div><div class="unten">${unten}</div></div>`;}
+function tabs(){$('tabs').innerHTML=[['spiegel','🪞 Spiegeln'],['formen','🔷 Formen']].map(([k,t])=>`<button class="tab" data-t="${k}" aria-pressed="${k===TAB}">${t}</button>`).join('');
+  $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;store('geo-tab',TAB);start();});}
+function start(){tabs();TAB==='spiegel'?Spiegel.start():Formen.start();}
+
+/* ================= Spiegeln auf dem Gitter ================= */
+const Spiegel=(()=>{
+  const FARB=['#1e6fd9','#e53935','#f2b705'];
+  const STUFEN=[[1,'Kleine Figur','ab Klasse 1/2: kleine Figur direkt an der Spiegelachse'],[2,'Mit Abstand','ab Klasse 2/3: größere Figur, oft mit Abstand zur Achse'],
+    [3,'Zwei Farben','ab Klasse 3: Figur aus zwei Farben'],[4,'Achse quer','ab Klasse 3/4: drei Farben, die Achse liegt senkrecht oder waagerecht']];
+  let ST=store('geo-sp-stufe')||1,S=null,farbe=0,malen=false;
+  function figur(){const vert=ST<4||Math.random()<.5;const C=vert?14:12,R=vert?8:10;
+    const halb=vert?{w:7,h:8}:{w:12,h:5};const k=[0,4+rnd(3),7+rnd(4),8+rnd(5),10+rnd(5)][ST];const nf=ST>=4?3:ST===3?2:1;
+    const cells=new Map();const key=(x,y)=>x+','+y;
+    let sx,sy;if(ST===1||Math.random()<.4){sx=halb.w-1;sy=rnd(halb.h);}else{sx=rnd(halb.w-1);sy=rnd(halb.h);}
+    if(!vert){/* waagerecht: Quelle oben, Achse unter Zeile 4 */if(ST===1||Math.random()<.4){sy=halb.h-1;sx=rnd(halb.w);}else{sx=rnd(halb.w);sy=rnd(halb.h-1);}}
+    cells.set(key(sx,sy),0);let t=0;
+    while(cells.size<k&&t<500){t++;const [x,y]=pick([...cells.keys()]).split(',').map(Number);const [dx,dy]=pick([[1,0],[-1,0],[0,1],[0,-1]]);const nx=x+dx,ny=y+dy;
+      if(nx<0||ny<0||nx>=halb.w||ny>=halb.h||cells.has(key(nx,ny)))continue;cells.set(key(nx,ny),0);}
+    if(nf>1){const L=[...cells.keys()];shuffle(L).forEach((c,i)=>cells.set(c,i%nf));}
+    return {vert,C,R,halb,quelle:cells,ziel:new Map(),nf,geprueft:false};}
+  const spiegel=(x,y)=>S.vert?[S.C-1-x,y]:[x,S.R-1-y];
+  function soll(){const m=new Map();S.quelle.forEach((f,c)=>{const [x,y]=c.split(',').map(Number);const [a,b]=spiegel(x,y);m.set(a+','+b,f);});return m;}
+  const istQuelle=(x,y)=>S.vert?x<S.halb.w:y<S.halb.h;
+  function zeichne(markiere=null){const cs=Math.floor(Math.min(1320/S.C,560/S.R)),W=S.C*cs,H=S.R*cs;
+    let g='';for(let y=0;y<S.R;y++)for(let x=0;x<S.C;x++){const q=istQuelle(x,y),k=x+','+y;let fill='';
+      if(q&&S.quelle.has(k))fill=FARB[S.quelle.get(k)];else if(!q&&S.ziel.has(k))fill=FARB[S.ziel.get(k)];
+      g+=`<rect class="z${q?(malen?' q':' links'):' q'}" data-k="${k}" x="${x*cs}" y="${y*cs}" width="${cs}" height="${cs}"${fill?` style="fill:${fill}"`:''}/>`;}
+    if(markiere){markiere.falsch.forEach(k=>{const [x,y]=k.split(',').map(Number);g+=`<path d="M${x*cs+cs*.22} ${y*cs+cs*.22}L${x*cs+cs*.78} ${y*cs+cs*.78}M${x*cs+cs*.78} ${y*cs+cs*.22}L${x*cs+cs*.22} ${y*cs+cs*.78}" stroke="#e07b00" stroke-width="${cs*.14}" stroke-linecap="round" pointer-events="none"/>`;});
+      markiere.fehlt.forEach(([k,f])=>{const [x,y]=k.split(',').map(Number);g+=`<rect x="${x*cs+5}" y="${y*cs+5}" width="${cs-10}" height="${cs-10}" fill="${FARB[f]}" fill-opacity=".25" stroke="${FARB[f]}" stroke-width="5" stroke-dasharray="8 6" pointer-events="none"/>`;});}
+    g+=S.vert?`<line class="achse" x1="${S.halb.w*cs}" y1="-6" x2="${S.halb.w*cs}" y2="${H+6}"/>`:`<line class="achse" x1="-6" y1="${S.halb.h*cs}" x2="${W+6}" y2="${S.halb.h*cs}"/>`;
+    $('feld').innerHTML=`<svg class="gitter" id="git" width="${W+12}" height="${H+12}" viewBox="-6 -6 ${W+12} ${H+12}">${g}</svg>${S.nf>1||malen?`<div class="palette" id="pal">${FARB.slice(0,malen?3:S.nf).map((f,i)=>`<button class="farbe" style="background:${f}" data-f="${i}" aria-pressed="${i===farbe}" aria-label="Farbe ${i+1}"></button>`).join('')}</div>`:''}`;
+    const pal=$('pal');if(pal)pal.querySelectorAll('.farbe').forEach(b=>b.onclick=()=>{farbe=+b.dataset.f;pal.querySelectorAll('.farbe').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
+    binde();}
+  /* Tippen und Wischen zum Färben */
+  function binde(){const svg=$('git');let modus=null;const zelle=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.dataset&&el.dataset.k?el:null;};
+    const setze=el=>{const k=el.dataset.k,[x,y]=k.split(',').map(Number),q=istQuelle(x,y);if(q&&!malen)return;if(!q&&malen)return;const M=q?S.quelle:S.ziel;
+      if(modus===null)modus=M.get(k)===farbe?'weg':'an';if(modus==='weg')M.delete(k);else M.set(k,farbe);
+      el.style.fill=M.has(k)?FARB[M.get(k)]:'';if(S.geprueft){S.geprueft=false;zeichne();fb('');}};
+    svg.addEventListener('pointerdown',e=>{const el=zelle(e);if(!el)return;modus=null;svg.setPointerCapture(e.pointerId);setze(el);});
+    svg.addEventListener('pointermove',e=>{if(modus===null)return;const el=zelle(e);if(el)setze(el);});
+    const ende=()=>{modus=null;};svg.addEventListener('pointerup',ende);svg.addEventListener('pointercancel',ende);}
+  function pruefe(){const Z=soll(),falsch=[],fehlt=[];S.ziel.forEach((f,k)=>{if(Z.get(k)!==f)falsch.push(k);});Z.forEach((f,k)=>{if(S.ziel.get(k)!==f)fehlt.push([k,f]);});
+    S.geprueft=true;if(!falsch.length&&!fehlt.length){zeichne();fb('Super – genau gespiegelt! 🎉','ok');return;}
+    zeichne({falsch,fehlt:fehlt.filter(([k])=>!falsch.includes(k)||true)});
+    const n=new Set([...falsch,...fehlt.map(x=>x[0])]).size;
+    fb(`${n===1?'Ein Kästchen stimmt':n+' Kästchen stimmen'} noch nicht. ✗ = zu viel oder falsche Farbe, gestrichelt = fehlt noch.`,'no');}
+  function loesung(){S.ziel=soll();S.geprueft=false;zeichne();fb('So sieht das Spiegelbild aus. Jedes Kästchen ist gleich weit von der Achse entfernt wie sein Partner.','');}
+  function neu(){malen=false;farbe=0;S=figur();zeichne();fb('');knoepfe();}
+  function eigene(){malen=true;farbe=0;S=figur();S.quelle=new Map();S.ziel=new Map();zeichne();knoepfe();fb('Male links eine Figur. Dann auf „Fertig“ tippen.','');}
+  function fertig(){if(!S.quelle.size){fb('Male zuerst eine Figur.','no');return;}malen=false;const fs=new Set(S.quelle.values());S.nf=Math.max(...fs)+1;farbe=0;zeichne();knoepfe();fb('');}
+  function knoepfe(){const u=document.querySelector('.unten');u.innerHTML=`<div class="fb" id="afb"></div>${malen?`<button class="btn prim" id="bFertig">✓ Fertig</button>`:
+    `<button class="btn small" id="bEigen">✏️ Eigene Figur</button><button class="btn small" id="bLeer">🧽 Leeren</button><button class="btn small" id="bLsg">👁 Lösung</button><button class="btn prim" id="bPruef">Prüfen</button><button class="btn" id="bNeu">Neue Figur ▶</button>`}`;
+    if(malen){$('bFertig').onclick=fertig;return;}
+    $('bEigen').onclick=eigene;$('bLeer').onclick=()=>{S.ziel=new Map();S.geprueft=false;zeichne();fb('');};$('bLsg').onclick=loesung;$('bPruef').onclick=pruefe;$('bNeu').onclick=neu;}
+  function startS(){const s=STUFEN.find(x=>x[0]===ST);
+    rahmen(`<span class="lbl">Stufe</span>${STUFEN.map(x=>`<button class="chip" data-s="${x[0]}" aria-pressed="${x[0]===ST}">${x[0]} ${x[1]}</button>`).join('')}`,s[2]+' – Kästchen antippen oder darüberwischen, nochmal tippen löscht.','');
+    $('page').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ST=+b.dataset.s;store('geo-sp-stufe',ST);startS();});neu();}
+  return {start:startS,get S(){return S;},soll,pruefe};})();
+
+/* ================= Formen erkennen ================= */
+const Formen=(()=>{
+  const STUFEN=[[1,'Grundformen','ab Klasse 1/2: Kreis, Dreieck, Quadrat, Rechteck – auch gedreht und in vielen Größen'],[2,'Vielecke','ab Klasse 3/4: Dreieck, Viereck, Fünfeck, Sechseck, Kreis – ein Quadrat ist auch ein Viereck']];
+  const ARTEN=[['name','Wie heißt die Form?'],['finde','Finde alle'],['ecken','Ecken zählen']];
+  const FARBEN=['#ffd6d6','#d6e8ff','#fff1b8','#d9f2dc','#ead9f7','#ffe2c4'];
+  let ST=store('geo-fo-stufe')||1,ART=store('geo-fo-art')||'name';
+  const NAMEN1=['Kreis','Dreieck','Quadrat','Rechteck'],NAMEN2=['Kreis','Dreieck','Viereck','Fünfeck','Sechseck'];
+  const rad=d=>d*Math.PI/180;
+  function vieleck(n,r,unregel){let w=Math.random()*360;const step=360/n,P=[];for(let i=0;i<n;i++){const a=w+i*step+(unregel?(Math.random()-.5)*step*.45:0),rr=r*(unregel?.72+Math.random()*.28:1);P.push([rr*Math.cos(rad(a)),rr*Math.sin(rad(a))]);}return P;}
+  function rechteck(wd,ht,dreh){const c=Math.cos(rad(dreh)),s=Math.sin(rad(dreh));return [[-wd/2,-ht/2],[wd/2,-ht/2],[wd/2,ht/2],[-wd/2,ht/2]].map(([x,y])=>[x*c-y*s,x*s+y*c]);}
+  function winkelOk(P){const n=P.length;for(let i=0;i<n;i++){const a=P[(i+n-1)%n],b=P[i],c=P[(i+1)%n];const v1=[a[0]-b[0],a[1]-b[1]],v2=[c[0]-b[0],c[1]-b[1]];
+    const w=Math.acos((v1[0]*v2[0]+v1[1]*v2[1])/Math.hypot(...v1)/Math.hypot(...v2))*180/Math.PI;if(w<28)return false;}return true;}
+  /* eine Form mit Größe r (umgebender Radius) */
+  function form(typ,r){const dreh=Math.random()<(ST===1?.4:.15)?0:Math.random()*90;let P=null,ecken=0,name=typ;
+    if(typ==='Kreis')return {typ,ecken:0,r,kreis:true};
+    if(typ==='Dreieck'){do{P=vieleck(3,r,true);}while(!winkelOk(P));ecken=3;}
+    else if(typ==='Quadrat'){const a=r*1.35;P=rechteck(a,a,dreh);ecken=4;}
+    else if(typ==='Rechteck'){const v=1.6+Math.random()*.9,h=r*1.8/Math.hypot(v,1);P=rechteck(h*v,h,dreh);ecken=4;}
+    else if(typ==='Viereck'){const u=Math.random();if(u<.25)return form('Quadrat',r);if(u<.5)return form('Rechteck',r);do{P=vieleck(4,r,true);}while(!winkelOk(P));ecken=4;}
+    else if(typ==='Fünfeck'){do{P=vieleck(5,r,Math.random()<.5);}while(!winkelOk(P));ecken=5;}
+    else if(typ==='Sechseck'){do{P=vieleck(6,r,Math.random()<.5);}while(!winkelOk(P));ecken=6;}
+    return {typ,ecken,r,P,name};}
+  const gehoert=(f,ziel)=>ziel==='Viereck'?f.ecken===4:f.typ===ziel;
+  function svgForm(f,cx,cy,fill,attr=''){if(f.kreis)return `<g class="fo" ${attr}><circle class="kante" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${f.r.toFixed(1)}" fill="${fill}"/></g>`;
+    return `<g class="fo" ${attr}><polygon class="kante" points="${f.P.map(([x,y])=>(cx+x).toFixed(1)+','+(cy+y).toFixed(1)).join(' ')}" fill="${fill}"/></g>`;}
+  const namen=()=>ST===1?NAMEN1:NAMEN2;
+  function zufallsTyp(){const N=namen();return pick(N);}
+  /* --- Wie heißt die Form? --- */
+  function aufgabeName(){const typ=zufallsTyp(),f=form(typ,150),N=namen();
+    $('feld').innerHTML=`<div class="frage">Wie heißt diese Form?</div><svg class="gross" viewBox="-280 -200 560 400">${svgForm(f,0,0,pick(FARBEN))}</svg><div class="optz">${N.map(n=>`<button class="opt" data-n="${n}">${n}</button>`).join('')}</div>`;
+    $('feld').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const n=b.dataset.n,ok=n===typ||(ST===2&&n==='Viereck'&&f.ecken===4);
+      if(ok){b.classList.add('right');$('feld').querySelectorAll('.opt').forEach(x=>x.onclick=null);
+        const genauer=ST===2&&(f.typ==='Quadrat'||f.typ==='Rechteck')?` Genauer gesagt ist es ein ${f.typ}.`:'';fb(`Richtig! ${f.ecken?`Ein ${n} hat ${f.ecken} Ecken und ${f.ecken} Seiten.${genauer}`:'Ein Kreis hat keine Ecken.'}`,'ok');}
+      else{b.classList.add('wrong');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+        fb(n==='Quadrat'&&typ==='Rechteck'?'Schau genau: Sind alle Seiten gleich lang?':n==='Rechteck'&&typ==='Quadrat'?'Fast! Hier sind alle vier Seiten gleich lang.':'Zähle die Ecken.','no');}});}
+  /* --- Finde alle --- */
+  let F=null;
+  function aufgabeFinde(){const N=namen(),ziel=pick(N);const anz=13;const typen=[];const nZiel=3+rnd(3);for(let i=0;i<nZiel;i++)typen.push(ziel);
+    while(typen.length<anz){const t=pick(N);if(t===ziel&&!(ST===2&&ziel==='Viereck'))continue;if(ST===2&&ziel==='Viereck'&&t==='Viereck')continue;typen.push(t);}
+    const W=1480,H=540,plaetze=[];const formen=shuffle(typen).map(t=>{const r=42+Math.random()*30;let x,y,ok=false,tr=0;
+      while(!ok&&tr<400){tr++;x=r+10+Math.random()*(W-2*r-20);y=r+10+Math.random()*(H-2*r-20);ok=plaetze.every(p=>Math.hypot(p[0]-x,p[1]-y)>p[2]+r+16);}
+      plaetze.push([x,y,r]);return {f:form(t,r),x,y,fill:pick(FARBEN),an:false};});
+    F={ziel,formen,geprueft:false};
+    const text=ziel==='Viereck'?'Tippe alle <b>Vierecke</b> an.':`Tippe alle <b>${ziel==='Kreis'?'Kreise':ziel+'e'}</b> an.`;
+    const zeichneF=()=>{$('feld').innerHTML=`<div class="frage">${text}</div><div class="formfeld"><svg viewBox="0 0 ${W} ${H}">${F.formen.map((o,i)=>svgForm(o.f,o.x,o.y,o.fill,`data-i="${i}"`)).join('')}</svg></div>`;
+      $('feld').querySelectorAll('.fo').forEach(g=>{const i=+g.dataset.i,o=F.formen[i];if(o.an)g.classList.add('an');
+        if(F.geprueft){const soll=gehoert(o.f,F.ziel);if(o.an&&soll)g.classList.add('ok');else if(o.an&&!soll)g.classList.add('falsch');else if(!o.an&&soll)g.classList.add('fehlt');}
+        g.onclick=()=>{o.an=!o.an;F.geprueft=false;fb('');zeichneF();};});};
+    F.zeichne=zeichneF;zeichneF();}
+  function pruefeFinde(){F.geprueft=true;F.zeichne();const soll=F.formen.filter(o=>gehoert(o.f,F.ziel)).length,richtig=F.formen.filter(o=>o.an&&gehoert(o.f,F.ziel)).length,zuviel=F.formen.filter(o=>o.an&&!gehoert(o.f,F.ziel)).length;
+    if(richtig===soll&&!zuviel)fb(`Alle ${soll} gefunden! 🎉`,'ok');
+    else fb(`${richtig} von ${soll} gefunden${zuviel?`, ${zuviel===1?'eine Form passt':zuviel+' Formen passen'} nicht (gestrichelt orange)`:''}${richtig<soll?' – die blinkenden fehlen noch':''}.`,'no');}
+  function loesFinde(){F.formen.forEach(o=>o.an=gehoert(o.f,F.ziel));pruefeFinde();}
+  /* --- Ecken zählen --- */
+  function aufgabeEcken(){let typ;do{typ=zufallsTyp();}while(typ==='Kreis'&&Math.random()<.7);const f=form(typ,160),fill=pick(FARBEN);const max=ST===1?6:8;
+    const zeigeE=(nr)=>`<svg class="gross" viewBox="-280 -200 560 400">${svgForm(f,0,0,fill)}${nr&&f.P?f.P.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="20" fill="#0f7c90"/><text x="${x}" y="${y+9}" text-anchor="middle" fill="#fff" class="ecke">${i+1}</text>`).join(''):''}</svg>`;
+    $('feld').innerHTML=`<div class="frage">Wie viele Ecken hat diese Form?</div><div id="eck">${zeigeE(false)}</div><div class="optz">${Array.from({length:max+1},(_,i)=>`<button class="opt" data-n="${i}">${i}</button>`).join('')}</div>`;
+    $('feld').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;if(n===f.ecken){b.classList.add('right');$('feld').querySelectorAll('.opt').forEach(x=>x.onclick=null);$('eck').innerHTML=zeigeE(true);
+        fb(f.ecken?`Richtig! ${f.ecken} Ecken und ${f.ecken} Seiten – ${ST===1?(f.typ==='Dreieck'?'ein Dreieck':'ein '+f.typ):(f.ecken===4?'ein Viereck':'ein '+f.typ)}.`:'Richtig! Ein Kreis hat keine Ecken.','ok');}
+      else{b.classList.add('wrong');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');fb('Zähle noch einmal – tippe dabei jede Ecke mit dem Finger an.','no');}});}
+  function naechste(){fb('');({name:aufgabeName,finde:aufgabeFinde,ecken:aufgabeEcken})[ART]();
+    document.querySelector('.unten').innerHTML=`<div class="fb" id="afb"></div>${ART==='finde'?`<button class="btn small" id="bLsg">👁 Lösung</button><button class="btn prim" id="bPruef">Prüfen</button>`:''}<button class="btn" id="bNeu">Neue Aufgabe ▶</button>`;
+    $('bNeu').onclick=naechste;if(ART==='finde'){$('bPruef').onclick=pruefeFinde;$('bLsg').onclick=loesFinde;}}
+  function startF(){const s=STUFEN.find(x=>x[0]===ST);
+    rahmen(`<span class="lbl">Stufe</span>${STUFEN.map(x=>`<button class="chip" data-s="${x[0]}" aria-pressed="${x[0]===ST}">${x[0]} ${x[1]}</button>`).join('')}<span class="lbl" style="margin-left:14px">Übung</span>${ARTEN.map(([k,t])=>`<button class="chip" data-a="${k}" aria-pressed="${k===ART}">${t}</button>`).join('')}`,s[2],'');
+    $('page').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ST=+b.dataset.s;store('geo-fo-stufe',ST);startF();});
+    $('page').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ART=b.dataset.a;store('geo-fo-art',ART);startF();});naechste();}
+  return {start:startF,get F(){return F;},form,gehoert};})();
+start();
+/*HOOK*/
+}
+</script>
+</body>
+</html>

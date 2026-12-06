@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Leseverstehen</title>
+<style>
+/*FONTS*/
+/*COMMON_CSS*/
+/* VOICE: ruhig und genau – Lesen heißt hier: jedes Wort zählt.
+   IDEA: Satz lesen, Bilder vergleichen. Die falschen Bilder unterscheiden sich nur in einer Kleinigkeit.
+   PICTURE: Tisch, Stuhl, Bett, Baum und Korb mit Tieren und bunten Dingen darauf, darunter, daneben.
+   COLOUR and TYPE: Tintenblau als Leitfarbe, Gelb zum Markieren; Andika groß.
+   LAYOUT: oben Stufe, in der Mitte der Text, darunter die Bilder, unten Rückmeldung und Weiter. */
+:root{--theme:#3a62b0}
+.lv{display:flex;flex-direction:column;gap:12px;height:100%}
+.ukopf{display:flex;align-items:center;gap:10px}
+.ukopf .lbl{margin-right:2px}
+.ukopf .chip{min-height:46px;font-size:20px;padding:0 12px}
+.ukopf .sp{flex:1}
+#zaehl{display:flex;gap:7px}
+#zaehl i{width:20px;height:20px;border-radius:50%;background:#e4dfd6}
+#zaehl i.f{background:var(--green)}#zaehl i.j{background:var(--theme)}
+.info{font-size:20px;color:var(--soft);margin-top:-4px}
+#aufg{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:14px 20px;min-height:0}
+.lvtext{font-weight:700;text-align:center;line-height:1.3;max-width:1450px}
+.lvtext.s1{font-size:110px;letter-spacing:2px}.lvtext.s2{font-size:76px}.lvtext.s3,.lvtext.s4{font-size:56px}.lvtext.s5{font-size:42px;line-height:1.38;text-align:left}
+.lvtext.s5 span{display:block}
+.bilder{display:flex;gap:22px;justify-content:center;width:100%}
+.bild{position:relative;flex:0 0 auto;width:450px;border:6px solid #d8d3ca;border-radius:24px;background:#fff;padding:0;cursor:pointer;touch-action:manipulation;overflow:hidden;display:flex;flex-direction:column}
+.bilder.n4 .bild{width:356px}
+.bild svg{display:block;width:100%;height:auto}
+.bild .nr{position:absolute;left:10px;top:8px;width:40px;height:40px;border-radius:50%;background:var(--theme);color:#fff;font-size:24px;font-weight:700;display:grid;place-items:center}
+.bild.right{border-color:var(--green);box-shadow:0 0 0 5px var(--greenbg)}
+.bild.wrong{border-color:var(--orange);opacity:.75}
+.bild .kap{min-height:0;font-size:19px;line-height:1.3;padding:0 10px;text-align:center;color:var(--ink);background:#f6f4ef}
+.bild .kap:not(:empty){padding:8px 10px}
+.bild.wrong .kap,.bild.zeig .kap{background:var(--orangebg)}
+.bild.right .kap{background:var(--greenbg);color:var(--green);font-weight:700}
+mark{background:#ffe27a;color:inherit;border-radius:6px;padding:0 4px;font-weight:700}
+.unten{display:flex;align-items:center;gap:14px}
+.unten .fb{flex:1;font-size:26px}
+.unten .fb:empty{background:none}
+.stimmt{display:grid;grid-template-columns:760px 1fr;gap:34px;align-items:center;width:100%;max-width:1520px}
+.stimmt .bild{width:100%;cursor:default}
+.rechts{display:flex;flex-direction:column;gap:26px;align-items:center}
+.jn{display:flex;gap:22px}
+.jn .opt{font-size:40px;min-width:250px;padding:18px 28px}
+.erkl{font-size:30px;text-align:center;line-height:1.4;min-height:44px}
+.ende{display:flex;flex-direction:column;align-items:center;gap:26px}
+.ende .prompt{font-size:52px}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<header><div class="hbar"><h1>📖 Leseverstehen</h1><span class="sp"></span>
+  <div class="tabs" id="tabs"></div><button class="btn small" id="bFull" aria-label="Vollbild">⛶</button></div></header>
+<section id="page"></section>
+</div></div>
+<script>
+{
+/*COMMON_JS*/
+/*DATA*/
+/* ===== Bausteine für Bilder und Sätze ===== */
+const FARBEN={rot:'#e53935',blau:'#1e6fd9',gelb:'#fdd835',gruen:'#43a047'};
+const FNAME={rot:'rot',blau:'blau',gelb:'gelb',gruen:'grün'};
+const TIERE={katze:{n:'Katze',g:'f',pl:'Katzen',e:'🐈'},hund:{n:'Hund',g:'m',pl:'Hunde',e:'🐕'},maus:{n:'Maus',g:'f',pl:'Mäuse',e:'🐁'},vogel:{n:'Vogel',g:'m',pl:'Vögel',e:'🐦'},
+  hase:{n:'Hase',g:'m',pl:'Hasen',e:'🐇'},ente:{n:'Ente',g:'f',pl:'Enten',e:'🦆'},igel:{n:'Igel',g:'m',pl:'Igel',e:'🦔'}};
+const DINGE={ball:{n:'Ball',g:'m',pl:'Bälle'},stern:{n:'Stern',g:'m',pl:'Sterne'},herz:{n:'Herz',g:'n',pl:'Herzen'},blume:{n:'Blume',g:'f',pl:'Blumen'},
+  ballon:{n:'Luftballon',g:'m',pl:'Luftballons'},auto:{n:'Auto',g:'n',pl:'Autos'}};
+const ORTE={tisch:{n:'Tisch',g:'m',rel:['auf','unter','neben']},stuhl:{n:'Stuhl',g:'m',rel:['auf','unter','neben']},bett:{n:'Bett',g:'n',rel:['auf','unter','neben']},
+  baum:{n:'Baum',g:'m',rel:['auf','unter','neben']},korb:{n:'Korb',g:'m',rel:['in','neben']}};
+const ZAHL=['','','zwei','drei','vier','fünf'];
+const info=it=>it.k==='tier'?TIERE[it.o]:DINGE[it.o];
+const STUFEN=[[1,'Wörter','ab Klasse 1: Wort lesen – welches Bild passt? Die anderen Wörter sehen ähnlich aus (Hase – Nase – Vase).'],
+  [2,'Wortgruppen','ab Klasse 1/2: Wie viele? Welche Farbe? (drei rote Bälle)'],
+  [3,'Sätze','ab Klasse 2: Wo ist es? auf, unter, neben, in'],
+  [4,'Genau lesen','ab Klasse 2/3: Anzahl, Farbe und Ort in einem Satz'],
+  [5,'Kurze Texte','ab Klasse 3/4: zwei oder drei Sätze zu einem Bild']];
+/* ===== Sprache ===== */
+function nP(it,best,mitF){const I=info(it),f=mitF&&it.f?FNAME[it.f]:'';
+  if(it.n===1){if(best==='def')return {m:'der',f:'die',n:'das'}[I.g]+' '+(f?f+'e ':'')+I.n;
+    return {m:'ein',f:'eine',n:'ein'}[I.g]+' '+(f?f+{m:'er',f:'e',n:'es'}[I.g]+' ':'')+I.n;}
+  return ZAHL[it.n]+' '+(f?f+'e ':'')+I.pl;}
+const verb=it=>(it.k==='tier'?'sitz':'lieg')+(it.n>1?'en':'t');
+function ortP(r,o){const O=ORTE[o];if(r==='in')return (O.g==='f'?'in der ':'im ')+O.n;return r+' '+(O.g==='f'?'der':'dem')+' '+O.n;}
+function satz(it,ort,mu,mitF){return mu==='B'?cap(ortP(it.r,ort))+' '+verb(it)+' '+nP(it,'indef',mitF)+'.':cap(nP(it,it.n===1?'def':'indef',mitF))+' '+verb(it)+' '+ortP(it.r,ort)+'.';}
+const mitFarbe=st=>st===2||st===4||st===5;
+function saetze(a){if(a.st===1)return [a.w[0]];const sc=a.sc;
+  if(a.st===2)return [nP(sc.items[0],'indef',true)];
+  return sc.items.map((it,i)=>satz(it,sc.ort,sc.mu[i],mitFarbe(a.st)));}
+/* ===== Aufgaben erzeugen ===== */
+const rint=(a,b)=>a+rnd(b-a+1);
+function neuesDing(belegt,k){const pool=Object.keys(k==='tier'?TIERE:DINGE).filter(o=>!belegt.includes(o));return pick(pool);}
+function item(k,n,r,belegt=[]){const it={k,o:neuesDing(belegt,k),n,r};if(k==='ding')it.f=pick(Object.keys(FARBEN));return it;}
+function aufgabe(st){
+  if(st===1)return {st,w:pick(WOERTER)};
+  const k=()=>Math.random()<.5?'tier':'ding';
+  if(st===2)return {st,sc:{ort:null,items:[item(k(),rint(1,5),null)],mu:['A'],seite:'r'}};
+  const ort=pick(Object.keys(ORTE)),rels=ORTE[ort].rel,seite=Math.random()<.5?'l':'r';
+  if(st===3)return {st,sc:{ort,items:[item(k(),1,pick(rels))],mu:['A'],seite}};
+  if(st===4)return {st,sc:{ort,items:[item(k(),rint(1,5),pick(rels))],mu:[Math.random()<.5?'A':'B'],seite}};
+  const anz=rels.length===3&&Math.random()<.6?3:2,rr=take(rels,anz),items=[],belegt=[];
+  rr.forEach((r,i)=>{const kk=i===0?k():(items.some(x=>x.k==='tier')&&items.some(x=>x.k==='ding')?k():(items[0].k==='tier'?'ding':'tier'));
+    const it=item(kk,rint(1,4),r,belegt);belegt.push(it.o);items.push(it);});
+  return {st,sc:{ort,items,mu:items.map((_,i)=>i===0?'B':(Math.random()<.5?'A':'B')),seite}};}
+const schluessel=a=>a.st===1?a.w[0]:JSON.stringify([a.sc.ort,a.sc.items.map(i=>[i.k,i.o,i.n,i.f||'',i.r||''])]);
+const kopie=a=>JSON.parse(JSON.stringify(a));
+/* Ähnliche Wörter (Stufe 1) */
+function lev(a,b){a=a.toLowerCase();b=b.toLowerCase();const d=Array.from({length:a.length+1},(_,i)=>[i,...Array(b.length).fill(0)]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length];}
+function aehnlich(w,k){const rest=WOERTER.filter(x=>x[0]!==w[0]).map(x=>({x,d:lev(w[0],x[0])+(x[0][0]===w[0][0]?-.3:0)+(x[0].slice(-2)===w[0].slice(-2)?-.4:0)+Math.random()*.6}));
+  rest.sort((p,q)=>p.d-q.d);const nah=rest.filter(r=>r.d<=2.2).slice(0,k).map(r=>r.x);
+  const sonst=shuffle(rest.filter(r=>!nah.includes(r.x)).map(r=>r.x));return [...nah,...sonst].slice(0,k);}
+/* Varianten mit genau einer Änderung */
+function varianten(a){const V=[],sc=a.sc,st=a.st,add=(typ,f)=>{const b=kopie(a);f(b.sc);V.push({typ,a:b});};
+  sc.items.forEach((it,i)=>{
+    if(st===2||st===4||st===5){const ns=[it.n-2,it.n-1,it.n+1,it.n+2].filter(n=>n>=1&&n<=5);take(ns,2).forEach(n=>add('n'+i,s=>{s.items[i].n=n;}));}
+    if(it.k==='ding'&&mitFarbe(st))take(Object.keys(FARBEN).filter(f=>f!==it.f),2).forEach(f=>add('f'+i,s=>{s.items[i].f=f;}));
+    const andere=Object.keys(it.k==='tier'?TIERE:DINGE).filter(o=>!sc.items.some(x=>x.o===o));take(andere,2).forEach(o=>add('o'+i,s=>{s.items[i].o=o;}));
+    if(st>=3){const frei=ORTE[sc.ort].rel.filter(r=>!sc.items.some(x=>x.r===r));frei.forEach(r=>add('r'+i,s=>{s.items[i].r=r;}));
+      if(!frei.length)sc.items.forEach((jt,j)=>{if(j>i)add('r'+i,s=>{const t=s.items[i].r;s.items[i].r=s.items[j].r;s.items[j].r=t;});});}});
+  if(st===3||st===4)Object.keys(ORTE).filter(o=>o!==sc.ort&&sc.items.every(it=>ORTE[o].rel.includes(it.r))).forEach(o=>add('ort',s=>{s.ort=o;}));
+  return V;}
+function distraktoren(a,k){
+  if(a.st===1)return aehnlich(a.w,k).map(w=>({st:1,w}));
+  const V=shuffle(varianten(a)),gesehen=new Set([schluessel(a)]),typen=new Set(),aus=[];
+  for(const runde of [0,1])for(const v of V){if(aus.length>=k)break;const s=schluessel(v.a);if(gesehen.has(s))continue;if(runde===0&&typen.has(v.typ))continue;gesehen.add(s);typen.add(v.typ);aus.push(v.a);}
+  return aus;}
+/* ===== Zeichnen ===== */
+const W=600,H=420,BODEN=390;
+const DSVG={
+  ball:c=>`<circle cx="50" cy="54" r="44" fill="${c}" stroke="#2b2b2b" stroke-width="4"/><path d="M14 40c22 10 50 10 72 0M20 76c20-10 40-10 60 0" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="4"/><ellipse cx="34" cy="34" rx="11" ry="7" fill="#fff" opacity=".55"/>`,
+  stern:c=>`<polygon points="50,6 61,39 96,39 68,60 78,94 50,73 22,94 32,60 4,39 39,39" fill="${c}" stroke="#2b2b2b" stroke-width="4" stroke-linejoin="round"/>`,
+  herz:c=>`<path d="M50 94C22 72 4 54 8 32 12 12 38 6 50 28 62 6 88 12 92 32 96 54 78 72 50 94Z" fill="${c}" stroke="#2b2b2b" stroke-width="4" stroke-linejoin="round"/>`,
+  blume:c=>`<path d="M50 100V52" stroke="#2f7d32" stroke-width="7"/><path d="M50 80C36 66 24 72 22 78 34 82 44 82 50 80ZM50 72C64 58 76 64 78 70 66 74 56 74 50 72Z" fill="#43a047" stroke="#2f7d32" stroke-width="2"/>${[0,72,144,216,288].map(g=>{const x=50+20*Math.sin(g*Math.PI/180),y=34-20*Math.cos(g*Math.PI/180);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="14" fill="${c}" stroke="#2b2b2b" stroke-width="3"/>`;}).join('')}<circle cx="50" cy="34" r="11" fill="${c===FARBEN.gelb?'#a0522d':'#fdd835'}" stroke="#2b2b2b" stroke-width="3"/>`,
+  ballon:c=>`<path d="M50 74Q44 88 54 100" fill="none" stroke="#555" stroke-width="3"/><ellipse cx="50" cy="38" rx="28" ry="34" fill="${c}" stroke="#2b2b2b" stroke-width="4"/><path d="M45 76h10l-5-6z" fill="${c}" stroke="#2b2b2b" stroke-width="3"/><ellipse cx="40" cy="24" rx="7" ry="10" fill="#fff" opacity=".5"/>`,
+  auto:c=>`<path d="M26 54L36 30H68L82 54Z" fill="${c}" stroke="#2b2b2b" stroke-width="4" stroke-linejoin="round"/><path d="M40 34H52V52H33ZM56 34H66L76 52H56Z" fill="#cfe8ff" stroke="#2b2b2b" stroke-width="2"/><rect x="4" y="52" width="92" height="28" rx="10" fill="${c}" stroke="#2b2b2b" stroke-width="4"/><circle cx="26" cy="84" r="13" fill="#333"/><circle cx="74" cy="84" r="13" fill="#333"/><circle cx="26" cy="84" r="5" fill="#bbb"/><circle cx="74" cy="84" r="5" fill="#bbb"/>`};
+function zeichneDing(it,x,b,s){return `<g transform="translate(${(x-s/2).toFixed(1)},${(b-s).toFixed(1)}) scale(${(s/100).toFixed(3)})">${DSVG[it.o](FARBEN[it.f])}</g>`;}
+function zeichneTier(it,x,b,s){return `<text x="${x.toFixed(1)}" y="${(b-s*.1).toFixed(1)}" font-size="${(s*.92).toFixed(1)}" text-anchor="middle" class="emo">${TIERE[it.o].e}</text>`;}
+/* n gleiche Dinge in einen Bereich packen: so groß wie möglich, Reihen von unten */
+function packe(n,R,base=80){let best=null;for(let r=1;r<=n;r++){const c=Math.ceil(n/r),s=Math.min(base,R.w/c*.94,R.h/r*.94);if(!best||s>best.s+.5)best={r,c,s};}
+  const P=[];let rest=n;for(let row=0;row<best.r;row++){const inRow=Math.min(best.c,rest);rest-=inRow;const breite=inRow*best.s/.94;
+    for(let i=0;i<inRow;i++)P.push({x:R.x+R.w/2-breite/2+(i+.5)*best.s/.94,b:R.b-row*best.s/.94,s:best.s});}
+  return P;}
+const holz='fill="#b07a43" stroke="#6b4a26" stroke-width="4"';
+const MOEBEL={
+  tisch:{bild:()=>`<rect x="140" y="214" width="20" height="176" ${holz}/><rect x="440" y="214" width="20" height="176" ${holz}/><rect x="120" y="198" width="360" height="22" rx="4" ${holz}/>`,
+    R:{auf:{x:130,w:340,b:198,h:170},unter:{x:172,w:256,b:388,h:155},neben:s=>s==='r'?{x:482,w:112,b:388,h:250}:{x:6,w:110,b:388,h:250}}},
+  stuhl:{bild:()=>`<rect x="208" y="262" width="16" height="128" ${holz}/><rect x="356" y="262" width="16" height="128" ${holz}/><rect x="356" y="86" width="18" height="180" rx="4" ${holz}/><rect x="364" y="120" width="8" height="10" fill="#6b4a26"/><rect x="198" y="248" width="182" height="18" rx="4" ${holz}/>`,
+    R:{auf:{x:206,w:146,b:248,h:150},unter:{x:228,w:124,b:388,h:118},neben:s=>s==='r'?{x:392,w:200,b:388,h:250}:{x:8,w:184,b:388,h:250}}},
+  bett:{bild:()=>`<rect x="118" y="160" width="22" height="230" rx="5" ${holz}/><rect x="462" y="214" width="22" height="176" rx="5" ${holz}/><rect x="132" y="272" width="336" height="32" ${holz}/><rect x="140" y="240" width="324" height="34" rx="10" fill="#e8f1fb" stroke="#5f7fa8" stroke-width="4"/><ellipse cx="180" cy="236" rx="34" ry="16" fill="#fff" stroke="#5f7fa8" stroke-width="4"/>`,
+    R:{auf:{x:220,w:236,b:242,h:150},unter:{x:146,w:310,b:388,h:80},neben:s=>s==='r'?{x:492,w:104,b:388,h:250}:{x:4,w:106,b:388,h:250}}},
+  baum:{bild:()=>`<rect x="282" y="210" width="36" height="180" fill="#8a5a2b" stroke="#5b3a1a" stroke-width="4"/><circle cx="220" cy="168" r="62" fill="#4caf50" stroke="#2e7d32" stroke-width="4"/><circle cx="380" cy="168" r="62" fill="#4caf50" stroke="#2e7d32" stroke-width="4"/><circle cx="300" cy="128" r="104" fill="#4caf50" stroke="#2e7d32" stroke-width="4"/><circle cx="220" cy="168" r="58" fill="#4caf50"/><circle cx="380" cy="168" r="58" fill="#4caf50"/>`,
+    R:{auf:{x:206,w:188,b:200,h:150},unter:{x:178,w:244,b:388,h:110},neben:s=>s==='r'?{x:452,w:142,b:388,h:250}:{x:6,w:142,b:388,h:250}}},
+  korb:{bild:()=>`<path d="M212 292Q300 120 388 292" fill="none" stroke="#8a5a2b" stroke-width="12" stroke-linecap="round"/><ellipse cx="300" cy="292" rx="104" ry="18" fill="#7a4e22"/>`,
+    vorn:()=>`<path d="M196 292H404L382 388H218Z" fill="#c8954f" stroke="#7a4e22" stroke-width="4" stroke-linejoin="round"/>${[316,340,364].map(y=>`<path d="M${200+(y-292)*.23} ${y}H${400-(y-292)*.23}" stroke="#9a6a30" stroke-width="4"/>`).join('')}${[240,270,300,330,360].map(x=>`<path d="M${x} 296L${x+(x-300)*-.1} 386" stroke="#9a6a30" stroke-width="3"/>`).join('')}<path d="M196 292Q300 312 404 292" fill="none" stroke="#7a4e22" stroke-width="6"/>`,
+    R:{in:{x:214,w:172,b:310,h:74},neben:s=>s==='r'?{x:420,w:174,b:388,h:250}:{x:6,w:174,b:388,h:250}}}};
+function zeichneSzene(sc){let g=`<rect width="${W}" height="${H}" fill="#fdfcf8"/><rect y="${BODEN}" width="${W}" height="${H-BODEN}" fill="#efe7da"/><line x1="0" y1="${BODEN}" x2="${W}" y2="${BODEN}" stroke="#d6ccbb" stroke-width="3"/>`;
+  const M=sc.ort?MOEBEL[sc.ort]:null;if(M)g+=M.bild();let vorn='';
+  sc.items.forEach(it=>{let R;if(!M)R={x:30,w:540,b:384,h:330};else{R=M.R[it.r];if(typeof R==='function')R=R(sc.seite);}
+    const P=packe(it.n,R,!M?150:(it.k==='tier'?112:100));const z=P.map(p=>it.k==='tier'?zeichneTier(it,p.x,p.b,p.s):zeichneDing(it,p.x,p.b,p.s)).join('');
+    g+=z;});
+  if(M&&M.vorn)g+=M.vorn();
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bild">${g}</svg>`;}
+function zeichneWort(w){return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bild"><rect width="${W}" height="${H}" fill="#fdfcf8"/><text x="300" y="300" font-size="250" text-anchor="middle" class="emo">${w[1]}</text></svg>`;}
+const bildVon=a=>a.st===1?zeichneWort(a.w):zeichneSzene(a.sc);
+/* Wort-Unterschiede markieren */
+function markiere(neu,alt){const A=neu.split(' '),B=alt.split(' '),L=Array.from({length:A.length+1},()=>Array(B.length+1).fill(0));
+  for(let i=A.length-1;i>=0;i--)for(let j=B.length-1;j>=0;j--)L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const out=[];let i=0,j=0;while(i<A.length){if(j<B.length&&A[i]===B[j]){out.push(esc(A[i]));i++;j++;}else if(j<B.length&&L[i][j+1]>=L[i+1][j])j++;else{out.push(`<mark>${esc(A[i])}</mark>`);i++;}}
+  return out.join(' ');}
+function beschreibe(v,ziel){const s=saetze(v),z=saetze(ziel);if(v.st===1)return esc(s[0]);
+  return s.map((x,i)=>x===z[i]?'':markiere(x,z[i]||'')).filter(Boolean).join('<br>');}
+/* ===== Ablauf ===== */
+let MODUS=store('lv-modus')||'finde',ST=store('lv-stufe')||2,NB=store('lv-bilder')||3;
+const RD={liste:[],k:0,ok:0,erst:true};
+function neueRunde(){const L=[],ks=new Set();let t=0;while(L.length<8&&t<200){t++;const a=aufgabe(ST),s=schluessel(a);if(ks.has(s))continue;ks.add(s);L.push(a);}RD.liste=L;RD.k=0;RD.ok=0;zeige();}
+function kopf(){
+  $('tabs').innerHTML=[['finde','🔎 Finde das Bild'],['stimmt','✅ Stimmt das?']].map(([k,t])=>`<button class="tab" data-m="${k}" aria-pressed="${k===MODUS}">${t}</button>`).join('');
+  $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{MODUS=b.dataset.m;store('lv-modus',MODUS);aufbau();});
+  const s=STUFEN.find(x=>x[0]===ST);
+  $('page').innerHTML=`<div class="lv"><div class="ukopf"><span class="lbl">Stufe</span>${STUFEN.map(x=>`<button class="chip" data-s="${x[0]}" aria-pressed="${x[0]===ST}">${x[0]} ${x[1]}</button>`).join('')}
+    ${MODUS==='finde'?`<span class="lbl" style="margin-left:14px">Bilder</span>${[3,4].map(n=>`<button class="chip" data-b="${n}" aria-pressed="${n===NB}">${n}</button>`).join('')}`:''}
+    <span class="sp"></span><div id="zaehl"></div></div><div class="info">${s[2]}</div><div class="karte" id="aufg"></div></div>`;
+  $('page').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ST=+b.dataset.s;store('lv-stufe',ST);aufbau();});
+  $('page').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{NB=+b.dataset.b;store('lv-bilder',NB);aufbau();});}
+function aufbau(){kopf();neueRunde();}
+function textHTML(a){const s=saetze(a);return `<div class="lvtext s${a.st}">${a.st===5?s.map(x=>`<span>${esc(x)}</span>`).join(''):esc(s[0])}</div>`;}
+function zaehler(){$('zaehl').innerHTML=RD.liste.map((x,i)=>`<i class="${i<RD.k?'f':''}${i===RD.k?' j':''}"></i>`).join('');}
+const untenHTML=`<div class="unten" style="width:100%"><div class="fb" id="afb"></div><button class="btn small" id="bLsg">👁 Lösung</button><button class="btn" id="bWeiter">Weiter ▶</button></div>`;
+function weiterKnopf(){$('bWeiter').onclick=()=>{RD.k++;zeige();};$('bLsg').onclick=loesung;}
+let loesung=()=>{};
+function geloest(){if(RD.erst)RD.ok++;RD.erst=null;$('bWeiter').classList.add('prim');$('bLsg').disabled=true;}
+function zeige(){const a=RD.liste[RD.k],m=$('aufg');RD.erst=true;zaehler();
+  if(!a){$('zaehl').innerHTML='';m.innerHTML=`<div class="ende"><div class="prompt">${RD.ok} von ${RD.liste.length} beim ersten Versuch richtig! 🎉</div><button class="btn prim" id="bNeu">Neue Runde</button></div>`;$('bNeu').onclick=neueRunde;return;}
+  MODUS==='finde'?finde(a,m):stimmt(a,m);}
+function finde(a,m){const bilder=shuffle([{a,ok:true},...distraktoren(a,NB-1).map(x=>({a:x,ok:false}))]);
+  m.innerHTML=`${textHTML(a)}<div class="bilder n${bilder.length}">${bilder.map((b,i)=>`<button class="bild" data-i="${i}" aria-label="Bild ${i+1}"><span class="nr">${i+1}</span>${bildVon(b.a)}<div class="kap"></div></button>`).join('')}</div>${untenHTML}`;
+  const karten=[...m.querySelectorAll('.bild')];
+  const aufloesen=()=>{karten.forEach((k,i)=>{const b=bilder[i];k.onclick=null;k.style.cursor='default';
+      if(b.ok){k.classList.add('right');k.querySelector('.kap').innerHTML='✓ '+(a.st===1?esc(a.w[0]):'passt');}
+      else{k.classList.add('zeig');k.querySelector('.kap').innerHTML=beschreibe(b.a,a);}});geloest();};
+  karten.forEach((k,i)=>k.onclick=()=>{if(RD.erst===null)return;const b=bilder[i];
+    if(b.ok){aufloesen();const f=$('afb');f.className='fb ok';f.innerHTML=a.st===1?'Richtig!':'Richtig! Unter den anderen Bildern steht, was dort anders ist.';}
+    else{RD.erst=false;k.classList.add('wrong');k.classList.remove('shake');void k.offsetWidth;k.classList.add('shake');const f=$('afb');f.className='fb no';f.innerHTML=a.st===1?'Lies das Wort noch einmal Buchstabe für Buchstabe.':'Lies noch einmal genau. Was passt in diesem Bild nicht?';}});
+  loesung=()=>{RD.erst=false;aufloesen();const f=$('afb');f.className='fb';f.innerHTML='';};weiterKnopf();}
+function stimmt(a,m){const wahr=Math.random()<.5,b=wahr?a:distraktoren(a,1)[0];
+  m.innerHTML=`<div class="stimmt"><div class="bild">${bildVon(b)}</div><div class="rechts">${textHTML(a)}<div class="jn"><button class="opt" data-j="1">👍 Stimmt</button><button class="opt" data-j="0">👎 Stimmt nicht</button></div><div class="erkl" id="erkl"></div></div></div>${untenHTML}`;
+  const aufloesen=()=>{m.querySelectorAll('.jn .opt').forEach(x=>{x.onclick=null;if((x.dataset.j==='1')===wahr)x.classList.add('right');});
+    $('erkl').innerHTML=wahr?'Bild und Text passen zusammen.':(a.st===1?`Im Bild ist: <mark>${esc(b.w[0])}</mark>`:'Im Bild ist es so:<br>'+beschreibe(b,a));geloest();};
+  m.querySelectorAll('.jn .opt').forEach(x=>x.onclick=()=>{if((x.dataset.j==='1')===wahr){aufloesen();const f=$('afb');f.className='fb ok';f.innerHTML='Richtig!';}
+    else{RD.erst=false;x.classList.add('wrong');x.classList.remove('shake');void x.offsetWidth;x.classList.add('shake');const f=$('afb');f.className='fb no';f.innerHTML='Schau noch einmal genau hin – Wort für Wort.';}});
+  loesung=()=>{RD.erst=false;aufloesen();const f=$('afb');f.className='fb';f.innerHTML='';};weiterKnopf();}
+aufbau();
+/*HOOK*/
+}
+</script>
+</body>
+</html>

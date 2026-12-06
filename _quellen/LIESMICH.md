@@ -36,7 +36,7 @@ Zweck: Jede Seite der Website ist eine einzelne, fertige HTML-Datei. Sie entsteh
 | `uhr/` | `python3 build.py` | `uhr.html` |
 | `zahl/` | `python3 build.py` | `zahlenstrahl.html` |
 | `geld/` | – (wird direkt bearbeitet) | `geld/index.html` → `geld.html` |
-| `neu/` | `python3 build.py <name> …` | `neu/out/<name>.html`. Dabei wird `advent` zu `adventskalender.html` und `ziffern` zu `ziffern-schreiben.html`. Die übrigen behalten ihren Namen: buchstaben, escape, schreibschrift, tafel, tagesstart, woerterbuch, wortbaukasten. |
+| `neu/` | `python3 build.py <name> …` | `neu/out/<name>.html`. Dabei wird `advent` zu `adventskalender.html` und `ziffern` zu `ziffern-schreiben.html`. Die übrigen behalten ihren Namen: buchstaben, escape, geometrie, leseverstehen, schreibschrift, tafel, tagesstart, woerterbuch, wortbaukasten. |
 
 Die Startseite `index.html` hat keine Vorlage. Sie wird direkt bearbeitet und liegt im Hauptordner des Repositorys. Neue Werkzeuge kommen dort in die Liste `MATERIAL`. Ihr Symbol kommt in die Symbol-Liste.
 
