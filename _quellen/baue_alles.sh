@@ -22,7 +22,7 @@ echo "2/4 Werkzeuge bauen"
 for d in blitz lern mengen punkt praesi rechenstrich satz schuettel silben spiele stw timer uhr zahl; do
   (cd "$W/$d" && python3 build.py >/dev/null) && echo "   ok $d"
 done
-(cd "$W/neu" && python3 build.py advent buchstaben escape geometrie leseverstehen schreibschrift tafel tagesstart woerterbuch wortbaukasten ziffern >/dev/null) && echo "   ok neu"
+(cd "$W/neu" && python3 build.py advent buchstaben escape geometrie leseverstehen schreibschrift tafel tagesstart torte woerterbuch wortbaukasten ziffern >/dev/null) && echo "   ok neu"
 
 echo "3/4 Website in $ZIEL zusammenstellen"
 mkdir -p "$ZIEL"
@@ -35,6 +35,7 @@ cp "$W/blitz/blitzlesen.html" "$W/blitz/blitzrechnen.html" "$W/lern/lernwoerter.
 cp "$W/satz/satz.html" "$ZIEL/satz-des-tages.html"
 cp "$W/geld/index.html" "$ZIEL/geld.html"
 for n in buchstaben escape geometrie leseverstehen schreibschrift tafel tagesstart woerterbuch wortbaukasten; do cp "$W/neu/out/$n.html" "$ZIEL/"; done
+cp "$W/neu/out/torte.html" "$ZIEL/geburtstagstorte.html"
 cp "$W/neu/out/advent.html" "$ZIEL/adventskalender.html"
 cp "$W/neu/out/ziffern.html" "$ZIEL/ziffern-schreiben.html"
 

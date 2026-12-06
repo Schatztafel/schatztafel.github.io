@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Geburtstagstorte</title>
+<style>
+/*FONTS*/
+/*COMMON_CSS*/
+/* VOICE: festlich und fröhlich – das Geburtstagskind steht im Mittelpunkt.
+   IDEA: Torte aussuchen, Name und Alter eingeben, verzieren, Kerzen auspusten, alle singen.
+   PICTURE: zweistöckige Torte mit tropfender Glasur, Kerzen mit flackernder Flamme, Deko zum Ziehen.
+   COLOUR and TYPE: Himbeerrot als Leitfarbe, bunte Hintergründe nach Wahl; Andika groß.
+   LAYOUT: oben die vier Schritte, in der Mitte die Torte, rechts Auswahl und Knöpfe. */
+:root{--theme:#c2185b}
+.tt{display:flex;flex-direction:column;gap:12px;height:100%}
+.schritt{flex:1;display:flex;gap:22px;min-height:0;align-items:stretch}
+.links{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
+.rechts{width:560px;display:flex;flex-direction:column;gap:14px;justify-content:center}
+.frage{font-size:40px;font-weight:700;text-align:center}
+.szene{width:100%;max-height:100%;border-radius:26px;box-shadow:0 6px 24px rgba(0,0,0,.12);touch-action:none;display:block;background:#fff}
+.unten{display:flex;align-items:center;gap:12px}
+.unten .fb{flex:1;font-size:24px}
+.unten .fb:empty{background:none}
+/* Schritt 1 */
+.kuchenwahl{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;width:100%}
+.kw{border:5px solid #e4dfd6;border-radius:24px;background:#fff;padding:6px 6px 10px;cursor:pointer;font:inherit;font-size:26px;font-weight:700;display:flex;flex-direction:column;align-items:center}
+.kw svg{height:236px;width:auto;max-width:100%}
+.kw[aria-pressed=true]{border-color:var(--theme);box-shadow:0 0 0 6px rgba(194,24,91,.2)}
+/* Schritt 2 */
+.namefeld{min-height:96px;border:4px solid var(--theme);border-radius:20px;background:#fff;font-size:64px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 20px;letter-spacing:1px}
+.namefeld .leer{color:#c9c2b8;font-size:36px}
+.tast{display:grid;grid-template-columns:repeat(10,1fr);gap:7px}
+.tast button{height:68px;border-radius:12px;border:3px solid var(--line);background:var(--card);font:inherit;font-size:28px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.tast .breit{grid-column:span 3}.tast .mittel{grid-column:span 2}
+.alter{display:flex;align-items:center;justify-content:center;gap:14px}
+.alter .zahl{width:130px;height:110px;border-radius:22px;border:4px solid var(--theme);background:#fff;font-size:76px;font-weight:700;display:grid;place-items:center}
+.alter .pm{width:84px;height:84px;border-radius:50%;font-size:48px;font-weight:700;border:3px solid var(--line);background:var(--card);cursor:pointer}
+.schnell{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.schnell .chip{min-height:50px;font-size:24px;min-width:56px}
+.lbl2{font-size:24px;font-weight:700;color:var(--soft)}
+/* Schritt 3 */
+.reiterleiste{display:flex;gap:8px;flex-wrap:wrap}
+.reiterleiste .chip{min-height:46px;font-size:20px}
+.kiste{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-content:start;background:#fff;border:3px dashed #e0c8d3;border-radius:22px;padding:14px;min-height:0;overflow:auto}
+.dk{height:88px;border-radius:16px;border:3px solid #f0e4ea;background:#fffafc;display:grid;place-items:center;font-size:56px;cursor:grab;touch-action:none;user-select:none}
+.dk svg{width:70px;height:70px;pointer-events:none}
+.hgwahl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hg{width:52px;height:52px;border-radius:14px;border:4px solid #fff;box-shadow:0 0 0 2px #d6cfc4;cursor:pointer}
+.hg[aria-pressed=true]{box-shadow:0 0 0 4px var(--theme)}
+.geist{position:fixed;pointer-events:none;z-index:50;transform:translate(-50%,-50%);font-size:70px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+.geist svg{width:80px;height:80px}
+.tipp{font-size:19px;color:var(--soft)}
+.deko{cursor:grab}
+/* Party */
+.party{position:relative;flex:1;display:flex;gap:20px;align-items:stretch;min-height:0}
+.party .links{position:relative}
+.banner{background:var(--theme);color:#fff;border-radius:999px;padding:8px 36px;font-size:44px;font-weight:700;text-align:center;line-height:1.15;margin-bottom:10px;box-shadow:0 4px 0 #8c1243;max-width:100%}
+.party .links{justify-content:flex-start}
+#pszbox{flex:1;min-height:0;width:100%;display:flex;justify-content:center}
+#pszbox .szene{height:100%;width:auto;max-width:100%;aspect-ratio:900/620}
+.pustbox{width:300px;display:flex;flex-direction:column;align-items:center;gap:16px;justify-content:center}
+.balken{position:relative;width:96px;height:430px;border-radius:30px;border:5px solid #fff;box-shadow:0 0 0 3px #d6cfc4,0 6px 18px rgba(0,0,0,.15);background:linear-gradient(to top,#43a047 0%,#9ccc65 35%,#fdd835 60%,#fb8c00 80%,#e53935 100%);overflow:hidden}
+.balken .ziel{position:absolute;left:0;right:0;top:0;height:8%;background:repeating-linear-gradient(45deg,rgba(255,255,255,.55) 0 8px,transparent 8px 16px)}
+.balken .zeiger{position:absolute;left:-6px;right:-6px;height:14px;border-radius:7px;background:#22252a;box-shadow:0 0 0 3px #fff;transform:translateY(-50%)}
+.pusten{font-size:42px;padding:18px 26px;border-radius:24px;border:0;background:var(--theme);color:#fff;font-weight:700;cursor:pointer;touch-action:manipulation;box-shadow:0 6px 0 #8c1243}
+.pusten:active{transform:translateY(4px);box-shadow:0 2px 0 #8c1243}
+.pusten:disabled{opacity:.5}
+.ptext{font-size:24px;text-align:center;font-weight:700}
+.singen{font-size:40px;font-weight:700;text-align:center;color:var(--theme)}
+.noten{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.noten span{position:absolute;bottom:-60px;font-size:54px;animation:note 3.2s linear forwards}
+@keyframes note{to{transform:translateY(-760px) rotate(25deg);opacity:0}}
+.konf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.konf i{position:absolute;top:-20px;width:14px;height:20px;border-radius:3px;animation:fall 3s linear forwards}
+@keyframes fall{to{transform:translateY(900px) rotate(720deg)}}
+.flamme{transform-box:fill-box;transform-origin:50% 100%;animation:flack .25s ease-in-out infinite alternate}
+@keyframes flack{from{transform:scale(1,1) rotate(-3deg)}to{transform:scale(.88,1.12) rotate(3deg)}}
+.rauch{animation:rauch 1.6s ease-out forwards;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes rauch{0%{opacity:.8;transform:translateY(0) scale(.6)}100%{opacity:0;transform:translateY(-60px) scale(1.6)}}
+.wind{position:absolute;font-size:80px;pointer-events:none;animation:wind .8s ease-out forwards}
+@keyframes wind{from{transform:translateX(-120px);opacity:0}30%{opacity:1}to{transform:translateX(260px);opacity:0}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<header><div class="hbar"><h1>🎂 Geburtstagstorte</h1><span class="sp"></span>
+  <div class="tabs" id="tabs"></div><button class="btn small" id="bTon" aria-label="Ton an oder aus">🔊</button><button class="btn small" id="bFull" aria-label="Vollbild">⛶</button></div></header>
+<section id="page"></section>
+</div></div>
+<script>
+{
+/*COMMON_JS*/
+/* ===== Daten ===== */
+const KUCHEN=[
+  {k:'schoko',n:'Schoko',teig:'#7a4a2b',creme:'#4a2a19',hell:'#a0673f'},
+  {k:'erdbeer',n:'Erdbeer',teig:'#f9c6d3',creme:'#ff5c8a',hell:'#ffe1ea'},
+  {k:'vanille',n:'Vanille',teig:'#fbe7b0',creme:'#fffaf0',hell:'#fff6d8'},
+  {k:'zitrone',n:'Zitrone',teig:'#fff1a0',creme:'#ffd93b',hell:'#fffbe0'},
+  {k:'einhorn',n:'Einhorn',teig:'#d9c3ff',creme:'#a970ff',hell:'#efe4ff'},
+  {k:'regenbogen',n:'Regenbogen',teig:'#fff',creme:'#ffffff',hell:'#fff',bunt:['#e53935','#fb8c00','#fdd835','#43a047','#1e6fd9','#8e44ad']}];
+const DEKO={
+  'Obst & Süßes':['🍓','🍒','🍌','🍊','🍇','🍫','🍬','🍭','🍪','🍩','🧁','*sahne','*streusel','*smarties'],
+  'Tiere':['🦄','🐱','🐶','🐴','🐰','🦊','🐼','🦁','🦕','🦖','🐬','🦋','🐞','🐸'],
+  'Spiel & Sport':['⚽','🏀','🎾','🏆','🚗','🚒','🚀','✈️','🎮','🎨','🎵','🧸','🎈','🎁'],
+  'Glitzer':['⭐','🌟','❤️','💖','👑','💎','🌈','🌸','🌻','🍀','🔥','✨','*herz','*stern']};
+const HG=[['rosa','#ffd6e7','#ffeaf3'],['blau','#cfe6ff','#eaf4ff'],['mint','#c9f2e1','#e9fbf3'],['gelb','#fff0b3','#fffadc'],['lila','#e5d6ff','#f3edff'],['nacht','#1c2541','#3a506b'],['konfetti','#fff','#fff'],['ballons','#e3f2fd','#fff']];
+/* ===== Zustand ===== */
+let T=store('torte-v1')||{kuchen:'schoko',name:'',alter:7,deko:[],hg:'rosa'};
+let SCHRITT=1,TON=store('torte-ton')!==false,REITER='Obst & Süßes';
+const speichern=()=>store('torte-v1',T);
+const KU=()=>KUCHEN.find(k=>k.k===T.kuchen)||KUCHEN[0];
+/* ===== Zeichnen der Torte (SVG 900 × 620) ===== */
+function zylinder(cx,y,rx,ry,h,K,bunt){/* Seitenfläche + Deckel + Tropfen */
+  let g='';const links=cx-rx,rechts=cx+rx;
+  if(bunt){const n=bunt.length,step=h/n;bunt.forEach((c,i)=>{g+=`<path d="M${links} ${y+i*step}V${y+(i+1)*step}A${rx} ${ry} 0 0 0 ${rechts} ${y+(i+1)*step}V${y+i*step}A${rx} ${ry} 0 0 1 ${links} ${y+i*step}Z" fill="${c}"/>`;});}
+  else g+=`<path d="M${links} ${y}V${y+h}A${rx} ${ry} 0 0 0 ${rechts} ${y+h}V${y}Z" fill="${K.teig}"/>`;
+  g+=`<path d="M${links} ${y}V${y+h}A${rx} ${ry} 0 0 0 ${rechts} ${y+h}V${y}" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="4"/>`;
+  /* Glasur-Tropfen am Rand */
+  let d=`M${links} ${y}`;const n=11;for(let i=0;i<=n;i++){const t=Math.PI-Math.PI*i/n,x=cx+rx*Math.cos(t),yy=y+ry*Math.sin(t),tief=(i%2?28:14)+(i%3)*6;
+    d+=` L${x.toFixed(1)} ${(yy+tief*(i>0&&i<n?1:0.2)).toFixed(1)}`;}
+  d+=` L${rechts} ${y} A${rx} ${ry} 0 0 0 ${links} ${y}Z`;
+  g+=`<path d="${d}" fill="${K.creme}" stroke="rgba(0,0,0,.18)" stroke-width="3" stroke-linejoin="round"/>`;
+  g+=`<ellipse cx="${cx}" cy="${y}" rx="${rx}" ry="${ry}" fill="${K.creme}" stroke="rgba(0,0,0,.18)" stroke-width="3"/>`;
+  g+=`<ellipse cx="${cx-rx*.35}" cy="${y-ry*.25}" rx="${rx*.28}" ry="${ry*.32}" fill="#fff" opacity=".35"/>`;
+  return g;}
+const OBEN={cx:450,y:268,rx:165,ry:34};/* Deckel der oberen Etage – hier stehen die Kerzen */
+function kerzenPos(n){const P=[];if(n<=0)return P;const rx=OBEN.rx*.72,ry=OBEN.ry*.62;
+  if(n<=5){for(let i=0;i<n;i++){const x=OBEN.cx-rx*.9+(n===1?rx*.9:2*rx*.9*i/(n-1));P.push([x,OBEN.y+((i%2)?-6:6)]);}return P;}
+  for(let i=0;i<n;i++){const t=2*Math.PI*i/n+Math.PI/2;P.push([OBEN.cx+rx*Math.cos(t),OBEN.y+ry*Math.sin(t)]);}
+  return P.sort((a,b)=>a[1]-b[1]);}
+const KFARB=['#e53935','#1e6fd9','#fdd835','#43a047','#8e44ad','#fb8c00'];
+function flamme(x,y,i,an,id){return an?`<g class="fl" data-k="${id}"><ellipse cx="${x}" cy="${y-16}" rx="15" ry="24" fill="#ffd54f" opacity=".35"/><path class="flamme" style="animation-delay:-${(i*.13)%0.5}s" d="M${x} ${y-40}C${x+12} ${y-24} ${x+10} ${y-8} ${x} ${y-2}C${x-10} ${y-8} ${x-12} ${y-24} ${x} ${y-40}Z" fill="#ff9800"/><path class="flamme" d="M${x} ${y-30}C${x+6} ${y-20} ${x+5} ${y-10} ${x} ${y-5}C${x-5} ${y-10} ${x-6} ${y-20} ${x} ${y-30}Z" fill="#fff59d"/></g>`
+  :`<g data-k="${id}"><path class="rauch" d="M${x} ${y-4}c-8 -10 8 -16 0 -28c-6 -8 6 -14 0 -22" fill="none" stroke="#9e9e9e" stroke-width="5" stroke-linecap="round"/></g>`;}
+function kerzen(alter,aus){let g='';
+  if(alter<=12){kerzenPos(alter).forEach(([x,y],i)=>{const c=KFARB[i%KFARB.length];
+      g+=`<rect x="${x-7}" y="${y-62}" width="14" height="62" rx="4" fill="#fff" stroke="${c}" stroke-width="2"/>`;
+      for(let s=0;s<4;s++)g+=`<path d="M${x-7} ${y-54+s*15}l14 -8v6l-14 8z" fill="${c}"/>`;
+      g+=`<line x1="${x}" y1="${y-62}" x2="${x}" y2="${y-70}" stroke="#333" stroke-width="3"/>`+flamme(x,y-68,i,!aus.has(i),i);});
+    return g;}
+  /* ab 13 Jahren: Zahlenkerzen */
+  const z=String(alter).split('');z.forEach((ch,i)=>{const x=OBEN.cx+(i-(z.length-1)/2)*92,y=OBEN.y+6;
+    g+=`<text x="${x}" y="${y}" text-anchor="middle" font-size="130" font-weight="700" fill="${KFARB[i%KFARB.length]}" stroke="#fff" stroke-width="6" paint-order="stroke">${ch}</text>`;
+    g+=`<line x1="${x}" y1="${y-96}" x2="${x}" y2="${y-106}" stroke="#333" stroke-width="3"/>`+flamme(x,y-104,i,!aus.has(i),i);});
+  return g;}
+const anzahlFlammen=()=>T.alter<=12?T.alter:String(T.alter).length;
+function hintergrund(id){const H=HG.find(h=>h[0]===id)||HG[0];let g=`<defs><linearGradient id="hgv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${H[1]}"/><stop offset="1" stop-color="${H[2]}"/></linearGradient>`;
+  if(id==='konfetti'){g+=`<pattern id="hgm" width="120" height="120" patternUnits="userSpaceOnUse">${Array.from({length:14},(_,i)=>`<rect x="${(i*37)%120}" y="${(i*53)%120}" width="10" height="16" rx="2" fill="${KFARB[i%6]}" transform="rotate(${i*40} ${(i*37)%120} ${(i*53)%120})"/>`).join('')}</pattern>`;}
+  if(id==='nacht'){g+=`<pattern id="hgm" width="140" height="140" patternUnits="userSpaceOnUse">${[[20,30],[90,15],[60,80],[120,100],[30,120]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${2+i%3}" fill="#fff" opacity=".85"/>`).join('')}</pattern>`;}
+  if(id==='ballons'){g+=`<pattern id="hgm" width="180" height="200" patternUnits="userSpaceOnUse"><text x="20" y="60" font-size="54" class="emo">🎈</text><text x="110" y="160" font-size="54" class="emo">🎈</text></pattern>`;}
+  g+=`</defs><rect width="900" height="620" fill="url(#hgv)"/>`;if(['konfetti','nacht','ballons'].includes(id))g+=`<rect width="900" height="620" fill="url(#hgm)" opacity="${id==='ballons'?.45:.9}"/>`;
+  return g;}
+function torteSVG(K){return `<ellipse cx="450" cy="572" rx="320" ry="40" fill="#e9eef3" stroke="#b8c4cf" stroke-width="4"/><ellipse cx="450" cy="562" rx="300" ry="34" fill="#fff"/>`+
+  zylinder(450,410,255,50,140,K,K.bunt)+zylinder(450,OBEN.y,OBEN.rx,OBEN.ry,130,K,K.bunt&&K.bunt.slice().reverse());}
+/* gezeichnete Deko (mit * im Namen) */
+const ZEICH={
+  sahne:`<g><path d="M14 74C6 74 4 60 14 56C8 46 20 36 30 42C30 28 50 24 56 38C66 30 82 40 74 54C88 56 88 74 76 74Z" fill="#fff" stroke="#d9d1c7" stroke-width="3"/><path d="M28 60c10-6 24-6 34 0" fill="none" stroke="#e6ded4" stroke-width="3"/></g>`,
+  streusel:`<g>${Array.from({length:16},(_,i)=>`<rect x="${12+(i*23)%70}" y="${18+(i*37)%60}" width="14" height="5" rx="2.5" fill="${KFARB[i%6]}" transform="rotate(${i*47} ${19+(i*23)%70} ${20+(i*37)%60})"/>`).join('')}</g>`,
+  smarties:`<g>${[[24,30],[56,22],[40,52],[72,50],[26,72],[60,78]].map(([x,y],i)=>`<ellipse cx="${x}" cy="${y}" rx="12" ry="9" fill="${KFARB[i%6]}" stroke="rgba(0,0,0,.25)" stroke-width="2"/>`).join('')}</g>`,
+  herz:`<path d="M50 88C20 66 6 50 10 30 14 12 38 8 50 28 62 8 86 12 90 30 94 50 80 66 50 88Z" fill="#ff5c8a" stroke="#fff" stroke-width="5"/>`,
+  stern:`<polygon points="50,6 61,38 95,38 67,58 78,92 50,72 22,92 33,58 5,38 39,38" fill="#ffd54f" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>`};
+function dekoSVG(d){const s=d.s||76;if(d.e[0]==='*')return `<g class="deko" data-id="${d.id}" transform="translate(${d.x-s/2} ${d.y-s/2}) scale(${s/100})">${ZEICH[d.e.slice(1)]}</g>`;
+  return `<text class="deko emo" data-id="${d.id}" x="${d.x}" y="${d.y+s*.35}" font-size="${s}" text-anchor="middle">${d.e}</text>`;}
+function szeneSVG({aus=new Set(),mitKerzen=true,mitHg=true}={}){const K=KU();
+  return `<svg class="szene" id="szene" viewBox="0 0 900 620" role="img" aria-label="Geburtstagstorte">${mitHg?hintergrund(T.hg):'<rect width="900" height="620" fill="#fffafc"/>'}${torteSVG(K)}<g id="dekos">${T.deko.map(dekoSVG).join('')}</g>${mitKerzen?`<g id="kerzen">${kerzen(T.alter,aus)}</g>`:''}</svg>`;}
+const fb=(t,c)=>{const f=$('afb');if(f){f.className='fb'+(c?' '+c:'');f.innerHTML=t||'';}};
+/* ===== Ton ===== */
+let AC=null;const ac=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;};
+function ton(f,t,dauer,laut=.22){const a=ac();if(!a)return;const o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain();o.type='triangle';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2;
+  const g2=a.createGain();g2.gain.value=.18;o2.connect(g2);g2.connect(g);o.connect(g);g.connect(a.destination);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(laut,t+.02);g.gain.exponentialRampToValueAtTime(laut*.45,t+dauer*.6);g.gain.exponentialRampToValueAtTime(.001,t+dauer*.98);
+  o.start(t);o2.start(t);o.stop(t+dauer);o2.stop(t+dauer);}
+const NOTE={D4:293.66,E4:329.63,'F#4':369.99,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,G3:196,D3:146.83,C4:261.63};
+/* Happy Birthday – Melodie (gemeinfrei) */
+const LIED=[['D4',.75],['D4',.25],['E4',1],['D4',1],['G4',1],['F#4',2],['D4',.75],['D4',.25],['E4',1],['D4',1],['A4',1],['G4',2],
+  ['D4',.75],['D4',.25],['D5',1],['B4',1],['G4',1],['F#4',1],['E4',2],['C5',.75],['C5',.25],['B4',1],['G4',1],['A4',1],['G4',3]];
+let liedEnde=0;
+function lied(){if(!TON)return 0;const a=ac();if(!a)return 0;const v=.56;let t=a.currentTime+.15;const t0=t;
+  LIED.forEach(([n,b])=>{ton(NOTE[n],t,b*v*1.05);t+=b*v;});
+  /* leise Begleitung: Bass auf den Taktanfängen */
+  const bass=[['G3',3],['D3',3],['D3',3],['G3',3],['G3',3],['C4',3],['G3',1.5],['D3',1.5],['G3',3]];let tb=t0+1*v;bass.forEach(([n,b])=>{ton(NOTE[n]/2,tb,b*v*.95,.1);tb+=b*v;});
+  liedEnde=performance.now()+(t-t0+.3)*1000;return (t-t0)*1000;}
+function pust(){if(!TON)return;const a=ac();if(!a)return;const n=a.sampleRate*.5,buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+  const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.frequency.value=900;g.gain.value=.5;s.buffer=buf;s.connect(f);f.connect(g);g.connect(a.destination);s.start();}
+/* ===== Kopf mit den vier Schritten ===== */
+function kopf(){const S=[[1,'1 Torte'],[2,'2 Name & Alter'],[3,'3 Verzieren'],[4,'4 Party 🎉']];
+  $('tabs').innerHTML=S.map(([n,t])=>`<button class="tab" data-n="${n}" aria-pressed="${n===SCHRITT}">${t}</button>`).join('');
+  $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>zeige(+b.dataset.n));
+  $('bTon').textContent=TON?'🔊':'🔇';}
+$('bTon').onclick=()=>{TON=!TON;store('torte-ton',TON);kopf();if(!TON&&AC){AC.close();AC=null;}};
+function zeige(n){SCHRITT=n;stoppeParty();kopf();[null,schritt1,schritt2,schritt3,schritt4][n]();}
+const unten=(links,weiter)=>`<div class="unten"><div class="fb" id="afb"></div>${links||''}${weiter?`<button class="btn prim" id="bWeiter">${weiter}</button>`:''}</div>`;
+/* ===== 1: Torte wählen ===== */
+function schritt1(){$('page').innerHTML=`<div class="tt"><div class="frage">Welche Torte wünscht sich das Geburtstagskind?</div><div class="schritt"><div class="kuchenwahl">${KUCHEN.map(K=>`<button class="kw" data-k="${K.k}" aria-pressed="${K.k===T.kuchen}"><svg viewBox="140 180 620 430">${torteSVG(K)}</svg>${K.n}</button>`).join('')}</div></div>${unten('', 'Weiter ▶')}</div>`;
+  $('page').querySelectorAll('.kw').forEach(b=>b.onclick=()=>{T.kuchen=b.dataset.k;speichern();$('page').querySelectorAll('.kw').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
+  $('bWeiter').onclick=()=>zeige(2);}
+/* ===== 2: Name und Alter ===== */
+function schoen(n){return n.replace(/(^|[ \-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());}
+function schritt2(){const tasten='ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜß'.split('');
+  $('page').innerHTML=`<div class="tt"><div class="schritt"><div class="links" style="gap:14px;justify-content:flex-start">
+      <div class="lbl2">Wie heißt das Geburtstagskind?</div><div class="namefeld" id="nf" style="width:100%"></div>
+      <div class="tast" style="width:100%">${tasten.map(t=>`<button data-t="${t}">${t}</button>`).join('')}<button class="mittel" data-t="-">–</button><button class="breit" data-t=" ">Leerzeichen</button><button class="mittel" data-t="⌫">⌫</button><button class="breit" data-t="×">Löschen</button></div></div>
+    <div class="rechts"><div class="lbl2" style="text-align:center">Wie alt wird es?</div><div class="alter"><button class="pm" id="aMinus" aria-label="jünger">−</button><div class="zahl" id="az"></div><button class="pm" id="aPlus" aria-label="älter">+</button></div>
+      <div class="schnell">${[5,6,7,8,9,10,11].map(a=>`<button class="chip" data-a="${a}">${a}</button>`).join('')}</div><div id="vor" style="display:flex;justify-content:center"></div></div></div>${unten('<button class="btn" id="bZur">◀ Zurück</button>','Weiter ▶')}</div>`;
+  const male=()=>{fb('');$('nf').innerHTML=T.name?esc(T.name):'<span class="leer">Name antippen …</span>';$('az').textContent=T.alter;
+    $('page').querySelectorAll('[data-a]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.a===T.alter)));
+    $('vor').innerHTML=`<svg viewBox="150 130 600 470" width="440" height="345"><rect x="150" y="130" width="600" height="470" fill="#fffafc"/>${torteSVG(KU())}<g>${kerzen(T.alter,new Set())}</g></svg>`;speichern();};
+  $('page').querySelectorAll('.tast button').forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(t==='⌫')T.name=T.name.slice(0,-1);else if(t==='×')T.name='';else if(T.name.length<14)T.name=schoen((T.name+t).toLowerCase().replace(/ß$/,'ß'));male();});
+  $('aMinus').onclick=()=>{T.alter=Math.max(1,T.alter-1);male();};$('aPlus').onclick=()=>{T.alter=Math.min(99,T.alter+1);male();};
+  $('page').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{T.alter=+b.dataset.a;male();});
+  $('bZur').onclick=()=>zeige(1);$('bWeiter').onclick=()=>{if(!T.name.trim()){fb('Bitte zuerst den Namen eingeben.','no');return;}zeige(3);};male();
+  tastatur=e=>{if(SCHRITT!==2)return;if(e.key==='Backspace'){T.name=T.name.slice(0,-1);male();e.preventDefault();}else if(e.key.length===1&&/[\p{L} \-]/u.test(e.key)&&T.name.length<14){T.name=schoen((T.name+e.key).toLowerCase());male();}};}
+let tastatur=null;document.addEventListener('keydown',e=>{if(tastatur)tastatur(e);if(SCHRITT===4&&(e.key===' '||e.key==='Enter')&&$('bPust')&&!$('bPust').disabled){e.preventDefault();$('bPust').click();}});
+/* ===== 3: Verzieren ===== */
+let neueId=()=>'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function dkInhalt(e){return e[0]==='*'?`<svg viewBox="0 0 100 100">${ZEICH[e.slice(1)]}</svg>`:`<span class="emo">${e}</span>`;}
+function schritt3(){$('page').innerHTML=`<div class="tt"><div class="schritt"><div class="links" id="szbox">${szeneSVG({mitKerzen:true})}</div>
+    <div class="rechts" style="justify-content:flex-start"><div class="reiterleiste" id="rl"></div><div class="kiste" id="kiste"></div><div class="tipp">Ziehe Sachen auf die Torte. Zurück in die Kiste ziehen = wieder weg.</div>
+      <div class="lbl2" style="font-size:20px">Hintergrund</div><div class="hgwahl" id="hgw"></div></div></div>${unten('<button class="btn small" id="bLeer">🧽 Alles runter</button><button class="btn" id="bZur">◀ Zurück</button>','🎉 Party starten!')}</div>`;
+  const reiter=()=>{$('rl').innerHTML=Object.keys(DEKO).map(k=>`<button class="chip" data-r="${k}" aria-pressed="${k===REITER}">${k}</button>`).join('');
+    $('rl').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{REITER=b.dataset.r;reiter();});
+    $('kiste').innerHTML=DEKO[REITER].map(e=>`<div class="dk" data-e="${e}">${dkInhalt(e)}</div>`).join('');
+    $('kiste').querySelectorAll('.dk').forEach(el=>el.addEventListener('pointerdown',ev=>ziehenStart(ev,{neu:el.dataset.e})));};
+  reiter();
+  $('hgw').innerHTML=HG.map(h=>`<button class="hg" data-h="${h[0]}" aria-pressed="${h[0]===T.hg}" aria-label="${h[0]}" style="background:${h[0]==='konfetti'?'repeating-linear-gradient(45deg,#e53935 0 6px,#fff 6px 12px,#1e6fd9 12px 18px,#fff 18px 24px)':h[0]==='ballons'?'#e3f2fd':`linear-gradient(${h[1]},${h[2]})`}">${h[0]==='ballons'?'🎈':h[0]==='nacht'?'⭐':''}</button>`).join('');
+  $('hgw').querySelectorAll('.hg').forEach(b=>b.onclick=()=>{T.hg=b.dataset.h;speichern();neuMalen();$('hgw').querySelectorAll('.hg').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
+  $('bLeer').onclick=()=>{T.deko=[];speichern();neuMalen();};$('bZur').onclick=()=>zeige(2);$('bWeiter').onclick=()=>zeige(4);
+  bindeDekos();}
+function neuMalen(){$('szbox').innerHTML=szeneSVG({mitKerzen:true});bindeDekos();}
+function bindeDekos(){const svg=$('szene');svg.querySelectorAll('.deko').forEach(el=>el.addEventListener('pointerdown',ev=>ziehenStart(ev,{id:el.dataset.id})));}
+function svgPunkt(svg,x,y){const pt=svg.createSVGPoint();pt.x=x;pt.y=y;const m=svg.getScreenCTM();if(!m)return null;const p=pt.matrixTransform(m.inverse());return p;}
+function ziehenStart(ev,{neu,id}){ev.preventDefault();const svg=$('szene');let d=id?T.deko.find(x=>x.id===id):null;const e=neu||d.e;
+  const geist=document.createElement('div');geist.className='geist';geist.innerHTML=dkInhalt(e);document.body.appendChild(geist);
+  const r=svg.getBoundingClientRect(),skala=r.width/900,gr=(d?d.s:76)*skala;geist.style.fontSize=gr+'px';const sv=geist.querySelector('svg');if(sv){sv.style.width=gr+'px';sv.style.height=gr+'px';}
+  if(d){const el=svg.querySelector(`[data-id="${id}"]`);if(el)el.style.opacity='.25';}
+  const bewege=x=>{geist.style.left=x.clientX+'px';geist.style.top=x.clientY+'px';};bewege(ev);
+  const mv=x=>bewege(x);
+  const up=x=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);geist.remove();
+    const rr=svg.getBoundingClientRect(),drin=x.clientX>=rr.left&&x.clientX<=rr.right&&x.clientY>=rr.top&&x.clientY<=rr.bottom;
+    if(drin){const p=svgPunkt(svg,x.clientX,x.clientY);if(d){d.x=Math.round(p.x);d.y=Math.round(p.y);T.deko=T.deko.filter(q=>q!==d).concat(d);}
+      else{if(T.deko.length>=60)T.deko.shift();T.deko.push({id:neueId(),e,x:Math.round(p.x),y:Math.round(p.y),s:e==='*streusel'||e==='*smarties'?100:88});}}
+    else if(d)T.deko=T.deko.filter(q=>q!==d);
+    speichern();neuMalen();};
+  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);}
+/* ===== 4: Party ===== */
+let P=null;
+function stoppeParty(){if(P){cancelAnimationFrame(P.raf);clearTimeout(P.t);P=null;}}
+function schritt4(){const n=anzahlFlammen();P={aus:new Set(),wert:0,dir:1,stopp:false,raf:0,t:0,letzte:performance.now()};
+  $('page').innerHTML=`<div class="tt"><div class="party"><div class="links" id="plinks"><div class="banner" id="banner">🎉 Alles Gute zum ${T.alter}. Geburtstag, ${esc(T.name||'Geburtstagskind')}! 🎉</div><div id="pszbox">${szeneSVG({aus:P.aus})}</div><div class="konf" id="konf"></div><div class="noten" id="noten"></div></div>
+    <div class="pustbox" id="pustbox"><div class="ptext" id="ptext">Stoppe den Balken ganz oben – dann gehen alle Kerzen auf einmal aus!</div><div class="balken"><div class="ziel"></div><div class="zeiger" id="zeiger"></div></div><button class="pusten" id="bPust">🌬️ Pusten!</button></div></div>
+    ${unten('<button class="btn small" id="bAn">🕯️ Kerzen anzünden</button><button class="btn small" id="bLied">🎵 Lied</button><button class="btn" id="bZur">✏️ Torte ändern</button>','')}</div>`;
+  $('bZur').onclick=()=>zeige(3);$('bAn').onclick=()=>{zeige(4);};$('bLied').onclick=()=>{singen();};
+  $('bPust').onclick=pusten;lauf();}
+function lauf(){const z=$('zeiger');if(!z||!P)return;const jetzt=performance.now(),dt=Math.min(50,jetzt-P.letzte);P.letzte=jetzt;
+  if(!P.stopp){P.wert+=P.dir*dt/750;if(P.wert>=1){P.wert=1;P.dir=-1;}if(P.wert<=0){P.wert=0;P.dir=1;}}
+  z.style.top=((1-P.wert)*100)+'%';P.raf=requestAnimationFrame(lauf);}
+function pusten(){if(!P||P.stopp)return;P.stopp=true;$('bPust').disabled=true;const w=P.wert,n=anzahlFlammen(),an=[...Array(n).keys()].filter(i=>!P.aus.has(i));
+  pust();const wind=document.createElement('div');wind.className='wind';wind.textContent='💨';wind.style.left='8%';wind.style.top='28%';$('plinks').appendChild(wind);setTimeout(()=>wind.remove(),900);
+  let k;if(w>=.92)k=an.length;else k=Math.min(an.length,Math.max(w>.25?1:0,Math.round(an.length*w*.85)));
+  shuffle(an).slice(0,k).forEach(i=>P.aus.add(i));
+  setTimeout(()=>{if(!P)return;$('pszbox').innerHTML=szeneSVG({aus:P.aus});
+    const rest=n-P.aus.size;
+    if(!rest){$('ptext').innerHTML=w>=.92?'Wow – alle auf einmal! 🎉':'Alle Kerzen sind aus! 🎉';konfetti();setTimeout(singen,600);}
+    else{$('ptext').innerHTML=k?`${k===1?'Eine Kerze ist':k+' Kerzen sind'} aus – noch ${rest===1?'eine':rest}! Nochmal pusten!`:'Puh, zu schwach! Nochmal – ganz oben stoppen!';
+      P.t=setTimeout(()=>{if(!P)return;P.stopp=false;P.letzte=performance.now();$('bPust').disabled=false;},900);}},350);}
+function konfetti(){const k=$('konf');if(!k)return;for(let i=0;i<90;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.background=KFARB[i%6];e.style.animationDelay=(Math.random()*1.2)+'s';e.style.animationDuration=(2.2+Math.random()*1.6)+'s';k.appendChild(e);}setTimeout(()=>{if(k)k.innerHTML='';},5200);}
+function singen(){const ms=lied();const pb=$('pustbox');if(!pb)return;pb.innerHTML=`<div class="singen">🎵 Alle singen mit! 🎵</div><div style="font-size:120px">🎂</div><button class="pusten" id="bNochmal">🕯️ Nochmal anzünden</button>`;
+  $('bNochmal').onclick=()=>zeige(4);const no=$('noten');if(!no)return;const ende=performance.now()+(ms||9000);
+  const noteFliegt=()=>{if(!$('noten')||performance.now()>ende)return;const s=document.createElement('span');s.textContent=pick(['🎵','🎶','🎵','🎉']);s.style.left=(5+Math.random()*85)+'%';no.appendChild(s);setTimeout(()=>s.remove(),3300);setTimeout(noteFliegt,420);};noteFliegt();}
+zeige(T.name?3:1);
+/*HOOK*/
+}
+</script>
+</body>
+</html>

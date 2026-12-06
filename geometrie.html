@@ -66,7 +66,7 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
 .ukopf .chip{min-height:46px;font-size:20px;padding:0 12px}
 .ukopf .sp{flex:1}
 .info{font-size:20px;color:var(--soft);margin-top:-4px}
-#feld{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:12px 18px;min-height:0}
+#feld{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:12px 18px;min-height:0}
 .unten{display:flex;align-items:center;gap:12px;width:100%}
 .unten .fb{flex:1;font-size:26px}
 .unten .fb:empty{background:none}
@@ -107,7 +107,9 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
 .wreihe{display:flex;align-items:center;justify-content:center;gap:34px}
 .wrechts{display:flex;flex-direction:column;align-items:center;gap:14px}
 .geb .wf{stroke:#1c3b66;stroke-width:2.5;stroke-linejoin:round}
-.geb .wf.vorn{fill:#4f8fe0}.geb .wf.oben{fill:#a9cdf7}.geb .wf.rechts{fill:#2f6db0}
+.geb .wf.vorn,.geb .wf.hinten{fill:#4f8fe0}.geb .wf.oben{fill:#a9cdf7}.geb .wf.rechts{fill:#2f6db0}.geb .wf.links{fill:#3b7fd6}
+.geb{touch-action:none;cursor:grab;overflow:visible}.geb.dreht{cursor:grabbing}
+.gebbox{display:flex;flex-direction:column;align-items:center;gap:2px}.drehtipp{font-size:17px;color:var(--soft)}
 .geb .bf{fill:#f3efe6;stroke:#cdbfa8;stroke-width:2}
 .geb .bf.falschb{fill:#ffd9b0;stroke:#e07b00;stroke-width:4}
 .geb [data-t]{cursor:pointer}
@@ -123,7 +125,7 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
 .blick{text-align:center;font-size:21px;color:var(--soft);margin-top:4px}
 .wplanbox{display:flex;flex-direction:column;align-items:center;gap:12px}
 .modus{display:flex;flex-direction:column;gap:8px}.modus .chip{min-height:52px;font-size:22px}
-.baurechts{display:flex;align-items:flex-end;gap:22px}.platte{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:200px;text-align:center}.platte .lbl{font-size:18px;line-height:1.25}
+.baurechts{display:flex;align-items:flex-end;gap:22px}.platte{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.platte .lbl{font-size:20px;line-height:1.25;font-weight:700;color:var(--theme)}
 .plan.klickbar rect{cursor:pointer}.plan.klickbar rect:hover{fill:#d6eef3}
 /* Muster */
 .mfolge{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
@@ -366,23 +368,32 @@ const Wuerfel=(()=>{
   const ARTEN=[['zaehl','Wie viele Würfel?'],['plan','Welcher Bauplan?'],['bau','Nach Plan bauen'],['ansicht','Ansichten']];
   const GR=[null,{c:3,r:2,h:2,min:3,max:6,fl:[2,4]},{c:3,r:3,h:3,min:6,max:10,fl:[3,6]},{c:4,r:3,h:4,min:9,max:16,fl:[4,8]}];
   let ST=store('geo-wu-stufe')||1,ART=store('geo-wu-art')||'zaehl';
-  const S=70,A=S*.4;/* Würfelkante, Tiefenversatz (Schrägbild) */
+  const S=70,GRUND={yaw:-30,pitch:26};/* Würfelkante in px; Blick leicht von rechts oben */
   /* Gebäude: H[d][i], d=0 ist die vordere Reihe */
   const leer=(r,c)=>Array.from({length:r},()=>Array(c).fill(0));
   const summe=H=>H.flat().reduce((a,b)=>a+b,0);
   const gleich=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-  /* Flächen eines Würfels im Schrägbild (vorn quadratisch, Tiefe nach rechts oben) */
-  function flaechen(i,d,z){const X=i*S+d*A,Y=-z*S-d*A;return {
-    vorn:[[X,Y],[X+S,Y],[X+S,Y-S],[X,Y-S]],oben:[[X,Y-S],[X+S,Y-S],[X+S+A,Y-S-A],[X+A,Y-S-A]],rechts:[[X+S,Y],[X+S+A,Y-A],[X+S+A,Y-S-A],[X+S,Y-S]]};}
-  const boden=(i,d)=>{const X=i*S+d*A,Y=-d*A;return [[X,Y],[X+S,Y],[X+S+A,Y-A],[X+A,Y-A]];};
-  function reihenfolge(H){const L=[];const r=H.length,c=H[0].length;for(let d=r-1;d>=0;d--)for(let i=0;i<c;i++)for(let z=0;z<H[d][i];z++)L.push([i,d,z]);return L;}
+  /* Echte 3D-Ansicht (senkrechte Projektion): Drehung um die Hochachse (yaw) und Blick von oben (pitch) */
+  const grad=g=>g*Math.PI/180;
+  function kamera(yaw,pitch){const t=grad(yaw),a=grad(pitch),ct=Math.cos(t),st=Math.sin(t),ca=Math.cos(a),sa=Math.sin(a);
+    const P=(X,Y,Z)=>{const x1=X*ct-Z*st,z1=X*st+Z*ct;return [x1*S,-(Y*ca+z1*sa)*S,z1*ca-Y*sa];};
+    P.sicht=(nx,ny,nz)=>(nx*st+nz*ct)*ca-ny*sa<-1e-6;return P;}
+  const NORMALE={vorn:[0,0,-1],hinten:[0,0,1],links:[-1,0,0],rechts:[1,0,0],oben:[0,1,0]};
+  function flaechenListe(H,yaw,pitch){const r=H.length,c=H[0].length,P=kamera(yaw,pitch),hoch=(i,d)=>(i<0||d<0||i>=c||d>=r)?0:H[d][i],W=[];
+    for(let d=0;d<r;d++)for(let i=0;i<c;i++)for(let z=0;z<H[d][i];z++){const X0=i-c/2,X1=X0+1,Z0=d-r/2,Z1=Z0+1,Y0=z,Y1=z+1;
+      const E={vorn:[[X0,Y0,Z0],[X1,Y0,Z0],[X1,Y1,Z0],[X0,Y1,Z0]],hinten:[[X1,Y0,Z1],[X0,Y0,Z1],[X0,Y1,Z1],[X1,Y1,Z1]],links:[[X0,Y0,Z1],[X0,Y0,Z0],[X0,Y1,Z0],[X0,Y1,Z1]],
+        rechts:[[X1,Y0,Z0],[X1,Y0,Z1],[X1,Y1,Z1],[X1,Y1,Z0]],oben:[[X0,Y1,Z0],[X1,Y1,Z0],[X1,Y1,Z1],[X0,Y1,Z1]]};
+      const verdeckt={vorn:hoch(i,d-1)>z,hinten:hoch(i,d+1)>z,links:hoch(i-1,d)>z,rechts:hoch(i+1,d)>z,oben:z+1<H[d][i]},F=[];
+      for(const s in E){if(verdeckt[s]||!P.sicht(...NORMALE[s]))continue;F.push({s,pts:E[s].map(q=>P(...q))});}
+      W.push({i,d,z,tief:P(X0+.5,Y0+.5,Z0+.5)[2],F});}
+    W.sort((a,b)=>b.tief-a.tief);return {W,P};}
   function innen(p,P){let c=false;for(let a=0,b=P.length-1;a<P.length;b=a++){const [xa,ya]=P[a],[xb,yb]=P[b];if((ya>p[1])!==(yb>p[1])&&p[0]<(xb-xa)*(p[1]-ya)/(yb-ya)+xa)c=!c;}return c;}
-  /* Ist von jedem Turm die obere Fläche zu sehen? (sonst könnte man nicht zählen) */
-  function sichtbar(H){const L=reihenfolge(H);for(let d=0;d<H.length;d++)for(let i=0;i<H[0].length;i++){const h=H[d][i];if(!h)continue;
-      const O=flaechen(i,d,h-1).oben,k=L.findIndex(q=>q[0]===i&&q[1]===d&&q[2]===h-1),cx=O.reduce((a,p)=>a+p[0],0)/4,cy=O.reduce((a,p)=>a+p[1],0)/4;
-      const proben=[[cx,cy],...O.map(([x,y])=>[cx+(x-cx)*.55,cy+(y-cy)*.55])];
-      const frei=proben.filter(p=>!L.slice(k+1).some(([a,b,z])=>{const F=flaechen(a,b,z);return innen(p,F.vorn)||innen(p,F.oben)||innen(p,F.rechts);})).length;
-      if(frei<2)return false;}return true;}
+  /* Ist von jedem Turm (in der Grundansicht) die obere Fläche zu sehen? Sonst könnte man nicht zählen. */
+  function sichtbar(H){const {W}=flaechenListe(H,GRUND.yaw,GRUND.pitch);
+    for(let k=0;k<W.length;k++){const w=W[k];if(w.z!==H[w.d][w.i]-1)continue;const O=w.F.find(f=>f.s==='oben');if(!O)return false;
+      const cx=O.pts.reduce((a,p)=>a+p[0],0)/4,cy=O.pts.reduce((a,p)=>a+p[1],0)/4,proben=[[cx,cy],...O.pts.map(([x,y])=>[cx+(x-cx)*.55,cy+(y-cy)*.55])];
+      const frei=proben.filter(p=>!W.slice(k+1).some(v=>v.F.some(f=>innen(p,f.pts)))).length;if(frei<2)return false;}
+    return true;}
   function zusammen(H){const r=H.length,c=H[0].length,start=[];for(let d=0;d<r;d++)for(let i=0;i<c;i++)if(H[d][i])start.push([d,i]);if(!start.length)return false;
     const seen=new Set([start[0].join()]),q=[start[0]];while(q.length){const [d,i]=q.pop();[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const k=(d+a)+','+(i+b);if(d+a>=0&&d+a<r&&i+b>=0&&i+b<c&&H[d+a][i+b]&&!seen.has(k)){seen.add(k);q.push([d+a,i+b]);}});}
     return seen.size===start.length;}
@@ -391,14 +402,30 @@ const Wuerfel=(()=>{
       felder.forEach(([d,i])=>H[d][i]=1+rnd(g.h));const sm=summe(H);if(sm<g.min||sm>g.max)continue;if(!H.flat().some(h=>h>1)&&ST>1)continue;if(!sichtbar(H)||!zusammen(H))continue;return H;}
     return [[1,2,1],[0,1,0]];}
   /* Zeichnen */
-  const FARBE={vorn:'#4f8fe0',oben:'#a9cdf7',rechts:'#2f6db0'};
   const poly=(P,cls,attr='')=>`<polygon points="${P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" class="${cls}" ${attr}/>`;
-  function gebaeudeSVG(H,{breite=560,hoehe=420,mitBoden=true,klick=false,markiere=null,hm=0}={}){const r=H.length,c=H[0].length,hmax=Math.max(hm,2,...H.flat());
-    const minX=-30,maxX=c*S+r*A+30,minY=-(hmax*S+r*A)-16,maxY=58;let g='';const k=Math.min(1.2,breite/(maxX-minX),hoehe/(maxY-minY));
-    if(mitBoden)for(let d=r-1;d>=0;d--)for(let i=0;i<c;i++)g+=poly(boden(i,d),'bf'+(markiere&&markiere.has(d+','+i)?' falschb':''),klick?`data-t="${d},${i}"`:'');
-    reihenfolge(H).forEach(([i,d,z])=>{const F=flaechen(i,d,z),t=klick?`data-t="${d},${i}"`:'';g+=poly(F.vorn,'wf vorn',t)+poly(F.oben,'wf oben',t)+poly(F.rechts,'wf rechts',t);});
-    g+=`<text x="${c*S/2}" y="44" text-anchor="middle" class="vornl">▲ vorne</text>`;
-    return `<svg class="geb" viewBox="${minX} ${minY} ${maxX-minX} ${maxY-minY}" width="${((maxX-minX)*k).toFixed(0)}" height="${((maxY-minY)*k).toFixed(0)}" role="img" aria-label="Würfelgebäude">${g}</svg>`;}
+  function szene(H,{yaw=GRUND.yaw,pitch=GRUND.pitch,mitBoden=true,klick=false,markiere=null}={}){const r=H.length,c=H[0].length,{W,P}=flaechenListe(H,yaw,pitch);let g='';
+    if(mitBoden)for(let d=0;d<r;d++)for(let i=0;i<c;i++){const X0=i-c/2,Z0=d-r/2;g+=poly([[X0,0,Z0],[X0+1,0,Z0],[X0+1,0,Z0+1],[X0,0,Z0+1]].map(q=>P(...q)),'bf'+(markiere&&markiere.has(d+','+i)?' falschb':''),klick?`data-t="${d},${i}"`:'');}
+    const v=P(0,0,-r/2-.62);g+=`<text x="${v[0].toFixed(1)}" y="${(v[1]+14).toFixed(1)}" text-anchor="middle" class="vornl">▲ vorne</text>`;
+    W.forEach(w=>w.F.forEach(f=>{g+=poly(f.pts,'wf '+f.s,klick?`data-t="${w.d},${w.i}"`:'');}));
+    return g;}
+  let gebNr=0;const GEB=new Map();
+  function gebaeudeSVG(H,{breite=560,hoehe=420,klick=false,markiere=null,hm=0,max=1.2,holeH=null,tipp=null}={}){const r=H.length,c=H[0].length,hmax=Math.max(hm,2,...H.flat()),P=kamera(GRUND.yaw,GRUND.pitch);
+    const pts=[];for(const X of [-c/2,c/2])for(const Y of [0,hmax])for(const Z of [-r/2,r/2])pts.push(P(X,Y,Z));pts.push(P(0,0,-r/2-1.1));
+    const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),minX=Math.min(...xs)-24,maxX=Math.max(...xs)+24,minY=Math.min(...ys)-16,maxY=Math.max(...ys)+8;
+    const k=Math.min(max,breite/(maxX-minX),hoehe/(maxY-minY)),id='g'+(++gebNr);GEB.set(id,{holeH:holeH||(()=>H),klick,markiere,tipp});
+    return `<div class="gebbox"><svg class="geb" data-gid="${id}" viewBox="${minX.toFixed(0)} ${minY.toFixed(0)} ${(maxX-minX).toFixed(0)} ${(maxY-minY).toFixed(0)}" width="${((maxX-minX)*k).toFixed(0)}" height="${((maxY-minY)*k).toFixed(0)}" role="img" aria-label="Würfelgebäude">${szene(H,{klick,markiere})}</svg><div class="drehtipp">↔ Zum Drehen ziehen</div></div>`;}
+  /* Ziehen dreht das Gebäude, beim Loslassen springt es in die Ausgangslage zurück */
+  function drehenAn(){document.querySelectorAll('svg.geb[data-gid]').forEach(svg=>{if(svg.dataset.an)return;svg.dataset.an='1';const o=GEB.get(svg.dataset.gid);if(!o)return;
+    let st=null,yaw=GRUND.yaw,pitch=GRUND.pitch,anim=0,raf=0;
+    const male=()=>{raf=0;svg.innerHTML=szene(o.holeH(),{yaw,pitch,klick:o.klick,markiere:o.markiere});};
+    svg.addEventListener('pointerdown',e=>{cancelAnimationFrame(anim);st={x:e.clientX,y:e.clientY,yaw,pitch,ziehen:false};try{svg.setPointerCapture(e.pointerId);}catch(_){}});
+    svg.addEventListener('pointermove',e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!st.ziehen&&Math.hypot(dx,dy)<9)return;st.ziehen=true;svg.classList.add('dreht');
+      yaw=Math.max(-115,Math.min(85,st.yaw+dx*.45));pitch=Math.max(6,Math.min(72,st.pitch+dy*.3));if(!raf)raf=requestAnimationFrame(male);});
+    const los=e=>{if(!st)return;const gezogen=st.ziehen;st=null;svg.classList.remove('dreht');
+      if(gezogen){const y0=yaw,p0=pitch,t0=performance.now();const schritt=t=>{const q=Math.min(1,(t-t0)/450),f=1-Math.pow(1-q,3);yaw=y0+(GRUND.yaw-y0)*f;pitch=p0+(GRUND.pitch-p0)*f;male();if(q<1)anim=requestAnimationFrame(schritt);};anim=requestAnimationFrame(schritt);}
+      else if(o.tipp&&e.type==='pointerup'){const el=document.elementFromPoint(e.clientX,e.clientY);if(el&&el.dataset&&el.dataset.t)o.tipp(el.dataset.t);}};
+    svg.addEventListener('pointerup',los);svg.addEventListener('pointercancel',los);});}
+
   /* Bauplan: Draufsicht, vorne unten, Zahlen = Würfel im Turm */
   function planSVG(H,{gr=64,leerZahl=false,markiere=null,auswahl=null}={}){const r=H.length,c=H[0].length;let g='';
     for(let d=0;d<r;d++)for(let i=0;i<c;i++){const x=i*gr,y=(r-1-d)*gr,h=H[d][i],k=d+','+i;
@@ -418,12 +445,12 @@ const Wuerfel=(()=>{
     return `<svg class="ans" viewBox="-6 -4 ${sp.length*gr+12} ${hm*gr+10}" width="${sp.length*gr+12}" height="${hm*gr+10}">${g}</svg>`;}
   /* --- Wie viele Würfel? --- */
   function aufgabeZaehl(){const H=neuesGebaeude(),n=summe(H);
-    $('feld').innerHTML=`<div class="frage">Wie viele Würfel sind es?</div><div class="wreihe"><div>${gebaeudeSVG(H,{breite:620,hoehe:430})}</div><div class="wrechts"><div class="anzeige" id="anz">?</div><div id="zb"></div><div id="wplan"></div></div></div>`;
-    const Z=ziffernblock($('zb'),{max:2,ok:v=>{if(v==='')return;if(+v===n){Z.aus();$('anz').classList.add('ok');$('wplan').innerHTML=planSVG(H,{gr:52});
+    $('feld').innerHTML=`<div class="frage">Wie viele Würfel sind es?</div><div class="wreihe"><div>${gebaeudeSVG(H,{breite:720,hoehe:450,max:1.6})}</div><div class="wrechts"><div class="anzeige" id="anz">?</div><div id="zb"></div></div></div>`;drehenAn();
+    const Z=ziffernblock($('zb'),{max:2,ok:v=>{if(v==='')return;if(+v===n){$('anz').classList.add('ok');$('zb').innerHTML=planSVG(H,{gr:58});
         const t=H.flat().filter(Boolean);fb(`Richtig! ${t.join(' + ')} = ${n}. Im Bauplan steht, wie viele Würfel in jedem Turm sind – auch die versteckten unten.`,'ok');}
       else{$('anz').classList.add('no');fb('Noch nicht. Zähle Turm für Turm – unter jedem Würfel steht noch einer, bis zum Boden.','no');setTimeout(()=>{const x=$('anz');if(x)x.classList.remove('no');},700);}}});
     Z.pad.addEventListener('wert',e=>{$('anz').textContent=e.detail||'?';});
-    knoepfe(()=>{$('wplan').innerHTML=planSVG(H,{gr:52});fb(`Es sind ${n} Würfel.`,'');Z.aus();});}
+    knoepfe(()=>{$('anz').textContent=n;$('zb').innerHTML=planSVG(H,{gr:58});fb(`Es sind ${n} Würfel – so steht es im Bauplan.`,'');});}
   /* --- Welcher Bauplan? --- */
   function varianten(H){const r=H.length,c=H[0].length,V=[];
     V.push(H.map(z=>[...z].reverse()));/* links und rechts vertauscht */
@@ -432,8 +459,8 @@ const Wuerfel=(()=>{
     return V;}
   function aufgabePlan(){const H=neuesGebaeude();const opts=[H];for(const v of shuffle(varianten(H))){if(opts.length>=3)break;if(!opts.some(o=>gleich(o,v)))opts.push(v);}
     const liste=shuffle(opts);
-    $('feld').innerHTML=`<div class="frage">Welcher Bauplan passt zum Gebäude?</div><div class="wreihe"><div>${gebaeudeSVG(H,{breite:520,hoehe:400})}</div><div class="planwahl">${liste.map((P,k)=>`<button class="pwahl" data-k="${k}"><span class="nr">${k+1}</span>${planSVG(P,{gr:ST===3?46:52})}</button>`).join('')}</div></div>`;
-    $('feld').querySelectorAll('.pwahl').forEach(b=>b.onclick=()=>{const P=liste[+b.dataset.k];if(gleich(P,H)){b.classList.add('right');$('feld').querySelectorAll('.pwahl').forEach(x=>x.onclick=null);fb('Richtig! Die Zahl sagt, wie viele Würfel in diesem Turm übereinander stehen.','ok');}
+    $('feld').innerHTML=`<div class="frage">Welcher Bauplan passt zum Gebäude?</div><div class="wreihe"><div>${gebaeudeSVG(H,{breite:560,hoehe:430,max:1.5})}</div><div class="planwahl">${liste.map((P,k)=>`<button class="pwahl" data-k="${k}"><span class="nr">${k+1}</span>${planSVG(P,{gr:ST===3?46:52})}</button>`).join('')}</div></div>`;
+    drehenAn();$('feld').querySelectorAll('.pwahl').forEach(b=>b.onclick=()=>{const P=liste[+b.dataset.k];if(gleich(P,H)){b.classList.add('right');$('feld').querySelectorAll('.pwahl').forEach(x=>x.onclick=null);fb('Richtig! Die Zahl sagt, wie viele Würfel in diesem Turm übereinander stehen.','ok');}
       else{b.classList.add('wrong');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
         fb(gleich(P,H.map(z=>[...z].reverse()))?'Achtung: Hier sind links und rechts vertauscht. Wo ist vorne?':'Vergleiche Turm für Turm: Stimmt jede Zahl?','no');}});
     knoepfe(()=>{$('feld').querySelectorAll('.pwahl').forEach(x=>{x.onclick=null;if(gleich(liste[+x.dataset.k],H))x.classList.add('right');});fb('','');});}
@@ -442,14 +469,15 @@ const Wuerfel=(()=>{
   function aufgabeBau(){const H=neuesGebaeude(),g=GR[ST];B={ziel:H,ist:leer(g.r,g.c),modus:'dazu',hmax:g.h+1,mark:null};
     $('feld').innerHTML=`<div class="frage">Baue das Gebäude nach dem Bauplan.</div><div class="wreihe"><div class="wplanbox"><div class="lbl">Bauplan</div>${planSVG(H,{gr:ST===3?58:66})}
       <div class="modus" id="modus"><button class="chip" data-m="dazu" aria-pressed="true">➕ Würfel setzen</button><button class="chip" data-m="weg" aria-pressed="false">➖ Würfel wegnehmen</button></div></div>
-      <div class="baurechts"><div id="baufeld"></div><div class="platte"><div class="lbl">Bauplatte von oben – tippen setzt hier einen Würfel</div><div id="platte"></div></div></div></div>`;
+      <div class="baurechts"><div id="baufeld"></div><div class="platte"><div class="lbl">👆 Hier tippen:<br>Bauplatte von oben</div><div id="platte"></div></div></div></div>`;
     $('modus').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{B.modus=b.dataset.m;$('modus').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
     zeichneBau();knoepfe(()=>{B.ist=B.ziel.map(z=>[...z]);B.mark=null;zeichneBau();fb('So sieht das Gebäude aus.','');},true);}
-  function zeichneBau(){$('baufeld').innerHTML=gebaeudeSVG(B.ist,{breite:620,hoehe:390,klick:true,markiere:B.mark,hm:GR[ST].h});
-    const r=B.ist.length,c=B.ist[0].length,gr=50;let g='';for(let d=0;d<r;d++)for(let i=0;i<c;i++)g+=`<rect data-t="${d},${i}" x="${i*gr}" y="${(r-1-d)*gr}" width="${gr}" height="${gr}" class="pz${B.ist[d][i]?' voll':''}${B.mark&&B.mark.has(d+','+i)?' falsch':''}"/>`;
+  function zeichneBau(){$('baufeld').innerHTML=gebaeudeSVG(B.ist,{breite:620,hoehe:440,klick:true,markiere:B.mark,hm:GR[ST].h,max:1.6,holeH:()=>B.ist,tipp:bauTipp});drehenAn();
+    const r=B.ist.length,c=B.ist[0].length,gr=ST===3?72:84;let g='';for(let d=0;d<r;d++)for(let i=0;i<c;i++)g+=`<rect data-t="${d},${i}" x="${i*gr}" y="${(r-1-d)*gr}" width="${gr}" height="${gr}" class="pz${B.ist[d][i]?' voll':''}${B.mark&&B.mark.has(d+','+i)?' falsch':''}"/>`;
     $('platte').innerHTML=`<svg class="plan klickbar" viewBox="-4 -4 ${c*gr+8} ${r*gr+8}" width="${c*gr+8}" height="${r*gr+8}">${g}</svg>`;
-    $('feld').querySelectorAll('#baufeld [data-t],#platte [data-t]').forEach(el=>el.onclick=()=>{const [d,i]=el.dataset.t.split(',').map(Number);const h=B.ist[d][i];
-      if(B.modus==='dazu'){if(h<B.hmax)B.ist[d][i]=h+1;}else if(h>0)B.ist[d][i]=h-1;B.mark=null;fb('');zeichneBau();});}
+    $('feld').querySelectorAll('#platte [data-t]').forEach(el=>el.onclick=()=>bauTipp(el.dataset.t));}
+  function bauTipp(t){const [d,i]=t.split(',').map(Number);const h=B.ist[d][i];
+    if(B.modus==='dazu'){if(h<B.hmax)B.ist[d][i]=h+1;}else if(h>0)B.ist[d][i]=h-1;B.mark=null;fb('');zeichneBau();}
   function pruefeBau(){const falsch=new Set();B.ziel.forEach((z,d)=>z.forEach((h,i)=>{if(B.ist[d][i]!==h)falsch.add(d+','+i);}));
     if(!falsch.size){fb('Super – genau nach Plan gebaut! 🎉','ok');return;}B.mark=falsch;zeichneBau();fb(`${falsch.size===1?'Ein Turm stimmt':falsch.size+' Türme stimmen'} noch nicht (orange markiert). Vergleiche mit dem Bauplan.`,'no');}
   /* --- Ansichten --- */
@@ -458,9 +486,9 @@ const Wuerfel=(()=>{
       else{kand.push(V.map(z=>[...z].reverse()));kand.push([...V].reverse());for(let k=0;k<4;k++){const W=V.map(z=>[...z]);const d=rnd(W.length),i=rnd(W[0].length);W[d][i]=1-W[d][i];kand.push(W);}}
       opts=[V];for(const k of shuffle(kand)){if(opts.length>=3)break;if(!opts.some(o=>gleich(o,k)))opts.push(k);}if(opts.length===3)break;}
     const V=opts[0],liste=shuffle(opts),wort={vorne:'von vorne',rechts:'von rechts',oben:'von oben'}[art];
-    $('feld').innerHTML=`<div class="frage">Wie sieht das Gebäude <u>${wort}</u> aus?</div><div class="wreihe"><div>${gebaeudeSVG(H,{breite:560,hoehe:410})}<div class="blick">${art==='vorne'?'👀 Du stehst vorne und schaust auf die Vorderseiten.':art==='rechts'?'👀 Du stehst rechts neben dem Gebäude.':'👀 Du schaust von oben drauf – vorne ist unten.'}</div></div>
+    $('feld').innerHTML=`<div class="frage">Wie sieht das Gebäude <u>${wort}</u> aus?</div><div class="wreihe"><div>${gebaeudeSVG(H,{breite:600,hoehe:410,max:1.5})}<div class="blick">${art==='vorne'?'👀 Du stehst vorne und schaust auf die Vorderseiten.':art==='rechts'?'👀 Du stehst rechts neben dem Gebäude.':'👀 Du schaust von oben drauf – vorne ist unten.'}</div></div>
       <div class="planwahl">${liste.map((W,k)=>`<button class="pwahl" data-k="${k}"><span class="nr">${k+1}</span>${ansichtSVG(W,art)}</button>`).join('')}</div></div>`;
-    $('feld').querySelectorAll('.pwahl').forEach(b=>b.onclick=()=>{const W=liste[+b.dataset.k];if(gleich(W,V)){b.classList.add('right');$('feld').querySelectorAll('.pwahl').forEach(x=>x.onclick=null);
+    drehenAn();$('feld').querySelectorAll('.pwahl').forEach(b=>b.onclick=()=>{const W=liste[+b.dataset.k];if(gleich(W,V)){b.classList.add('right');$('feld').querySelectorAll('.pwahl').forEach(x=>x.onclick=null);
         fb(art==='oben'?'Richtig! Von oben sieht man nur, welche Felder bebaut sind.':art==='vorne'?'Richtig! Von vorne sieht man in jeder Spalte den höchsten Turm.':'Richtig! Von rechts ist links im Bild vorne und rechts hinten.','ok');}
       else{b.classList.add('wrong');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');fb('Stell dir vor, du stehst an der Stelle und schaust auf das Gebäude.','no');}});
     knoepfe(()=>{$('feld').querySelectorAll('.pwahl').forEach(x=>{x.onclick=null;if(gleich(liste[+x.dataset.k],V))x.classList.add('right');});fb('','');});}
