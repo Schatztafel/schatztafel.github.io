@@ -3,9 +3,10 @@
    Fakten geprüft 06.12.2026: Milchgebiss 20 Zähne (je Kiefer 4 Schneide-, 2 Eck-, 4 Backenzähne),
    bleibendes Gebiss 32 (mit 4 Weisheitszähnen), erster bleibender Zahn meist der Backenzahn hinter der
    Milchzahnreihe (5–7 Jahre), Putzen ab dem ersten Zahn 2 × täglich, 2–3 Minuten, Zahnpasta mit Fluorid. */
-const ZF={S:{n:'Schneidezahn',pl:'Schneidezähne',c:'#2f6fd0',bg:'#dce8fb',f:'#a9c8f2'},E:{n:'Eckzahn',pl:'Eckzähne',c:'#cf5d16',bg:'#fde1c6',f:'#f6bd84'},B:{n:'Backenzahn',pl:'Backenzähne',c:'#14806f',bg:'#cdeee5',f:'#93d3c1'}};
+/* Farben wie auf den Bildkarten der Klasse (Wunsch 06.12.): Schneidezahn grau, Eckzahn gelb, vorderer Backenzahn grün, hinterer Backenzahn blau */
+const ZF={S:{n:'Schneidezahn',pl:'Schneidezähne',c:'#525c5a',bg:'#e4e8e7',f:'#77837f'},E:{n:'Eckzahn',pl:'Eckzähne',c:'#8a6a00',bg:'#f7efcc',f:'#e2cc78'},B:{n:'Backenzahn',pl:'Backenzähne',c:'#2a6aa3',bg:'#dcebf7',f:'#8fc0e3'}};
 const ZT={S:'S',E:'E',b:'B',V:'B',M:'B',W:'B'};
-const LIN='#2b2b2b',KR='#fbf6ea',VB='#cdeee4';
+const LIN='#2b2b2b',KR='#fbf6ea',VB='#8fbf96',WB='#6a9cc6';
 let ZID=0;const f1=v=>Math.round(v*10)/10;
 /* Seitenansicht eines Zahns (Krone oben, Wurzel unten), eigene Zeichnung im Handzeichen-Stil:
    ein Umriss, die Kronengrenze als geschwungene Linie, flache Farbe */
@@ -19,7 +20,7 @@ function zahn(t,o={}){const P=ZP[t],w=o.w||150,ty=ZT[t]||t,fill=o.weiss?'rgba(25
   let s=`<svg class="zs" viewBox="${vb.join(' ')}" width="${w}" height="${h}"${o.ohneW?' style="overflow:hidden"':''} aria-hidden="true">`;
   if(o.zf)s+='<path d="M0 150Q50 140 100 154Q150 140 200 150L200 330L0 330Z" fill="#f6b9be" opacity=".85"/>';
   s+=`<path d="${P.p}" fill="${fill}"/>`;
-  if(o.wHl){const id='zc'+(++ZID);s+=`<clipPath id="${id}"><path d="M0 330L0 ${y1}L${x1} ${y1}C${c1x} ${c1y} ${c2x} ${c2y} ${x2} ${y2}L200 ${y2}L200 330Z"/></clipPath><path d="${P.p}" fill="#ffd23f" clip-path="url(#${id})"/>`;}
+  if(o.wHl){const id='zc'+(++ZID);s+=`<clipPath id="${id}"><path d="M0 330L0 ${y1}L${x1} ${y1}C${c1x} ${c1y} ${c2x} ${c2y} ${x2} ${y2}L200 ${y2}L200 330Z"/></clipPath><path d="${P.p}" fill="#f4e3b9" clip-path="url(#${id})"/>`;}
   if(!o.weiss)s+=`<path d="${P.g}" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none" opacity=".75"/>`;
   s+=`<path d="${P.p}" fill="none" stroke="${st}" stroke-width="${o.weiss?7:4.5}" stroke-linejoin="round"/><path d="${kl}" fill="none" stroke="${st}" stroke-width="${o.weiss?5:3.5}" stroke-linecap="round"/>`;
   if(P.d)s+=`<path d="${P.d}" fill="none" stroke="${st}" stroke-width="${o.weiss?4:2.5}" stroke-linecap="round"/>`;
@@ -63,7 +64,7 @@ function gebiss(o={}){const G=gebissGeo(o.art||'milch'),hl=o.hl,hj=o.hlJ||'beide
   if(hl==='A'||hl==='I')jaws.filter(inJ).forEach(sy=>{const zs=G.teeth.filter(z=>z.sy===sy).sort((p,q)=>(p.sx*(p.j+.5))-(q.sx*(q.j+.5)));
     s+=`<path d="${kurve(zs.map(z=>zPunkt(z,hl==='A'?-1:1,6)))}" stroke="#ffd000" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;});
   G.teeth.filter(z=>jaws.includes(z.sy)).forEach(z=>{const [d,fis]=zForm(z.t,z.w,z.d,z.i),gelb=hl==='K'&&z.typ==='B'&&inJ(z.sy);
-    const fill=gelb?'#ffe14d':o.farbe?(z.t==='V'?VB:ZF[z.typ].f):KR;
+    const fill=gelb?'#ffe14d':o.farbe?(z.t==='V'?VB:z.t==='W'?WB:ZF[z.typ].f):KR;
     s+=`<g class="zn" data-i="${z.i}" data-t="${z.typ}" transform="translate(${f1(z.x)} ${f1(z.y)}) scale(${z.sx} ${z.sy}) rotate(${f1(z.ang)})"><path class="zk" d="${d}" fill="${fill}" stroke="${LIN}" stroke-width="2.6"${z.t==='W'?' stroke-dasharray="5 4"':''}/>${fis?`<path d="${fis}" stroke="${LIN}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>`:''}</g>`;});
   if(o.beschr!==false)jaws.forEach(sy=>{s+=`<text x="${f1(G.cx)}" y="${f1(G.yF[sy]+sy*G.b*.55+7)}" text-anchor="middle" font-size="${G.art==='milch'?19:22}" font-weight="700" fill="#9c3f4a" opacity=".8" font-family="AndikaL,Arial">${sy===1?'Oberkiefer':'Unterkiefer'}</text>`;});
   return s+(o.extra||'')+'</svg>';}
@@ -143,7 +144,7 @@ const ZTHEMEN=[
    `<div class="prompt">Wo sitzen die Zähne?</div><div class="zfig" style="align-items:center;gap:70px">${gebiss({h:530,farbe:true})}<div class="seitl">${legende()}<p>Vorne die <b style="color:${ZF.S.c}">Schneidezähne</b>,<br>daneben die <b style="color:${ZF.E.c}">Eckzähne</b>,<br>hinten die <b style="color:${ZF.B.c}">Backenzähne</b>.</p></div></div>`,
    `<div class="merk"><span class="lbl">MERKE</span>Die Form passt zur Aufgabe.<small>${farbWort('S')} schneiden wie eine Schere.<br>${farbWort('E')} halten fest wie eine Gabel.<br>${farbWort('B')} mahlen wie eine Mühle.</small></div>`,
    {mehr:true,html:`<div class="prompt">Unter dem Zahnfleisch steckt die Wurzel.</div><div class="zfig">${['S','E','B'].map(t=>`<figure>${zahn(t,{w:150,farbe:true,zf:true,wHl:true})}<figcaption style="color:${ZF[t].c}">${ZF[t].n}<small>${{S:'eine Wurzel',E:'eine lange Wurzel',B:'zwei oder drei Wurzeln'}[t]}</small></figcaption></figure>`).join('')}</div><div class="sub" style="margin:0">Der Eckzahn hat die längste Wurzel – er sitzt besonders fest.</div>`},
-   {mehr:true,html:`<div class="prompt">Das bleibende Gebiss: zwei Sorten Backenzähne</div><div class="zfig" style="align-items:center;gap:60px">${gebiss({art:'bleibend',h:540,farbe:true})}<div class="sub seitl" style="margin:0;max-width:720px;text-align:left"><p>Vorne die hellen <b>vorderen Backenzähne</b>, dahinter die großen <b>hinteren Backenzähne</b> – manche sagen auch Mahlzähne. Ganz hinten wachsen bei vielen Erwachsenen die <b>Weisheitszähne</b> (gestrichelt).</p></div></div>`}],
+   {mehr:true,html:`<div class="prompt">Das bleibende Gebiss: zwei Sorten Backenzähne</div><div class="zfig" style="align-items:center;gap:60px">${gebiss({art:'bleibend',h:540,farbe:true})}<div class="sub seitl" style="margin:0;max-width:720px;text-align:left"><p>Vorne die grünen <b style="color:#3b7a47">vorderen Backenzähne</b>, dahinter die blauen <b style="color:#2a6aa3">hinteren Backenzähne</b> – manche sagen auch Mahlzähne. Ganz hinten wachsen bei vielen Erwachsenen die <b>Weisheitszähne</b> (dunkelblau, gestrichelt).</p></div></div>`}],
   mit:[
    {q:'Mund zu – wir fühlen mit der Zunge.',steps:[`Ganz vorne: flach und scharf – die ${farbWort('S')}.`,`Daneben: spitz – die ${farbWort('E')}.`,`Ganz hinten: breit mit Hügeln – die ${farbWort('B')}.`,'Die Form passt zur Aufgabe!']},
    {q:'Stell dir vor: Du isst einen Apfel. 🍎',steps:[`Die ${farbWort('S')} beißen ein Stück ab.`,'Die Zunge schiebt das Stück nach hinten.',`Die ${farbWort('B')} zermahlen es zu Brei.`,'Jetzt kannst du schlucken.']}],
