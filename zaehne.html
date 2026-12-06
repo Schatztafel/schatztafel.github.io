@@ -364,6 +364,16 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .brauch>div{background:var(--paper);border-radius:22px;padding:14px 18px;display:grid;grid-template-columns:76px 1fr;gap:2px 12px;align-items:center}
 .brauch .emo{font-size:66px;grid-row:span 2}.brauch b{font-size:32px}.brauch p{margin:0;font-size:25px;line-height:1.3}
 .kannjetzt{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%;max-width:1400px}.kannjetzt p{margin:0;background:var(--paper);border-radius:20px;padding:16px 20px;font-size:30px;font-weight:700;display:flex;gap:14px;align-items:center}.kannjetzt span{font-size:44px;display:flex;width:64px;justify-content:center}.kannjetzt span svg{width:60px;height:auto;max-height:60px}
+/* Zuordnen mit Wortkarten */
+.zupool{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:72px;align-content:center;width:100%;max-width:1460px;padding:8px;border-radius:20px;background:var(--paper)}
+.zuziele{display:flex;gap:40px;align-items:flex-start;justify-content:center;width:100%}
+.zuziel{flex:1;max-width:640px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.zufig{display:flex;justify-content:center;height:196px}.zufig svg{height:196px;width:auto}
+.zuziel .zudrop{width:100%;min-height:120px;border:5px dashed var(--c);border-radius:24px;background:#fff;background:color-mix(in srgb,var(--c) 6%,#fff);display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;justify-content:center;padding:10px}
+.zuk{font:inherit;font-size:25px;font-weight:700;background:#fff;border:4px solid #d9d3c7;border-radius:16px;padding:6px 16px;cursor:grab;touch-action:none;user-select:none;position:relative}
+.zuk.wahl{border-color:var(--c);box-shadow:0 0 0 4px transparent;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 30%,transparent)}
+.zuk.zieht{z-index:50;cursor:grabbing;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.zuk.ok{border-color:#2f9e4f;background:#e6f6ea}.zuk.bad{border-color:#d64535;background:#fdeaea}
 @media (prefers-reduced-motion:reduce){.tile.wackel{animation:none}}
 @media (prefers-reduced-motion:reduce){#fb{transition:none}.sortk.shake,.licht.falsch,.wfeld.roll{animation:none}}
 </style>
@@ -553,17 +563,28 @@ const symZahn=(t,x='')=>`<svg viewBox="0 0 200 330" width="54" height="89">${zah
 
 /* ---------- weitere Zeichnungen (alle selbst gezeichnet) ---------- */
 const EMO=(e,g=120)=>`<span class="emo" style="font-size:${g}px;line-height:1">${e}</span>`;
-/* Zahnwechsel im Schnitt: 0 neuer Zahn tief unten … 4 neuer Zahn gewachsen */
-function zwBild(st,w=220,beschr=true){const id='zw'+(++ZID),P=ZP.S.p;
-  const ST=[{mc:300,pt:236,pc:150},{mc:236,pt:200,pc:172},{mc:178,pt:172,pc:205,wack:1},{mc:0,pt:112,pc:235},{mc:0,pt:40,pc:330}][st];
-  const hw=y=>34*Math.max(0,1-(y-150)/142),schnitt=(y,sw)=>y<292?`<path d="M${f1(100-hw(y))} ${y}L${f1(100+hw(y))} ${y}" stroke="${LIN}" stroke-width="${sw}" stroke-linecap="round"/>`:'';
-  let s=`<svg class="zs" viewBox="0 0 260 340" width="${w}" height="${Math.round(w*340/260)}" aria-hidden="true"><rect x="0" y="150" width="260" height="190" rx="14" fill="#efdcb4"/><path d="M0 140Q65 120 130 132Q195 120 260 140L260 186Q130 172 0 186Z" fill="#f5a9ab"/>`;
-  s+=`<clipPath id="${id}p"><rect x="0" y="0" width="200" height="${ST.pc}"/></clipPath><g transform="translate(130 ${ST.pt}) scale(.7) translate(-100 -36)"><path d="${P}" fill="#fbf1d6" stroke="${LIN}" stroke-width="5.5" clip-path="url(#${id}p)"/>${ST.pc>150?'<path d="M62 144C86 162 114 162 136 144" fill="none" stroke="'+LIN+'" stroke-width="4.5"/>':''}${schnitt(ST.pc,5.5)}</g>`;
-  if(ST.mc)s+=`<clipPath id="${id}m"><rect x="0" y="0" width="200" height="${ST.mc}"/></clipPath><g transform="translate(130 132) rotate(${ST.wack?-9:0}) scale(.6) translate(-100 -150)"><path d="${P}" fill="${KR}" stroke="${LIN}" stroke-width="6" clip-path="url(#${id}m)"/><path d="M62 144C86 162 114 162 136 144" fill="none" stroke="${LIN}" stroke-width="5"/>${schnitt(ST.mc,6)}</g>`;
-  if(ST.wack)s+=`<path d="M82 52q-12 16 0 32M178 52q12 16 0 32M70 44q-16 24 0 48" stroke="#e07b00" stroke-width="4" fill="none" stroke-linecap="round"/>`;
-  if(beschr){const t=(x,y,txt)=>`<text x="${x}" y="${y}" font-size="17" font-weight="700" fill="#6b6458" font-family="AndikaL,Arial">${txt}</text>`;
-    if(ST.mc)s+=t(176,78,'Milchzahn');else if(st===3)s+=t(170,70,'Lücke');
-    s+=t(176,Math.min(326,ST.pt+(st===4?40:46)),st===4?'neuer Zahn':'neuer Zahn');}
+/* Zahnwechsel im Schnitt (Unterkiefer, Schneidezahn von vorn): 0 neuer Zahn tief im Knochen … 4 neuer Zahn gewachsen */
+function zahnVorn(cx,y0,W,N,C,R,o={}){const r=f1,ny=y0+C,k=W*.2,top=`M${r(cx-W/2)} ${r(y0+k)}Q${r(cx-W/2)} ${r(y0)} ${r(cx-W/2+k)} ${r(y0)}Q${r(cx)} ${r(y0+3)} ${r(cx+W/2-k)} ${r(y0)}Q${r(cx+W/2)} ${r(y0)} ${r(cx+W/2)} ${r(y0+k)}C${r(cx+W/2+1)} ${r(y0+C*.45)} ${r(cx+N/2+3)} ${r(y0+C*.78)} ${r(cx+N/2)} ${r(ny)}`;
+  const linksHoch=`C${r(cx-N/2-3)} ${r(y0+C*.78)} ${r(cx-W/2-1)} ${r(y0+C*.45)} ${r(cx-W/2)} ${r(y0+k)}Z`;
+  if(R<=0)return top+`L${r(cx-N/2)} ${r(ny)}`+linksHoch;
+  const yr=ny+R;
+  if(!o.offen&&!o.zack)return top+`C${r(cx+N/2)} ${r(ny+R*.55)} ${r(cx+N*.18)} ${r(yr)} ${r(cx)} ${r(yr)}C${r(cx-N*.18)} ${r(yr)} ${r(cx-N/2)} ${r(ny+R*.55)} ${r(cx-N/2)} ${r(ny)}`+linksHoch;
+  const rw=N/2*(1-.35*Math.min(1,R/120));let unten=`L${r(cx-rw)} ${r(yr)}`;
+  if(o.zack){const n=5;unten='';for(let i=1;i<=n;i++)unten+=`L${r(cx+rw-2*rw*i/n)} ${r(yr+(i%2?-7:3))}`;}
+  return top+`C${r(cx+N/2)} ${r(ny+R*.5)} ${r(cx+rw)} ${r(yr-R*.25)} ${r(cx+rw)} ${r(yr)}`+unten+`C${r(cx-rw)} ${r(yr-R*.25)} ${r(cx-N/2)} ${r(ny+R*.5)} ${r(cx-N/2)} ${r(ny)}`+linksHoch;}
+const ZW_PUNKTE=[[30,200,5],[62,236,4],[40,290,6],[78,330,4],[30,370,5],[200,214,5],[236,250,6],[262,300,4],[214,350,5],[268,372,4],[190,300,3],[250,190,4],[90,380,4],[160,388,3],[52,176,3],[274,226,3]];
+function zwBild(st,w=220,beschr=true){const cx=120,MW=48,MN=36,MC=70,PW=62,PN=44,PC=92;
+  const ST=[{my:46,mr:100,py:262,pr:0,sack:1},{my:46,mr:48,mz:1,py:196,pr:26,sack:1},{my:46,mr:14,mz:1,wack:1,py:150,pr:56,sack:1},{py:84,pr:96},{py:34,pr:150}][st];
+  let s=`<svg class="zs" viewBox="0 0 300 400" width="${w}" height="${Math.round(w*4/3)}" aria-hidden="true">`;
+  s+=`<path d="M0 150L300 150L300 384Q300 400 284 400L16 400Q0 400 0 384Z" fill="#efdcb4"/>`+ZW_PUNKTE.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#e0c895"/>`).join('');
+  s+=`<path d="M0 124Q60 114 120 110Q180 114 300 124L300 158Q150 148 0 158Z" fill="#f4abb1"/><path d="M0 124Q60 114 120 110Q180 114 300 124" fill="none" stroke="#d98790" stroke-width="3"/>`;
+  if(ST.sack)s+=`<ellipse cx="${cx}" cy="${ST.py+PC/2+ST.pr/2}" rx="${PW/2+14}" ry="${(PC+ST.pr)/2+14}" fill="#e6d0a2" stroke="#c7a96f" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+  s+=`<path d="${zahnVorn(cx,ST.py,PW,PN,PC,ST.pr,{offen:st<4})}" fill="#fbefc6" stroke="${LIN}" stroke-width="4.5" stroke-linejoin="round"/><path d="M${cx-PN/2} ${ST.py+PC}Q${cx} ${ST.py+PC+9} ${cx+PN/2} ${ST.py+PC}" fill="none" stroke="${LIN}" stroke-width="3"/>`;
+  if(ST.my!=null){const g=`<path d="${zahnVorn(cx,ST.my,MW,MN,MC,ST.mr,{zack:ST.mz})}" fill="#ffffff" stroke="${LIN}" stroke-width="4.5" stroke-linejoin="round"/><path d="M${cx-MN/2} ${ST.my+MC}Q${cx} ${ST.my+MC+8} ${cx+MN/2} ${ST.my+MC}" fill="none" stroke="${LIN}" stroke-width="3"/><path d="M${cx-MW/2+9} ${ST.my+12}L${cx-MW/2+11} ${ST.my+40}" stroke="#dfe6ea" stroke-width="5" stroke-linecap="round"/>`;
+    s+=ST.wack?`<g transform="rotate(-10 ${cx} ${ST.my+MC})">${g}</g><path d="M78 40q-10 14 0 28M68 32q-15 22 0 44M168 40q10 14 0 28M178 32q15 22 0 44" stroke="#e07b00" stroke-width="4" fill="none" stroke-linecap="round"/>`:g;}
+  if(beschr){const t=(y,x2,txt)=>`<path d="M196 ${y-7}L${x2} ${y-7}" stroke="#6b6458" stroke-width="2.5"/><circle cx="${x2}" cy="${y-7}" r="4" fill="#6b6458"/><text x="200" y="${y}" font-size="21" font-weight="700" fill="#4a443a" font-family="AndikaL,Arial">${txt}</text>`;
+    if(ST.my!=null)s+=t(ST.my+34,cx+MW/2+(ST.wack?14:6),'Milchzahn');
+    s+=t(st===3?ST.py+60:st===4?ST.py+40:ST.py+PC/2+8,cx+PW/2+6,'neuer Zahn');}
   return s+'</svg>';}
 const ZW_TEXT=['Unter dem Milchzahn wächst der neue Zahn.','Die Wurzel vom Milchzahn wird kürzer.','Der Milchzahn wackelt und fällt aus.','Der neue Zahn wächst in die Lücke.'];
 /* Zahn im Schnitt bzw. von außen, mit Beschriftung oder Pfeil */
@@ -595,10 +616,20 @@ function zahnKaries(st,w=210){let s=`<svg class="zs" viewBox="0 14 200 152" widt
   if(st===3)s+='<path d="M80 52C84 44 110 42 116 50C122 60 113 80 98 82C85 82 75 64 80 52Z" fill="#4a2f1a"/><path d="M88 56C92 52 106 52 108 58" stroke="#7a5534" stroke-width="3" fill="none"/>';
   return s+'</svg>';}
 const KARIES_TEXT=['Nach dem Essen bleiben Reste an den Zähnen.','Bakterien im Zahnbelag fressen den Zucker.','Dabei machen sie Säure. Die Säure macht den Zahnschmelz weich.','Mit der Zeit entsteht ein Loch: Karies.'];
-/* lachender Mund mit Zahnlücke */
-const LACHEN=(w=300)=>`<svg class="zs" viewBox="0 0 300 170" width="${w}" height="${Math.round(w*170/300)}" aria-hidden="true"><path d="M20 52Q150 6 280 52Q150 178 20 52Z" fill="#e8737e" stroke="${LIN}" stroke-width="5" stroke-linejoin="round"/><path d="M42 60Q150 30 258 60Q150 150 42 60Z" fill="#7a2430"/><ellipse cx="150" cy="118" rx="62" ry="20" fill="#e45b72"/>
-  ${[0,1,2,3,4,5].map(i=>i===2?'':`<path d="M${66+i*28} ${54-(i===0||i===5?-6:0)}L${88+i*28} ${54-(i===0||i===5?-6:0)}L${86+i*28} ${80-(i===0||i===5?4:0)}Q${77+i*28} ${86-(i===0||i===5?4:0)} ${68+i*28} ${80-(i===0||i===5?4:0)}Z" fill="#fff" stroke="${LIN}" stroke-width="2.5" stroke-linejoin="round"/>`).join('')}
-  ${[0,1,2,3].map(i=>`<path d="M${96+i*28} 112L${116+i*28} 112L${116+i*28} 98Q${106+i*28} 92 ${96+i*28} 98Z" fill="#fff" stroke="${LIN}" stroke-width="2.5"/>`).join('')}</svg>`;
+/* lachendes Kind mit Zahnlücke und Mund allein */
+function mundG(id,luecke){const M='M86 186Q150 196 214 186Q210 268 150 268Q90 268 86 186Z';
+  let z='';for(let i=0;i<6;i++){if(luecke&&i===2)continue;const x=99+i*17.5;z+=`<path d="M${x} 186L${x+16} 186L${x+16} 204Q${x+8} 211 ${x} 204Z" fill="#fff" stroke="${LIN}" stroke-width="2.5" stroke-linejoin="round"/>`;}
+  return `<clipPath id="${id}"><path d="${M}"/></clipPath><path d="${M}" fill="#7a2430"/><g clip-path="url(#${id})">${z}<ellipse cx="150" cy="262" rx="42" ry="26" fill="#ee7f8b"/><path d="M150 244L150 262" stroke="#d45d6c" stroke-width="3"/></g><path d="${M}" fill="none" stroke="${LIN}" stroke-width="5" stroke-linejoin="round"/>`;}
+const LACHEN=(w=300)=>{const id='lm'+(++ZID);return `<svg class="zs" viewBox="0 0 300 300" width="${w}" height="${w}" aria-hidden="true">
+  <circle cx="42" cy="168" r="22" fill="#f4c9a0" stroke="${LIN}" stroke-width="5"/><circle cx="258" cy="168" r="22" fill="#f4c9a0" stroke="${LIN}" stroke-width="5"/>
+  <circle cx="150" cy="160" r="112" fill="#f7d6b2" stroke="${LIN}" stroke-width="5"/>
+  <path d="M40 150C34 80 80 42 150 42C220 42 266 80 260 150C246 118 222 96 196 88C176 106 128 112 92 98C70 110 52 126 40 150Z" fill="#7a4a26" stroke="${LIN}" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="110" cy="146" rx="11" ry="14" fill="${LIN}"/><ellipse cx="190" cy="146" rx="11" ry="14" fill="${LIN}"/><circle cx="114" cy="141" r="4" fill="#fff"/><circle cx="194" cy="141" r="4" fill="#fff"/>
+  <path d="M94 120Q110 112 126 120M174 120Q190 112 206 120" stroke="${LIN}" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <ellipse cx="78" cy="196" rx="20" ry="12" fill="#f3a3a6" opacity=".7"/><ellipse cx="222" cy="196" rx="20" ry="12" fill="#f3a3a6" opacity=".7"/>
+  <path d="M144 160Q150 172 158 164" stroke="${LIN}" stroke-width="4" fill="none" stroke-linecap="round"/>
+  ${mundG(id,true)}</svg>`;};
+const MUND=(w=200)=>{const id='lm'+(++ZID);return `<svg class="zs" viewBox="70 166 160 116" width="${w}" height="${Math.round(w*116/160)}" aria-hidden="true"><path d="M78 184Q150 170 222 184Q222 278 150 278Q78 278 78 184Z" fill="#e36f7e" stroke="${LIN}" stroke-width="5" stroke-linejoin="round"/>${mundG(id,false)}</svg>`;};
 /* Zahnarzt-Dinge */
 const ZA={
  spiegel:`<svg class="zs" viewBox="0 0 200 200" width="150" height="150" aria-hidden="true"><path d="M40 172L120 84" stroke="#8a96a3" stroke-width="12" stroke-linecap="round"/><path d="M40 172L120 84" stroke="${LIN}" stroke-width="16" stroke-linecap="round" opacity=".25"/><circle cx="144" cy="58" r="32" fill="#bfe3ff" stroke="${LIN}" stroke-width="5"/><path d="M128 48q8-12 22-12" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`,
@@ -616,6 +647,23 @@ function tierReihe(art,w=360){const R={fleisch:[['S',.42],['S',.42],['E',.85],['
 
 /* ---------- Spiele/Werkzeuge nur für diese Kacheln ---------- */
 Object.assign(EXTRA_T,{
+ zuord:s=>{const K=shuffle(s.karten.map((x,i)=>({...x,i})));let wahl=null;
+  const alle=()=>[...main.querySelectorAll('.zuk')],zonen=()=>[...main.querySelectorAll('.zudrop'),$('zuP')];
+  const lege=(c,z)=>{z.appendChild(c);c.classList.remove('ok','bad','wahl');wahl=null;say();};
+  return {html:`<div class="prompt">${s.q}</div><div class="zupool zudrop" id="zuP" data-k="">${K.map(c=>`<button class="zuk" data-i="${c.i}">${c.t}</button>`).join('')}</div>
+     <div class="zuziele">${s.ziele.map(z=>`<div class="zuziel"><div class="zufig">${z.fig}</div><div class="zudrop" data-k="${z.k}"></div></div>`).join('')}</div>`,
+   mount(){const stage=main.closest('#stage')||document.body;
+    alle().forEach(c=>{c.onpointerdown=e=>{e.preventDefault();const sc=stage.getBoundingClientRect().width/1600||1,x0=e.clientX,y0=e.clientY;let zieh=false;c.setPointerCapture(e.pointerId);
+      c.onpointermove=ev=>{const dx=(ev.clientX-x0)/sc,dy=(ev.clientY-y0)/sc;if(!zieh&&Math.hypot(dx,dy)>8){zieh=true;c.classList.add('zieht');}if(zieh)c.style.transform=`translate(${dx}px,${dy}px)`;};
+      c.onpointerup=ev=>{c.onpointermove=c.onpointerup=null;c.style.transform='';c.classList.remove('zieht');
+        if(zieh){c.style.visibility='hidden';const el=document.elementFromPoint(ev.clientX,ev.clientY);c.style.visibility='';const z=el&&el.closest('.zudrop,.zuziel');if(z)lege(c,z.classList.contains('zuziel')?z.querySelector('.zudrop'):z);return;}
+        if(wahl===c){c.classList.remove('wahl');wahl=null;return;}if(wahl&&c.parentElement!==wahl.parentElement){lege(wahl,c.parentElement);return;}alle().forEach(x=>x.classList.remove('wahl'));wahl=c;c.classList.add('wahl');};};});
+    main.querySelectorAll('.zuziel,#zuP').forEach(z=>z.addEventListener('click',e=>{if(!wahl||e.target.closest('.zuk'))return;lege(wahl,z.id==='zuP'?z:z.querySelector('.zudrop'));}));},
+   check(){const frei=$('zuP').querySelectorAll('.zuk').length;let falsch=0;
+     main.querySelectorAll('.zuziele .zudrop').forEach(z=>z.querySelectorAll('.zuk').forEach(c=>{const ok=s.karten[+c.dataset.i].k===z.dataset.k;c.classList.toggle('ok',ok);c.classList.toggle('bad',!ok);if(!ok)falsch++;}));
+     if(falsch)return [false,`${falsch===1?'Eine Karte passt':falsch+' Karten passen'} noch nicht.`];
+     if(frei)return [false,`Es ${frei===1?'fehlt noch eine Karte':'fehlen noch '+frei+' Karten'}.`];return [true,s.lob];},
+   solve(){alle().forEach(c=>{const z=main.querySelector(`.zuziele .zudrop[data-k="${s.karten[+c.dataset.i].k}"]`);z.appendChild(c);c.classList.remove('bad','wahl');c.classList.add('ok');});wahl=null;}};},
  strich:s=>{const K='su-zaehne-strich',KAT=['0','1','2','3','4','5','6','7','8+'];let D=[];try{D=JSON.parse(localStorage.getItem(K)||'[]');}catch(e){}if(!Array.isArray(D))D=[];
   const sp=()=>{try{localStorage.setItem(K,JSON.stringify(D));}catch(e){}};
   const striche=n=>{let h='';for(let g=0;g<Math.ceil(n/5);g++){const m=Math.min(5,n-g*5);h+=`<svg viewBox="0 0 60 70" width="72" height="84">${Array.from({length:Math.min(4,m)},(_,k)=>`<path d="M${10+k*12} 8L${10+k*12} 62" stroke="#2b2b2b" stroke-width="5" stroke-linecap="round"/>`).join('')}${m===5?'<path d="M2 50L56 18" stroke="#e0453b" stroke-width="5" stroke-linecap="round"/>':''}</svg>`;}return h;};
@@ -653,7 +701,7 @@ const ZIEL_KURZ={1:'Wozu wir Zähne brauchen',2:'Zahnarten und ihre Aufgaben',3:
 const KX={
 /* ===== 1 Meine Zähne ===== */
 1:{ziel:['Ich kann erzählen, was ich über meine Zähne schon weiß.','Ich weiß, wozu wir Zähne brauchen.'],
- impuls:{q:'Was weißt du schon über deine Zähne?',fig:`<div class="zfig" style="align-items:center">${LACHEN(380)}</div>`,sub:'Schau in den Spiegel: Wie viele Zähne siehst du? Hast du eine Lücke?'},
+ impuls:{q:'Was weißt du schon über deine Zähne?',fig:`<div class="zfig" style="align-items:center">${LACHEN(280)}</div>`,sub:'Schau in den Spiegel: Wie viele Zähne siehst du? Hast du eine Lücke?'},
  info:[`<div class="prompt">Wozu brauchen wir Zähne?</div><div class="tbl">${[['🍎','Essen','abbeißen und kauen'],['🗣️','Sprechen','zum Beispiel S, Z und F'],['😁','Lachen','ein schönes Lächeln']].map(([e,a,b])=>`<div style="--k:#d2553c;min-width:330px"><p class="emo" style="font-size:96px;margin:0">${e}</p><h3 style="font-size:40px">${a}</h3><p>${b}</p></div>`).join('')}</div>`,
   `<div class="merk"><span class="lbl">MERKE</span>Zähne brauchen wir zum Essen, zum Sprechen und zum Lachen.<small>Darum pflegen wir sie gut.</small></div>`,
   {mehr:true,html:`<div class="merk"><span class="lbl">MEHR WISSEN</span>Zahnschmelz ist das Härteste an unserem Körper.<small>Er ist sogar härter als Knochen.<br>Aber: Was kaputt ist, wächst nicht wieder nach.</small></div>`}],
@@ -661,8 +709,8 @@ const KX={
  versuch:{titel:'Zähne helfen beim Sprechen',frage:'Brauchen wir die Zähne zum Sprechen?',material:['ein Handspiegel'],
   schritte:['Sag langsam „Sssonne“ und schau in den Spiegel.','Sag „Fffisch“. Wo liegt deine Unterlippe?','Zieh die Lippen über die Zähne und sag „Zahnfee“. Wie klingt das?'],
   beob:'Bei S und Z zischt die Luft an den Zähnen vorbei. Bei F liegt die Unterlippe an den oberen Zähnen. Ohne Zähne klingen diese Laute ganz anders.'},
- woerter:[{a:'der',w:'Zahn',pl:'die Zähne',bild:zahn('S',{w:46})},{a:'der',w:'Mund',pl:'die Münder',bild:LACHEN(150)},{a:'die',w:'Lippe',pl:'die Lippen',bild:'👄'},{a:'die',w:'Zunge',pl:'die Zungen',bild:'👅'},
-  {a:'die',w:'Zahnlücke',pl:'die Zahnlücken',bild:LACHEN(150)},{a:'der',w:'Wackelzahn',pl:'die Wackelzähne',bild:zwBild(2,72,false)},{w:'beißen',bild:'🍎'},{w:'kauen',bild:'🥕'},{w:'sprechen',bild:'🗣️'},{w:'lachen',bild:'😁'}],
+ woerter:[{a:'der',w:'Zahn',pl:'die Zähne',bild:zahn('S',{w:46})},{a:'der',w:'Mund',pl:'die Münder',bild:MUND(120)},{a:'die',w:'Lippe',pl:'die Lippen',bild:'👄'},{a:'die',w:'Zunge',pl:'die Zungen',bild:'👅'},
+  {a:'die',w:'Zahnlücke',pl:'die Zahnlücken',bild:LACHEN(96)},{a:'der',w:'Wackelzahn',pl:'die Wackelzähne',bild:zwBild(2,84,false)},{w:'beißen',bild:'🍎'},{w:'kauen',bild:'🥕'},{w:'sprechen',bild:'🗣️'},{w:'lachen',bild:'😁'}],
  ex:[
   {b:'Unsere Zahnlücken-Liste',type:'strich',icon:'sort',txt:'Klassen-Strichliste',gen:m=>[{}]},
   {b:'Stimmt das?',type:'stimmt',icon:'daumen',n:8,gen:m=>stimmtListe([
@@ -672,7 +720,7 @@ const KX={
     ['Alle Zähne sehen gleich aus.',false,'Es gibt Schneidezähne, Eckzähne und Backenzähne.'],['Haie bekommen immer wieder neue Zähne.',true,'Haie haben mehrere Zahnreihen. Neue Zähne rücken nach.']],
     [['Zahnschmelz ist härter als Knochen.',true,'Zahnschmelz ist das Härteste in unserem Körper.']],m)},
   {b:'Warum ist das so?',type:'sprechen',icon:'mit',txt:'Erklären mit Satzanfängen',gen:m=>shuffle([
-    {frage:'Wozu brauchen wir Zähne?',satz:'Wir brauchen Zähne, damit',beispiel:'wir essen, sprechen und lachen können.',fig:LACHEN(300)},
+    {frage:'Wozu brauchen wir Zähne?',satz:'Wir brauchen Zähne, damit',beispiel:'wir essen, sprechen und lachen können.',fig:LACHEN(260)},
     {frage:'Was wäre, wenn wir keine Zähne hätten?',satz:'Wenn wir keine Zähne hätten, dann',beispiel:'könnten wir nur weiches Essen essen. Manche Wörter könnten wir schlecht sprechen.',fig:EMO('🤔',170)},
     {frage:'Warum freuen sich viele Kinder über einen Wackelzahn?',satz:'Viele Kinder freuen sich, weil',beispiel:'sie größer werden und bald ein neuer Zahn kommt.',fig:zwBild(2,200,false)}])},
   {b:'Zahn-Duell: Wer hat mehr Zähne?',type:'choose',icon:'stern',game:true,n:6,gen:m=>take([
@@ -709,16 +757,16 @@ const KX={
 /* ===== 4 Der Zahnwechsel ===== */
 4:{ziel:['Ich kann erklären, wie ein Milchzahn ausfällt und ein neuer Zahn kommt.','Ich weiß, dass hinten neue Backenzähne dazukommen.'],zielMehr:['Ich kenne die Reihenfolge beim Zahnwechsel.'],
  impuls:{q:'Hattest du schon einen Wackelzahn? Was ist da passiert?',fig:zwBild(2,190),sub:'Erzählt: Wie hat es sich angefühlt?'},
- info:[`<div class="prompt">So kommt ein neuer Zahn</div><div class="zfig" style="gap:22px">${[0,1,2,3].map(i=>`<figure style="width:340px">${zwBild(i,240)}<figcaption style="font-size:24px;font-weight:700"><span class="kbuch" style="background:#b86f00">${i+1}</span>${ZW_TEXT[i]}</figcaption></figure>`).join('')}</div>`,
+ info:[`<div class="prompt">So kommt ein neuer Zahn</div><div class="zfig" style="gap:22px">${[0,1,2,3].map(i=>`<figure style="width:340px">${zwBild(i,270)}<figcaption style="font-size:24px;font-weight:700"><span class="kbuch" style="background:#b86f00">${i+1}</span>${ZW_TEXT[i]}</figcaption></figure>`).join('')}</div>`,
   `<div class="prompt">Wann wechseln die Zähne?</div><div class="tbl">${[['🧒','ab etwa 6 Jahren','Der Zahnwechsel beginnt.'],['✂️','zuerst vorne','Meistens wackeln zuerst die Schneidezähne.'],['🧑','bis etwa 12 Jahre','Dann sind fast alle bleibenden Zähne da.']].map(([e,a,b])=>`<div style="--k:#b86f00;min-width:300px;max-width:420px"><p class="emo" style="font-size:80px;margin:0">${e}</p><h3 style="font-size:34px">${a}</h3><p>${b}</p></div>`).join('')}</div>`,
   `<div class="prompt">Ein besonderer Backenzahn</div><div class="zfig" style="align-items:center;gap:60px">${gebiss({art:'wechsel',h:470,farbe:true,markT:'M'})}<div class="seitl" style="max-width:620px"><p>Mit etwa 6 Jahren kommt <b>hinten ein neuer großer Backenzahn</b> dazu (gelb).</p><p>Dafür fällt kein Milchzahn aus. Er ist schon ein <b>bleibender Zahn</b> – putz ihn gut!</p></div></div>`,
   {mehr:true,html:`<div class="merk"><span class="lbl">MEHR WISSEN</span>Die Reihenfolge beim Zahnwechsel<small>6 bis 8 Jahre: der große Backenzahn hinten und die Schneidezähne vorne.<br>Etwa 9 bis 13 Jahre: die vorderen Backenzähne und die Eckzähne.<br>Bei jedem Kind ist das ein bisschen anders.</small></div>`}],
  mit:[{q:'Was passiert beim Wackelzahn?',fig:'',steps:ZW_TEXT.map((t,i)=>`${i+1}. ${t}`)}],
- woerter:[{a:'der',w:'Wackelzahn',pl:'die Wackelzähne',bild:zwBild(2,72,false)},{a:'die',w:'Zahnlücke',pl:'die Zahnlücken',bild:zwBild(3,72,false)},{a:'der',w:'Milchzahn',pl:'die Milchzähne',bild:zahn('S',{w:46})},
-  {a:'der',w:'bleibende Zahn',pl:'die bleibenden Zähne',bild:zahn('S',{w:54,fill:'#fbf1d6'})},{a:'die',w:'Wurzel',pl:'die Wurzeln',bild:zahn('S',{w:46,wHl:true})},{w:'wackeln',bild:'〰️'},{w:'ausfallen',bild:zwBild(3,72,false)},{w:'wachsen',bild:'🌱'}],
+ woerter:[{a:'der',w:'Wackelzahn',pl:'die Wackelzähne',bild:zwBild(2,84,false)},{a:'die',w:'Zahnlücke',pl:'die Zahnlücken',bild:zwBild(3,84,false)},{a:'der',w:'Milchzahn',pl:'die Milchzähne',bild:zahn('S',{w:46})},
+  {a:'der',w:'bleibende Zahn',pl:'die bleibenden Zähne',bild:zahn('S',{w:54,fill:'#fbf1d6'})},{a:'die',w:'Wurzel',pl:'die Wurzeln',bild:zahn('S',{w:46,wHl:true})},{w:'wackeln',bild:'〰️'},{w:'ausfallen',bild:zwBild(3,84,false)},{w:'wachsen',bild:'🌱'}],
  ex:[
-  {b:'Was kommt zuerst?',type:'reihe',icon:'build',n:1,gen:m=>[{q:'Bring die Bilder in die richtige Reihenfolge.',cards:[0,1,2,3].map(i=>`${zwBild(i,62,false)}<span style="font-size:26px">${ZW_TEXT[i]}</span>`),lob:'Richtig – so kommt ein neuer Zahn!'}]},
-  {b:'Welches Bild passt?',type:'choose',n:4,gen:m=>shuffle([0,1,2,3]).map(i=>({type:'choose',q:ZW_TEXT[i],opts:[0,1,2,3].map(j=>zwBild(j,150,false)),ok:i,lob:'Richtig!',tipp:tipp.zw}))},
+  {b:'Was kommt zuerst?',type:'reihe',icon:'build',n:1,gen:m=>[{q:'Bring die Bilder in die richtige Reihenfolge.',cards:[0,1,2,3].map(i=>`${zwBild(i,64,false)}<span style="font-size:26px">${ZW_TEXT[i]}</span>`),lob:'Richtig – so kommt ein neuer Zahn!'}]},
+  {b:'Welches Bild passt?',type:'choose',n:4,gen:m=>shuffle([0,1,2,3]).map(i=>({type:'choose',q:ZW_TEXT[i],opts:[0,1,2,3].map(j=>zwBild(j,180,false)),ok:i,lob:'Richtig!',tipp:tipp.zw}))},
   {b:'Stimmt das?',type:'stimmt',icon:'daumen',n:8,gen:m=>stimmtListe([
     ['Unter dem Milchzahn wächst schon der neue Zahn.',true,'Er schiebt sich langsam nach oben.'],['Ein Wackelzahn tut immer sehr weh.',false,'Meistens tut er kaum weh. Manchmal blutet es ein kleines bisschen.'],
     ['Der Zahnwechsel beginnt mit etwa 6 Jahren.',true,'Bei manchen Kindern etwas früher, bei anderen etwas später.'],['Wenn ein bleibender Zahn ausfällt, kommt noch ein neuer.',false,'Bleibende Zähne gibt es nur einmal.'],
@@ -728,7 +776,7 @@ const KX={
   {b:'Warum ist das so?',type:'sprechen',icon:'mit',txt:'Erklären mit Satzanfängen',gen:m=>shuffle([
     {frage:'Warum wackelt ein Milchzahn?',satz:'Ein Milchzahn wackelt, weil',beispiel:'seine Wurzel immer kürzer wird. Der neue Zahn schiebt von unten.',fig:zwBild(2,200,false)},
     {frage:'Warum musst du den großen Backenzahn hinten besonders gut putzen?',satz:'Ich muss ihn gut putzen, weil',beispiel:'er schon ein bleibender Zahn ist. Er bleibt ein Leben lang.',fig:gebiss({art:'wechsel',h:300,farbe:true,markT:'M',beschr:false})},
-    {frage:'Warum ist eine Zahnlücke nicht schlimm?',satz:'Eine Zahnlücke ist nicht schlimm, weil',beispiel:'bald ein neuer Zahn hineinwächst.',fig:LACHEN(300)}])},
+    {frage:'Warum ist eine Zahnlücke nicht schlimm?',satz:'Eine Zahnlücke ist nicht schlimm, weil',beispiel:'bald ein neuer Zahn hineinwächst.',fig:LACHEN(260)}])},
   {b:'Milchzahn oder bleibender Zahn?',type:'sort',icon:'sort',game:true,gen:m=>[{q:'Was passt? Sortiere!',cats:[{k:'m',n:'Milchzahn',c:'#7b4fc4'},{k:'b',n:'bleibender Zahn',c:'#14806f'}],
     items:shuffle([['fällt aus','m'],['Davon gibt es 20.','m'],['Babys bekommen ihn.','m'],['klein und hell','m'],['bleibt ein Leben lang','b'],['Davon gibt es bis zu 32.','b'],['wächst nicht nach','b'],['Der Weisheitszahn','b']]).map(([t,k])=>({t,k,h:'Überlege: Fällt er aus oder bleibt er?'}))}]}]},
 
@@ -749,7 +797,10 @@ const KX={
     return {q:`Tippe alle ${wort} an.`,ziel:t,art:'bleibend',lob:`Richtig! Das bleibende Gebiss hat ${n} ${pl}${t==='H'?' – mit den 4 Weisheitszähnen':''}.`};})},
   {b:'Zählen und rechnen',type:'choose',n:6,gen:m=>take([['Wie viele Zähne hat das bleibende Gebiss?',32],['Wie viele Zähne sind oben?',16],['Wie viele hintere Backenzähne sind in einem Kiefer?',6],['32 Zähne und 20 Milchzähne: Wie viele mehr hat ein Erwachsener?',12],
     ['Wie viele Weisheitszähne kann ein Mensch haben?',4],['Wie viele vordere Backenzähne hat das ganze Gebiss?',8],['Wie viele Eckzähne hat das bleibende Gebiss?',4]],6).map(([q,r])=>zahlAufg(q,r,gebiss({art:'bleibend',h:380,farbe:true}),`Richtig – ${r}!`))},
-  {b:'Milchgebiss oder bleibendes Gebiss?',type:'choose',n:6,gen:m=>ohneDoppel(['milch','bleibend'],6).map(a=>({type:'choose',q:'Welches Gebiss ist das?',fig:gebiss({art:a,h:a==='milch'?360:420,beschr:false}),opts:['Milchgebiss','bleibendes Gebiss'],ok:a==='milch'?0:1,lob:a==='milch'?'Richtig – 20 Zähne, das Milchgebiss.':'Richtig – 32 Zähne, das bleibende Gebiss.',tipp:'Zählt die Backenzähne auf einer Seite.'}))},
+  {b:'Welches Gebiss ist das?',type:'zuord',icon:'sort',txt:'Wortkarten zuordnen',gen:m=>[{q:'Schiebe die Wortkarten zum passenden Gebiss.',
+    ziele:[{k:'m',fig:gebiss({h:230,farbe:true,beschr:false})},{k:'b',fig:gebiss({art:'bleibend',h:250,farbe:true,beschr:false})}],
+    karten:[['Milchgebiss','m'],['bleibendes Gebiss','b'],['20 Zähne','m'],['32 Zähne','b'],['Kinder','m'],['Erwachsene','b'],['Die Zähne fallen aus.','m'],['Die Zähne bleiben ein Leben lang.','b']].concat(m?[['mit Weisheitszähnen','b']]:[]).map(([t,k])=>({t,k})),
+    lob:'Richtig zugeordnet!'}]},
   {b:'Warum ist das so?',type:'sprechen',icon:'mit',txt:'Erklären mit Satzanfängen',gen:m=>{const F=[
     {frage:'Warum haben Erwachsene mehr Zähne als Kinder?',satz:'Erwachsene haben mehr Zähne, weil',beispiel:'ihr Kiefer größer ist. Hinten ist Platz für mehr Backenzähne.',fig:gebiss({art:'bleibend',h:300,farbe:true,beschr:false})},
     {frage:'Warum muss man bleibende Zähne besonders gut pflegen?',satz:'Man muss bleibende Zähne gut pflegen, weil',beispiel:'sie nicht nachwachsen. Sie müssen ein Leben lang halten.',fig:EMO('✨',160)},
@@ -1253,7 +1304,7 @@ T.bblitz=s=>{let k=0,lauf=false,tempo=1;const ZEIT=[4500,3000,2000];
       $('bbS').onclick=()=>{if(k>=s.items.length){s.neu();k=0;}if(lauf){lauf=false;quiet();$('bbB').style.transition='none';}else{lauf=true;zeig();}knopf();};},noCheck:true};};
 if(typeof EXTRA_T==='object')Object.assign(T,EXTRA_T);
 /* ---------- Navigation ---------- */
-const nTxt=x=>x.game?'Spiel · immer neu':x.txt||`${x.n||''} Aufgaben · immer neu`.trim();
+const nTxt=x=>x.game?'Spiel · immer neu':x.txt||`${x.n||''} ${x.n===1?'Aufgabe':'Aufgaben'} · immer neu`.trim();
 let MEHR=false;try{MEHR=localStorage.getItem(PR.key+'-mehr')==='1';}catch(e){}
 const setMehr=v=>{MEHR=v;try{localStorage.setItem(PR.key+'-mehr',v?'1':'0');}catch(e){}document.querySelectorAll('.mw').forEach(b=>b.setAttribute('aria-pressed',String(MEHR)));if(ci>=0&&!pop.classList.contains('on'))showThema(ci);};
 const tileHtml=(t,i)=>`<button class="tile${t.bald?' bald':''}" data-c="${i}" style="background:${t.c}"><b>${i+1}</b>${t.sym?`<span class="sym">${t.sym}</span>`:''}<span>${t.t}<small>${t.bald?'kommt bald':t.kurz||''}</small></span></button>`;

@@ -362,6 +362,16 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .brauch>div{background:var(--paper);border-radius:22px;padding:14px 18px;display:grid;grid-template-columns:76px 1fr;gap:2px 12px;align-items:center}
 .brauch .emo{font-size:66px;grid-row:span 2}.brauch b{font-size:32px}.brauch p{margin:0;font-size:25px;line-height:1.3}
 .kannjetzt{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%;max-width:1400px}.kannjetzt p{margin:0;background:var(--paper);border-radius:20px;padding:16px 20px;font-size:30px;font-weight:700;display:flex;gap:14px;align-items:center}.kannjetzt span{font-size:44px;display:flex;width:64px;justify-content:center}.kannjetzt span svg{width:60px;height:auto;max-height:60px}
+/* Zuordnen mit Wortkarten */
+.zupool{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:72px;align-content:center;width:100%;max-width:1460px;padding:8px;border-radius:20px;background:var(--paper)}
+.zuziele{display:flex;gap:40px;align-items:flex-start;justify-content:center;width:100%}
+.zuziel{flex:1;max-width:640px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.zufig{display:flex;justify-content:center;height:196px}.zufig svg{height:196px;width:auto}
+.zuziel .zudrop{width:100%;min-height:120px;border:5px dashed var(--c);border-radius:24px;background:color-mix(in srgb,var(--c) 6%,#fff);display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;justify-content:center;padding:10px}
+.zuk{font:inherit;font-size:25px;font-weight:700;background:#fff;border:4px solid #d9d3c7;border-radius:16px;padding:6px 16px;cursor:grab;touch-action:none;user-select:none;position:relative}
+.zuk.wahl{border-color:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 30%,transparent)}
+.zuk.zieht{z-index:50;cursor:grabbing;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.zuk.ok{border-color:#2f9e4f;background:#e6f6ea}.zuk.bad{border-color:#d64535;background:#fdeaea}
 @media (prefers-reduced-motion:reduce){.tile.wackel{animation:none}}
 @media (prefers-reduced-motion:reduce){#fb{transition:none}.sortk.shake,.licht.falsch,.wfeld.roll{animation:none}}
 </style>
@@ -596,7 +606,7 @@ T.bblitz=s=>{let k=0,lauf=false,tempo=1;const ZEIT=[4500,3000,2000];
       $('bbS').onclick=()=>{if(k>=s.items.length){s.neu();k=0;}if(lauf){lauf=false;quiet();$('bbB').style.transition='none';}else{lauf=true;zeig();}knopf();};},noCheck:true};};
 if(typeof EXTRA_T==='object')Object.assign(T,EXTRA_T);
 /* ---------- Navigation ---------- */
-const nTxt=x=>x.game?'Spiel · immer neu':x.txt||`${x.n||''} Aufgaben · immer neu`.trim();
+const nTxt=x=>x.game?'Spiel · immer neu':x.txt||`${x.n||''} ${x.n===1?'Aufgabe':'Aufgaben'} · immer neu`.trim();
 let MEHR=false;try{MEHR=localStorage.getItem(PR.key+'-mehr')==='1';}catch(e){}
 const setMehr=v=>{MEHR=v;try{localStorage.setItem(PR.key+'-mehr',v?'1':'0');}catch(e){}document.querySelectorAll('.mw').forEach(b=>b.setAttribute('aria-pressed',String(MEHR)));if(ci>=0&&!pop.classList.contains('on'))showThema(ci);};
 const tileHtml=(t,i)=>`<button class="tile${t.bald?' bald':''}" data-c="${i}" style="background:${t.c}"><b>${i+1}</b>${t.sym?`<span class="sym">${t.sym}</span>`:''}<span>${t.t}<small>${t.bald?'kommt bald':t.kurz||''}</small></span></button>`;
