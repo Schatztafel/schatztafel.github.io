@@ -91,23 +91,6 @@ function tierReihe(art,w=360){const R={fleisch:[['S',.42],['S',.42],['E',.85],['
 
 /* ---------- Spiele/Werkzeuge nur für diese Kacheln ---------- */
 Object.assign(EXTRA_T,{
- zuord:s=>{const K=shuffle(s.karten.map((x,i)=>({...x,i})));let wahl=null;
-  const alle=()=>[...main.querySelectorAll('.zuk')],zonen=()=>[...main.querySelectorAll('.zudrop'),$('zuP')];
-  const lege=(c,z)=>{z.appendChild(c);c.classList.remove('ok','bad','wahl');wahl=null;say();};
-  return {html:`<div class="prompt">${s.q}</div><div class="zupool zudrop" id="zuP" data-k="">${K.map(c=>`<button class="zuk" data-i="${c.i}">${c.t}</button>`).join('')}</div>
-     <div class="zuziele">${s.ziele.map(z=>`<div class="zuziel"><div class="zufig">${z.fig}</div><div class="zudrop" data-k="${z.k}"></div></div>`).join('')}</div>`,
-   mount(){const stage=main.closest('#stage')||document.body;
-    alle().forEach(c=>{c.onpointerdown=e=>{e.preventDefault();const sc=stage.getBoundingClientRect().width/1600||1,x0=e.clientX,y0=e.clientY;let zieh=false;c.setPointerCapture(e.pointerId);
-      c.onpointermove=ev=>{const dx=(ev.clientX-x0)/sc,dy=(ev.clientY-y0)/sc;if(!zieh&&Math.hypot(dx,dy)>8){zieh=true;c.classList.add('zieht');}if(zieh)c.style.transform=`translate(${dx}px,${dy}px)`;};
-      c.onpointerup=ev=>{c.onpointermove=c.onpointerup=null;c.style.transform='';c.classList.remove('zieht');
-        if(zieh){c.style.visibility='hidden';const el=document.elementFromPoint(ev.clientX,ev.clientY);c.style.visibility='';const z=el&&el.closest('.zudrop,.zuziel');if(z)lege(c,z.classList.contains('zuziel')?z.querySelector('.zudrop'):z);return;}
-        if(wahl===c){c.classList.remove('wahl');wahl=null;return;}if(wahl&&c.parentElement!==wahl.parentElement){lege(wahl,c.parentElement);return;}alle().forEach(x=>x.classList.remove('wahl'));wahl=c;c.classList.add('wahl');};};});
-    main.querySelectorAll('.zuziel,#zuP').forEach(z=>z.addEventListener('click',e=>{if(!wahl||e.target.closest('.zuk'))return;lege(wahl,z.id==='zuP'?z:z.querySelector('.zudrop'));}));},
-   check(){const frei=$('zuP').querySelectorAll('.zuk').length;let falsch=0;
-     main.querySelectorAll('.zuziele .zudrop').forEach(z=>z.querySelectorAll('.zuk').forEach(c=>{const ok=s.karten[+c.dataset.i].k===z.dataset.k;c.classList.toggle('ok',ok);c.classList.toggle('bad',!ok);if(!ok)falsch++;}));
-     if(falsch)return [false,`${falsch===1?'Eine Karte passt':falsch+' Karten passen'} noch nicht.`];
-     if(frei)return [false,`Es ${frei===1?'fehlt noch eine Karte':'fehlen noch '+frei+' Karten'}.`];return [true,s.lob];},
-   solve(){alle().forEach(c=>{const z=main.querySelector(`.zuziele .zudrop[data-k="${s.karten[+c.dataset.i].k}"]`);z.appendChild(c);c.classList.remove('bad','wahl');c.classList.add('ok');});wahl=null;}};},
  strich:s=>{const K='su-zaehne-strich',KAT=['0','1','2','3','4','5','6','7','8+'];let D=[];try{D=JSON.parse(localStorage.getItem(K)||'[]');}catch(e){}if(!Array.isArray(D))D=[];
   const sp=()=>{try{localStorage.setItem(K,JSON.stringify(D));}catch(e){}};
   const striche=n=>{let h='';for(let g=0;g<Math.ceil(n/5);g++){const m=Math.min(5,n-g*5);h+=`<svg viewBox="0 0 60 70" width="72" height="84">${Array.from({length:Math.min(4,m)},(_,k)=>`<path d="M${10+k*12} 8L${10+k*12} 62" stroke="#2b2b2b" stroke-width="5" stroke-linecap="round"/>`).join('')}${m===5?'<path d="M2 50L56 18" stroke="#e0453b" stroke-width="5" stroke-linecap="round"/>':''}</svg>`;}return h;};

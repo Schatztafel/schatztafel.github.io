@@ -2,7 +2,7 @@ import re
 g=open('/home/claude/geld/orig.html').read()
 faces='\n'.join(re.findall(r"@font-face\{font-family:AndikaL;src:url\(data:font/ttf;base64,[A-Za-z0-9+/=]+\) format\('truetype'\);font-weight:\d+\}",g))
 t=open('/home/claude/su/template.html').read()
-for name,titel in [('zaehne','Zähne')]:
+for name,titel in [('zaehne','Zähne'),('fresch','Rechtschreib-Strategien')]:
     c=open(f'/home/claude/su/{name}.js').read()
     import os
     if os.path.exists(f'/home/claude/su/{name}_kacheln.js'):c=c.replace('/*KACHELN*/',open(f'/home/claude/su/{name}_kacheln.js').read())
