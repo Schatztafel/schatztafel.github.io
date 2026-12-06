@@ -378,12 +378,12 @@ let CH;const buildOld=()=>[
  {t:'Rückgeld',s:[
   {type:'intro',q:'Ich bezahle mit 20 €. Was bekomme ich zurück?',fig:kasse('📕','Buch','13 €','20e')},
   {type:'merk',text:'Rückgeld ist eine Minusaufgabe: bezahlt − Preis.<br>Leicht rechnen: Zähle vom Preis bis zum bezahlten Geld weiter.',fig:numline+'<div class="big" style="font-size:44px;line-height:1.35">20 € − 13 € = 7 €<br><span style="color:#2f9e4f">13 € + 7 € = 20 €</span></div>'},
-  {type:'input',q:'Wie viel Rückgeld bekommst du?',fig:kasse('🧸','Kuscheltier','36 €','50e'),tpl:['36 € +','F:14','€ = 50 €'],tip:'Zähle von 36 bis 40, dann bis 50.',
-   more:[{fig:kasse('🎨','Farben','27 €','50e'),tpl:['27 € +','F:23','€ = 50 €'],tip:'Zähle von 27 bis 30, dann bis 50.'},{fig:kasse('⚽','Ball','14 €','20e'),tpl:['14 € +','F:6','€ = 20 €'],tip:'Zähle von 14 bis 20.'}]},
-  {type:'input',q:'Rechne als Minusaufgabe.',fig:kasse('⏰','Wecker','72 €','100e'),tpl:['100 € − 72 € =','F:28','€'],tip:'Rechne leicht: Zähle von 72 bis 80, dann bis 100.',
-   more:[{fig:kasse('🎒','Rucksack','45 €','100e'),tpl:['100 € − 45 € =','F:55','€'],tip:'Rechne leicht: Zähle von 45 bis 50, dann bis 100.'},{fig:kasse('🛴','Roller','83 €','100e'),tpl:['100 € − 83 € =','F:17','€'],tip:'Rechne leicht: Zähle von 83 bis 90, dann bis 100.'}]},
-  {type:'input',q:'Rückgeld: Rechne beide Aufgaben.',fig:kasse('🍎','Apfel','65 ct','1e'),tpl:['65 ct +','F:35','ct = 100 ct','BR','100 ct − 65 ct =','F:35','ct'],tip:'1 € sind 100 ct. Zähle von 65 bis 70, dann bis 100. Beide Lücken haben dieselbe Zahl.',
-   more:[{fig:kasse('🍬','Bonbon','30 ct','1e'),tpl:['30 ct +','F:70','ct = 100 ct','BR','100 ct − 30 ct =','F:70','ct'],tip:'1 € sind 100 ct. Zähle von 30 bis 100. Beide Lücken haben dieselbe Zahl.'},{fig:kasse('🥨','Brezel','55 ct','1e'),tpl:['55 ct +','F:45','ct = 100 ct','BR','100 ct − 55 ct =','F:45','ct'],tip:'1 € sind 100 ct. Zähle von 55 bis 60, dann bis 100. Beide Lücken haben dieselbe Zahl.'}]},
+  {type:'input',q:'Wie viel Rückgeld bekommst du? Rechne mit Plus oder Minus.',fig:kasse('🧸','Kuscheltier','36 €','50e'),tpl:['36 € +','F:14','€ = 50 €','BR','50 € − 36 € =','F:14','€'],eins:true,tip:'Zähle von 36 bis 40, dann bis 50. Eine Lücke reicht.',
+   more:[{fig:kasse('🎨','Farben','27 €','50e'),tpl:['27 € +','F:23','€ = 50 €','BR','50 € − 27 € =','F:23','€'],eins:true,tip:'Zähle von 27 bis 30, dann bis 50. Eine Lücke reicht.'},{fig:kasse('⚽','Ball','14 €','20e'),tpl:['14 € +','F:6','€ = 20 €','BR','20 € − 14 € =','F:6','€'],eins:true,tip:'Zähle von 14 bis 20. Eine Lücke reicht.'}]},
+  {type:'input',q:'Wie viel Rückgeld bekommst du? Rechne mit Plus oder Minus.',fig:kasse('⏰','Wecker','72 €','100e'),tpl:['72 € +','F:28','€ = 100 €','BR','100 € − 72 € =','F:28','€'],eins:true,tip:'Zähle von 72 bis 80, dann bis 100. Eine Lücke reicht.',
+   more:[{fig:kasse('🎒','Rucksack','45 €','100e'),tpl:['45 € +','F:55','€ = 100 €','BR','100 € − 45 € =','F:55','€'],eins:true,tip:'Zähle von 45 bis 50, dann bis 100. Eine Lücke reicht.'},{fig:kasse('🛴','Roller','83 €','100e'),tpl:['83 € +','F:17','€ = 100 €','BR','100 € − 83 € =','F:17','€'],eins:true,tip:'Zähle von 83 bis 90, dann bis 100. Eine Lücke reicht.'}]},
+  {type:'input',q:'Wie viel Rückgeld bekommst du? Rechne mit Plus oder Minus.',fig:kasse('🍎','Apfel','65 ct','1e'),tpl:['65 ct +','F:35','ct = 100 ct','BR','100 ct − 65 ct =','F:35','ct'],eins:true,tip:'1 € sind 100 ct. Zähle von 65 bis 70, dann bis 100. Eine Lücke reicht.',
+   more:[{fig:kasse('🍬','Bonbon','30 ct','1e'),tpl:['30 ct +','F:70','ct = 100 ct','BR','100 ct − 30 ct =','F:70','ct'],eins:true,tip:'1 € sind 100 ct. Zähle von 30 bis 100. Eine Lücke reicht.'},{fig:kasse('🥨','Brezel','55 ct','1e'),tpl:['55 ct +','F:45','ct = 100 ct','BR','100 ct − 55 ct =','F:45','ct'],eins:true,tip:'1 € sind 100 ct. Zähle von 55 bis 60, dann bis 100. Eine Lücke reicht.'}]},
   {type:'choice',q:'Preis 17 €. Du bezahlst mit 20 €. Welches Rückgeld ist richtig?',opts:[{m:['2e','1e']},{m:['2e','2e']},{m:['1e','1e']}],ok:[0],tip:'Von 17 bis 20 – wie viel fehlt?',
    more:[{q:'Preis 6 €. Du bezahlst mit 10 €. Welches Rückgeld ist richtig?',opts:[{m:['2e','1e']},{m:['2e','2e']},{m:['5e']}],ok:[1],tip:'Von 6 bis 10 – wie viel fehlt?'},
          {q:'Preis 80 ct. Du bezahlst mit 1 €. Welches Rückgeld ist richtig?',opts:[{m:['10ct','5ct']},{m:['20ct']},{m:['10ct','10ct','5ct']}],ok:[1],tip:'Von 80 bis 100 – wie viel fehlt?'}]},
@@ -592,7 +592,9 @@ T.input=s=>{
     main.querySelectorAll('.pad button').forEach(b=>b.addEventListener('click',()=>{quiet();const f=flds()[fi];f.classList.remove('ok','no');const k=b.dataset.k;
       if(k==='del')f.textContent=f.textContent.slice(0,-1);else if(k==='nx'){fi=(fi+1)%flds().length;}else if(f.textContent.length<3)f.textContent+=k;act();}));
     act();},
-   check(){let ok=true;flds().forEach((f,i)=>{const a=ans[i],v=f.textContent;const g=a.length===2&&a[0]==='0'?v===a:v!==''&&+v===+a;f.classList.toggle('ok',g);f.classList.toggle('no',!g);if(!g)ok=false;});return [ok,s.tip];},
+   check(){if(s.eins){const F=flds();let richtig=0,falsch=0;F.forEach((f,i)=>{const v=f.textContent;f.classList.remove('ok','no');if(v==='')return;if(+v===+ans[i]){richtig++;f.classList.add('ok');}else{falsch++;f.classList.add('no');}});
+     const ok=richtig>0&&!falsch;if(ok)F.forEach((f,i)=>{if(f.textContent===''){f.textContent=ans[i];f.classList.add('ok');}});return [ok,richtig||falsch?s.tip:'Rechne mit Plus oder mit Minus – eine Lücke reicht.'];}
+    let ok=true;flds().forEach((f,i)=>{const a=ans[i],v=f.textContent;const g=a.length===2&&a[0]==='0'?v===a:v!==''&&+v===+a;f.classList.toggle('ok',g);f.classList.toggle('no',!g);if(!g)ok=false;});return [ok,s.tip];},
    solve(){flds().forEach((f,i)=>{f.textContent=ans[i];f.classList.add('ok');f.classList.remove('no');});}};
 };
 

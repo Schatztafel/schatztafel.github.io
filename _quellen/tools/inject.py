@@ -1,5 +1,6 @@
 """Letzter Schritt vor dem Hochladen: läuft über alle Website-Dateien eines Ordners.
 - Portal-Knopf (portalnav.js) in jede Seite außer index.html
+- Werkzeugleiste (werkzeug.js: Stift, Lineal, Geodreieck, Timer, Stoppuhr, Arbeitsphase, Rechenrahmen) in jede Seite außer index.html
 - Tab-Symbol (Favicon) aus den Portal-Symbolen in index.html
 - <meta name="robots" content="noindex">, falls es fehlt
 - Ersatzfarben für ältere Browser ohne color-mix() (vor jeder Angabe mit color-mix steht eine einfache Farbe)
@@ -11,6 +12,8 @@ from urllib.parse import quote
 
 NAV = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'portalnav.js')).read()
 NAVTAG = '<script id="portalnav">' + NAV + '</script>'
+WZ = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'werkzeug.js')).read()
+WZTAG = '<script id="werkzeuge">' + WZ + '</script>'
 
 INDEX_ICON = ('<svg viewBox="0 0 80 80"><rect x="6" y="10" width="20" height="60" rx="4" fill="#d9443a"/>'
               '<rect x="30" y="10" width="20" height="60" rx="4" fill="#2f6fd0"/><rect x="54" y="10" width="20" height="60" rx="4" fill="#7b4fc4"/>'
@@ -203,6 +206,9 @@ def main(dirs):
                 s = re.sub(r'<script id="portalnav">.*?</script>', '', s, flags=re.S)
                 i = s.rfind('</body>')
                 s = s[:i] + NAVTAG + s[i:] if i >= 0 else s + NAVTAG
+                s = re.sub(r'<script id="werkzeuge">.*?</script>', '', s, flags=re.S)
+                i = s.rfind('</body>')
+                s = s[:i] + WZTAG + s[i:] if i >= 0 else s + WZTAG
             s = noindex(s)
             s = favicon(s, icons.get(name))
             s = colormix(s)
