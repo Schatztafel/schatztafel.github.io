@@ -47,6 +47,64 @@
 .opt{font-size:36px;padding:12px 26px}
 .gross{width:560px;height:400px}
 .ecke{font-size:26px;font-weight:700}
+/* Ziffernblock */
+.zblock{display:grid;grid-template-columns:repeat(3,78px);gap:10px}
+.zb{height:66px;border-radius:16px;border:3px solid var(--line);background:var(--card);font:inherit;font-size:34px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.zb.prim{background:var(--yellow);border-color:#e0b400}
+.zb:disabled{opacity:.4;cursor:default}
+.zbquer .zblock{grid-template-columns:repeat(12,72px)}.zbquer .zb{height:64px}
+.anzeige{min-width:150px;height:96px;border-radius:18px;border:4px solid var(--theme);display:grid;place-items:center;font-size:64px;font-weight:700;background:#fff}
+.anzeige.ok{border-color:var(--green);background:var(--greenbg);color:var(--green)}
+.anzeige.no{border-color:var(--orange);animation:sh .35s}
+/* Würfel */
+.wreihe{display:flex;align-items:center;justify-content:center;gap:34px}
+.wrechts{display:flex;flex-direction:column;align-items:center;gap:14px}
+.geb .wf{stroke:#1c3b66;stroke-width:2.5;stroke-linejoin:round}
+.geb .wf.vorn{fill:#4f8fe0}.geb .wf.oben{fill:#a9cdf7}.geb .wf.rechts{fill:#2f6db0}
+.geb .bf{fill:#f3efe6;stroke:#cdbfa8;stroke-width:2}
+.geb .bf.falschb{fill:#ffd9b0;stroke:#e07b00;stroke-width:4}
+.geb [data-t]{cursor:pointer}
+.geb [data-t].bf:hover{fill:#e3f1f4}
+.vornl{font-size:24px;font-weight:700;fill:#0f7c90}
+.plan .pz{fill:#fff;stroke:#7fa8b3;stroke-width:3}.plan .pz.voll{fill:#e7f2fb}.plan .pz.falsch{fill:#ffe2c4;stroke:#e07b00}
+.plan .pzahl{font-weight:700;fill:#1c3b66}
+.planwahl{display:flex;gap:16px;align-items:center}
+.pwahl{position:relative;display:flex;align-items:center;justify-content:center;padding:52px 14px 8px;border:5px solid #d8d3ca;border-radius:20px;background:#fff;cursor:pointer;min-width:200px}
+.pwahl .nr{position:absolute;left:50%;top:8px;margin-left:-19px;width:38px;height:38px;border-radius:50%;background:var(--theme);color:#fff;font-size:22px;font-weight:700;display:grid;place-items:center}
+.pwahl.right{border-color:var(--green);background:var(--greenbg)}.pwahl.wrong{border-color:var(--orange)}
+.ans .aq{fill:#4f8fe0;stroke:#1c3b66;stroke-width:2.5}.ans .aql{fill:#fff;stroke:#d3dde0;stroke-width:2}
+.blick{text-align:center;font-size:21px;color:var(--soft);margin-top:4px}
+.wplanbox{display:flex;flex-direction:column;align-items:center;gap:12px}
+.modus{display:flex;flex-direction:column;gap:8px}.modus .chip{min-height:52px;font-size:22px}
+.baurechts{display:flex;align-items:flex-end;gap:22px}.platte{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:200px;text-align:center}.platte .lbl{font-size:18px;line-height:1.25}
+.plan.klickbar rect{cursor:pointer}.plan.klickbar rect:hover{fill:#d6eef3}
+/* Muster */
+.mfolge{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.mbox{width:112px;height:112px;border-radius:16px;border:3px solid #e4dfd6;background:#fff;display:grid;place-items:center;font-size:56px;font-weight:700;color:var(--theme)}
+.mbox.luecke{border:4px dashed var(--theme);background:#f2fafb}.mbox.aktiv{box-shadow:0 0 0 5px rgba(15,124,144,.25)}.mbox.ok{border:4px solid var(--green);background:var(--greenbg)}
+.opt.mopt{padding:8px 14px}
+.bandfeld{display:flex;flex-direction:column;align-items:center;gap:12px}
+.zfolge{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center}
+.zf{min-width:124px;height:100px;border-radius:18px;border:3px solid #e4dfd6;background:#fff;display:grid;place-items:center;font-size:52px;font-weight:700;padding:0 10px}
+button.zf{font:inherit;font-size:52px;font-weight:700;cursor:pointer;border:4px dashed var(--theme);background:#f2fafb;color:var(--theme)}
+button.zf.aktiv{box-shadow:0 0 0 6px rgba(15,124,144,.3);border-style:solid}
+button.zf.ok{border:4px solid var(--green);background:var(--greenbg);color:var(--green)}
+button.zf.wrong{border-color:var(--orange);background:var(--orangebg);color:var(--orange)}
+.regel{font-size:34px;font-weight:700;color:var(--green)}
+.wfig{display:flex;align-items:center;justify-content:center;gap:26px;flex-wrap:nowrap}
+.figbox{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 16px;border:3px solid #e4dfd6;border-radius:18px;background:#fff;min-width:130px}
+.figbox.frag{border:4px dashed var(--theme);background:#f2fafb}
+.fign{font-size:24px;font-weight:700}.figz{font-size:20px;color:var(--soft)}
+.info{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.info .wahl{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
+.info .chip{min-height:40px;font-size:19px;padding:0 12px}
+.esreihe{display:flex;align-items:center;gap:14px}
+.esbox{display:flex;align-items:center;gap:30px}.esspalte{display:flex;flex-direction:column;gap:26px}
+.esbox .esreihe{flex-direction:column;align-items:flex-start;gap:6px}.esbox .esl{width:auto;text-align:left}
+.esbox .optz{flex-wrap:nowrap;gap:10px}
+.gross.klein{width:470px;height:336px}.gross.mittel{width:504px;height:360px}
+.esl{font-size:30px;font-weight:700;width:110px;text-align:right}
+.opt.kl{font-size:32px;padding:8px 20px;min-width:64px}
 </style>
 </head>
 <body>
@@ -61,9 +119,9 @@
 let TAB=store('geo-tab')||'spiegel';
 const fb=(t,c)=>{const f=$('afb');if(!f)return;f.className='fb'+(c?' '+c:'');f.innerHTML=t||'';};
 function rahmen(chips,info,unten){$('page').innerHTML=`<div class="gm"><div class="ukopf">${chips}<span class="sp"></span></div><div class="info" id="info">${info}</div><div class="karte" id="feld"></div><div class="unten">${unten}</div></div>`;}
-function tabs(){$('tabs').innerHTML=[['spiegel','🪞 Spiegeln'],['formen','🔷 Formen']].map(([k,t])=>`<button class="tab" data-t="${k}" aria-pressed="${k===TAB}">${t}</button>`).join('');
+function tabs(){$('tabs').innerHTML=[['spiegel','🪞 Spiegeln'],['formen','🔷 Formen'],['wuerfel','🎲 Würfelgebäude'],['muster','🔁 Muster']].map(([k,t])=>`<button class="tab" data-t="${k}" aria-pressed="${k===TAB}">${t}</button>`).join('');
   $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;store('geo-tab',TAB);start();});}
-function start(){tabs();TAB==='spiegel'?Spiegel.start():Formen.start();}
+function start(){tabs();({spiegel:Spiegel,formen:Formen,wuerfel:Wuerfel,muster:Muster})[TAB].start();}
 
 /* ================= Spiegeln auf dem Gitter ================= */
 const Spiegel=(()=>{
@@ -123,7 +181,7 @@ const Spiegel=(()=>{
 /* ================= Formen erkennen ================= */
 const Formen=(()=>{
   const STUFEN=[[1,'Grundformen','ab Klasse 1/2: Kreis, Dreieck, Quadrat, Rechteck – auch gedreht und in vielen Größen'],[2,'Vielecke','ab Klasse 3/4: Dreieck, Viereck, Fünfeck, Sechseck, Kreis – ein Quadrat ist auch ein Viereck']];
-  const ARTEN=[['name','Wie heißt die Form?'],['finde','Finde alle'],['ecken','Ecken zählen']];
+  const ARTEN=[['name','Wie heißt die Form?'],['finde','Finde alle'],['ecken','Ecken & Seiten']];
   const FARBEN=['#ffd6d6','#d6e8ff','#fff1b8','#d9f2dc','#ead9f7','#ffe2c4'];
   let ST=store('geo-fo-stufe')||1,ART=store('geo-fo-art')||'name';
   const NAMEN1=['Kreis','Dreieck','Quadrat','Rechteck'],NAMEN2=['Kreis','Dreieck','Viereck','Fünfeck','Sechseck'];
@@ -174,20 +232,274 @@ const Formen=(()=>{
     else fb(`${richtig} von ${soll} gefunden${zuviel?`, ${zuviel===1?'eine Form passt':zuviel+' Formen passen'} nicht (gestrichelt orange)`:''}${richtig<soll?' – die blinkenden fehlen noch':''}.`,'no');}
   function loesFinde(){F.formen.forEach(o=>o.an=gehoert(o.f,F.ziel));pruefeFinde();}
   /* --- Ecken zählen --- */
-  function aufgabeEcken(){let typ;do{typ=zufallsTyp();}while(typ==='Kreis'&&Math.random()<.7);const f=form(typ,160),fill=pick(FARBEN);const max=ST===1?6:8;
-    const zeigeE=(nr)=>`<svg class="gross" viewBox="-280 -200 560 400">${svgForm(f,0,0,fill)}${nr&&f.P?f.P.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="20" fill="#0f7c90"/><text x="${x}" y="${y+9}" text-anchor="middle" fill="#fff" class="ecke">${i+1}</text>`).join(''):''}</svg>`;
-    $('feld').innerHTML=`<div class="frage">Wie viele Ecken hat diese Form?</div><div id="eck">${zeigeE(false)}</div><div class="optz">${Array.from({length:max+1},(_,i)=>`<button class="opt" data-n="${i}">${i}</button>`).join('')}</div>`;
-    $('feld').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;if(n===f.ecken){b.classList.add('right');$('feld').querySelectorAll('.opt').forEach(x=>x.onclick=null);$('eck').innerHTML=zeigeE(true);
-        fb(f.ecken?`Richtig! ${f.ecken} Ecken und ${f.ecken} Seiten – ${ST===1?(f.typ==='Dreieck'?'ein Dreieck':'ein '+f.typ):(f.ecken===4?'ein Viereck':'ein '+f.typ)}.`:'Richtig! Ein Kreis hat keine Ecken.','ok');}
-      else{b.classList.add('wrong');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');fb('Zähle noch einmal – tippe dabei jede Ecke mit dem Finger an.','no');}});}
+  /* --- Ecken und Seiten zählen --- */
+  let FRAGE=store('geo-fo-frage')||'ecken';
+  function aufgabeEcken(){let typ;do{typ=zufallsTyp();}while(typ==='Kreis'&&(FRAGE!=='ecken'||Math.random()<.7));const f=form(typ,160),fill=pick(FARBEN);const max=ST===1?6:8;
+    const n=f.P?f.P.length:0,mitte=f.P?[f.P.reduce((a,p)=>a+p[0],0)/n,f.P.reduce((a,p)=>a+p[1],0)/n]:[0,0];
+    const zeigeE=(eck,seit)=>{let g=svgForm(f,0,0,fill);
+      if(seit&&f.P)g+=f.P.map((p,i)=>{const q=f.P[(i+1)%n],mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,dx=mx-mitte[0],dy=my-mitte[1],l=Math.hypot(dx,dy)||1,x=mx+dx/l*30,y=my+dy/l*30;
+        return `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#e07b00" stroke-width="9" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="19" fill="#e07b00"/><text x="${x}" y="${y+9}" text-anchor="middle" fill="#fff" class="ecke">${i+1}</text>`;}).join('');
+      if(eck&&f.P)g+=f.P.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="20" fill="#0f7c90"/><text x="${x}" y="${y+9}" text-anchor="middle" fill="#fff" class="ecke">${i+1}</text>`).join('');
+      return `<svg class="gross ${FRAGE==='beides'?'klein':'mittel'}" viewBox="-280 -200 560 400">${g}</svg>`;};
+    const knoepfe=k=>Array.from({length:max+1},(_,i)=>`<button class="opt kl" data-k="${k}" data-n="${i}">${i}</button>`).join('');
+    const reihen=FRAGE==='beides'?[['ecken','Ecken'],['seiten','Seiten']]:[[FRAGE,FRAGE==='ecken'?'Ecken':'Seiten']];
+    const frage=FRAGE==='beides'?'Wie viele Ecken und wie viele Seiten hat diese Form?':FRAGE==='ecken'?'Wie viele Ecken hat diese Form?':'Wie viele Seiten hat diese Form?';
+    const zeilen=reihen.map(([k,t])=>`<div class="esreihe">${reihen.length>1?`<span class="esl">${t}</span>`:''}<div class="optz">${knoepfe(k)}</div></div>`).join('');
+    $('feld').innerHTML=FRAGE==='beides'?`<div class="frage">${frage}</div><div class="esbox"><div id="eck">${zeigeE(false,false)}</div><div class="esspalte">${zeilen}</div></div>`:`<div class="frage">${frage}</div><div id="eck">${zeigeE(false,false)}</div>${zeilen}`;
+    const fertig={ecken:FRAGE==='seiten',seiten:FRAGE==='ecken'};
+    $('feld').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=b.dataset.k,n=+b.dataset.n,soll=f.ecken;
+      if(n===soll){$('feld').querySelectorAll(`.opt[data-k="${k}"]`).forEach(x=>{x.onclick=null;x.classList.remove('wrong');});b.classList.add('right');fertig[k]=true;
+        $('eck').innerHTML=zeigeE(fertig.ecken&&FRAGE!=='seiten',fertig.seiten&&FRAGE!=='ecken');
+        if(fertig.ecken&&fertig.seiten){const name=ST===1?'ein '+f.typ:(f.ecken===4?'ein Viereck':'ein '+f.typ);
+          fb(f.ecken?`Richtig! ${f.ecken} Ecken und ${f.ecken} Seiten – ${name}.${FRAGE==='beides'?'':' Fällt dir etwas auf? Ecken und Seiten sind gleich viele.'}`:'Richtig! Ein Kreis hat keine Ecken.','ok');}
+        else fb(`Richtig: ${n} ${k==='ecken'?'Ecken':'Seiten'}. Jetzt noch die ${k==='ecken'?'Seiten':'Ecken'}.`,'ok');}
+      else{b.classList.add('wrong');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+        fb(k==='ecken'?'Zähle noch einmal – tippe dabei jede Ecke mit dem Finger an.':'Zähle noch einmal – fahre jede Seite mit dem Finger nach.','no');}});}
   function naechste(){fb('');({name:aufgabeName,finde:aufgabeFinde,ecken:aufgabeEcken})[ART]();
     document.querySelector('.unten').innerHTML=`<div class="fb" id="afb"></div>${ART==='finde'?`<button class="btn small" id="bLsg">👁 Lösung</button><button class="btn prim" id="bPruef">Prüfen</button>`:''}<button class="btn" id="bNeu">Neue Aufgabe ▶</button>`;
     $('bNeu').onclick=naechste;if(ART==='finde'){$('bPruef').onclick=pruefeFinde;$('bLsg').onclick=loesFinde;}}
   function startF(){const s=STUFEN.find(x=>x[0]===ST);
-    rahmen(`<span class="lbl">Stufe</span>${STUFEN.map(x=>`<button class="chip" data-s="${x[0]}" aria-pressed="${x[0]===ST}">${x[0]} ${x[1]}</button>`).join('')}<span class="lbl" style="margin-left:14px">Übung</span>${ARTEN.map(([k,t])=>`<button class="chip" data-a="${k}" aria-pressed="${k===ART}">${t}</button>`).join('')}`,s[2],'');
+    rahmen(`<span class="lbl">Stufe</span>${STUFEN.map(x=>`<button class="chip" data-s="${x[0]}" aria-pressed="${x[0]===ST}">${x[0]} ${x[1]}</button>`).join('')}<span class="lbl" style="margin-left:14px">Übung</span>${ARTEN.map(([k,t])=>`<button class="chip" data-a="${k}" aria-pressed="${k===ART}">${t}</button>`).join('')}`,
+      s[2]+(ART==='ecken'?`<span class="wahl"><span class="lbl">Frage</span>${[['ecken','Ecken'],['seiten','Seiten'],['beides','Beides']].map(([k,t])=>`<button class="chip" data-q="${k}" aria-pressed="${k===FRAGE}">${t}</button>`).join('')}</span>`:''),'');
+    $('page').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{FRAGE=b.dataset.q;store('geo-fo-frage',FRAGE);startF();});
     $('page').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ST=+b.dataset.s;store('geo-fo-stufe',ST);startF();});
     $('page').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ART=b.dataset.a;store('geo-fo-art',ART);startF();});naechste();}
   return {start:startF,get F(){return F;},form,gehoert};})();
+/* ================= Ziffernblock (für Würfel und Muster) ================= */
+function ziffernblock(ziel,{ok,max=4}){const pad=document.createElement('div');pad.className='zblock';
+  pad.innerHTML=[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(z=>`<button class="zb${z==='✓'?' prim':''}" data-z="${z}">${z}</button>`).join('');ziel.appendChild(pad);
+  let wert='';const anz={set(v){wert=v;},get(){return wert;}};
+  pad.querySelectorAll('.zb').forEach(b=>b.onclick=()=>{const z=b.dataset.z;if(z==='⌫')wert=wert.slice(0,-1);else if(z==='✓'){ok(wert);return;}else if(wert.length<max)wert=(wert==='0'?'':wert)+z;pad.dispatchEvent(new CustomEvent('wert',{detail:wert}));});
+  return {pad,leeren(){wert='';pad.dispatchEvent(new CustomEvent('wert',{detail:''}));},setze(v){wert=v;},get wert(){return wert;},aus(){pad.querySelectorAll('.zb').forEach(b=>b.disabled=true);}};}
+
+/* ================= Würfelgebäude ================= */
+const Wuerfel=(()=>{
+  const STUFEN=[[1,'Klein','ab Klasse 1/2: bis 6 Würfel, höchstens 2 übereinander'],[2,'Mittel','ab Klasse 2/3: bis 10 Würfel, höchstens 3 übereinander'],[3,'Groß','ab Klasse 3/4: bis 16 Würfel, höchstens 4 übereinander']];
+  const ARTEN=[['zaehl','Wie viele Würfel?'],['plan','Welcher Bauplan?'],['bau','Nach Plan bauen'],['ansicht','Ansichten']];
+  const GR=[null,{c:3,r:2,h:2,min:3,max:6,fl:[2,4]},{c:3,r:3,h:3,min:6,max:10,fl:[3,6]},{c:4,r:3,h:4,min:9,max:16,fl:[4,8]}];
+  let ST=store('geo-wu-stufe')||1,ART=store('geo-wu-art')||'zaehl';
+  const S=70,A=S*.4;/* Würfelkante, Tiefenversatz (Schrägbild) */
+  /* Gebäude: H[d][i], d=0 ist die vordere Reihe */
+  const leer=(r,c)=>Array.from({length:r},()=>Array(c).fill(0));
+  const summe=H=>H.flat().reduce((a,b)=>a+b,0);
+  const gleich=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  /* Flächen eines Würfels im Schrägbild (vorn quadratisch, Tiefe nach rechts oben) */
+  function flaechen(i,d,z){const X=i*S+d*A,Y=-z*S-d*A;return {
+    vorn:[[X,Y],[X+S,Y],[X+S,Y-S],[X,Y-S]],oben:[[X,Y-S],[X+S,Y-S],[X+S+A,Y-S-A],[X+A,Y-S-A]],rechts:[[X+S,Y],[X+S+A,Y-A],[X+S+A,Y-S-A],[X+S,Y-S]]};}
+  const boden=(i,d)=>{const X=i*S+d*A,Y=-d*A;return [[X,Y],[X+S,Y],[X+S+A,Y-A],[X+A,Y-A]];};
+  function reihenfolge(H){const L=[];const r=H.length,c=H[0].length;for(let d=r-1;d>=0;d--)for(let i=0;i<c;i++)for(let z=0;z<H[d][i];z++)L.push([i,d,z]);return L;}
+  function innen(p,P){let c=false;for(let a=0,b=P.length-1;a<P.length;b=a++){const [xa,ya]=P[a],[xb,yb]=P[b];if((ya>p[1])!==(yb>p[1])&&p[0]<(xb-xa)*(p[1]-ya)/(yb-ya)+xa)c=!c;}return c;}
+  /* Ist von jedem Turm die obere Fläche zu sehen? (sonst könnte man nicht zählen) */
+  function sichtbar(H){const L=reihenfolge(H);for(let d=0;d<H.length;d++)for(let i=0;i<H[0].length;i++){const h=H[d][i];if(!h)continue;
+      const O=flaechen(i,d,h-1).oben,k=L.findIndex(q=>q[0]===i&&q[1]===d&&q[2]===h-1),cx=O.reduce((a,p)=>a+p[0],0)/4,cy=O.reduce((a,p)=>a+p[1],0)/4;
+      const proben=[[cx,cy],...O.map(([x,y])=>[cx+(x-cx)*.55,cy+(y-cy)*.55])];
+      const frei=proben.filter(p=>!L.slice(k+1).some(([a,b,z])=>{const F=flaechen(a,b,z);return innen(p,F.vorn)||innen(p,F.oben)||innen(p,F.rechts);})).length;
+      if(frei<2)return false;}return true;}
+  function zusammen(H){const r=H.length,c=H[0].length,start=[];for(let d=0;d<r;d++)for(let i=0;i<c;i++)if(H[d][i])start.push([d,i]);if(!start.length)return false;
+    const seen=new Set([start[0].join()]),q=[start[0]];while(q.length){const [d,i]=q.pop();[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const k=(d+a)+','+(i+b);if(d+a>=0&&d+a<r&&i+b>=0&&i+b<c&&H[d+a][i+b]&&!seen.has(k)){seen.add(k);q.push([d+a,i+b]);}});}
+    return seen.size===start.length;}
+  function neuesGebaeude(){const g=GR[ST];for(let t=0;t<2000;t++){const H=leer(g.r,g.c),n=g.fl[0]+rnd(g.fl[1]-g.fl[0]+1);let felder=[[rnd(g.r),rnd(g.c)]];H[felder[0][0]][felder[0][1]]=1;
+      let v=0;while(felder.length<n&&v<200){v++;const [d,i]=pick(felder),[a,b]=pick([[1,0],[-1,0],[0,1],[0,-1]]);if(d+a<0||d+a>=g.r||i+b<0||i+b>=g.c||H[d+a][i+b])continue;H[d+a][i+b]=1;felder.push([d+a,i+b]);}
+      felder.forEach(([d,i])=>H[d][i]=1+rnd(g.h));const sm=summe(H);if(sm<g.min||sm>g.max)continue;if(!H.flat().some(h=>h>1)&&ST>1)continue;if(!sichtbar(H)||!zusammen(H))continue;return H;}
+    return [[1,2,1],[0,1,0]];}
+  /* Zeichnen */
+  const FARBE={vorn:'#4f8fe0',oben:'#a9cdf7',rechts:'#2f6db0'};
+  const poly=(P,cls,attr='')=>`<polygon points="${P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" class="${cls}" ${attr}/>`;
+  function gebaeudeSVG(H,{breite=560,hoehe=420,mitBoden=true,klick=false,markiere=null,hm=0}={}){const r=H.length,c=H[0].length,hmax=Math.max(hm,2,...H.flat());
+    const minX=-30,maxX=c*S+r*A+30,minY=-(hmax*S+r*A)-16,maxY=58;let g='';const k=Math.min(1.2,breite/(maxX-minX),hoehe/(maxY-minY));
+    if(mitBoden)for(let d=r-1;d>=0;d--)for(let i=0;i<c;i++)g+=poly(boden(i,d),'bf'+(markiere&&markiere.has(d+','+i)?' falschb':''),klick?`data-t="${d},${i}"`:'');
+    reihenfolge(H).forEach(([i,d,z])=>{const F=flaechen(i,d,z),t=klick?`data-t="${d},${i}"`:'';g+=poly(F.vorn,'wf vorn',t)+poly(F.oben,'wf oben',t)+poly(F.rechts,'wf rechts',t);});
+    g+=`<text x="${c*S/2}" y="44" text-anchor="middle" class="vornl">▲ vorne</text>`;
+    return `<svg class="geb" viewBox="${minX} ${minY} ${maxX-minX} ${maxY-minY}" width="${((maxX-minX)*k).toFixed(0)}" height="${((maxY-minY)*k).toFixed(0)}" role="img" aria-label="Würfelgebäude">${g}</svg>`;}
+  /* Bauplan: Draufsicht, vorne unten, Zahlen = Würfel im Turm */
+  function planSVG(H,{gr=64,leerZahl=false,markiere=null,auswahl=null}={}){const r=H.length,c=H[0].length;let g='';
+    for(let d=0;d<r;d++)for(let i=0;i<c;i++){const x=i*gr,y=(r-1-d)*gr,h=H[d][i],k=d+','+i;
+      g+=`<rect x="${x}" y="${y}" width="${gr}" height="${gr}" class="pz${h?' voll':''}${markiere&&markiere.has(k)?' falsch':''}"/>`;
+      if(h||leerZahl)g+=`<text x="${x+gr/2}" y="${y+gr*.68}" text-anchor="middle" class="pzahl" style="font-size:${gr*.55}px">${h}</text>`;}
+    g+=`<text x="${c*gr/2}" y="${r*gr+30}" text-anchor="middle" class="vornl">vorne</text>`;
+    return `<svg class="plan" viewBox="-6 -6 ${c*gr+12} ${r*gr+44}" width="${c*gr+12}" height="${r*gr+44}">${g}</svg>`;}
+  /* Ansichten als Quadrate */
+  function ansicht(H,art){const r=H.length,c=H[0].length;
+    if(art==='vorne')return [Array.from({length:c},(_,i)=>Math.max(...H.map(z=>z[i])))];
+    if(art==='rechts')return [Array.from({length:r},(_,d)=>Math.max(...H[d]))];
+    return H.map(z=>z.map(h=>h?1:0));}
+  function ansichtSVG(V,art,gr=44){let g='';if(art==='oben'){const r=V.length,c=V[0].length;for(let d=0;d<r;d++)for(let i=0;i<c;i++)g+=`<rect x="${i*gr}" y="${(r-1-d)*gr}" width="${gr}" height="${gr}" class="${V[d][i]?'aq':'aql'}"/>`;
+      return `<svg class="ans" viewBox="-4 -4 ${c*gr+8} ${r*gr+8}" width="${c*gr+8}" height="${r*gr+8}">${g}</svg>`;}
+    const sp=V[0],hm=Math.max(4,...sp);sp.forEach((h,i)=>{for(let z=0;z<h;z++)g+=`<rect x="${i*gr}" y="${(hm-1-z)*gr}" width="${gr}" height="${gr}" class="aq"/>`;});
+    g+=`<line x1="-4" y1="${hm*gr}" x2="${sp.length*gr+4}" y2="${hm*gr}" stroke="#8a7f70" stroke-width="4"/>`;
+    return `<svg class="ans" viewBox="-6 -4 ${sp.length*gr+12} ${hm*gr+10}" width="${sp.length*gr+12}" height="${hm*gr+10}">${g}</svg>`;}
+  /* --- Wie viele Würfel? --- */
+  function aufgabeZaehl(){const H=neuesGebaeude(),n=summe(H);
+    $('feld').innerHTML=`<div class="frage">Wie viele Würfel sind es?</div><div class="wreihe"><div>${gebaeudeSVG(H,{breite:620,hoehe:430})}</div><div class="wrechts"><div class="anzeige" id="anz">?</div><div id="zb"></div><div id="wplan"></div></div></div>`;
+    const Z=ziffernblock($('zb'),{max:2,ok:v=>{if(v==='')return;if(+v===n){Z.aus();$('anz').classList.add('ok');$('wplan').innerHTML=planSVG(H,{gr:52});
+        const t=H.flat().filter(Boolean);fb(`Richtig! ${t.join(' + ')} = ${n}. Im Bauplan steht, wie viele Würfel in jedem Turm sind – auch die versteckten unten.`,'ok');}
+      else{$('anz').classList.add('no');fb('Noch nicht. Zähle Turm für Turm – unter jedem Würfel steht noch einer, bis zum Boden.','no');setTimeout(()=>{const x=$('anz');if(x)x.classList.remove('no');},700);}}});
+    Z.pad.addEventListener('wert',e=>{$('anz').textContent=e.detail||'?';});
+    knoepfe(()=>{$('wplan').innerHTML=planSVG(H,{gr:52});fb(`Es sind ${n} Würfel.`,'');Z.aus();});}
+  /* --- Welcher Bauplan? --- */
+  function varianten(H){const r=H.length,c=H[0].length,V=[];
+    V.push(H.map(z=>[...z].reverse()));/* links und rechts vertauscht */
+    if(r>1)V.push([...H].reverse().map(z=>[...z]));/* vorne und hinten vertauscht */
+    for(let t=0;t<6;t++){const K=H.map(z=>[...z]);const voll=[];K.forEach((z,d)=>z.forEach((h,i)=>{if(h)voll.push([d,i]);}));const [d,i]=pick(voll);K[d][i]=K[d][i]+(K[d][i]>1&&Math.random()<.5?-1:1);V.push(K);}
+    return V;}
+  function aufgabePlan(){const H=neuesGebaeude();const opts=[H];for(const v of shuffle(varianten(H))){if(opts.length>=3)break;if(!opts.some(o=>gleich(o,v)))opts.push(v);}
+    const liste=shuffle(opts);
+    $('feld').innerHTML=`<div class="frage">Welcher Bauplan passt zum Gebäude?</div><div class="wreihe"><div>${gebaeudeSVG(H,{breite:520,hoehe:400})}</div><div class="planwahl">${liste.map((P,k)=>`<button class="pwahl" data-k="${k}"><span class="nr">${k+1}</span>${planSVG(P,{gr:ST===3?46:52})}</button>`).join('')}</div></div>`;
+    $('feld').querySelectorAll('.pwahl').forEach(b=>b.onclick=()=>{const P=liste[+b.dataset.k];if(gleich(P,H)){b.classList.add('right');$('feld').querySelectorAll('.pwahl').forEach(x=>x.onclick=null);fb('Richtig! Die Zahl sagt, wie viele Würfel in diesem Turm übereinander stehen.','ok');}
+      else{b.classList.add('wrong');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+        fb(gleich(P,H.map(z=>[...z].reverse()))?'Achtung: Hier sind links und rechts vertauscht. Wo ist vorne?':'Vergleiche Turm für Turm: Stimmt jede Zahl?','no');}});
+    knoepfe(()=>{$('feld').querySelectorAll('.pwahl').forEach(x=>{x.onclick=null;if(gleich(liste[+x.dataset.k],H))x.classList.add('right');});fb('','');});}
+  /* --- Nach Plan bauen --- */
+  let B=null;
+  function aufgabeBau(){const H=neuesGebaeude(),g=GR[ST];B={ziel:H,ist:leer(g.r,g.c),modus:'dazu',hmax:g.h+1,mark:null};
+    $('feld').innerHTML=`<div class="frage">Baue das Gebäude nach dem Bauplan.</div><div class="wreihe"><div class="wplanbox"><div class="lbl">Bauplan</div>${planSVG(H,{gr:ST===3?58:66})}
+      <div class="modus" id="modus"><button class="chip" data-m="dazu" aria-pressed="true">➕ Würfel setzen</button><button class="chip" data-m="weg" aria-pressed="false">➖ Würfel wegnehmen</button></div></div>
+      <div class="baurechts"><div id="baufeld"></div><div class="platte"><div class="lbl">Bauplatte von oben – tippen setzt hier einen Würfel</div><div id="platte"></div></div></div></div>`;
+    $('modus').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{B.modus=b.dataset.m;$('modus').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
+    zeichneBau();knoepfe(()=>{B.ist=B.ziel.map(z=>[...z]);B.mark=null;zeichneBau();fb('So sieht das Gebäude aus.','');},true);}
+  function zeichneBau(){$('baufeld').innerHTML=gebaeudeSVG(B.ist,{breite:620,hoehe:390,klick:true,markiere:B.mark,hm:GR[ST].h});
+    const r=B.ist.length,c=B.ist[0].length,gr=50;let g='';for(let d=0;d<r;d++)for(let i=0;i<c;i++)g+=`<rect data-t="${d},${i}" x="${i*gr}" y="${(r-1-d)*gr}" width="${gr}" height="${gr}" class="pz${B.ist[d][i]?' voll':''}${B.mark&&B.mark.has(d+','+i)?' falsch':''}"/>`;
+    $('platte').innerHTML=`<svg class="plan klickbar" viewBox="-4 -4 ${c*gr+8} ${r*gr+8}" width="${c*gr+8}" height="${r*gr+8}">${g}</svg>`;
+    $('feld').querySelectorAll('#baufeld [data-t],#platte [data-t]').forEach(el=>el.onclick=()=>{const [d,i]=el.dataset.t.split(',').map(Number);const h=B.ist[d][i];
+      if(B.modus==='dazu'){if(h<B.hmax)B.ist[d][i]=h+1;}else if(h>0)B.ist[d][i]=h-1;B.mark=null;fb('');zeichneBau();});}
+  function pruefeBau(){const falsch=new Set();B.ziel.forEach((z,d)=>z.forEach((h,i)=>{if(B.ist[d][i]!==h)falsch.add(d+','+i);}));
+    if(!falsch.size){fb('Super – genau nach Plan gebaut! 🎉','ok');return;}B.mark=falsch;zeichneBau();fb(`${falsch.size===1?'Ein Turm stimmt':falsch.size+' Türme stimmen'} noch nicht (orange markiert). Vergleiche mit dem Bauplan.`,'no');}
+  /* --- Ansichten --- */
+  function aufgabeAnsicht(){let H,art,opts;for(let t=0;t<50;t++){H=neuesGebaeude();art=pick(ST===1?['vorne','oben']:['vorne','rechts','oben']);const V=ansicht(H,art);
+      const kand=[];if(art!=='oben'){kand.push([[...V[0]].reverse()]);kand.push(ansicht(H,art==='vorne'?'rechts':'vorne'));for(let k=0;k<4;k++){const W=[[...V[0]]];const i=rnd(W[0].length);W[0][i]=Math.max(0,W[0][i]+(Math.random()<.5?-1:1));if(W[0].some(Boolean))kand.push(W);}}
+      else{kand.push(V.map(z=>[...z].reverse()));kand.push([...V].reverse());for(let k=0;k<4;k++){const W=V.map(z=>[...z]);const d=rnd(W.length),i=rnd(W[0].length);W[d][i]=1-W[d][i];kand.push(W);}}
+      opts=[V];for(const k of shuffle(kand)){if(opts.length>=3)break;if(!opts.some(o=>gleich(o,k)))opts.push(k);}if(opts.length===3)break;}
+    const V=opts[0],liste=shuffle(opts),wort={vorne:'von vorne',rechts:'von rechts',oben:'von oben'}[art];
+    $('feld').innerHTML=`<div class="frage">Wie sieht das Gebäude <u>${wort}</u> aus?</div><div class="wreihe"><div>${gebaeudeSVG(H,{breite:560,hoehe:410})}<div class="blick">${art==='vorne'?'👀 Du stehst vorne und schaust auf die Vorderseiten.':art==='rechts'?'👀 Du stehst rechts neben dem Gebäude.':'👀 Du schaust von oben drauf – vorne ist unten.'}</div></div>
+      <div class="planwahl">${liste.map((W,k)=>`<button class="pwahl" data-k="${k}"><span class="nr">${k+1}</span>${ansichtSVG(W,art)}</button>`).join('')}</div></div>`;
+    $('feld').querySelectorAll('.pwahl').forEach(b=>b.onclick=()=>{const W=liste[+b.dataset.k];if(gleich(W,V)){b.classList.add('right');$('feld').querySelectorAll('.pwahl').forEach(x=>x.onclick=null);
+        fb(art==='oben'?'Richtig! Von oben sieht man nur, welche Felder bebaut sind.':art==='vorne'?'Richtig! Von vorne sieht man in jeder Spalte den höchsten Turm.':'Richtig! Von rechts ist links im Bild vorne und rechts hinten.','ok');}
+      else{b.classList.add('wrong');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');fb('Stell dir vor, du stehst an der Stelle und schaust auf das Gebäude.','no');}});
+    knoepfe(()=>{$('feld').querySelectorAll('.pwahl').forEach(x=>{x.onclick=null;if(gleich(liste[+x.dataset.k],V))x.classList.add('right');});fb('','');});}
+  function knoepfe(loes,bau){document.querySelector('.unten').innerHTML=`<div class="fb" id="afb"></div><button class="btn small" id="bLsg">👁 Lösung</button>${bau?'<button class="btn small" id="bLeer">🧽 Leeren</button><button class="btn prim" id="bPruef">Prüfen</button>':''}<button class="btn" id="bNeu">Neues Gebäude ▶</button>`;
+    $('bLsg').onclick=loes;$('bNeu').onclick=naechste;if(bau){$('bPruef').onclick=pruefeBau;$('bLeer').onclick=()=>{B.ist=leer(B.ist.length,B.ist[0].length);B.mark=null;zeichneBau();fb('');};}}
+  function naechste(){fb('');({zaehl:aufgabeZaehl,plan:aufgabePlan,bau:aufgabeBau,ansicht:aufgabeAnsicht})[ART]();}
+  function startW(){const s=STUFEN.find(x=>x[0]===ST);
+    rahmen(`<span class="lbl">Stufe</span>${STUFEN.map(x=>`<button class="chip" data-s="${x[0]}" aria-pressed="${x[0]===ST}">${x[0]} ${x[1]}</button>`).join('')}<span class="lbl" style="margin-left:14px">Übung</span>${ARTEN.map(([k,t])=>`<button class="chip" data-a="${k}" aria-pressed="${k===ART}">${t}</button>`).join('')}`,s[2]+' – unter jedem Würfel steht ein Würfel, bis zum Boden.','');
+    $('page').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ST=+b.dataset.s;store('geo-wu-stufe',ST);startW();});
+    $('page').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ART=b.dataset.a;store('geo-wu-art',ART);startW();});naechste();}
+  return {start:startW,neuesGebaeude,sichtbar,summe,ansicht,get B(){return B;},pruefeBau,set ST(v){ST=v;}};})();
+/* ================= Muster ================= */
+const Muster=(()=>{
+  const STUFEN=[[1,'Leicht','ab Klasse 1/2: kurze Muster, Zahlenfolgen mit +1, +2, +5, +10'],[2,'Mittel','ab Klasse 2/3: längere Muster, Lücken in der Mitte, Schritte bis 9'],[3,'Schwer','ab Klasse 3/4: Drehungen, wechselnde Schritte, wachsende Figuren']];
+  const ARTEN=[['folge','Was kommt dann?'],['band','Musterband'],['zahlen','Zahlenfolgen'],['wachs','Wachsende Muster']];
+  let ST=store('geo-mu-stufe')||1,ART=store('geo-mu-art')||'folge';
+  const FARB={rot:'#e53935',blau:'#1e6fd9',gelb:'#f2b705',gruen:'#43a047',lila:'#8e44ad'};
+  /* --- Formen für Folgen --- */
+  const FORM={kreis:c=>`<circle cx="50" cy="50" r="38" fill="${c}" stroke="#22252a" stroke-width="5"/>`,
+    quadrat:c=>`<rect x="14" y="14" width="72" height="72" rx="4" fill="${c}" stroke="#22252a" stroke-width="5"/>`,
+    dreieck:c=>`<polygon points="50,10 90,86 10,86" fill="${c}" stroke="#22252a" stroke-width="5" stroke-linejoin="round"/>`,
+    stern:c=>`<polygon points="50,6 61,38 95,38 67,58 78,92 50,72 22,92 33,58 5,38 39,38" fill="${c}" stroke="#22252a" stroke-width="5" stroke-linejoin="round"/>`,
+    herz:c=>`<path d="M50 90C22 70 6 54 10 32 14 12 38 8 50 28 62 8 86 12 90 32 94 54 78 70 50 90Z" fill="${c}" stroke="#22252a" stroke-width="5"/>`,
+    pfeil:(c,w)=>`<g transform="rotate(${w||0} 50 50)"><path d="M50 8L84 44H62V92H38V44H16Z" fill="${c}" stroke="#22252a" stroke-width="5" stroke-linejoin="round"/></g>`};
+  const elSVG=(e,gr=96)=>`<svg viewBox="0 0 100 100" width="${gr}" height="${gr}">${FORM[e.f](FARB[e.c],e.w)}</svg>`;
+  const elKey=e=>e.f+'|'+e.c+'|'+(e.w||0);
+  /* Folge erzeugen: liefert Elemente, Lücke(n) */
+  function folge(){const fs=Object.keys(FORM).filter(f=>f!=='pfeil'),cs=Object.keys(FARB);
+    if(ST===1){const vorl=pick(['AB','AAB','ABB','ABC']),buch=[...new Set(vorl)],nachFarbe=Math.random()<.5;const f0=pick(fs),fsel=take(fs,buch.length),csel=take(cs,buch.length);
+      const map={};buch.forEach((b,i)=>map[b]=nachFarbe?{f:f0,c:csel[i]}:{f:fsel[i],c:pick(cs)});if(!nachFarbe){const c0=pick(cs);buch.forEach(b=>map[b].c=c0);}
+      const n=vorl.length*Math.ceil(8/vorl.length)+1,el=Array.from({length:Math.min(n,10)},(_,i)=>map[vorl[i%vorl.length]]);return {el,luecke:[el.length-1],pool:Object.values(map)};}
+    if(ST===2){const vorl=pick(['AABB','ABCB','AABC','ABAC','ABCD','ABBC']),buch=[...new Set(vorl)],fsel=take(fs,buch.length),csel=take(cs,buch.length);const map={};
+      buch.forEach((b,i)=>map[b]={f:Math.random()<.5?fsel[i]:fsel[(i+1)%buch.length],c:csel[i]});
+      const el=Array.from({length:10},(_,i)=>map[vorl[i%vorl.length]]);const l=[vorl.length+rnd(10-vorl.length)];if(Math.random()<.5&&l[0]!==9)l.push(9);
+      if(new Set(Object.values(map).map(elKey)).size<buch.length)return folge();return {el,luecke:[...new Set(l)],pool:Object.values(map)};}
+    /* Stufe 3: Drehung oder zwei Takte (Form alle 2, Farbe alle 3) */
+    if(Math.random()<.5){const schritt=pick([90,45,-90]),c=pick(cs);const el=Array.from({length:9},(_,i)=>({f:'pfeil',c,w:((i*schritt)%360+360)%360}));
+      const pool=[0,45,90,135,180,225,270,315].map(w=>({f:'pfeil',c,w}));return {el,luecke:[7,8],pool};}
+    const f2=take(fs,2),c3=take(cs,3);const el=Array.from({length:10},(_,i)=>({f:f2[i%2],c:c3[i%3]}));const pool=[];f2.forEach(f=>c3.forEach(c=>pool.push({f,c})));return {el,luecke:[8,9],pool};}
+  function aufgabeFolge(){const F=folge();let aktiv=0,erledigt=new Set();const L=F.luecke;
+    const zeige=()=>{$('feld').innerHTML=`<div class="frage">${L.length>1?'Was gehört in die Lücken?':'Was kommt in die Lücke?'}</div><div class="mfolge">${F.el.map((e,i)=>L.includes(i)?`<div class="mbox luecke${erledigt.has(i)?' ok':''}${L[aktiv]===i&&!erledigt.has(i)?' aktiv':''}">${erledigt.has(i)?elSVG(e):'?'}</div>`:`<div class="mbox">${elSVG(e)}</div>`).join('')}</div>
+      ${erledigt.size<L.length?`<div class="optz">${wahl.map((e,k)=>`<button class="opt mopt" data-k="${k}">${elSVG(e,80)}</button>`).join('')}</div>`:''}`;
+      $('feld').querySelectorAll('.mopt').forEach(b=>b.onclick=()=>{const e=wahl[+b.dataset.k],i=L[aktiv];if(elKey(e)===elKey(F.el[i])){erledigt.add(i);aktiv++;
+          if(erledigt.size===L.length){zeige();fb(ST===3&&F.el[0].f==='pfeil'?'Richtig! Der Pfeil dreht sich jedes Mal gleich weit.':'Richtig! Das Muster wiederholt sich immer wieder.','ok');}else{neueWahl();zeige();fb('Richtig! Und die nächste Lücke?','ok');}}
+        else{b.classList.add('wrong');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');fb('Schau, welcher Teil sich wiederholt. Sprich das Muster leise mit.','no');}});};
+    let wahl=[];const neueWahl=()=>{const soll=F.el[L[aktiv]],andere=shuffle(F.pool.filter(e=>elKey(e)!==elKey(soll))).slice(0,ST===1?2:3);wahl=shuffle([soll,...andere]);};
+    neueWahl();zeige();knoepfe(()=>{L.forEach(i=>erledigt.add(i));aktiv=L.length;zeige();fb('','');});}
+  /* --- Musterband auf dem Karogitter --- */
+  let M=null;const BF=['#1e6fd9','#e53935','#f2b705'];
+  function band(){const w=[0,2,3,4][ST],nf=ST,R=4,reps=ST===1?7:ST===2?5:4,C=w*reps;
+    for(let t=0;t<500;t++){const mot=new Map();const n=[0,2+rnd(2),3+rnd(3),4+rnd(4)][ST];while(mot.size<n){mot.set(rnd(w)+','+rnd(R),rnd(nf));}
+      const spalten=new Set([...mot.keys()].map(k=>+k.split(',')[0]));if(spalten.size<Math.min(w,2))continue;
+      /* echte Periode w: das Motiv darf nicht aus einem kürzeren Teil bestehen */
+      let kurz=false;for(let p=1;p<w;p++)if(w%p===0){let gl=true;for(let x=0;x<w;x++)for(let y=0;y<R;y++){const a=mot.get(x+','+y),b=mot.get(((x+p)%w)+','+y);if(a!==b)gl=false;}if(gl)kurz=true;}
+      if(kurz)continue;if(nf>1&&new Set(mot.values()).size<nf)continue;return {w,R,C,mot,geg:ST===1?3:2,ist:new Map(),farbe:0,mark:null};}}
+  const soll=(x,y)=>M.mot.get((x%M.w)+','+y);
+  function zeichneBand(){const cs=Math.floor(Math.min(1440/M.C,300/M.R)),W=M.C*cs,H=M.R*cs,grenze=M.geg*M.w;let g='';
+    for(let y=0;y<M.R;y++)for(let x=0;x<M.C;x++){const k=x+','+y,geg=x<grenze;let f=geg?soll(x,y):M.ist.get(k);
+      g+=`<rect class="z${geg?' links':' q'}" data-k="${k}" x="${x*cs}" y="${y*cs}" width="${cs}" height="${cs}"${f!==undefined?` style="fill:${BF[f]}"`:''}/>`;}
+    if(M.mark){M.mark.falsch.forEach(k=>{const [x,y]=k.split(',').map(Number);g+=`<path d="M${x*cs+cs*.22} ${y*cs+cs*.22}L${x*cs+cs*.78} ${y*cs+cs*.78}M${x*cs+cs*.78} ${y*cs+cs*.22}L${x*cs+cs*.22} ${y*cs+cs*.78}" stroke="#e07b00" stroke-width="${cs*.14}" stroke-linecap="round" pointer-events="none"/>`;});
+      M.mark.fehlt.forEach(([k,f])=>{const [x,y]=k.split(',').map(Number);g+=`<rect x="${x*cs+4}" y="${y*cs+4}" width="${cs-8}" height="${cs-8}" fill="${BF[f]}" fill-opacity=".25" stroke="${BF[f]}" stroke-width="4" stroke-dasharray="7 5" pointer-events="none"/>`;});}
+    g+=`<line x1="${grenze*cs}" y1="-8" x2="${grenze*cs}" y2="${H+8}" stroke="#0f7c90" stroke-width="5" stroke-dasharray="10 8"/>`;
+    $('bandfeld').innerHTML=`<svg class="gitter" id="git" width="${W+12}" height="${H+12}" viewBox="-6 -10 ${W+12} ${H+20}">${g}</svg>${ST>1?`<div class="palette" id="pal">${BF.slice(0,ST).map((f,i)=>`<button class="farbe" style="background:${f}" data-f="${i}" aria-pressed="${i===M.farbe}" aria-label="Farbe ${i+1}"></button>`).join('')}</div>`:''}`;
+    const pal=$('pal');if(pal)pal.querySelectorAll('.farbe').forEach(b=>b.onclick=()=>{M.farbe=+b.dataset.f;pal.querySelectorAll('.farbe').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
+    const svg=$('git');let modus=null;const zelle=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.dataset&&el.dataset.k&&el.classList.contains('q')?el:null;};
+    const setze=el=>{const k=el.dataset.k;if(modus===null)modus=M.ist.get(k)===M.farbe?'weg':'an';if(modus==='weg')M.ist.delete(k);else M.ist.set(k,M.farbe);el.style.fill=M.ist.has(k)?BF[M.ist.get(k)]:'';if(M.mark){M.mark=null;zeichneBand();fb('');}};
+    svg.addEventListener('pointerdown',e=>{const el=zelle(e);if(!el)return;modus=null;svg.setPointerCapture(e.pointerId);setze(el);});
+    svg.addEventListener('pointermove',e=>{if(modus===null)return;const el=zelle(e);if(el)setze(el);});
+    const ende=()=>{modus=null;};svg.addEventListener('pointerup',ende);svg.addEventListener('pointercancel',ende);}
+  function pruefeBand(){const grenze=M.geg*M.w,falsch=[],fehlt=[];for(let y=0;y<M.R;y++)for(let x=grenze;x<M.C;x++){const k=x+','+y,s=soll(x,y),i=M.ist.get(k);if(i!==undefined&&i!==s)falsch.push(k);if(s!==undefined&&i!==s)fehlt.push([k,s]);}
+    if(!falsch.length&&!fehlt.length){M.mark=null;zeichneBand();fb('Super – das Musterband ist richtig fortgesetzt! 🎉','ok');return;}
+    M.mark={falsch,fehlt};zeichneBand();const n=new Set([...falsch,...fehlt.map(x=>x[0])]).size;fb(`${n===1?'Ein Kästchen stimmt':n+' Kästchen stimmen'} noch nicht. ✗ = falsch, gestrichelt = fehlt noch.`,'no');}
+  function aufgabeBand(){M=band();$('feld').innerHTML=`<div class="frage">Setze das Musterband bis zum Ende fort.</div><div id="bandfeld" class="bandfeld"></div>`;zeichneBand();
+    knoepfe(()=>{const grenze=M.geg*M.w;M.ist=new Map();for(let y=0;y<M.R;y++)for(let x=grenze;x<M.C;x++){const s=soll(x,y);if(s!==undefined)M.ist.set(x+','+y,s);}M.mark=null;zeichneBand();fb('So geht das Muster weiter.','');},
+      {pruef:pruefeBand,leer:()=>{M.ist=new Map();M.mark=null;zeichneBand();fb('');}});}
+  /* --- Zahlenfolgen --- */
+  function zahlenfolge(){for(let t=0;t<300;t++){let z=[],regel='';const n=7;
+      if(ST===1){const d=pick([1,2,5,10]),ab=Math.random()<.3;const s0=ab?d*(n-1)+rnd(d===10?40:20):(d>=5?d*rnd(4):rnd(10));for(let i=0;i<n;i++)z.push(s0+(ab?-1:1)*i*d);regel=(ab?'−':'+')+d;}
+      else if(ST===2){const d=pick([3,4,5,6,7,8,9,10,20]),ab=Math.random()<.4;const s0=ab?d*(n-1)+rnd(30):rnd(30);for(let i=0;i<n;i++)z.push(s0+(ab?-1:1)*i*d);regel=(ab?'−':'+')+d;}
+      else{const art=pick(['wechsel','doppel','wachsend','gross']);
+        if(art==='wechsel'){const [a,b]=pick([[2,3],[10,-1],[5,-2],[3,4],[10,-3]]);let x=rnd(20);for(let i=0;i<n;i++){z.push(x);x+=i%2?b:a;}regel=`abwechselnd ${a>0?'+':'−'}${Math.abs(a)} und ${b>0?'+':'−'}${Math.abs(b)}`;}
+        else if(art==='doppel'){let x=pick([1,2,3,5]);for(let i=0;i<n;i++){z.push(x);x*=2;}regel='immer das Doppelte';}
+        else if(art==='wachsend'){let x=rnd(10),d=1;for(let i=0;i<n;i++){z.push(x);x+=d;d++;}regel='+1, +2, +3, … – der Schritt wird jedes Mal um 1 größer';}
+        else{const d=pick([25,50,100,15,75]),ab=Math.random()<.4;const s0=ab?d*(n-1)+rnd(200):rnd(200);for(let i=0;i<n;i++)z.push(s0+(ab?-1:1)*i*d);regel=(ab?'−':'+')+d;}}
+      const max=ST===1?100:ST===2?100:1000;if(z.some(v=>v<0||v>max))continue;
+      const L=ST===1?[n-2,n-1]:ST===2?(Math.random()<.5?[n-2,n-1]:[2+rnd(3),n-1]):take([2,3,4,5,6],2).sort((a,b)=>a-b);return {z,L,regel};}
+    return {z:[2,4,6,8,10,12,14],L:[5,6],regel:'+2'};}
+  function aufgabeZahlen(){const F=zahlenfolge(),ein={};let aktiv=F.L[0];
+    const zeige=(fertig)=>{$('feld').innerHTML=`<div class="frage">Wie geht die Zahlenfolge weiter? Tippe eine Lücke an.</div><div class="zfolge">${F.z.map((v,i)=>F.L.includes(i)?`<button class="zf luecke${i===aktiv&&!fertig?' aktiv':''}${fertig?' ok':''}" data-i="${i}">${ein[i]||(fertig?v:'?')}</button>`:`<div class="zf">${v}</div>`).join('')}</div>
+      ${fertig?`<div class="regel">Regel: ${esc(F.regel)}</div>`:'<div id="zb" class="zbquer"></div>'}`;
+      $('feld').querySelectorAll('.zf.luecke').forEach(b=>b.onclick=()=>{if(fertig)return;aktiv=+b.dataset.i;Z&&Z.setze(ein[aktiv]||'');zeige(false);});
+      if(!fertig){Z=ziffernblock($('zb'),{max:4,ok:()=>pruefe()});Z.setze(ein[aktiv]||'');Z.pad.addEventListener('wert',e=>{ein[aktiv]=e.detail;const b=$('feld').querySelector(`.zf[data-i="${aktiv}"]`);if(b)b.textContent=e.detail||'?';});}};
+    let Z=null;
+    const pruefe=()=>{if(F.L.some(i=>!ein[i])){const offen=F.L.find(i=>!ein[i]);aktiv=offen;zeige(false);fb('Fülle zuerst alle Lücken aus.','no');return;}
+      const falsch=F.L.filter(i=>+ein[i]!==F.z[i]);if(!falsch.length){zeige(true);fb('Richtig! 🎉','ok');return;}
+      falsch.forEach(i=>{const b=$('feld').querySelector(`.zf[data-i="${i}"]`);b.classList.add('wrong');});fb(`${falsch.length===1?'Eine Zahl stimmt':'Zwei Zahlen stimmen'} noch nicht. Schau, wie sich die Zahlen von einer zur nächsten verändern.`,'no');};
+    zeige(false);knoepfe(()=>{F.L.forEach(i=>ein[i]=String(F.z[i]));zeige(true);fb('','');});}
+  /* --- Wachsende Muster (Plättchen) --- */
+  const FIG={
+    zweiReihen:{st:1,n:n=>{const P=[];for(let x=0;x<n;x++)for(let y=0;y<2;y++)P.push([x,y]);return P;},regel:'Jede Figur bekommt 2 Plättchen dazu.'},
+    L:{st:1,n:n=>{const P=[[0,0]];for(let k=1;k<n;k++){P.push([k,0]);P.push([0,k]);}return P;},regel:'Jede Figur bekommt 2 Plättchen dazu – eins oben, eins rechts.'},
+    reihe:{st:1,n:n=>Array.from({length:n+1},(_,x)=>[x,0]),regel:'Jede Figur bekommt 1 Plättchen dazu.'},
+    dreiReihen:{st:2,n:n=>{const P=[];for(let x=0;x<n;x++)for(let y=0;y<3;y++)P.push([x,y]);return P;},regel:'Jede Figur bekommt 3 Plättchen dazu.'},
+    kreuz:{st:2,n:n=>{const P=[[0,0]];for(let k=1;k<=n;k++)P.push([k,0],[-k,0],[0,k],[0,-k]);return P;},regel:'Jede Figur bekommt 4 Plättchen dazu – an jedem Arm eins.'},
+    treppe2:{st:2,n:n=>{const P=[];for(let x=0;x<n;x++)for(let y=0;y<2;y++)P.push([x,y]);P.push([n,0]);return P;},regel:'Jede Figur bekommt 2 Plättchen dazu.'},
+    quadrat:{st:3,n:n=>{const P=[];for(let x=0;x<n;x++)for(let y=0;y<n;y++)P.push([x,y]);return P;},regel:'Quadratzahlen: 1·1, 2·2, 3·3, … – es kommen immer mehr dazu (3, 5, 7, …).'},
+    treppe:{st:3,n:n=>{const P=[];for(let x=0;x<n;x++)for(let y=0;y<=x;y++)P.push([x,y]);return P;},regel:'Treppe: Es kommt jedes Mal eine Säule dazu, die 1 höher ist (+2, +3, +4, …).'},
+    rechteck:{st:3,n:n=>{const P=[];for(let x=0;x<=n;x++)for(let y=0;y<n;y++)P.push([x,y]);return P;},regel:'Rechteck: 1·2, 2·3, 3·4, … – es kommen +4, +6, +8, … dazu.'}};
+  function figSVG(P,alt,gr=26){const key=p=>p.join(),altS=new Set((alt||[]).map(key));const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);const x0=Math.min(...xs),y1=Math.max(...ys);
+    const W=(Math.max(...xs)-x0+1)*gr,H=(y1-Math.min(...ys)+1)*gr;
+    return `<svg viewBox="-4 -4 ${W+8} ${H+8}" width="${W+8}" height="${H+8}">${P.map(p=>`<circle cx="${(p[0]-x0)*gr+gr/2}" cy="${(y1-p[1])*gr+gr/2}" r="${gr*.42}" fill="${alt&&!altS.has(key(p))?'#f28c28':'#1e6fd9'}" stroke="#22252a" stroke-width="2"/>`).join('')}</svg>`;}
+  function aufgabeWachs(){const arten=Object.keys(FIG).filter(k=>FIG[k].st===ST),k=pick(arten),G=FIG[k];const frageN=ST===3?pick([4,5]):4;const soll=G.n(frageN).length;
+    const gr=ST===3?30:36;
+    $('feld').innerHTML=`<div class="frage">Wie viele Plättchen hat Figur ${frageN}?</div><div class="wfig">${[1,2,3].map(n=>`<div class="figbox"><div class="fign">Figur ${n}</div>${figSVG(G.n(n),n>1?G.n(n-1):null,gr)}<div class="figz">${G.n(n).length} Plättchen</div></div>`).join('')}
+      <div class="figbox frag" id="fz"><div class="fign">Figur ${frageN}</div><div class="anzeige" id="anz">?</div></div><div id="zb"></div></div>`;
+    const Z=ziffernblock($('zb'),{max:3,ok:v=>{if(v==='')return;if(+v===soll){Z.aus();$('fz').innerHTML=`<div class="fign">Figur ${frageN}</div>${figSVG(G.n(frageN),G.n(frageN-1),gr)}<div class="figz">${soll} Plättchen</div>`;fb('Richtig! '+G.regel,'ok');}
+      else{$('anz').classList.add('no');setTimeout(()=>{const x=$('anz');if(x)x.classList.remove('no');},700);fb('Noch nicht. Schau, wie viele Plättchen (orange) von Figur zu Figur dazukommen.','no');}}});
+    Z.pad.addEventListener('wert',e=>{$('anz').textContent=e.detail||'?';});
+    knoepfe(()=>{Z.aus();$('fz').innerHTML=`<div class="fign">Figur ${frageN}</div>${figSVG(G.n(frageN),G.n(frageN-1),gr)}<div class="figz">${soll} Plättchen</div>`;fb(G.regel,'');});}
+  function knoepfe(loes,extra){document.querySelector('.unten').innerHTML=`<div class="fb" id="afb"></div><button class="btn small" id="bLsg">👁 Lösung</button>${extra?'<button class="btn small" id="bLeer">🧽 Leeren</button><button class="btn prim" id="bPruef">Prüfen</button>':''}<button class="btn" id="bNeu">Neue Aufgabe ▶</button>`;
+    $('bLsg').onclick=loes;$('bNeu').onclick=naechste;if(extra){$('bPruef').onclick=extra.pruef;$('bLeer').onclick=extra.leer;}}
+  function naechste(){fb('');({folge:aufgabeFolge,band:aufgabeBand,zahlen:aufgabeZahlen,wachs:aufgabeWachs})[ART]();}
+  function startM(){const s=STUFEN.find(x=>x[0]===ST);
+    rahmen(`<span class="lbl">Stufe</span>${STUFEN.map(x=>`<button class="chip" data-s="${x[0]}" aria-pressed="${x[0]===ST}">${x[0]} ${x[1]}</button>`).join('')}<span class="lbl" style="margin-left:14px">Übung</span>${ARTEN.map(([k,t])=>`<button class="chip" data-a="${k}" aria-pressed="${k===ART}">${t}</button>`).join('')}`,s[2],'');
+    $('page').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ST=+b.dataset.s;store('geo-mu-stufe',ST);startM();});
+    $('page').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ART=b.dataset.a;store('geo-mu-art',ART);startM();});naechste();}
+  return {start:startM,zahlenfolge,band,FIG,folge,set ST(v){ST=v;},get M(){return M;},soll:(x,y)=>soll(x,y),pruefeBand};})();
 start();
 /*HOOK*/
 }
