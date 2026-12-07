@@ -495,7 +495,8 @@ let KL=null,RAUM=null,ST=null;
 const laden=k=>{const s=store('escape-k'+k);return s&&Array.isArray(s.offen)?s:{offen:[],gesehen:false};};
 const sichern=()=>store('escape-k'+KL,ST);
 const nochBald=()=>RAEUME.filter(r=>!r.bald);
-function zeigeScr(id){['s-start','s-story','s-karte','s-raum','s-finale'].forEach(s=>$(s).hidden=s!==id);$('bKarte').hidden=id!=='s-raum'&&id!=='s-finale';$('bDruck').hidden=!KL||id==='s-start';$('kl').hidden=!KL||id==='s-start';if(KL)$('kl').textContent='Klasse '+KL;}
+function zeigeScr(id){['s-start','s-story','s-karte','s-raum','s-finale'].forEach(s=>$(s).hidden=s!==id);$('bKarte').hidden=id!=='s-raum'&&id!=='s-finale';$('bDruck').hidden=!KL||id==='s-start';$('kl').hidden=!KL||id==='s-start';if(KL)$('kl').textContent='Klasse '+KL;
+  /* Werkzeugleiste: jeder Raum hat seine eigene Malebene */try{dispatchEvent(new CustomEvent('wz-ansicht',{detail:id==='s-raum'&&RAUM?'raum-'+KL+'-'+RAUM.id:id}));}catch(e){}}
 /* Start */
 const FARB=[['#c8362e','#a82820'],['#2f8f5b','#23704a'],['#2f6fd0','#2457a8'],['#7b3fb5','#61308f']];
 $('klassen').innerHTML=[1,2,3,4].map((k,i)=>`<button class="geschenk" data-k="${k}" aria-label="Klasse ${k}">${geschenkSVG(...FARB[i])}<span>Klasse ${k}</span></button>`).join('');
@@ -728,6 +729,9 @@ function groesse(){dpr=window.devicePixelRatio||1;for(const c of [base,live]){c.
   bx.setTransform(dpr,0,0,dpr,0,0);lx.setTransform(dpr,0,0,dpr,0,0);neuMalen();}
 function neuMalen(){bx.clearRect(0,0,innerWidth,innerHeight);S.forEach(s=>malStrich(bx,s));punkt();}
 const punkt=()=>{let p=tab.querySelector('.wz-punkt');if(S.length&&bar.hidden){if(!p)tab.appendChild(h('span','wz-punkt'));}else if(p)p.remove();};
+/* Ansichten: Seiten mit mehreren Bildschirmen (z. B. Escape-Room-Räume) melden den Wechsel mit dem Ereignis 'wz-ansicht'; jede Ansicht behält ihre eigenen Striche */
+const ANS=new Map();let ansicht='';
+addEventListener('wz-ansicht',e=>{const k=String(e.detail==null?'':e.detail);if(k===ansicht)return;ANS.set(ansicht,S);S=ANS.get(k)||[];ansicht=k;cur=null;lx.clearRect(0,0,innerWidth,innerHeight);neuMalen();});
 /* gerade Linien am Lineal und Geodreieck */
 const kanten=()=>W.filter(w=>w.kanten).flatMap(w=>w.kanten());
 function projiziere(e,x,y,w){const [ax,ay,bx2,by]=e,dx=bx2-ax,dy=by-ay,l2=dx*dx+dy*dy;let t=((x-ax)*dx+(y-ay)*dy)/l2;t=Math.max(0,Math.min(1,t));

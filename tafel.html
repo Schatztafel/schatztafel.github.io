@@ -864,7 +864,8 @@ function hwWeiter(s){const sp=seite(),b=sbox(s),jetzt=Date.now(),inZeile=(k)=>b[
    Liest ein geschriebenes Wort als Bild (64 Pixel hoch). Modell und Laufzeit (zusammen ca. 24 MB) liegen
    im Ordner ki/ neben dieser Seite und werden erst geladen, wenn „KI“ oder der Vergleich gewählt wird.
    Gerechnet wird im Browser: die Handschrift verlässt die Tafel nicht. Rechenaufgaben liest weiter die Standard-Erkennung. */
-let HW_KI=store('tafel-hw-ki')===1;
+let HW_KI=store('tafel-hw-ki')!==0;/* seit 07.12. KI voreingestellt; ohne eigene Wahl fällt sie still auf Standard zurück, wo es keine KI gibt (z. B. von der Festplatte) */
+const kiGewaehlt=()=>store('tafel-hw-ki')!=null;
 const KI={ab:"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZäöüÄÖÜß0123456789 .,;:!?\"'()[]{}<>-–—_/\\@#%&*+=|€§°²³→←↑↓×÷",
   laed:null,st:null,ort:null,aus:false,
   laden(){if(this.st)return Promise.resolve(this);if(this.laed)return this.laed;const basis=new URL('ki/',location.href).href;
@@ -914,7 +915,7 @@ const kiStriche=G2=>{const S=[];G2.forEach(g=>g.ts.forEach(t=>S.push(geglaettet(
 async function hwKIversuch(G2,z,std){if(KI.aus)return null;
   try{if(!KI.st){melde('Die KI wird geladen … (beim ersten Mal ca. 24 MB)',0);await KI.laden();$('meldung').hidden=true;}
     const k=kiWortText(await KI.lies(kiStriche(G2),z),true,std);return {t:k.t,alt:k.alt,schlecht:!k.t.trim()||k.p<0.3,ki:1};}
-  catch(e){KI.aus=true;kiStatus();melde('Die KI-Erkennung gibt es nur auf schatztafel.github.io (mit Internet). Hier gilt die Standard-Erkennung.',6000);return null;}}
+  catch(e){KI.aus=true;kiStatus();if(kiGewaehlt())melde('Die KI-Erkennung gibt es nur auf schatztafel.github.io (mit Internet). Hier gilt die Standard-Erkennung.',6000);else $('meldung').hidden=true;return null;}}
 function kiStatus(){const e=$('kiStand');if(!e)return;document.querySelectorAll('#kiRow .ke').forEach(b=>b.setAttribute('aria-pressed',String((+b.dataset.k===1)===HW_KI)));
   e.textContent=KI.st?'KI bereit':KI.laed?'KI lädt …':KI.aus?'KI hier nicht verfügbar':'';}
 document.querySelectorAll('#kiRow .ke').forEach(b=>b.onclick=()=>{HW_KI=b.dataset.k==='1';store('tafel-hw-ki',HW_KI?1:0);kiStatus();
@@ -1039,7 +1040,7 @@ function markiere(){const t=WZ.find(w=>w[0]===(art==='weg'?vorher:art));$('wzIc'
   const ic=$('fbIc');if(t[0]==='mark'){const m=MARKER.find(x=>x[0]===markFarbe);ic.innerHTML=`<i style="width:34px;height:20px;border-radius:5px;background:${m[1]}"></i>`;}
   else ic.innerHTML=`<i style="width:${12+dicke*1.7}px;height:${12+dicke*1.7}px;border-radius:50%;background:${stiftFarbe}"></i>`;
   $('bRad').setAttribute('aria-pressed',String(art==='weg'));fang.className=art==='weg'?'radier':art==='wahl'?'wahl':art==='text'?'text':'';}
-function waehle(k){if(ANIM)ANIM.fertig();if(HW.liste.length)hwUmwandeln();korrZu();if(k==='hand'&&!hwGelernt().length&&!store('tafel-hw-tipp')){store('tafel-hw-tipp',1);setTimeout(()=>melde('Tipp: Unter ▦ (Hintergrund) → „✍ Beibringen“ lernt die Tafel in 3 Minuten deine Handschrift.',7000),300);}if(k!=='wahl')auswahlWeg();if(k!=='text')textZu();art=k;if(k!=='weg')vorher=k;markiere();}
+function waehle(k){if(ANIM)ANIM.fertig();if(k==='hand'&&HW_KI&&!KI.st&&!KI.aus)KI.laden().catch(()=>{});/* KI schon im Hintergrund laden */if(HW.liste.length)hwUmwandeln();korrZu();if(k==='hand'&&!hwGelernt().length&&!store('tafel-hw-tipp')){store('tafel-hw-tipp',1);setTimeout(()=>melde('Tipp: Unter ▦ (Hintergrund) → „✍ Beibringen“ lernt die Tafel in 3 Minuten deine Handschrift.',7000),300);}if(k!=='wahl')auswahlWeg();if(k!=='text')textZu();art=k;if(k!=='weg')vorher=k;markiere();}
 function menuZu(){$('wzMenu').hidden=true;$('fbMenu').hidden=true;}
 function menuAuf(id,btn){const m=$(id),war=!m.hidden;menuZu();$('pop').hidden=true;if(war)return;if(id==='wzMenu')wzAufbau();else fbAufbau();m.hidden=false;m.style.left=Math.max(8,Math.min(1600-m.offsetWidth-8,btn.offsetLeft))+'px';}
 function wzAufbau(){const akt=art==='weg'?vorher:art;$('wzMenu').innerHTML=WZ.map(([k,n,u])=>`<button class="wz wzw" data-k="${k}" aria-pressed="${k===akt}">${IC[k]}<span>${n}${u?`<small>${u}</small>`:''}</span></button>`).join('');
@@ -1368,6 +1369,9 @@ function groesse(){dpr=window.devicePixelRatio||1;for(const c of [base,live]){c.
   bx.setTransform(dpr,0,0,dpr,0,0);lx.setTransform(dpr,0,0,dpr,0,0);neuMalen();}
 function neuMalen(){bx.clearRect(0,0,innerWidth,innerHeight);S.forEach(s=>malStrich(bx,s));punkt();}
 const punkt=()=>{let p=tab.querySelector('.wz-punkt');if(S.length&&bar.hidden){if(!p)tab.appendChild(h('span','wz-punkt'));}else if(p)p.remove();};
+/* Ansichten: Seiten mit mehreren Bildschirmen (z. B. Escape-Room-Räume) melden den Wechsel mit dem Ereignis 'wz-ansicht'; jede Ansicht behält ihre eigenen Striche */
+const ANS=new Map();let ansicht='';
+addEventListener('wz-ansicht',e=>{const k=String(e.detail==null?'':e.detail);if(k===ansicht)return;ANS.set(ansicht,S);S=ANS.get(k)||[];ansicht=k;cur=null;lx.clearRect(0,0,innerWidth,innerHeight);neuMalen();});
 /* gerade Linien am Lineal und Geodreieck */
 const kanten=()=>W.filter(w=>w.kanten).flatMap(w=>w.kanten());
 function projiziere(e,x,y,w){const [ax,ay,bx2,by]=e,dx=bx2-ax,dy=by-ay,l2=dx*dx+dy*dy;let t=((x-ax)*dx+(y-ay)*dy)/l2;t=Math.max(0,Math.min(1,t));
