@@ -162,6 +162,7 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
   <button class="wz" id="bBlattWeg" hidden style="margin-top:14px">✕ Arbeitsblatt von dieser Seite entfernen</button>
   <div class="gr"><span>Größe</span><button class="wz" id="gMinus" aria-label="Kleiner">−</button><span class="pk" id="gPk"></span><button class="wz" id="gPlus" aria-label="Größer">+</button></div>
   <div class="gr" id="hwLernRow"><span>Handschrift</span><button class="wz" id="hwLehren">✍ Beibringen</button><span id="hwLernN" style="font-weight:600;color:var(--soft);font-size:18px;white-space:nowrap"></span><button class="wz" id="hwExport" title="Als Datei speichern">💾</button><button class="wz" id="hwImport" title="Aus Datei laden">📂</button><button class="wz" id="hwVergiss">Vergessen</button><input type="file" id="hwDatei" accept=".json,application/json" hidden></div>
+  <div class="gr" id="hwWarteRow"><span>Umwandeln nach</span><button class="wz hww" data-s="1">1 s</button><button class="wz hww" data-s="2">2 s</button><button class="wz hww" data-s="3">3 s</button><button class="wz hww" data-s="4">4 s</button><span style="font-weight:600;color:var(--soft);font-size:18px">Pause beim Schreiben</span></div>
   <div class="gr" id="kiRow"><span>Erkennung</span><button class="wz ke" data-k="0">Standard</button><button class="wz ke" data-k="1">KI</button><button class="wz" id="vTest">🧪 Vergleich</button><span id="kiStand"></span></div>
   <div class="gr"><span>Schrift glätten</span><button class="wz gl" data-g="0">Aus</button><button class="wz gl" data-g="1">Normal</button><button class="wz gl" data-g="2">Stark</button></div></div>
 </div></div>
@@ -743,6 +744,8 @@ function hwFreiZeilen(st){const gr=t=>Math.max(t.b[2]-t.b[0],t.b[3]-t.b[1]),it=s
   /* Zeilen, die sich überlappen oder nur aus einem dünnen Streifen bestehen (Querstriche, T-Dach), gehören zur Nachbarzeile */
   for(let neu=true;neu;){neu=false;zl.sort((a,b)=>a.y0-b.y0);for(let i=0;i<zl.length-1&&!neu;i++)for(let j=i+1;j<zl.length&&!neu;j++){const a=zl[i],b=zl[j],ha=a.y1-a.y0,hb=b.y1-b.y0,ov=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0);
       if(ov>0.25*Math.min(ha,hb)||(ov>-0.15*Math.max(ha,hb)&&Math.min(ha,hb)<0.35*Math.max(ha,hb))){a.st.push(...b.st);a.y0=Math.min(a.y0,b.y0);a.y1=Math.max(a.y1,b.y1);zl.splice(j,1);neu=true;}}}
+  /* Weitergeschriebenes Wort (gleiche wz-Kennung) bleibt in einer Zeile */
+  for(let i=0;i<zl.length;i++)for(let j=zl.length-1;j>i;j--){const ids=new Set(zl[i].st.map(t=>t.wz).filter(Boolean));if(ids.size&&zl[j].st.some(t=>t.wz&&ids.has(t.wz))){zl[i].st.push(...zl[j].st);zl[i].y0=Math.min(zl[i].y0,zl[j].y0);zl[i].y1=Math.max(zl[i].y1,zl[j].y1);zl.splice(j,1);}}
   /* i-Punkte, Satzzeichen: zur nächsten Zeile */
   for(const t of klein){const cy=(t.b[1]+t.b[3])/2;let best=null,bd=1e9;for(const z of zl){const d=cy<z.y0?z.y0-cy:cy>z.y1?cy-z.y1:0;if(d<bd&&d<0.9*(z.y1-z.y0)){bd=d;best=z;}}
     if(best)best.st.push(t.s);else zl.push({st:[t.s],y0:t.b[1],y1:t.b[3]});}
@@ -816,15 +819,17 @@ function hwSetzen(text,o,c,sw,gid){const out=[],w=r1(Math.max(2.5,Math.min(sw,sw
       const g=wortGlyphen(ch,'druck',o.xh),dx=o.rx0+col*o.raster+(o.raster-g.breite)/2;for(const pts of g.zuege)if(pts.length)out.push({t:'pen',c,w,f:1,gid,p:pts.map(([a,b])=>[r1(a+dx),r1(b+o.base)])});});return out;}
   const g=wortGlyphen(text,o.schrift,o.xh);for(const pts of g.zuege)if(pts.length)out.push({t:'pen',c,w,f:1,gid,p:pts.map(([a,b])=>[r1(a+o.x),r1(b+o.base)])});return out;}
 const HW={liste:[],sp:null,t:0};
-function hwPlanen(){clearTimeout(HW.t);HW.t=setTimeout(()=>{if([...aktiv.values()].some(a=>a.art==='hand'))return;hwUmwandeln();},1000);}
+let HW_WARTE=(()=>{const v=store('tafel-hw-warte');return [1,2,3,4].includes(v)?v:2;})();
+function hwPlanen(){clearTimeout(HW.t);HW.t=setTimeout(()=>{if([...aktiv.values()].some(a=>a.art==='hand'))return;hwUmwandeln();},HW_WARTE*1000);}
 /* Glyphen einer Zeile zu Wörtern zusammenfassen (Lücke größer als der übliche Buchstabenabstand) */
 function hwWortGruppen(G,z){
   const lk=G.slice(1).map((g,i)=>g.b[0]-G[i].b[2]).filter(v=>v>0).sort((a,b)=>a-b),gm=lk.length?lk[Math.floor((lk.length-1)/2)]:0,wl=Math.min(1.6*z.xh,Math.max(0.85*z.xh,2.2*gm));
   const W2=[];for(const g of G){const l=W2[W2.length-1];if(l&&!z.raster&&g.b[0]-l.b[2]<wl){l.G.push(g);l.b[2]=Math.max(l.b[2],g.b[2]);}else if(l&&z.raster&&g.b[0]-l.b[2]<0.9*z.raster){l.G.push(g);l.b[2]=Math.max(l.b[2],g.b[2]);}else W2.push({G:[g],b:g.b.slice()});}
+  for(let i=W2.length-1;i>0;i--){const ids=new Set(W2[i-1].G.flatMap(g=>g.ts.map(t=>t.s.wz)).filter(Boolean));if(ids.size&&W2[i].G.some(g=>g.ts.some(t=>t.s.wz&&ids.has(t.s.wz)))){W2[i-1].G.push(...W2[i].G);W2[i-1].b[2]=Math.max(W2[i-1].b[2],W2[i].b[2]);W2.splice(i,1);}}
   const zk=G.filter(g=>!g.klein).map(g=>{const k=hwKandidaten(g,z);return k.length?k[0].ch:'';}),zeile={n:zk.length,zahl:zk.filter(istZiffer).length*2>=zk.length};
   return {W2,zeile};}
-async function hwUmwandeln(){clearTimeout(HW.t);HW.t=0;const sp=HW.sp,liste=sp?HW.liste.filter(s=>sp.z.includes(s)):[];HW.liste=[];HW.sp=null;if(!liste.length)return;
-  const neu=[],weg=new Set();
+async function hwUmwandeln(){clearTimeout(HW.t);HW.t=0;const sp=HW.sp,liste=sp?HW.liste.filter(s=>sp.z.includes(s)):[];HW.liste=[];HW.sp=null;HW.wz=null;if(!liste.length)return;
+  const neu=[],weg=new Set(),letzte=[];
   for(const {z:est,st} of hwFreiZeilen(liste)){
     /* Lineatur der Seite: Schrift in Linienhöhe → Zonen der Linien; größer/kleiner geschrieben → Zonen aus der Handschrift, Ergebnis trotzdem auf die Linien */
     let x0=1e9,y0=1e9;for(const s of st){const b=sbox(s);x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]+s.w/2);}const lin=hwZeile(sp,[x0,est.base-0.5*est.xh]);let z=est,zo=est;
@@ -839,8 +844,22 @@ async function hwUmwandeln(){clearTimeout(HW.t);HW.t=0;const sp=HW.sp,liste=sp?H
         if(vor&&wd.b[0]-vor.hw<2.5*z.xh)o.x=vor.neu+abst;
         else if(!vor){let ende=-1e9;for(const t of sp.z){if(!t.f||weg.has(t))continue;const b=sbox(t);if(b[3]<zo.base-2.4*zo.xh||b[1]>zo.base+1.2*zo.xh)continue;if(b[2]<=wd.b[0]+0.6*zo.xh&&b[2]>wd.b[0]-2.6*Math.max(z.xh,zo.xh))ende=Math.max(ende,b[2]);}
           if(ende>-1e9)o.x=ende+abst;}}
-      const gid=neueGruppe(),st2=hwSetzen(r.t,o,s0.c,s0.w,gid);if(!st2.length)continue;vor={hw:wd.b[2],neu:Math.max(...st2.map(t=>sbox(t)[2]-t.w/2))};st2[0].hw={t:r.t,alt:r.alt,roh,gl,o,c:s0.c,w:s0.w,z:{base:z.base,xh:z.xh}};neu.push(...st2);G2.forEach(g=>g.ts.forEach(t=>weg.add(t.s)));}}
-  if(!weg.size)return;if([...weg].some(s=>!sp.z.includes(s)))return;/* inzwischen radiert oder verschoben */merke(sp);sp.z=sp.z.filter(s=>!weg.has(s)).concat(neu);if(sp===seite())planen(true);speichern();}
+      const ank=G2.flatMap(g=>g.ts).map(t=>t.s.anker).find(v=>v!=null);if(ank!=null&&!zo.raster)o.x=ank;
+      const gid=neueGruppe(),st2=hwSetzen(r.t,o,s0.c,s0.w,gid);if(!st2.length)continue;hwRand(st2,o,sp,zo,neu,weg,G2);letzte.push({gid,sp,base:zo.base,xh:zo.xh,xs:Math.max(z.xh,zo.xh),t:Date.now()});vor={hw:wd.b[2],neu:Math.max(...st2.map(t=>sbox(t)[2]-t.w/2))};st2[0].hw={t:r.t,alt:r.alt,roh,gl,o,c:s0.c,w:s0.w,z:{base:z.base,xh:z.xh}};neu.push(...st2);G2.forEach(g=>g.ts.forEach(t=>weg.add(t.s)));}}
+  if(!weg.size)return;if([...weg].some(s=>!sp.z.includes(s)))return;/* inzwischen radiert oder verschoben */merke(sp);sp.z=sp.z.filter(s=>!weg.has(s)).concat(neu);HW.letzte=letzte.map(w=>({...w,rechts:Math.max(...neu.filter(t=>t.gid===w.gid).map(t=>sbox(t)[2]-t.w/2))}));if(sp===seite())planen(true);speichern();}
+/* Umgewandeltes Wort ragt rechts aus der Seite: nach links schieben (nicht über das Wort davor), sonst etwas kleiner setzen */
+function hwRand(st2,o,sp,zo,neu,weg,G2){const RAND=W-16,box=()=>{let a=1e9,b=-1e9;for(const t of st2){const q=sbox(t);a=Math.min(a,q[0]);b=Math.max(b,q[2]);}return [a,b];};let [l,r]=box();if(r<=RAND)return;
+  const eigen=new Set(G2.flatMap(g=>g.ts.map(t=>t.s)));let frei=16;for(const t of sp.z.concat(neu)){if(weg.has(t)||eigen.has(t)||st2.includes(t))continue;const q=sbox(t);if(q[3]<zo.base-2.4*zo.xh||q[1]>zo.base+1.2*zo.xh)continue;if(q[2]<=l+0.3*zo.xh)frei=Math.max(frei,q[2]+(o.schrift==='sas'?0.75:0.9)*zo.xh);}
+  const schieb=d=>{for(const t of st2)t.p=t.p.map(([a,b])=>[r1(a+d),b]);o.x+=d;};
+  if(r-RAND<=l-frei){schieb(RAND-r);return;}schieb(frei-l);[l,r]=box();if(r<=RAND)return;
+  const f=Math.max(0.6,(RAND-frei)/(r-l)),x0=frei;for(const t of st2)t.p=t.p.map(([a,b])=>[r1(x0+(a-x0)*f),r1(zo.base+(b-zo.base)*f)]);o.xh*=f;}
+/* Weiterschreiben: Wer direkt hinter einem gerade umgewandelten Wort weiterschreibt, bekommt das Wort zurück als Handschrift – es wird mit den neuen Buchstaben zusammen umgewandelt */
+function hwWeiter(s){const sp=seite(),b=sbox(s),jetzt=Date.now(),inZeile=(k)=>b[3]>k.base-2.4*k.xh&&b[1]<k.base+1.2*k.xh;
+  if(HW.wz&&HW.wz.sp===sp&&inZeile(HW.wz)&&b[0]<HW.wz.rechts+0.9*HW.wz.xs&&b[2]>HW.wz.links){s.wz=HW.wz.id;HW.wz.rechts=Math.max(HW.wz.rechts,b[2]);return;}
+  for(const w of HW.letzte||[]){if(w.sp!==sp||jetzt-w.t>10000||!inZeile(w)||b[0]<w.rechts-0.6*w.xh||b[0]>w.rechts+0.9*w.xs)continue;
+    const m=sp.z.find(t=>t.gid===w.gid&&t.hw);if(!m||!m.hw.roh||!m.hw.roh.length)continue;let rr=-1e9,ll=1e9;for(const q of m.hw.roh)for(const pt of q.p){rr=Math.max(rr,pt[0]);ll=Math.min(ll,pt[0]);}
+    const dx=w.rechts-rr,dy=m.hw.z?w.base-m.hw.z.base:0,id=(HW.wzN=(HW.wzN||0)+1),roh=m.hw.roh.map(q=>{const n={t:'pen',c:q.c,w:q.w,p:q.p.map(pt=>[r1(pt[0]+dx),r1(pt[1]+dy)]),wz:id,anker:m.hw.o.x};if(q.g)n.g=q.g;return n;});
+    sp.z=sp.z.filter(t=>t.gid!==w.gid).concat(roh);HW.liste.push(...roh);HW.letzte=HW.letzte.filter(x=>x!==w);s.wz=id;HW.wz={id,sp,base:w.base,xh:w.xh,xs:w.xs,links:ll+dx,rechts:Math.max(w.rechts,b[2])};planen(true);return;}}
 /* ---------- KI-Erkennung zum Ausprobieren: DE·HTR v2 (naeyn, Apache-2.0) ----------
    Liest ein geschriebenes Wort als Bild (64 Pixel hoch). Modell und Laufzeit (zusammen ca. 24 MB) liegen
    im Ordner ki/ neben dieser Seite und werden erst geladen, wenn „KI“ oder der Vergleich gewählt wird.
@@ -1069,7 +1088,7 @@ const ende=e=>{const a=aktiv.get(e.pointerId);if(!a)return;aktiv.delete(e.pointe
   else if(a.art==='zieh')ziehEnde();
   else if(a.art==='text'){if(dist(a.p,a.p0)<24)textOrt(a.p0);}
   else{const s=a.s;merke();if(a.art==='form'){const f=erkenneForm(s.p);if(f){s.p=f;s.f=1;delete s.g;}}seite().z.push(s);if(s.t==='mark')strich(xm,s);else strich(xi,s);speichern();
-    if(a.art==='hand'){if(HW.sp&&HW.sp!==seite())hwUmwandeln();HW.sp=seite();HW.liste.push(s);hwPlanen();}}
+    if(a.art==='hand'){if(HW.sp&&HW.sp!==seite())hwUmwandeln();HW.sp=seite();hwWeiter(s);HW.liste.push(s);hwPlanen();}}
   live();leerReset();};
 fang.addEventListener('pointerup',ende);fang.addEventListener('pointercancel',ende);fang.addEventListener('lostpointercapture',ende);
 document.addEventListener('keydown',e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;
@@ -1225,6 +1244,8 @@ $('bBlattWeg').onclick=()=>{const sp=seite();if(!sp.bild)return;const id=sp.bild
 $('hwVergiss').onclick=()=>{try{localStorage.removeItem('tafel-hw-lern');}catch(e){}HWV=null;popAufbau();melde('Die gelernten Buchstaben sind vergessen.',2500);};
 $('gMinus').onclick=()=>groesse(-1);$('gPlus').onclick=()=>groesse(1);
 const glattZeigen=()=>document.querySelectorAll('#pop .gl').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.g===GLATT)));
+const warteZeigen=()=>document.querySelectorAll('#pop .hww').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===HW_WARTE)));
+document.querySelectorAll('#pop .hww').forEach(b=>b.onclick=()=>{HW_WARTE=+b.dataset.s;store('tafel-hw-warte',HW_WARTE);warteZeigen();});warteZeigen();
 document.querySelectorAll('#pop .gl').forEach(b=>b.onclick=()=>{GLATT=+b.dataset.g;store('tafel-glatt',GLATT);glattZeigen();});glattZeigen();
 $('bHg').onclick=()=>{const p=$('pop');p.hidden=!p.hidden;if(!p.hidden)popAufbau();};$('popZu').onclick=()=>{$('pop').hidden=true;};
 fang.addEventListener('pointerdown',()=>{$('pop').hidden=true;},true);
