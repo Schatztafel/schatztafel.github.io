@@ -385,6 +385,14 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 /* Rechtschreib-Strategien (FRESCH) */
 .lw{font-weight:700;line-height:1.15;text-align:center;color:var(--ink)}
 .lk{display:inline-block;min-width:.65em;height:.82em;border-bottom:.08em solid var(--c);background:#fff;background:color-mix(in srgb,var(--c) 12%,#fff);border-radius:.08em;vertical-align:-.08em;margin:0 .03em}
+.lk.voll{min-width:0!important;height:auto;background:none;color:var(--c);border-bottom-width:.06em;vertical-align:baseline;margin:0;padding:0 .02em}
+.lk.voll.ok{color:#2f9e4f;border-bottom-color:#2f9e4f}.lk.voll.bad{color:#d64535;border-bottom-color:#d64535}
+.rbzeit{position:relative;width:920px;margin-top:30px}.rbzeit .wbbar{width:100%}
+.rbruf{position:absolute;top:-7px;bottom:-7px;width:5px;margin-left:-2px;border-radius:3px;background:#fff;box-shadow:0 0 0 1px #d8d3ca;pointer-events:none;transition:background .2s,box-shadow .2s}
+.rbruf span{position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);font-size:28px;line-height:1;transition:transform .25s}
+.rbruf.jetzt{background:var(--yellow);box-shadow:0 0 14px 4px rgba(255,210,63,.9)}
+.rbruf.jetzt span{transform:translateX(-50%) scale(1.5);animation:rbrufen .5s ease-in-out infinite alternate}
+@keyframes rbrufen{to{transform:translateX(-50%) scale(1.7) rotate(-12deg)}}
 .lf{color:var(--c);text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.1em}
 .silw{display:flex;justify-content:center;gap:.06em;font-weight:700;line-height:1.05}
 .sil{display:flex;flex-direction:column;align-items:stretch}.sil svg{width:100%;height:.28em;display:block}
@@ -562,14 +570,14 @@ const EXTRA_T={
  /* Spiel: Ruf-Blitz (Verlängern, Ableiten) */
  rufblitz:s=>{let k=0,lauf=false,tempo=1;const ZEIT=[6000,4500,3000];
   const knopf=()=>{$('rbS').textContent=k>=s.items.length?'↺ Neue Runde':lauf?'⏸ Pause':k?'▶ Weiter':'▶ Start';};
-  const zeig=()=>{const it=s.items[k];$('rbB').style.transition='none';$('rbB').style.width='100%';$('rbM').classList.remove('an');$('rbA').innerHTML='';
+  const zeig=()=>{const it=s.items[k];$('rbB').style.transition='none';$('rbB').style.width='100%';$('rbM').classList.remove('jetzt');$('rbM').hidden=true;$('rbA').innerHTML='';
     if(!it){$('rbF').innerHTML='<b style="font-size:70px">Geschafft! 🎉</b>';lauf=false;knopf();return;}
-    $('rbN').textContent=`Wort ${k+1} von ${s.items.length}`;$('rbF').innerHTML=gap(it.f,100);const z=ZEIT[tempo];
+    $('rbN').textContent=`Wort ${k+1} von ${s.items.length}`;$('rbF').innerHTML=gap(it.f,100);const z=ZEIT[tempo],vor=700;$('rbM').style.left=(Math.min(.5,vor/z)*100)+'%';$('rbM').hidden=false;
     requestAnimationFrame(()=>requestAnimationFrame(()=>{$('rbB').style.transition=`width ${z}ms linear`;$('rbB').style.width='0%';}));
-    later(()=>$('rbM').classList.add('an'),z-900);
-    later(()=>{$('rbM').classList.remove('an');$('rbF').innerHTML=`<div class="lw" style="font-size:100px">${fill(it.f,it.l)}</div>`;$('rbA').innerHTML=`📣 ${fill(it.a,it.l)}`;later(()=>{k++;if(lauf)zeig();else knopf();},3200);},z);};
+    later(()=>$('rbM').classList.add('jetzt'),z-vor);
+    later(()=>{$('rbM').classList.remove('jetzt');$('rbM').hidden=true;$('rbF').innerHTML=`<div class="lw" style="font-size:100px">${fill(it.f,it.l)}</div>`;$('rbA').innerHTML=`📣 ${fill(it.a,it.l)}`;later(()=>{k++;if(lauf)zeig();else knopf();},3200);},z);};
   return {html:`<div class="wbw"><div class="wbtop"><span id="rbN"></span><div class="schalter">${['langsam','mittel','schnell'].map((t,i)=>`<button class="wb" data-t="${i}" style="--k:var(--c);height:50px;font-size:22px" aria-pressed="${i===1}"><i></i>${t}</button>`).join('')}</div></div>
-      <div class="bbf rbf" id="rbF"><b style="font-size:60px;color:var(--soft)">Bereit?</b></div><div class="wbbar rbbar"><i id="rbB"></i><span class="rbm" id="rbM">📣</span></div>
+      <div class="bbf rbf" id="rbF"><b style="font-size:60px;color:var(--soft)">Bereit?</b></div><div class="rbzeit"><div class="wbbar"><i id="rbB"></i></div><div class="rbruf" id="rbM" hidden><span>📣</span></div></div>
       <div class="rba" id="rbA"></div><div class="wbprobe">${s.frage}</div><button class="btn prim" id="rbS"></button></div>`,
    mount(){knopf();main.querySelectorAll('.wb').forEach(b=>b.onclick=()=>{tempo=+b.dataset.t;main.querySelectorAll('.wb').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
     $('rbS').onclick=()=>{if(k>=s.items.length){s.neu();k=0;lauf=true;knopf();zeig();return;}if(lauf){lauf=false;knopf();return;}lauf=true;knopf();zeig();};},noCheck:true};},
@@ -754,7 +762,7 @@ let ci=-1,S=null,vi=0,cur=null,SET=null;const done={};
 const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s})`;};
 addEventListener('resize',fit);fit();
 document.documentElement.style.setProperty('--theme',PR.farbe);$('titel').textContent=PR.titel;
-function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg||'';}
+function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';}
 /* ---------- Übungstypen ---------- */
 const T={};
 T.info=s=>({html:s.html});
@@ -762,9 +770,10 @@ T.steps=s=>{let k=0;const r=()=>{$('stp').innerHTML=s.steps.slice(0,k).map(x=>`<
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="bsp" id="stp"></div><button class="btn prim" id="bStp">Nächster Schritt ▸</button>`,mount(){$('bStp').onclick=()=>{k++;r();};r();}};};
 T.choose=s=>{let sel=-1;const o=()=>[...main.querySelectorAll('.opt')];
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="opts${s.col?' col':''}">${s.opts.map((x,i)=>`<button class="opt${s.zei?' zei':''}" data-i="${i}">${x}</button>`).join('')}</div>`,
-    mount(){o().forEach(b=>b.onclick=()=>{sel=+b.dataset.i;o().forEach(x=>x.className='opt'+(s.zei?' zei':'')+(x===b?' sel':''));say();});},
-    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});return sel===s.ok?[true,s.lob||'']:[false,s.tipp||'Schau noch einmal genau.'];},
-    solve(){sel=s.ok;o().forEach(x=>{x.classList.remove('sel','wrong');if(+x.dataset.i===s.ok)x.classList.add('right');});}};};
+    mount(){o().forEach(b=>b.onclick=()=>{sel=+b.dataset.i;o().forEach(x=>x.className='opt'+(s.zei?' zei':'')+(x===b?' sel':''));lueckeFuellen(sel);say();});},
+    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,s.tipp||'Schau noch einmal genau.'];},
+    solve(){sel=s.ok;o().forEach(x=>{x.classList.remove('sel','wrong');if(+x.dataset.i===s.ok)x.classList.add('right');});lueckeFuellen(s.ok,'ok');}};
+  function lueckeFuellen(i,zust){const l=main.querySelector('.lk'),x=s.opts[i];if(!l||x==null||/</.test(x)||x.length>4)return;l.textContent=x;l.className='lk voll'+(zust?' '+zust:'');}};
 T.tap=s=>{const sel=new Set();const ws=()=>[...main.querySelectorAll('.tw')];
   const zeig=(w,i)=>s.klein&&!sel.has(i)&&!(i===0)?w.w.charAt(0).toLowerCase()+w.w.slice(1):w.w;
   const draw=()=>ws().forEach(b=>{const i=+b.dataset.i;b.className='tw'+(sel.has(i)?' sel':'');b.textContent=zeig(s.toks[i],i)+s.toks[i].k;});

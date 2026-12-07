@@ -94,14 +94,14 @@ const EXTRA_T={
  /* Spiel: Ruf-Blitz (Verlängern, Ableiten) */
  rufblitz:s=>{let k=0,lauf=false,tempo=1;const ZEIT=[6000,4500,3000];
   const knopf=()=>{$('rbS').textContent=k>=s.items.length?'↺ Neue Runde':lauf?'⏸ Pause':k?'▶ Weiter':'▶ Start';};
-  const zeig=()=>{const it=s.items[k];$('rbB').style.transition='none';$('rbB').style.width='100%';$('rbM').classList.remove('an');$('rbA').innerHTML='';
+  const zeig=()=>{const it=s.items[k];$('rbB').style.transition='none';$('rbB').style.width='100%';$('rbM').classList.remove('jetzt');$('rbM').hidden=true;$('rbA').innerHTML='';
     if(!it){$('rbF').innerHTML='<b style="font-size:70px">Geschafft! 🎉</b>';lauf=false;knopf();return;}
-    $('rbN').textContent=`Wort ${k+1} von ${s.items.length}`;$('rbF').innerHTML=gap(it.f,100);const z=ZEIT[tempo];
+    $('rbN').textContent=`Wort ${k+1} von ${s.items.length}`;$('rbF').innerHTML=gap(it.f,100);const z=ZEIT[tempo],vor=700;$('rbM').style.left=(Math.min(.5,vor/z)*100)+'%';$('rbM').hidden=false;
     requestAnimationFrame(()=>requestAnimationFrame(()=>{$('rbB').style.transition=`width ${z}ms linear`;$('rbB').style.width='0%';}));
-    later(()=>$('rbM').classList.add('an'),z-900);
-    later(()=>{$('rbM').classList.remove('an');$('rbF').innerHTML=`<div class="lw" style="font-size:100px">${fill(it.f,it.l)}</div>`;$('rbA').innerHTML=`📣 ${fill(it.a,it.l)}`;later(()=>{k++;if(lauf)zeig();else knopf();},3200);},z);};
+    later(()=>$('rbM').classList.add('jetzt'),z-vor);
+    later(()=>{$('rbM').classList.remove('jetzt');$('rbM').hidden=true;$('rbF').innerHTML=`<div class="lw" style="font-size:100px">${fill(it.f,it.l)}</div>`;$('rbA').innerHTML=`📣 ${fill(it.a,it.l)}`;later(()=>{k++;if(lauf)zeig();else knopf();},3200);},z);};
   return {html:`<div class="wbw"><div class="wbtop"><span id="rbN"></span><div class="schalter">${['langsam','mittel','schnell'].map((t,i)=>`<button class="wb" data-t="${i}" style="--k:var(--c);height:50px;font-size:22px" aria-pressed="${i===1}"><i></i>${t}</button>`).join('')}</div></div>
-      <div class="bbf rbf" id="rbF"><b style="font-size:60px;color:var(--soft)">Bereit?</b></div><div class="wbbar rbbar"><i id="rbB"></i><span class="rbm" id="rbM">📣</span></div>
+      <div class="bbf rbf" id="rbF"><b style="font-size:60px;color:var(--soft)">Bereit?</b></div><div class="rbzeit"><div class="wbbar"><i id="rbB"></i></div><div class="rbruf" id="rbM" hidden><span>📣</span></div></div>
       <div class="rba" id="rbA"></div><div class="wbprobe">${s.frage}</div><button class="btn prim" id="rbS"></button></div>`,
    mount(){knopf();main.querySelectorAll('.wb').forEach(b=>b.onclick=()=>{tempo=+b.dataset.t;main.querySelectorAll('.wb').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
     $('rbS').onclick=()=>{if(k>=s.items.length){s.neu();k=0;lauf=true;knopf();zeig();return;}if(lauf){lauf=false;knopf();return;}lauf=true;knopf();zeig();};},noCheck:true};},
