@@ -397,6 +397,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .rbset .wb small{font-size:17px;font-weight:400;color:var(--soft)}.rbset .wb:disabled{opacity:.4}
 .rbeigen{width:100%;height:132px;font:inherit;font-size:24px;line-height:1.35;border:3px solid #d8d3ca;border-radius:14px;padding:8px 12px;resize:none;box-sizing:border-box}
 .rbhinw{font-size:20px;color:var(--soft);min-height:26px;margin-top:4px}.rbhinw b{color:#b4442f}
+.rbpaar{font-size:36px;font-weight:700;color:var(--c);background:#fff;background:color-mix(in srgb,var(--c) 12%,#fff);border:3px solid var(--c);border:3px solid color-mix(in srgb,var(--c) 40%,#fff);border-radius:16px;padding:2px 22px;margin-bottom:-4px}
 .rbzeit{position:relative;width:920px;margin-top:30px}.rbzeit .wbbar{width:100%}
 .rbruf{position:absolute;top:-7px;bottom:-7px;width:5px;margin-left:-2px;border-radius:3px;background:#fff;box-shadow:0 0 0 1px #d8d3ca;pointer-events:none;transition:background .2s,box-shadow .2s}
 .rbruf span{position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);font-size:28px;line-height:1;transition:transform .25s}
@@ -604,6 +605,7 @@ const EXTRA_T={
     while(L.length<n){const x=ks[r%ks.length];if(T[x].length)L.push(T[x].shift());r++;if(r>n*ks.length+50)break;}
     items=S.folge==='art'?s.arten.flatMap(x=>L.filter(y=>y.art===x.k)):shuffle(L);k=0;};
   const artName=x=>s.arten.find(y=>y.k===x).n;
+  const PAAR={d:'d oder t',t:'d oder t',b:'b oder p',p:'b oder p',g:'g oder k',k:'g oder k','ä':'ä oder e','e':'ä oder e','Ä':'Ä oder E','äu':'äu oder eu','eu':'äu oder eu','Äu':'Äu oder Eu'};
   const kurzInfo=()=>`${S.arten.length?S.arten.map(artName).join(', '):'keine Wörter gewählt'} · ${{'0':'Klasse 1–2','1':'Klasse 3–4',b:'Klasse 1–4'}[S.stufe]} · ${String(S.t).replace('.',',')} s · ${S.anz==='alle'?'alle':S.anz} Wörter · ${S.auto==='auto'?'automatisch':'von Hand'}`;
   const chip=(key,v,txt,multi)=>{const an=multi?S[key].includes(v):String(S[key])===String(v);return `<button class="wb" data-key="${key}" data-v="${v}"${multi?' data-multi="1"':''} aria-pressed="${an}" style="--k:var(--c);height:52px;font-size:23px;padding:0 14px"><i></i>${txt}</button>`;};
   const zeigeStart=()=>{lauf=false;lauft++;$('rbSet').hidden=true;$('rbRun').hidden=true;$('rbStart').hidden=false;$('rbInfo').textContent=kurzInfo();
@@ -630,8 +632,8 @@ const EXTRA_T={
     hinw();ruf();$('rbFertig').onclick=zeigeStart;};
   const knopf=()=>{const hand=S.auto==='hand';$('rbS').hidden=hand;$('rbH').hidden=!hand;$('rbS').textContent=k>=items.length?'↺ Neue Runde':lauf?'⏸ Pause':'▶ Weiter';};
   const zeig=()=>{const it=items[k],tok=++lauft;$('rbB').style.transition='none';$('rbB').style.width='100%';$('rbM').classList.remove('jetzt');$('rbM').hidden=true;$('rbA').innerHTML='';
-    if(!it){$('rbF').innerHTML='<b style="font-size:70px">Geschafft! 🎉</b>';$('rbN').textContent='';lauf=false;offen=false;$('rbH').textContent='↺ Neue Runde';knopf();return;}
-    $('rbN').textContent=`Wort ${k+1} von ${items.length}`;$('rbF').innerHTML=gap(it.f,it.f.length>14?80:100);offen=false;
+    if(!it){$('rbP').style.visibility='hidden';$('rbF').innerHTML='<b style="font-size:70px">Geschafft! 🎉</b>';$('rbN').textContent='';lauf=false;offen=false;$('rbH').textContent='↺ Neue Runde';knopf();return;}
+    $('rbN').textContent=`Wort ${k+1} von ${items.length}`;const pt=it.paar||PAAR[it.l]||'';$('rbP').textContent=pt?pt+'?':'';$('rbP').style.visibility=pt?'':'hidden';$('rbF').innerHTML=gap(it.f,it.f.length>14?80:100);offen=false;
     if(S.auto==='hand'){$('rbZ').style.visibility='hidden';$('rbH').textContent='📣 Auflösen';knopf();return;}
     $('rbZ').style.visibility='';const z=S.t*1000,vor=700;
     if(S.ruf==='an'){$('rbM').style.left=(Math.min(.5,Math.max(.04,vor/z))*100)+'%';$('rbM').hidden=false;}
@@ -644,7 +646,7 @@ const EXTRA_T={
         <div class="schalter"><button class="btn prim" id="rbGo">▶ Start</button><button class="btn" id="rbEin">⚙️ Einstellungen</button></div></div>
       <div id="rbSet" hidden></div>
       <div id="rbRun" hidden class="rbrun"><div class="wbtop"><span id="rbN"></span><button class="btn small" id="rbStop">⚙️ Einstellungen</button></div>
-        <div class="bbf rbf" id="rbF"></div><div class="rbzeit" id="rbZ"><div class="wbbar"><i id="rbB"></i></div><div class="rbruf" id="rbM" hidden><span>📣</span></div></div>
+        <div class="rbpaar" id="rbP"></div><div class="bbf rbf" id="rbF"></div><div class="rbzeit" id="rbZ"><div class="wbbar"><i id="rbB"></i></div><div class="rbruf" id="rbM" hidden><span>📣</span></div></div>
         <div class="rba" id="rbA"></div><div class="wbprobe">${s.frage}</div><div class="schalter"><button class="btn prim" id="rbS"></button><button class="btn prim" id="rbH" hidden></button></div></div></div>`,
    mount(){zeigeStart();$('rbEin').onclick=zeigeSet;$('rbStop').onclick=zeigeSet;
     $('rbGo').onclick=()=>{baue();if(!items.length){$('rbStartWarn').textContent='⚠ Keine Wörter – bitte in den Einstellungen Wörter auswählen.';return;}$('rbStart').hidden=true;$('rbRun').hidden=false;lauf=S.auto==='auto';zeig();knopf();};
@@ -724,7 +726,7 @@ const FTHEMEN=[
     items:shuffle([].concat(take(W.nomen[ST(m)],3).map(([f,l])=>({t:fill(f,l).replace(/<[^>]+>/g,''),k:'n'})),take(W.verben[ST(m)],3).map(([f,l])=>({t:fill(f,l).replace(/<[^>]+>/g,''),k:'v'})),take(W.adj[ST(m)],3).map(([f,l])=>({t:fill(f,l).replace(/<[^>]+>/g,'').replace(/^.* ist /,'').replace('.',''),k:'a'})))).map(x=>({...x,h:'Nomen haben einen Artikel, Verben ein er/sie davor, Adjektive sagen, wie etwas ist.'}))}]},
   {b:'Zusammengesetzte Wörter',type:'choose',n:6,mehr:true,gen:m=>take(W.zus,6).map(([f,l,a])=>{const alt={d:'t',t:'d',b:'p',g:'k',k:'g'}[l];return lueckeAufg(f,l,[alt],`Richtig: ${fill(a,l)} → ${fill(f,l)}`,'Zerlege das Wort und verlängere den ersten Teil.',`<div class="sub" style="margin:0">Zerlege und verlängere den ersten Teil.</div>`);}).map(x=>{x.fig=x.fig.replace('font-size:110px','font-size:92px');return x;})},
   {b:'Verlängern-Blitz',type:'rufblitz',icon:'stern',game:true,txt:'Spiel · mit Einstellungen',gen:m=>[{id:'verl',titel:'Verlängern-Blitz',frage:'Verlängert das Wort und ruft es laut, wenn 📣 leuchtet!',
-    arten:[{k:'n',n:'Nomen',std:1,pool:i=>W.nomen[i].map(([f,l,a])=>({f,l,a}))},{k:'v',n:'Verben',std:1,pool:i=>W.verben[i].map(([f,l,a])=>({f,l,a}))},{k:'a',n:'Adjektive',std:1,pool:i=>W.adj[i].map(([f,l,a])=>({f:a.replace(/_e /,'_ ').replace(/^(der|die|das) (\S+?)_ .*$/,'$2_'),l,a}))},
+    arten:[{k:'n',n:'Nomen',std:1,pool:i=>W.nomen[i].map(([f,l,a])=>({f,l,a}))},{k:'v',n:'Verben',std:1,pool:i=>W.verben[i].map(([f,l,a])=>({f,l,a}))},{k:'a',n:'Adjektive',std:1,pool:i=>W.adj[i].map(([f,l,a,alt2])=>({f:a.replace(/_e /,'_ ').replace(/^(der|die|das) (\S+?)_ .*$/,'$2_'),l,a,paar:alt2?`${l} oder ${alt2}`:''}))},
       {k:'z',n:'Zusammengesetzte Nomen',mehr:1,pool:i=>W.zus.map(([f,l,a])=>({f,l,a}))},{k:'e',n:'Eigene Wörter'}],
     eigen:eigenVerl,beispiel:'der Hund – die Hunde\ner lebt – wir leben\nwild – der wilde Hund',hilfe:'Kurzes Wort, dann das verlängerte Wort, z. B. „der Hund – die Hunde“. Den schwierigen Buchstaben erkennt das Programm selbst.'}]}]},
 
