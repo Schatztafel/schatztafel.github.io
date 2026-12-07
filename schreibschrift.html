@@ -406,7 +406,10 @@ function neuMalen(){bx.clearRect(0,0,innerWidth,innerHeight);S.forEach(s=>malStr
 const punkt=()=>{let p=tab.querySelector('.wz-punkt');if(S.length&&bar.hidden){if(!p)tab.appendChild(h('span','wz-punkt'));}else if(p)p.remove();};
 /* Ansichten: Seiten mit mehreren Bildschirmen (z. B. Escape-Room-Räume) melden den Wechsel mit dem Ereignis 'wz-ansicht'; jede Ansicht behält ihre eigenen Striche */
 const ANS=new Map();let ansicht='';
-addEventListener('wz-ansicht',e=>{const k=String(e.detail==null?'':e.detail);if(k===ansicht)return;ANS.set(ansicht,S);S=ANS.get(k)||[];ansicht=k;cur=null;lx.clearRect(0,0,innerWidth,innerHeight);neuMalen();});
+/* detail: Name der Ansicht oder {k:Name, neu:true (diese Ansicht leeren) | 'präfix' (alle Ansichten mit diesem Anfang leeren)} */
+addEventListener('wz-ansicht',e=>{const d=e.detail,o=d&&typeof d==='object'?d:{k:d},k=String(o.k==null?'':o.k);ANS.set(ansicht,S);
+  if(o.neu===true)ANS.delete(k);else if(typeof o.neu==='string'&&o.neu)for(const x of [...ANS.keys()])if(x.startsWith(o.neu))ANS.delete(x);
+  if(k===ansicht&&ANS.has(k))return;S=ANS.get(k)||[];ansicht=k;cur=null;lx.clearRect(0,0,innerWidth,innerHeight);neuMalen();});
 /* gerade Linien am Lineal und Geodreieck */
 const kanten=()=>W.filter(w=>w.kanten).flatMap(w=>w.kanten());
 function projiziere(e,x,y,w){const [ax,ay,bx2,by]=e,dx=bx2-ax,dy=by-ay,l2=dx*dx+dy*dy;let t=((x-ax)*dx+(y-ay)*dy)/l2;t=Math.max(0,Math.min(1,t));

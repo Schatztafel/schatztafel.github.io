@@ -700,7 +700,8 @@ const setMehr=v=>{MEHR=v;try{localStorage.setItem(PR.key+'-mehr',v?'1':'0');}cat
 const mwHtml=id=>PR.stufen?`<div class="stufe" role="group" aria-label="Stufe">${PR.stufen.map((l,i)=>`<button class="stb" data-v="${i}" aria-pressed="${(i===1)===MEHR}">${l}</button>`).join('')}</div>`:`<button class="mw" id="${id}" aria-pressed="${MEHR}"><i></i>Mehr wissen</button>`;
 const mwBind=()=>{page.querySelectorAll('.mw').forEach(b=>b.onclick=()=>setMehr(!MEHR));page.querySelectorAll('.stb').forEach(b=>b.onclick=()=>setMehr(b.dataset.v==='1'));};
 const tileHtml=(t,i)=>`<button class="tile${t.bald?' bald':''}" data-c="${i}" style="background:${t.c}"><b>${i+1}</b>${t.sym?`<span class="sym">${t.sym}</span>`:''}<span>${t.t}<small>${t.bald?'kommt bald':t.kurz||''}</small></span></button>`;
-function showMenu(){ci=-1;closePop(true);$('chap').textContent=PR.untertitel;$('bMenu').hidden=true;page.className='pmenu';page.style.removeProperty('--c');
+const wzAnsicht=d=>{try{dispatchEvent(new CustomEvent('wz-ansicht',{detail:d}));}catch(e){}};/* Werkzeugleiste: eigene Malebene je Seite, Übungsfenster startet leer */
+function showMenu(){ci=-1;closePop(true);wzAnsicht('menu');$('chap').textContent=PR.untertitel;$('bMenu').hidden=true;page.className='pmenu';page.style.removeProperty('--c');
   const alle=PR.themen.map((t,i)=>[t,i]);
   const zus=alle.filter(([t])=>t.zusatz);
   page.innerHTML=`<div class="mehrz"><span>${PR.wahlText}</span>${mwHtml('mw1')}<small>${PR.mehrHinweis}</small></div>
@@ -708,7 +709,7 @@ function showMenu(){ci=-1;closePop(true);$('chap').textContent=PR.untertitel;$('
     ${zus.length?`<div class="zus"><h3>Zusatz</h3>${zus.map(([t,i])=>tileHtml(t,i)).join('')}</div>`:''}</div>`;
   page.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{const i=+t.dataset.c;if(PR.themen[i].bald){t.classList.remove('wackel');void t.offsetWidth;t.classList.add('wackel');return;}showThema(i);});
   mwBind();}
-function showThema(i){ci=i;const th=PR.themen[i],im=th.impuls;
+function showThema(i){ci=i;wzAnsicht('thema-'+i);const th=PR.themen[i],im=th.impuls;
   $('chap').textContent=`${i+1} · ${th.t}`;$('bMenu').hidden=false;page.className='pthema';page.style.setProperty('--c',th.c);
   const tile=(x,j)=>{const d=done[i+'-'+j];return `<button class="xt${x.game?' game':''}" data-j="${j}">${ICON[x.icon||x.type]||ICON.choose}<span><b>${x.b}</b><small>${x.mehr&&PR.mehrKurz?PR.mehrKurz+' · ':''}${x.game?'Spiel':nTxt(x)}</small></span>${d?`<i class="done">✓</i>`:''}</button>`;};
   const nb=d=>{let k=i+d;while(k>=0&&k<PR.themen.length&&PR.themen[k].bald)k+=d;return k>=0&&k<PR.themen.length?k:-1;};const vor=nb(-1),nach=nb(1);
@@ -731,8 +732,8 @@ function baueSet(k){const th=PR.themen[ci];
   if(k.kind==='versuch')return {title:'Versuch: '+th.versuch.titel,icon:'lupe',pages:[Object.assign({type:'versuch'},th.versuch)]};
   const x=th.ex[k.j];const pages=x.gen(MEHR);pages.forEach(p=>{if(!p.type)p.type=x.type;});
   return {title:x.b,icon:x.icon||x.type,pages,key:ci+'-'+k.j,game:x.game};}
-function openPop(k){S=k;vi=0;SET=baueSet(k);pop.classList.add('on');pop.setAttribute('aria-hidden','false');pop.style.setProperty('--c',PR.themen[ci].c);renderPop();$('bClose').focus();}
-function renderPop(){quiet();const n=SET.pages.length,s=SET.pages[vi];say();later(()=>{if(SET&&SET.key&&!SET.game&&cur&&cur.check&&!$('fb').className)say('info','🤫 Erst mit dem Partner flüstern – dann tippt ein Kind.');},0);
+function openPop(k){S=k;vi=0;SET=baueSet(k);wzAnsicht({k:'pop-0',neu:'pop-'});pop.classList.add('on');pop.setAttribute('aria-hidden','false');pop.style.setProperty('--c',PR.themen[ci].c);renderPop();$('bClose').focus();}
+function renderPop(){quiet();wzAnsicht('pop-'+vi);const n=SET.pages.length,s=SET.pages[vi];say();later(()=>{if(SET&&SET.key&&!SET.game&&cur&&cur.check&&!$('fb').className)say('info','🤫 Erst mit dem Partner flüstern – dann tippt ein Kind.');},0);
   $('ptitle').textContent=SET.title;$('pic').innerHTML=ICON[SET.icon]||'';
   $('pcnt').textContent=n>1?`${SET.key?'Aufgabe':'Seite'} ${vi+1} von ${n}`:'';$('pcnt').hidden=n<2;
   cur=T[s.type](s);main.innerHTML=cur.html;cur.mount&&cur.mount();

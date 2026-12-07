@@ -828,13 +828,14 @@ const done={};let S=null;
 const setOf=()=>{const ch=CH[ci];if(S.kind==='info')return {title:'Erklärung',icon:'info',pages:ch.info};
   if(S.kind==='mit')return {title:'Gemeinsam lösen',icon:'mit',pages:[Object.assign({type:'steps'},ch.mit)]};
   const x=ch.ex[S.j];return {title:x.b,icon:x.type,pages:x.pages,ex:true,key:ci+'-'+S.j};};
-function showMenu(){
+const wzAnsicht=d=>{try{dispatchEvent(new CustomEvent('wz-ansicht',{detail:d}));}catch(e){}};/* Werkzeugleiste: eigene Malebene je Seite, Übungsfenster startet leer */
+function showMenu(){wzAnsicht('menu');
   ci=-1;closePop(true);$('chap').textContent='Euro und Cent · Klasse 2';$('heft').hidden=true;$('bMenu').hidden=true;
   page.className='pmenu';
   page.innerHTML=`<div class="prompt" style="font-size:52px">Wähle eine Stunde</div><div class="menu">${CH.map((c,i)=>`<button class="tile" data-c="${i}" style="background:${COLORS[i]}"><b>${i+1}</b><span>${c.t}<small>Heft: ${c.heft}</small></span></button>`).join('')}</div>`;
   page.querySelectorAll('.tile').forEach(t=>t.addEventListener('click',()=>showStunde(+t.dataset.c)));
 }
-function showStunde(i){
+function showStunde(i){wzAnsicht('stunde-'+i);
   ci=i;const ch=CH[i],im=ch.impuls;
   $('chap').textContent=`Stunde ${i+1} · ${ch.t}`;$('heft').textContent='Heft: '+ch.heft;$('heft').hidden=false;$('bMenu').hidden=false;
   page.className='pstunde';page.style.setProperty('--c',COLORS[i]);
@@ -851,8 +852,8 @@ function showStunde(i){
   page.querySelectorAll('.xt').forEach(b=>b.addEventListener('click',()=>openPop({kind:'ex',j:+b.dataset.j})));
   $('sPrev').onclick=()=>showStunde(i-1);$('sNext').onclick=()=>showStunde(i+1);
 }
-function openPop(k){S=k;vi=0;pop.classList.add('on');pop.setAttribute('aria-hidden','false');pop.style.setProperty('--c',COLORS[ci]);renderPop();$('bClose').focus();}
-function renderPop(){
+function openPop(k){S=k;vi=0;wzAnsicht({k:'pop-0',neu:'pop-'});pop.classList.add('on');pop.setAttribute('aria-hidden','false');pop.style.setProperty('--c',COLORS[ci]);renderPop();$('bClose').focus();}
+function renderPop(){wzAnsicht('pop-'+vi);
   quiet();const set=setOf(),n=set.pages.length,s=set.pages[vi];
   $('ptitle').textContent=set.title;$('pic').innerHTML=ICON[set.icon]||'';
   $('pcnt').textContent=n>1?`${set.ex?'Aufgabe':'Seite'} ${vi+1} von ${n}`:'';$('pcnt').hidden=n<2;
@@ -996,7 +997,10 @@ function neuMalen(){bx.clearRect(0,0,innerWidth,innerHeight);S.forEach(s=>malStr
 const punkt=()=>{let p=tab.querySelector('.wz-punkt');if(S.length&&bar.hidden){if(!p)tab.appendChild(h('span','wz-punkt'));}else if(p)p.remove();};
 /* Ansichten: Seiten mit mehreren Bildschirmen (z. B. Escape-Room-Räume) melden den Wechsel mit dem Ereignis 'wz-ansicht'; jede Ansicht behält ihre eigenen Striche */
 const ANS=new Map();let ansicht='';
-addEventListener('wz-ansicht',e=>{const k=String(e.detail==null?'':e.detail);if(k===ansicht)return;ANS.set(ansicht,S);S=ANS.get(k)||[];ansicht=k;cur=null;lx.clearRect(0,0,innerWidth,innerHeight);neuMalen();});
+/* detail: Name der Ansicht oder {k:Name, neu:true (diese Ansicht leeren) | 'präfix' (alle Ansichten mit diesem Anfang leeren)} */
+addEventListener('wz-ansicht',e=>{const d=e.detail,o=d&&typeof d==='object'?d:{k:d},k=String(o.k==null?'':o.k);ANS.set(ansicht,S);
+  if(o.neu===true)ANS.delete(k);else if(typeof o.neu==='string'&&o.neu)for(const x of [...ANS.keys()])if(x.startsWith(o.neu))ANS.delete(x);
+  if(k===ansicht&&ANS.has(k))return;S=ANS.get(k)||[];ansicht=k;cur=null;lx.clearRect(0,0,innerWidth,innerHeight);neuMalen();});
 /* gerade Linien am Lineal und Geodreieck */
 const kanten=()=>W.filter(w=>w.kanten).flatMap(w=>w.kanten());
 function projiziere(e,x,y,w){const [ax,ay,bx2,by]=e,dx=bx2-ax,dy=by-ay,l2=dx*dx+dy*dy;let t=((x-ax)*dx+(y-ay)*dy)/l2;t=Math.max(0,Math.min(1,t));

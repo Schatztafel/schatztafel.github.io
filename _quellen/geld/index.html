@@ -826,13 +826,14 @@ const done={};let S=null;
 const setOf=()=>{const ch=CH[ci];if(S.kind==='info')return {title:'Erklärung',icon:'info',pages:ch.info};
   if(S.kind==='mit')return {title:'Gemeinsam lösen',icon:'mit',pages:[Object.assign({type:'steps'},ch.mit)]};
   const x=ch.ex[S.j];return {title:x.b,icon:x.type,pages:x.pages,ex:true,key:ci+'-'+S.j};};
-function showMenu(){
+const wzAnsicht=d=>{try{dispatchEvent(new CustomEvent('wz-ansicht',{detail:d}));}catch(e){}};/* Werkzeugleiste: eigene Malebene je Seite, Übungsfenster startet leer */
+function showMenu(){wzAnsicht('menu');
   ci=-1;closePop(true);$('chap').textContent='Euro und Cent · Klasse 2';$('heft').hidden=true;$('bMenu').hidden=true;
   page.className='pmenu';
   page.innerHTML=`<div class="prompt" style="font-size:52px">Wähle eine Stunde</div><div class="menu">${CH.map((c,i)=>`<button class="tile" data-c="${i}" style="background:${COLORS[i]}"><b>${i+1}</b><span>${c.t}<small>Heft: ${c.heft}</small></span></button>`).join('')}</div>`;
   page.querySelectorAll('.tile').forEach(t=>t.addEventListener('click',()=>showStunde(+t.dataset.c)));
 }
-function showStunde(i){
+function showStunde(i){wzAnsicht('stunde-'+i);
   ci=i;const ch=CH[i],im=ch.impuls;
   $('chap').textContent=`Stunde ${i+1} · ${ch.t}`;$('heft').textContent='Heft: '+ch.heft;$('heft').hidden=false;$('bMenu').hidden=false;
   page.className='pstunde';page.style.setProperty('--c',COLORS[i]);
@@ -849,8 +850,8 @@ function showStunde(i){
   page.querySelectorAll('.xt').forEach(b=>b.addEventListener('click',()=>openPop({kind:'ex',j:+b.dataset.j})));
   $('sPrev').onclick=()=>showStunde(i-1);$('sNext').onclick=()=>showStunde(i+1);
 }
-function openPop(k){S=k;vi=0;pop.classList.add('on');pop.setAttribute('aria-hidden','false');pop.style.setProperty('--c',COLORS[ci]);renderPop();$('bClose').focus();}
-function renderPop(){
+function openPop(k){S=k;vi=0;wzAnsicht({k:'pop-0',neu:'pop-'});pop.classList.add('on');pop.setAttribute('aria-hidden','false');pop.style.setProperty('--c',COLORS[ci]);renderPop();$('bClose').focus();}
+function renderPop(){wzAnsicht('pop-'+vi);
   quiet();const set=setOf(),n=set.pages.length,s=set.pages[vi];
   $('ptitle').textContent=set.title;$('pic').innerHTML=ICON[set.icon]||'';
   $('pcnt').textContent=n>1?`${set.ex?'Aufgabe':'Seite'} ${vi+1} von ${n}`:'';$('pcnt').hidden=n<2;
