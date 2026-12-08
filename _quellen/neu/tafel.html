@@ -84,6 +84,25 @@
 #bpop h2{margin:0 0 8px;font-size:30px}#bpop p{font-size:22px;color:var(--soft);margin:0 0 18px;line-height:1.4}.bpk{display:flex;gap:12px;flex-wrap:wrap}.bpk .wz{height:64px;font-size:24px}#bpGanz,#bpHalb,#bpViertel{background:var(--yellow)}
 #meldung{pointer-events:none;position:absolute;left:50%;bottom:112px;transform:translateX(-50%);background:#22252a;color:#fff;font-size:24px;font-weight:700;padding:14px 26px;border-radius:16px;z-index:25;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:1200px;text-align:center}
 #flaeche.drop{outline:8px dashed var(--theme);outline-offset:-8px}
+
+/* Wichtelmodus */
+#wiLayer{position:absolute;left:0;top:0;width:1600px;height:816px;pointer-events:none;z-index:7;overflow:hidden}
+.wiFig{position:absolute;left:0;top:0;width:120px;height:220px;will-change:transform}
+#wiLayer .wiFig svg{position:static;width:120px;height:220px;display:block;overflow:visible}
+.wiFig .wiArm{transform-box:view-box;transform-origin:246px 392px}
+.wiFig.zaubert .wiArm{animation:wiZaub .3s ease-in-out 4 alternate}
+@keyframes wiZaub{from{transform:rotate(0)}to{transform:rotate(-30deg)}}
+.wiBlase{position:absolute;background:#fff;border:3px solid #c8362e;border-radius:20px;padding:4px 16px;font-size:30px;font-weight:700;color:#c8362e;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.18);transform:translate(-50%,-100%)}
+#wiLayer .wiFunke{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px}#wiLayer .wiFunke svg{position:static;width:26px;height:26px;display:block}
+.wiRing{position:absolute;border:6px dashed #c8362e;border-radius:50%;box-sizing:border-box;animation:wiPuls .9s ease-in-out infinite alternate}
+@keyframes wiPuls{from{transform:scale(1);opacity:1}to{transform:scale(1.07);opacity:.5}}
+#bWi{position:relative;font-size:28px}
+#bWi.an{background:#fde8e6;border-color:#e3a39b}
+#bWi .wiPunkt{position:absolute;top:3px;right:3px;width:15px;height:15px;border-radius:50%;background:#c8362e;border:2px solid #fff}
+#wiMenu h3{margin:0;font-size:24px}
+#wiMenu .reihe{display:flex;gap:10px;align-items:center}
+#wiMenu .lbl{font-size:20px;font-weight:700;color:var(--soft);min-width:150px}
+#wiMenu .wiInfo{font-size:18px;color:var(--soft);font-weight:600;max-width:720px;line-height:1.35}
 </style>
 </head>
 <body>
@@ -97,6 +116,7 @@
   <button class="wz" id="bRad" aria-pressed="false" title="Radierer">🧽</button>
   <button class="wz" id="bZur" title="Rückgängig">↶</button>
   <button class="wz" id="bLeer" title="Seite leeren">🗑</button>
+  <button class="wz" id="bWi" title="Wichtelmodus" aria-haspopup="true" aria-label="Wichtelmodus">🧝</button>
   <span style="flex:1"></span>
   <button class="wz" id="bVor" aria-label="Vorige Seite">◀</button><span id="seite">1/1</span><button class="wz" id="bNach" aria-label="Nächste Seite">▶</button><button class="wz" id="bNeu" title="Neue Seite">＋</button><button class="wz" id="bWeg" title="Diese Seite löschen">✕ Seite</button>
   <button class="wz" id="bFull" aria-label="Vollbild">⛶</button>
@@ -110,7 +130,7 @@
 <div id="vpop" hidden><div class="lk"><b>🧪 Vergleich: Standard gegen KI</b><span id="vStand"></span><span style="flex:1"></span><button class="wz" id="vLeer">↺ Nochmal</button><button class="wz" id="vSkip">Überspringen</button><button class="wz" id="vWeiter">Weiter ▶</button><button class="wz" id="vZu" aria-label="Schließen">✕</button></div>
   <p class="ltipp" id="vTipp">Schreib ab, was oben grau steht – in Druckbuchstaben, so wie sonst an der Tafel. Dann „Weiter“. 26 kurze Proben, du kannst jederzeit aufhören.</p>
   <canvas id="vcv" width="1520" height="500"></canvas><div id="vErg" hidden></div></div>
-<div id="wzMenu" class="klappMenu" hidden></div><div id="fbMenu" class="klappMenu" hidden></div>
+<div id="wzMenu" class="klappMenu" hidden></div><div id="fbMenu" class="klappMenu" hidden></div><div id="wiMenu" class="klappMenu" hidden></div>
 <div id="pop" hidden><button class="wz" id="popZu" aria-label="Schließen">✕</button><h2>Hintergrund</h2><div class="hg" id="hgw"></div>
   <button class="wz" id="bBlattWeg" hidden style="margin-top:14px">✕ Arbeitsblatt von dieser Seite entfernen</button>
   <div class="gr"><span>Größe</span><button class="wz" id="gMinus" aria-label="Kleiner">−</button><span class="pk" id="gPk"></span><button class="wz" id="gPlus" aria-label="Größer">+</button></div>
@@ -180,9 +200,9 @@ function geglaettet(s){if(s.f)return s.p;const stufe=s.g==null?0:s.g;if(!stufe||
       /* zu den festen Enden hin weniger glätten, damit Anfang und Ende genau bleiben */
       const rand=Math.min(i-A,B-i),t=Math.min(1,rand/r);Q[i]=[R[i][0]+(sx/sw-R[i][0])*t,R[i][1]+(sy/sw-R[i][1])*t];}}
   GCACHE.set(s,{n:P.length,q:Q});return Q;}
-function strich(x,s,modus,farbe,breite){x.save();x.lineCap='round';x.lineJoin='round';x.lineWidth=breite||s.w;x.strokeStyle=modus==='weg'?'#000':farbe||s.c;x.globalCompositeOperation=modus==='weg'?'destination-out':'source-over';
+function strich(x,s,modus,farbe,breite){if(s.voll&&modus!=='weg'){const p=s.p;x.save();x.fillStyle=farbe||s.c;x.beginPath();x.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)x.lineTo(p[i][0],p[i][1]);x.closePath();x.fill();x.restore();return;}x.save();x.lineCap='round';x.lineJoin='round';x.lineWidth=breite||s.w;x.strokeStyle=modus==='weg'?'#000':farbe||s.c;x.globalCompositeOperation=modus==='weg'?'destination-out':'source-over';
   const p=modus==='weg'?s.p:geglaettet(s);x.beginPath();x.moveTo(p[0][0],p[0][1]);if(p.length<3){const q=p[p.length-1];x.lineTo(q[0]+0.1,q[1]+0.1);}else if(s.f){for(let i=1;i<p.length;i++)x.lineTo(p[i][0],p[i][1]);}else{for(let i=1;i<p.length-1;i++){x.quadraticCurveTo(p[i][0],p[i][1],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2);}const q=p[p.length-1];x.lineTo(q[0],q[1]);}x.stroke();x.restore();}
-function zeigeHintergrund(){const sp=seite();$('bg').innerHTML=hintergrund(sp.hg,sp.st);$('hgName').textContent=sp.bild?'Linien':HG[sp.hg].n;zeigeBlatt();}
+function zeigeHintergrund(){const sp=seite();$('bg').innerHTML=wiHg(hintergrund(sp.hg,sp.st),sp);$('hgName').textContent=sp.bild?'Linien':HG[sp.hg].n;zeigeBlatt();}
 /* Arbeitsblätter: Bilder liegen in IndexedDB (zu groß für localStorage) */
 const IDB=(()=>{let db=null;const auf=()=>db?Promise.resolve(db):new Promise((ok,nein)=>{try{const r=indexedDB.open('schreibtafel',1);r.onupgradeneeded=()=>r.result.createObjectStore('bilder');r.onsuccess=()=>{db=r.result;ok(db);};r.onerror=()=>nein(r.error);}catch(e){nein(e);}});
   const tx=(m,f)=>auf().then(d=>new Promise((ok,nein)=>{const t=d.transaction('bilder',m),st=t.objectStore('bilder');const r=f(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>nein(t.error);}));
@@ -191,7 +211,7 @@ const CACHE={};let blattNr=0;
 function zeigeBlatt(){const sp=seite(),img=$('blatt'),nr=++blattNr;if(!sp.bild){img.hidden=true;img.removeAttribute('src');return;}
   const setze=u=>{if(nr!==blattNr)return;img.src=u;img.hidden=false;};
   if(CACHE[sp.bild])setze(CACHE[sp.bild]);else IDB.get(sp.bild).then(u=>{if(u){CACHE[sp.bild]=u;setze(u);}else{img.hidden=true;}}).catch(()=>{img.hidden=true;});}
-function zeigeSeite(){typeof wegReset==='function'&&wegReset();if(ANIM)ANIM.fertig();if(HW.liste.length)hwUmwandeln();korrZu();SEL=null;auswahlKasten();textZu();altesRadieren(seite());zeigeHintergrund();alleZeichnen();$('seite').textContent=`${S.i+1}/${S.seiten.length}`;$('bVor').disabled=S.i===0;$('bNach').disabled=S.i>=S.seiten.length-1;leerReset();}
+function zeigeSeite(){typeof wegReset==='function'&&wegReset();wiRingWeg();if(ANIM)ANIM.fertig();if(HW.liste.length)hwUmwandeln();korrZu();SEL=null;auswahlKasten();textZu();altesRadieren(seite());zeigeHintergrund();alleZeichnen();$('seite').textContent=`${S.i+1}/${S.seiten.length}`;$('bVor').disabled=S.i===0;$('bNach').disabled=S.i>=S.seiten.length-1;leerReset();}
 /* ---------- Geometrie ---------- */
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 function laenge(P){let l=0;for(let i=1;i<P.length;i++)l+=dist(P[i-1],P[i]);return l;}
@@ -351,7 +371,7 @@ function schneide(z,a,b,R){let neu=null;
     if(Math.max(a[0],b[0])+R<bb[0]||Math.min(a[0],b[0])-R>bb[2]||Math.max(a[1],b[1])+R<bb[1]||Math.min(a[1],b[1])-R>bb[3]){if(neu)neu.push(s);continue;}
     const r=R+s.w/2,P=dicht(s);let treffer=false;for(const p of P)if(abstandSeg(p,a,b)<r){treffer=true;break;}
     if(!treffer){if(neu)neu.push(s);continue;}
-    if(!neu)neu=z.slice(0,i);let lauf=[];for(const p of P){if(abstandSeg(p,a,b)<r){if(lauf.length>1)neu.push({...s,p:lauf});lauf=[];}else lauf.push(p);}if(lauf.length>1)neu.push({...s,p:lauf});}
+    if(!neu)neu=z.slice(0,i);if(s.voll)continue;/* gefüllte Form: ganz weg */let lauf=[];for(const p of P){if(abstandSeg(p,a,b)<r){if(lauf.length>1)neu.push({...s,p:lauf});lauf=[];}else lauf.push(p);}if(lauf.length>1)neu.push({...s,p:lauf});}
   return neu;}
 let radierZug=0,radierGeaendert=false;
 function radiere(a,b){const neu=schneide(seite().z,a,b,RAD);if(neu){seite().z=neu;radierGeaendert=true;planen(true);}}
@@ -794,8 +814,8 @@ function markiere(){const t=WZ.find(w=>w[0]===(art==='weg'?vorher:art));$('wzIc'
   else ic.innerHTML=`<i style="width:${12+dicke*1.7}px;height:${12+dicke*1.7}px;border-radius:50%;background:${stiftFarbe}"></i>`;
   $('bRad').setAttribute('aria-pressed',String(art==='weg'));fang.className=art==='weg'?'radier':art==='wahl'?'wahl':art==='text'?'text':'';}
 function waehle(k){if(ANIM)ANIM.fertig();if(k==='hand'&&HW_KI&&!KI.st&&!KI.aus)KI.laden().catch(()=>{});/* KI schon im Hintergrund laden */if(HW.liste.length)hwUmwandeln();korrZu();if(k==='hand'&&!hwGelernt().length&&!store('tafel-hw-tipp')){store('tafel-hw-tipp',1);setTimeout(()=>melde('Tipp: Unter ▦ (Hintergrund) → „✍ Beibringen“ lernt die Tafel in 3 Minuten deine Handschrift.',7000),300);}if(k!=='wahl')auswahlWeg();if(k!=='text')textZu();art=k;if(k!=='weg')vorher=k;markiere();}
-function menuZu(){$('wzMenu').hidden=true;$('fbMenu').hidden=true;}
-function menuAuf(id,btn){const m=$(id),war=!m.hidden;menuZu();$('pop').hidden=true;if(war)return;if(id==='wzMenu')wzAufbau();else fbAufbau();m.hidden=false;m.style.left=Math.max(8,Math.min(1600-m.offsetWidth-8,btn.offsetLeft))+'px';}
+function menuZu(){$('wzMenu').hidden=true;$('fbMenu').hidden=true;$('wiMenu').hidden=true;}
+function menuAuf(id,btn){const m=$(id),war=!m.hidden;menuZu();$('pop').hidden=true;if(war)return;if(id==='wzMenu')wzAufbau();else if(id==='fbMenu')fbAufbau();else wiAufbau();m.hidden=false;m.style.left=Math.max(8,Math.min(1600-m.offsetWidth-8,btn.offsetLeft))+'px';}
 function wzAufbau(){const akt=art==='weg'?vorher:art;$('wzMenu').innerHTML=WZ.map(([k,n,u])=>`<button class="wz wzw" data-k="${k}" aria-pressed="${k===akt}">${IC[k]}<span>${n}${u?`<small>${u}</small>`:''}</span></button>`).join('');
   $('wzMenu').querySelectorAll('.wzw').forEach(b=>b.onclick=()=>{waehle(b.dataset.k);menuZu();});}
 function fbAufbau(){const m=$('fbMenu'),mk=(art==='weg'?vorher:art)==='mark';
@@ -863,8 +883,8 @@ $('bZur').onclick=()=>{if(ANIM)ANIM.fertig();if(TEXT&&textVerwerfen())return;con
       SEL=null;zeigeSeite();speichern();return;}}
   else if(sp.z.length)sp.z.pop();else return;SEL=null;auswahlKasten();planen(true);speichern();};
 let leerScharf=false,leerT=0;function leerReset(){leerScharf=false;clearTimeout(leerT);$('bLeer').classList.remove('warn');$('bLeer').textContent='🗑';}
-$('bLeer').onclick=()=>{if(ANIM)ANIM.fertig();if(!seite().z.length)return;if(!leerScharf){leerScharf=true;$('bLeer').classList.add('warn');$('bLeer').textContent='🗑 Sicher?';leerT=setTimeout(leerReset,3000);return;}
-  merke();seite().z=[];SEL=null;auswahlKasten();planen(true);speichern();leerReset();};
+$('bLeer').onclick=()=>{if(ANIM)ANIM.fertig();if(!seite().z.length&&!seite().wk&&!seite().wl)return;if(!leerScharf){leerScharf=true;$('bLeer').classList.add('warn');$('bLeer').textContent='🗑 Sicher?';leerT=setTimeout(leerReset,3000);return;}
+  merke();seite().z=[];if(seite().wk||seite().wl){delete seite().wk;delete seite().wl;zeigeHintergrund();}if(WI.streich&&WI.streich.sp===seite()){WI.streich=null;wiKnopf();}SEL=null;auswahlKasten();planen(true);speichern();leerReset();};
 $('bVor').onclick=()=>{if(S.i>0){S.i--;zeigeSeite();speichern();}};
 $('bNach').onclick=()=>{if(S.i<S.seiten.length-1){S.i++;zeigeSeite();speichern();}};
 let wegScharf=false,wegT=0;function wegReset(){wegScharf=false;clearTimeout(wegT);$('bWeg').classList.remove('warn');$('bWeg').textContent='✕ Seite';}
@@ -974,7 +994,7 @@ function umrechnen(kette,A,B){const f=B.xh/A.xh,nA=A.z.length,nB=B.z.length,sp=k
   const weg=seiten.filter((x,k)=>k>0&&!genutzt.has(k)&&!x.z.length);
   return {neu,weg,seiten:seiten.filter(x=>!weg.includes(x))};}
 function hgWechsel(hg,st){const sp=seite();if(ANIM)ANIM.fertig();textZu();if(HW.liste.length)hwUmwandeln();korrZu();auswahlWeg();
-  if(sp.hg===hg&&sp.st===st)return;const A=!sp.bild&&zeilenModell(sp.hg,sp.st),B=!sp.bild&&zeilenModell(hg,st);
+  if(sp.hg===hg&&sp.st===st)return;if(sp.wk||sp.wl){delete sp.wk;delete sp.wl;if(WI.streich&&WI.streich.sp===sp&&WI.streich.bg)WI.streich=null;}const A=!sp.bild&&zeilenModell(sp.hg,sp.st),B=!sp.bild&&zeilenModell(hg,st);
   /* Seiten, die beim Vergrößern automatisch entstanden sind, gehören dazu */
   const kette=[sp];for(let k=S.i+1;k<S.seiten.length;k++){const x=S.seiten[k];if(x.auto&&!x.bild&&x.hg===sp.hg&&x.st===sp.st)kette.push(x);else break;}
   const snap=sp.z.slice();snap.hg=sp.hg;snap.st=sp.st;snap.kette=kette.slice(1).map(x=>({p:x,z:x.z.slice(),hg:x.hg,st:x.st}));snap.reihe=S.seiten.slice();
@@ -1004,7 +1024,178 @@ document.querySelectorAll('#pop .gl').forEach(b=>b.onclick=()=>{GLATT=+b.dataset
 $('bHg').onclick=()=>{const p=$('pop');p.hidden=!p.hidden;if(!p.hidden)popAufbau();};$('popZu').onclick=()=>{$('pop').hidden=true;};
 fang.addEventListener('pointerdown',()=>{$('pop').hidden=true;},true);
 addEventListener('resize',()=>setTimeout(aufloesung,50));document.addEventListener('fullscreenchange',()=>setTimeout(aufloesung,120));
-markiere();aufloesung();zeigeSeite();
+/* ---------- Wichtelmodus (Wunsch 08.12.): Wichtel Flocke kommt ab und zu vorbei und spielt einen kleinen Streich.
+   Alles lässt sich zurückzaubern (oder mit ↶ rückgängig machen). Er kommt nur, wenn gerade niemand schreibt. ---------- */
+const WI_SVG=`<svg viewBox="70 10 300 550" aria-hidden="true"><ellipse cx="190" cy="540" rx="120" ry="16" fill="rgba(0,0,0,.22)"/><path d="M134 392 Q100 420 96 470" stroke="#23704a" stroke-width="26" stroke-linecap="round" fill="none"/><circle cx="96" cy="478" r="17" fill="#c8362e"/><path d="M120 520 L130 380 Q190 350 250 380 L260 520 Z" fill="#2f8f5b"/><path d="M120 520 L260 520 L262 500 L118 500 Z" fill="#23704a"/><rect x="150" y="430" width="80" height="18" rx="6" fill="#5a3b1a"/><rect x="180" y="426" width="22" height="26" rx="4" fill="#f5c542"/><path d="M128 520 L118 540 L170 540 L170 520 Z M210 520 L210 540 L262 540 L252 520 Z" fill="#5a3b1a"/><g class="wiArm"><path d="M302 300 L336 236" stroke="#8a5a2b" stroke-width="10" stroke-linecap="round"/><path d="M340.0 192.0 L346.5 209.1 L364.7 210.0 L350.5 221.4 L355.3 239.0 L340.0 229.0 L324.7 239.0 L329.5 221.4 L315.3 210.0 L333.5 209.1Z" fill="#f5c542" stroke="#d99a00" stroke-width="4" stroke-linejoin="round"/><path d="M246 392 Q284 362 298 318" stroke="#23704a" stroke-width="26" stroke-linecap="round" fill="none"/><circle cx="300" cy="308" r="17" fill="#c8362e"/></g><circle cx="190" cy="300" r="78" fill="#f7d2b6"/><path d="M112 300 Q118 420 190 432 Q262 420 268 300 Q240 360 190 362 Q140 360 112 300Z" fill="#fff"/><path d="M150 318 Q190 340 230 318" stroke="#fff" stroke-width="18" fill="none" stroke-linecap="round"/><circle cx="162" cy="288" r="9" fill="#2a2a2a"/><circle cx="218" cy="288" r="9" fill="#2a2a2a"/><circle cx="165" cy="285" r="3" fill="#fff"/><circle cx="221" cy="285" r="3" fill="#fff"/><g fill="#f7d2b6"><ellipse cx="162" cy="288" rx="12" ry="0"><animate attributeName="ry" values="0;0;12;0" keyTimes="0;.94;.97;1" dur="4.5s" repeatCount="indefinite"/></ellipse><ellipse cx="218" cy="288" rx="12" ry="0"><animate attributeName="ry" values="0;0;12;0" keyTimes="0;.94;.97;1" dur="4.5s" repeatCount="indefinite"/></ellipse></g><ellipse cx="190" cy="312" rx="16" ry="13" fill="#e8907a"/><ellipse cx="140" cy="312" rx="12" ry="8" fill="#f2a3a3" opacity=".6"/><ellipse cx="240" cy="312" rx="12" ry="8" fill="#f2a3a3" opacity=".6"/><path d="M110 254 Q150 120 240 40 Q300 20 330 60 Q290 60 268 110 Q262 180 270 252 Q190 226 110 254Z" fill="#c8362e"/><circle cx="334" cy="62" r="22" fill="#fff"/><path d="M104 252 Q190 222 278 252" stroke="#fff" stroke-width="22" stroke-linecap="round" fill="none"/></svg>`;
+const WI_STERN=`<svg viewBox="-12 -12 24 24" width="26" height="26"><path d="M0-11 3-3 11 0 3 3 0 11-3 3-11 0-3-3z" fill="#f5c542" stroke="#e0a400" stroke-width="1.2"/></svg>`;
+const WI_FARBEN=['#e53935','#fb8c00','#e0a800','#43a047','#1e88e5','#8e24aa'],WI_PASTELL=['#ffb3c8','#b8dcff','#bff0cf','#dccbff','#ffd9a8'];
+const WI_RUF=['Hihi!','Hoppla!','Simsalabim!','Hokuspokus!','Schnipp, schnapp!','Kicher, kicher!'];
+const WI_LUSTIG=['strichWeg','bunt','muetze','sterne','karos','linieWeg'],WI_FEHLER=['luecke','tausch','gross','umdreh','zahl'];
+const WI_SYMM=new Set([...'AHIMOTUVWXYilmnouvwx08']),WI_TAUSCH={b:'d',d:'b',p:'q',q:'p',n:'u',u:'n'};
+let WI_MIN=(()=>{const v=store('tafel-wichtel');return [5,10,15].includes(v)?v:0;})();
+let WI_ART=(()=>{const v=store('tafel-wichtel-arten')||{};return {lustig:v.lustig!==false,fehler:v.fehler!==false};})();
+const WI={t:0,letzt:Date.now(),streich:null,punkt:false,laeuft:false,vorige:''};
+document.addEventListener('pointerdown',()=>{WI.letzt=Date.now();},true);
+const wiLayer=(()=>{const d=document.createElement('div');d.id='wiLayer';$('flaeche').append(d);return d;})();
+const wiWarte=ms=>new Promise(r=>setTimeout(r,ms)),wiZufall=a=>a[Math.floor(Math.random()*a.length)];
+const wiMisch=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
+const wiPad=(b,p)=>[b[0]-p,b[1]-p,b[2]+p,b[3]+p];
+function wiBox(st){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const s of st)for(const [x,y] of s.p){if(x<a)a=x;if(x>c)c=x;if(y<b)b=y;if(y>d)d=y;}return [a,b,c,d];}
+function wiRingWeg(){document.querySelectorAll('#wiLayer .wiRing').forEach(d=>d.remove());}
+
+/* Hintergrund: weggezauberte Linienstücke (sp.wl) und bunte Karos/Bänder (sp.wk) */
+function wiHg(svg,sp){if(sp.bild)return svg;const L=sp.wl||[],K=sp.wk||[];
+  if(L.length)svg=svg.replace(/<line x1="([\d.]+)" x2="([\d.]+)" y1="([\d.]+)" y2="\3"([^>]*)\/>/g,(m,a,b,y,rest)=>{const g=L.filter(q=>Math.abs(q.y-y)<0.6).sort((p,q)=>p.x0-q.x0);if(!g.length)return m;
+    let x=+a,o='';for(const q of g){if(q.x0>x)o+=`<line x1="${x}" x2="${q.x0}" y1="${y}" y2="${y}"${rest}/>`;x=Math.max(x,q.x1);}if(x<+b)o+=`<line x1="${x}" x2="${b}" y1="${y}" y2="${y}"${rest}/>`;return o;});
+  if(K.length)svg+=`<g style="mix-blend-mode:multiply">${K.map(k=>`<rect x="${k.x}" y="${k.y}" width="${k.w}" height="${k.h}" fill="${k.c}"/>`).join('')}</g>`;
+  return svg;}
+function wiHgLinien(sp){const L=[];hintergrund(sp.hg,sp.st).replace(/<line x1="([\d.]+)" x2="([\d.]+)" y1="([\d.]+)" y2="\3"/g,(m,a,b,y)=>{L.push({x1:+a,x2:+b,y:+y});return m;});return L;}
+
+/* Wörter auf der Seite: umgewandelte Handschrift (hw) und getippter Text (tx) – je Wort eine Einheit */
+function wiEinheiten(sp){const out=[],gs=new Map(),bl=new Map();
+  for(const s of sp.z){if(s.t!=='pen')continue;if(s.gid){if(!gs.has(s.gid))gs.set(s.gid,[]);gs.get(s.gid).push(s);}if(s.tb){if(!bl.has(s.tb))bl.set(s.tb,[]);bl.get(s.tb).push(s);}}
+  for(const [gid,st] of gs){const m=st.find(s=>s.hw);if(!m||!m.hw.o||!m.hw.t)continue;const t=m.hw.t.trim();if(!t||/\s/.test(t))continue;
+    out.push({st,text:t,xh:m.hw.o.xh,schrift:m.hw.o.schrift==='sas'?'sas':'druck',raster:!!m.hw.o.raster,gid});}
+  for(const [tb,st] of bl){const m=st.find(s=>s.tx);if(!m||!m.tx.o)continue;const tok=m.tx.t.split(/\s+/).filter(Boolean),xh=m.tx.o.xh;
+    /* Wörter in Lesereihenfolge (Zeile, dann von links) – die Reihenfolge der Striche kann sich verschieben */
+    const G=[...new Set(st.map(s=>s.gid))].map(g=>{const b=wiBox(st.filter(s=>s.gid===g));return {g,x:b[0],y:(b[1]+b[3])/2};}).sort((p,q)=>p.y-q.y);let zl=-1,zy=-1e9;for(const e of G){if(e.y-zy>1.2*xh){zl++;zy=e.y;}e.z=zl;}
+    const gids=G.sort((p,q)=>p.z-q.z||p.x-q.x).map(e=>e.g);if(gids.length!==tok.length)continue;
+    gids.forEach((g,k)=>out.push({st:st.filter(s=>s.gid===g),text:tok[k],xh:m.tx.o.xh,schrift:m.tx.s==='sas'?'sas':'druck',raster:!!m.tx.o.raster,gid:g}));}
+  return out.filter(u=>u.st.length&&u.xh>0);}
+const wiHatGlyph=ch=>!!(PK[ch]||PKX[ch]||/\d/.test(ch));
+/* Druckschrift: Striche eines Worts nach Buchstaben ordnen (Buchstaben überlappen sich waagerecht nicht) */
+function wiBuchst(u){const B=u.st.map(s=>{let a=1e9,b=-1e9,y0=1e9;for(const q of s.p){a=Math.min(a,q[0]);b=Math.max(b,q[0]);y0=Math.min(y0,q[1]);}return {s,a,b,y0};}).sort((p,q)=>p.a-q.a);
+  const C=[];for(const e of B){const c=C[C.length-1];if(c&&e.a<=c.b+0.02*u.xh){c.st.push(e.s);c.b=Math.max(c.b,e.b);c.y0=Math.min(c.y0,e.y0);}else C.push({st:[e.s],a:e.a,b:e.b,y0:e.y0});}
+  const zeichen=[...u.text].filter(wiHatGlyph);if(C.length!==zeichen.length)return null;C.forEach((c,i)=>c.ch=zeichen[i]);return C;}
+function wiGlyphMin(t,schrift,xh){const g=wortGlyphen(t,schrift,xh);let a=1e9,b=1e9;for(const p of g.zuege)for(const [x,y] of p){if(x<a)a=x;if(y<b)b=y;}return [a===1e9?0:a,b===1e9?0:b];}
+function wiGlyph(t,schrift,xh,x,base,proto){const g=wortGlyphen(t,schrift,xh);
+  return g.zuege.filter(p=>p.length).map(pts=>{const n={t:'pen',c:proto.c,w:proto.w,f:1,p:pts.map(([a,b])=>[r1(a+x),r1(b+base)])};if(proto.gid)n.gid=proto.gid;if(proto.tb)n.tb=proto.tb;return n;});}
+/* Erkennungs- und Textinfos (hw, tx) hängen an einem Strich – sie dürfen beim Streich nicht verloren gehen */
+function wiMeta(u,weg,neu){for(const k of ['hw','tx']){const q=weg.find(s=>s[k]);if(!q||neu.some(s=>s[k]))continue;
+    let ziel=neu[0];if(!ziel){const rest=u.st.find(s=>!weg.includes(s));if(!rest)continue;ziel={...rest};weg.push(rest);neu.push(ziel);}ziel[k]=q[k];}}
+function wiAufWort(u,art){const T=[...u.text],druck=u.schrift!=='sas',proto=u.st[0],istB=ch=>/[A-Za-zÄÖÜäöüß]/.test(ch),alle=T.map((c,i)=>i);let ziel=-1,neuT=null;
+  if(art==='luecke'){const k=alle.filter(i=>istB(T[i]));if(k.length<3)return null;const dop=k.filter(i=>i>0&&T[i]===T[i-1]);ziel=dop.length&&Math.random()<.6?wiZufall(dop):wiZufall(k);}
+  else if(art==='tausch'){const k=alle.filter(i=>i>=1&&i<T.length-1&&istB(T[i])&&istB(T[i+1])&&T[i]!==T[i+1]);if(!k.length)return null;ziel=wiZufall(k);neuT=[...T];[neuT[ziel],neuT[ziel+1]]=[neuT[ziel+1],neuT[ziel]];}
+  else if(art==='gross'){const ch=T[0],t=ch===ch.toUpperCase()?ch.toLowerCase():ch.toUpperCase();if(!istB(ch)||ch==='ß'||t===ch||T.length<2)return null;ziel=0;neuT=[t,...T.slice(1)];}
+  else if(art==='zahl'){const k=alle.filter(i=>/\d/.test(T[i]));if(!k.length)return null;ziel=wiZufall(k);const d=+T[ziel];neuT=[...T];neuT[ziel]=String(d===9?8:d===0?1:d+(Math.random()<.5?1:-1));}
+  else if(art==='umdreh'){if(druck){const k=alle.filter(i=>istB(T[i])&&!WI_SYMM.has(T[i]));if(!k.length)return null;ziel=wiZufall(k);}else{const k=alle.filter(i=>WI_TAUSCH[T[i]]);if(!k.length)return null;ziel=wiZufall(k);neuT=[...T];neuT[ziel]=WI_TAUSCH[T[ziel]];}}
+  else return null;
+  let weg=[],neu=[];
+  if(druck){const C=wiBuchst(u);if(!C)return null;const ci=[];let k=0;T.forEach((ch,i)=>{if(wiHatGlyph(ch))ci[i]=k++;});const c=C[ci[ziel]];if(!c)return null;
+    if(art==='luecke')weg=[...c.st];
+    else if(art==='umdreh'){weg=[...c.st];neu=c.st.map(s=>({...s,p:s.p.map(([x,y])=>[r1(c.a+c.b-x),y])}));}
+    else if(art==='tausch'){const d=C[ci[ziel+1]];if(!d)return null;let d0,d1;if(u.raster){d0=(d.a+d.b)/2-(c.a+c.b)/2;d1=-d0;}else{d1=c.a-d.a;d0=(d.b-d.a)+(d.a-c.b);}
+      weg=[...c.st,...d.st];neu=[...c.st.map(s=>({...s,p:s.p.map(([x,y])=>[r1(x+d0),y])})),...d.st.map(s=>({...s,p:s.p.map(([x,y])=>[r1(x+d1),y])}))];}
+    else{const ch=neuT[ziel],base=c.y0-wiGlyphMin(c.ch,'druck',u.xh)[1],g=wortGlyphen(ch,'druck',u.xh),x=(c.a+c.b)/2-g.breite/2-wiGlyphMin(ch,'druck',u.xh)[0];weg=[...c.st];neu=wiGlyph(ch,'druck',u.xh,x,base,proto);if(!neu.length)return null;}}
+  else{/* Schreibschrift: Wort neu schreiben (Buchstaben hängen zusammen) */const [mx,my]=wiGlyphMin(u.text,'sas',u.xh),[ax,ay]=wiBox(u.st),x=ax-mx,base=ay-my;
+    if(art==='luecke'){const pre=u.text.slice(0,ziel),suf=u.text.slice(ziel+1),x2=x+wortGlyphen(u.text.slice(0,ziel+1),'sas',u.xh).breite+0.2*u.xh;if(pre)neu.push(...wiGlyph(pre,'sas',u.xh,x,base,proto));if(suf)neu.push(...wiGlyph(suf,'sas',u.xh,x2,base,proto));}
+    else if(neuT)neu=wiGlyph(neuT.join(''),'sas',u.xh,x,base,proto);
+    if(!neu.length)return null;weg=[...u.st];}
+  wiMeta(u,weg,neu);
+  const groesser=neuT&&neuT[0]!==T[0]&&neuT[0]===neuT[0].toUpperCase();
+  const TITEL={luecke:'Ein Buchstabe ist verschwunden.',tausch:'Zwei Buchstaben haben die Plätze getauscht.',gross:groesser?'Ein Anfangsbuchstabe ist jetzt groß.':'Ein Anfangsbuchstabe ist jetzt klein.',zahl:'Eine Ziffer hat sich verwandelt.',umdreh:'Ein Buchstabe ist umgedreht.'};
+  return {titel:TITEL[art],box:wiPad(wiBox(weg.length?weg:neu),12),weg,neu};}
+function wiWortStreich(sp,art){for(const u of wiMisch(wiEinheiten(sp))){const r=wiAufWort(u,art);if(r)return r;}return null;}
+
+/* Lustige Streiche */
+const wiFrei=sp=>sp.z.filter(s=>s.t==='pen'&&!s.gid&&!s.tb&&!s.voll&&s.p.length>1);
+function wiStrichWeg(sp){const L=wiFrei(sp).filter(s=>{const b=sbox(s);return Math.hypot(b[2]-b[0],b[3]-b[1])>=40;});if(!L.length)return null;const s=wiZufall(L);
+  return {titel:'Eine Linie ist weggezaubert.',box:wiPad(sbox(s),10),weg:[s],neu:[]};}
+function wiBunt(sp){const U=wiEinheiten(sp),k0=Math.floor(Math.random()*6);let st=null;
+  if(U.length&&(Math.random()<.7||!wiFrei(sp).length)){const u=wiZufall(U),C=u.schrift!=='sas'?wiBuchst(u):null;
+    if(C){const weg=[],neu=[];C.forEach((c,i)=>c.st.forEach(s=>{weg.push(s);neu.push({...s,c:WI_FARBEN[(k0+i)%6]});}));return {titel:'Ein Wort ist bunt geworden.',box:wiPad(wiBox(weg),12),weg,neu};}
+    st=u.st;}
+  else{const L=wiFrei(sp);if(!L.length)return null;const b0=sbox(wiZufall(L));st=L.filter(s=>{const b=sbox(s);return b[0]<b0[2]+160&&b[2]>b0[0]-160&&b[1]<b0[3]+50&&b[3]>b0[1]-50;}).slice(0,14);}
+  if(!st||!st.length)return null;return {titel:'Etwas ist bunt geworden.',box:wiPad(wiBox(st),12),weg:[...st],neu:st.map((s,i)=>({...s,c:WI_FARBEN[(k0+i)%6]}))};}
+function wiKreisPkt(cx,cy,r,n=18){return Array.from({length:n},(_,i)=>[r1(cx+r*Math.cos(i/n*2*Math.PI)),r1(cy+r*Math.sin(i/n*2*Math.PI))]);}
+function wiQuad(a,c,b,n=8){const o=[];for(let i=0;i<=n;i++){const t=i/n,u=1-t;o.push([r1(u*u*a[0]+2*u*t*c[0]+t*t*b[0]),r1(u*u*a[1]+2*u*t*c[1]+t*t*b[1])]);}return o;}
+function wiMuetzeStriche(cx,by,h){const P=(x,y)=>[cx+x*h,by+y*h];
+  const kappe=[...wiQuad(P(-.5,0),P(-.36,-.8),P(.1,-1.02)),...wiQuad(P(.1,-1.02),P(.52,-1.08),P(.68,-.62)).slice(1),...wiQuad(P(.68,-.62),P(.4,-.84),P(.2,-.6)).slice(1),...wiQuad(P(.2,-.6),P(.4,-.32),P(.5,0)).slice(1)];
+  const tip=P(.68,-.62),rk=.17*h;
+  return [{t:'pen',c:'#d0372d',w:1,f:1,voll:1,p:kappe},
+    {t:'pen',c:'#cbbd98',w:r1(.28*h+6),f:1,p:[P(-.56,-.02),P(.56,-.02)].map(q=>q.map(r1))},{t:'pen',c:'#f7f0de',w:r1(.28*h),f:1,p:[P(-.56,-.02),P(.56,-.02)].map(q=>q.map(r1))},
+    {t:'pen',c:'#cbbd98',w:1,f:1,voll:1,p:wiKreisPkt(tip[0],tip[1],rk+3)},{t:'pen',c:'#f7f0de',w:1,f:1,voll:1,p:wiKreisPkt(tip[0],tip[1],rk)}];}
+function wiMuetze(sp){const U=wiEinheiten(sp);let cx,by,h;
+  if(U.length){const u=wiZufall(U),b=wiBox(u.st);h=Math.max(34,Math.min(110,u.xh*1.7));cx=b[0]+Math.min(b[2]-b[0],u.xh*1.3)/2;by=b[1]+0.12*h;}
+  else{const L=wiFrei(sp);if(!L.length)return null;const b=sbox(wiZufall(L));h=Math.max(30,Math.min(80,(b[3]-b[1])*.8));cx=(b[0]+b[2])/2;by=b[1]+0.12*h;}
+  if(by-1.1*h<4)return null;const neu=wiMuetzeStriche(cx,by,h);return {titel:'Jemand hat eine Wichtelmütze bekommen.',box:wiPad(wiBox(neu),10),weg:[],neu};}
+function wiFlocke(cx,cy,r){const o=[],c='#3d9be0',w=4;for(let k=0;k<3;k++){const a=Math.PI/2+k*Math.PI/3,dx=Math.cos(a)*r,dy=Math.sin(a)*r;o.push({t:'pen',c,w,f:1,p:[[r1(cx-dx),r1(cy-dy)],[r1(cx+dx),r1(cy+dy)]]});}
+  for(let k=0;k<6;k++){const a=Math.PI/2+k*Math.PI/3,m=[cx+Math.cos(a)*r*.62,cy+Math.sin(a)*r*.62],z=r*.3;o.push({t:'pen',c,w,f:1,p:[[m[0]+Math.cos(a+2.3)*z,m[1]+Math.sin(a+2.3)*z],m,[m[0]+Math.cos(a-2.3)*z,m[1]+Math.sin(a-2.3)*z]].map(q=>q.map(r1))});}return o;}
+function wiStern(cx,cy,r){const p=[];for(let k=0;k<10;k++){const rr=k%2?r*.45:r,a=-Math.PI/2+k*Math.PI/5;p.push([r1(cx+rr*Math.cos(a)),r1(cy+rr*Math.sin(a))]);}
+  return [{t:'pen',c:'#f2bf1d',w:1,f:1,voll:1,p},{t:'pen',c:'#d39e00',w:3,f:1,p:[...p,p[0]]}];}
+function wiSterne(sp){const belegt=sp.z.filter(s=>s.t!=='weg').map(s=>sbox(s)),neu=[],n=5+Math.floor(Math.random()*3);
+  const frei=(x,y,r)=>!belegt.some(b=>x+r>b[0]-14&&x-r<b[2]+14&&y+r>b[1]-14&&y-r<b[3]+14);
+  for(let t=0;t<200&&neu.length<n;t++){const r=20+Math.random()*14,x=r+30+Math.random()*(W-2*r-60),y=r+30+Math.random()*(H-2*r-60);if(!frei(x,y,r))continue;belegt.push([x-r,y-r,x+r,y+r]);neu.push(Math.random()<.65?wiFlocke(x,y,r):wiStern(x,y,r*1.15));}
+  if(neu.length<3)return null;const st=neu.flat();return {titel:'Der Wichtel hat Schneeflocken und Sterne verteilt.',box:wiPad(wiBox(st),8),weg:[],neu:st};}
+const WI_MUSTER=[{f:{X:'#ff8fb1'},z:['.XX.XX.','XXXXXXX','XXXXXXX','.XXXXX.','..XXX..','...X...']},
+  {f:{S:'#ffd23f',G:'#7ccf8a',B:'#c89b6d'},z:['...S...','...G...','..GGG..','.GGGGG.','GGGGGGG','...B...']},
+  {f:{R:'#ff8a80',Y:'#ffd23f'},z:['.Y...Y.','..Y.Y..','RRRYRRR','RRRYRRR','YYYYYYY','RRRYRRR','RRRYRRR']},
+  {f:{a:WI_PASTELL[0],b:WI_PASTELL[1],c:WI_PASTELL[2],d:WI_PASTELL[3],e:WI_PASTELL[4]},z:['a...c..e','..b.....','.....d..','e..a...b','...c..d.']}];
+function wiKaros(sp){if(sp.bild||!HG[sp.hg])return null;const m=HG[sp.hg].m[sp.st],wk=(sp.wk||[]).slice(),belegt=sp.z.filter(s=>s.t!=='weg').map(s=>sbox(s));
+  if(sp.hg==='karo'){const x0=(W%m)/2,y0=(H%m)/2,cols=Math.floor((W-2*x0)/m+1e-6),rows=Math.floor((H-2*y0)/m+1e-6),mu=wiZufall(WI_MUSTER),h=mu.z.length,w=mu.z[0].length;if(cols<w+1||rows<h+1)return null;
+    let best=null,bs=1e9;for(let t=0;t<50;t++){const c=Math.floor(Math.random()*(cols-w+1)),r=Math.floor(Math.random()*(rows-h+1)),bx=[x0+c*m,y0+r*m,x0+(c+w)*m,y0+(r+h)*m],ov=belegt.filter(b=>b[0]<bx[2]&&b[2]>bx[0]&&b[1]<bx[3]&&b[3]>bx[1]).length;if(ov<bs){bs=ov;best={c,r,bx};if(!ov)break;}}
+    mu.z.forEach((zl,i)=>[...zl].forEach((ch,j)=>{const f=mu.f[ch];if(f)wk.push({x:r1(x0+(best.c+j)*m),y:r1(y0+(best.r+i)*m),w:r1(m),h:r1(m),c:f});}));
+    return {titel:'Ein paar Karos sind bunt geworden.',box:wiPad(best.bx,6),bg:{wk}};}
+  const L=wiHgLinien(sp),ys=[...new Set(L.map(l=>l.y))].sort((a,b)=>a-b),paare=[];for(let i=1;i<ys.length;i++){const d=ys[i]-ys[i-1];if(d>0.5*m&&d<1.5*m)paare.push([ys[i-1],ys[i]]);}if(!paare.length)return null;
+  const [ya,yb]=wiZufall(paare),l=L.find(q=>q.y===ya),len=Math.min(l.x2-l.x1-40,220+Math.random()*200),x=l.x1+20+Math.random()*Math.max(0,l.x2-l.x1-40-len);
+  wk.push({x:r1(x),y:ya,w:r1(len),h:r1(yb-ya),c:wiZufall(WI_PASTELL)});return {titel:'Ein Stück zwischen den Linien ist bunt geworden.',box:wiPad([x,ya,x+len,yb],6),bg:{wk}};}
+function wiLinieWeg(sp){if(sp.bild||!HG[sp.hg])return null;const L=wiHgLinien(sp).filter(l=>l.x2-l.x1>360);if(!L.length)return null;const l=wiZufall(L),len=170+Math.random()*170,x=l.x1+30+Math.random()*(l.x2-l.x1-60-len);
+  return {titel:'Ein Stück Linie ist weggezaubert.',box:wiPad([x,l.y-4,x+len,l.y+4],14),bg:{wl:(sp.wl||[]).concat({y:l.y,x0:r1(x),x1:r1(x+len)})}};}
+function wiMach(sp,a){switch(a){case 'strichWeg':return wiStrichWeg(sp);case 'bunt':return wiBunt(sp);case 'muetze':return wiMuetze(sp);case 'sterne':return wiSterne(sp);case 'karos':return wiKaros(sp);case 'linieWeg':return wiLinieWeg(sp);default:return wiWortStreich(sp,a);}}
+function wiWaehle(sp){const g=[];if(WI_ART.fehler&&wiEinheiten(sp).length)g.push(WI_FEHLER);if(WI_ART.lustig||!g.length)g.push(WI_LUSTIG);
+  const reihen=wiMisch(g).flatMap(arr=>{const a=wiMisch(arr.filter(x=>x!==WI.vorige));return arr.includes(WI.vorige)?[...a,WI.vorige]:a;});
+  for(const a of reihen){let r=null;try{r=wiMach(sp,a);}catch(e){r=null;}if(r){r.art=a;return r;}}return null;}
+
+/* Streich ausführen und zurückzaubern */
+function wiAnwenden(sp,r){if(r.bg){r.vor={wk:sp.wk?sp.wk.slice():null,wl:sp.wl?sp.wl.slice():null};if(r.bg.wk)sp.wk=r.bg.wk;if(r.bg.wl)sp.wl=r.bg.wl;if(sp===seite())zeigeHintergrund();}
+  else{merke(sp);const w=new Set(r.weg);sp.z=sp.z.filter(s=>!w.has(s)).concat(r.neu);if(sp===seite())planen(true);}speichern();}
+function wiZurueck(){const r=WI.streich;if(!r)return;const sp=r.sp;
+  if(r.bg){if(r.vor.wk)sp.wk=r.vor.wk;else delete sp.wk;if(r.vor.wl)sp.wl=r.vor.wl;else delete sp.wl;if(sp===seite())zeigeHintergrund();}
+  else{merke(sp);const n=new Set(r.neu),da=new Set(sp.z);sp.z=sp.z.filter(s=>!n.has(s)).concat(r.weg.filter(s=>!da.has(s)));if(sp===seite())planen(true);}
+  speichern();WI.streich=null;WI.punkt=false;wiKnopf();wiRingWeg();if(sp===seite())wiFunken(r.box);melde('🪄 Zurückgezaubert!',2200);}
+function wiFunken(box){const cx=(box[0]+box[2])/2,cy=(box[1]+box[3])/2,rx=Math.max(40,(box[2]-box[0])/2),ry=Math.max(30,(box[3]-box[1])/2);
+  for(let i=0;i<12;i++){const s=document.createElement('div');s.className='wiFunke';s.innerHTML=WI_STERN;s.style.left=(cx+(Math.random()-.5)*rx).toFixed(1)+'px';s.style.top=(cy+(Math.random()-.5)*ry).toFixed(1)+'px';wiLayer.append(s);
+    const a=Math.random()*Math.PI*2,d=30+Math.random()*55;s.animate([{transform:'scale(.2) rotate(0deg)',opacity:0},{transform:'scale(1.15) rotate(60deg)',opacity:1,offset:.3},{transform:`translate(${(Math.cos(a)*d).toFixed(1)}px,${(Math.sin(a)*d).toFixed(1)}px) scale(.3) rotate(170deg)`,opacity:0}],{duration:900+Math.random()*450,easing:'ease-out',fill:'forwards'}).finished.then(()=>s.remove(),()=>s.remove());}}
+async function wiAuftritt(box,anwenden){const f=document.createElement('div');f.className='wiFig';f.innerHTML=WI_SVG;wiLayer.append(f);
+  const FW=120,FH=220,rl=box[0],rr=W-box[2],links=rl>=FW+10&&(rl>=rr||rr<FW+10);
+  const zx=Math.max(4,Math.min(W-FW-4,links?box[0]-FW-4:box[2]+4)),zy=Math.max(4,Math.min(H-FH-4,(box[1]+box[3])/2-FH*0.4)),sx=links?-FW-30:W+30;
+  f.querySelector('svg').style.transform=links?'':'scaleX(-1)';f.style.transform=`translate(${sx}px,${zy}px)`;
+  const weit=Math.abs(zx-sx),dauer=Math.max(800,Math.min(2400,weit*1.35)),n=Math.max(2,Math.round(weit/170)),kf=[];
+  for(let i=0;i<=2*n;i++){const t=i/(2*n);kf.push({transform:`translate(${(sx+(zx-sx)*t).toFixed(1)}px,${(zy-(i%2?34:0)).toFixed(1)}px)`,offset:t});}
+  try{await f.animate(kf,{duration:dauer,easing:'linear',fill:'forwards'}).finished;
+    f.classList.add('zaubert');wiFunken(box);await wiWarte(380);anwenden();await wiWarte(450);
+    const b=document.createElement('div');b.className='wiBlase';b.textContent=wiZufall(WI_RUF);b.style.left=(zx+FW/2)+'px';b.style.top=Math.max(60,zy-4)+'px';wiLayer.append(b);
+    await wiWarte(1300);b.remove();f.classList.remove('zaubert');
+    await f.animate(kf.slice().reverse().map((k,i,a)=>({transform:k.transform,offset:i/(a.length-1)})),{duration:dauer*0.8,easing:'linear',fill:'forwards'}).finished;}
+  finally{f.remove();}}
+async function wiStreich(){if(WI.laeuft)return false;const sp=seite(),r=wiWaehle(sp);if(!r)return false;r.sp=sp;WI.laeuft=true;WI.vorige=r.art;
+  try{await wiAuftritt(r.box,()=>{wiAnwenden(sp,r);WI.streich=r;WI.punkt=true;wiKnopf();});}finally{WI.laeuft=false;}return true;}
+function wiZeigen(){const r=WI.streich;if(!r||r.sp!==seite())return;wiRingWeg();const b=r.box,pd=26,d=document.createElement('div');d.className='wiRing';
+  d.style.left=(b[0]-pd)+'px';d.style.top=(b[1]-pd)+'px';d.style.width=(b[2]-b[0]+2*pd)+'px';d.style.height=(b[3]-b[1]+2*pd)+'px';wiLayer.append(d);setTimeout(()=>d.remove(),6000);melde('🧝 '+r.titel,6000);}
+
+/* Zeitplan: ungefähr alle 5/10/15 Minuten, nur wenn gerade niemand schreibt */
+function wiRuhig(){return document.visibilityState==='visible'&&!aktiv.size&&!TEXT&&!ANIM&&!HW.liste.length&&!WI.laeuft&&Date.now()-WI.letzt>6000
+  &&['pop','wzMenu','fbMenu','wiMenu','lpop','vpop','bpop','kpop'].every(id=>$(id).hidden);}
+function wiPlanen(){clearTimeout(WI.t);WI.t=0;if(!WI_MIN)return;WI.t=setTimeout(wiVersuch,WI_MIN*60000*(0.7+Math.random()*0.6));}
+function wiVersuch(){WI.t=0;if(!WI_MIN)return;if(!wiRuhig()){WI.t=setTimeout(wiVersuch,15000);return;}wiStreich().finally(wiPlanen);}
+
+/* Knopf 🧝 und Menü */
+function wiKnopf(){const b=$('bWi');b.classList.toggle('an',WI_MIN>0);let p=b.querySelector('.wiPunkt');if(WI.punkt&&WI.streich){if(!p){p=document.createElement('span');p.className='wiPunkt';b.append(p);}}else if(p)p.remove();
+  b.title=WI_MIN?`Wichtelmodus an – der Wichtel kommt ungefähr alle ${WI_MIN} Minuten`:'Wichtelmodus';}
+function wiAufbau(){const m=$('wiMenu'),r=WI.streich&&WI.streich.sp===seite()?WI.streich:null;
+  m.innerHTML=`<h3>🧝 Wichtelmodus</h3>
+  <div class="reihe"><span class="lbl">Wichtel kommt</span>${[0,5,10,15].map(v=>`<button class="wz wim" data-m="${v}" aria-pressed="${WI_MIN===v}">${v?'ca. alle '+v+' Min.':'Aus'}</button>`).join('')}</div>
+  <div class="reihe"><span class="lbl">Streiche</span><button class="wz wia" data-a="lustig" aria-pressed="${WI_ART.lustig}">✨ Lustige</button><button class="wz wia" data-a="fehler" aria-pressed="${WI_ART.fehler}">🔍 Fehler zum Finden</button></div>
+  <div class="reihe"><button class="wz" id="wiJetzt">▶ Wichtel jetzt holen</button>${r?`<button class="wz" id="wiWo">🔍 Wo war er?</button><button class="wz" id="wiZur">🪄 Zurückzaubern</button>`:''}</div>
+  <div class="wiInfo">Er kommt nur, wenn gerade niemand schreibt. Lustig: Linie weg, bunte Karos, Mütze, Schneeflocken, bunte Wörter. Fehler: Buchstabe weg, vertauscht, umgedreht, groß/klein, Ziffer verwandelt.</div>`;
+  m.querySelectorAll('.wim').forEach(b=>b.onclick=()=>{WI_MIN=+b.dataset.m;store('tafel-wichtel',WI_MIN);wiPlanen();wiKnopf();wiAufbau();});
+  m.querySelectorAll('.wia').forEach(b=>b.onclick=()=>{const k=b.dataset.a;WI_ART[k]=!WI_ART[k];if(!WI_ART.lustig&&!WI_ART.fehler)WI_ART[k==='lustig'?'fehler':'lustig']=true;store('tafel-wichtel-arten',WI_ART);wiAufbau();});
+  $('wiJetzt').onclick=()=>{menuZu();if(HW.liste.length)hwUmwandeln();wiStreich().then(ok=>{if(!ok&&!WI.laeuft)melde('Hier findet der Wichtel gerade nichts für einen Streich.',3000);wiPlanen();});};
+  if(r){$('wiWo').onclick=()=>{menuZu();wiZeigen();};$('wiZur').onclick=()=>{menuZu();wiZurueck();};}
+  WI.punkt=false;wiKnopf();}
+$('bWi').onclick=()=>menuAuf('wiMenu',$('bWi'));
+
+markiere();aufloesung();zeigeSeite();wiKnopf();wiPlanen();
 /*HOOK*/
 }
 </script>
