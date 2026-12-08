@@ -4,6 +4,7 @@
 - Tab-Symbol (Favicon) aus den Portal-Symbolen in index.html
 - <meta name="robots" content="noindex">, falls es fehlt
 - Ersatzfarben für ältere Browser ohne color-mix() (vor jeder Angabe mit color-mix steht eine einfache Farbe)
+- Grundschrift (Playwrite DE Grund, SIL Open Font License) statt Andika in den Seiten aus GRUND_SEITEN
 Mehrfaches Ausführen ändert nichts weiter (idempotent).
 Aufruf: python3 tools/inject.py site
 """
@@ -195,6 +196,26 @@ def colormix(s):
     return s
 
 
+# ---------- Grundschrift (Wunsch 08.12.): großes I ohne Querstriche, l und t mit Bogen wie im Schul-ABC ----------
+# Schritt 1: erst eine Präsentation zum Ansehen an der Tafel; später alle Seiten außer schreibschrift.html
+GRUND_SEITEN = {'wortarten.html'}
+GRUND_B64 = __import__('base64').b64encode(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'grundschrift-400.woff2'), 'rb').read()).decode()
+GRUND_TAG = ('<style id="grundschrift">/* Playwrite DE Grund – Copyright 2023 The Playwrite Project Authors '
+             '(https://github.com/TypeTogether/Playwrite), SIL Open Font License 1.1 (https://openfontlicense.org) */'
+             '@font-face{font-family:GrundL;font-style:normal;font-weight:400;font-display:block;src:url(data:font/woff2;base64,' + GRUND_B64 + ') format("woff2")}</style>')
+
+
+def grundschrift(s, an):
+    s = re.sub(r'<style id="grundschrift">.*?</style>\n?', '', s, flags=re.S)
+    s = s.replace('GrundL,AndikaL', 'AndikaL')
+    if not an:
+        return s
+    teile = re.split(r'(@font-face\{[^}]*\})', s)   # Schriftdeklarationen selbst nicht anfassen
+    s = ''.join(t if t.startswith('@font-face') else re.sub(r'(?<![\w-])AndikaL(?![\w-])', 'GrundL,AndikaL', t) for t in teile)
+    i = s.find('</head>')
+    return s[:i] + GRUND_TAG + '\n' + s[i:] if i >= 0 else GRUND_TAG + s
+
+
 def main(dirs):
     for d in dirs:
         idx = os.path.join(d, 'index.html')
@@ -212,6 +233,7 @@ def main(dirs):
             s = noindex(s)
             s = favicon(s, icons.get(name))
             s = colormix(s)
+            s = grundschrift(s, name in GRUND_SEITEN)
             open(f, 'w').write(s)
             print('ok', name)
 
