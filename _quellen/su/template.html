@@ -308,7 +308,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .wgross .wwort{font-size:90px}.wgross small{font-size:44px;color:var(--soft)}
 /* Bild-Blitz */
 .job{border:4px solid var(--k);border-radius:18px;padding:8px 20px;font-size:32px;font-weight:700;background:#fff;white-space:nowrap}
-.bbf{width:540px;height:236px;background:#fff;border:6px solid #c9c3b8;border-radius:30px;display:flex;align-items:center;justify-content:center}
+.bbf{min-width:540px;max-width:1360px;padding:0 34px;box-sizing:border-box;white-space:nowrap;height:236px;background:#fff;border:6px solid #c9c3b8;border-radius:30px;display:flex;align-items:center;justify-content:center}
 .bbf.auf{border-color:var(--k);background:color-mix(in srgb,var(--k) 8%,#fff)}
 .bbf svg{max-height:212px;width:auto}.wbw .wbprobe{min-height:46px;font-size:34px}
 .wbw .bew span{font-size:21px;padding:5px 12px}.wbw .bew b{font-size:24px!important}.wbw{gap:12px}.wbw .bew{gap:10px}
@@ -443,6 +443,70 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .opts .opt:has(.sopt){padding:10px 18px;min-width:0}
 @media (prefers-reduced-motion:reduce){.tile.wackel{animation:none}}
 @media (prefers-reduced-motion:reduce){#fb{transition:none}.sortk.shake,.licht.falsch,.wfeld.roll{animation:none}}
+
+.twend{display:inline-flex;align-items:baseline;white-space:nowrap}
+/* Merkstelle antippen */
+.msw{display:flex;gap:6px;justify-content:center;margin-top:20px}
+.msb{font:inherit;font-size:130px;font-weight:700;line-height:1.1;min-width:.45em;padding:0 4px 8px;border:0;border-bottom:8px solid #d8d3ca;border-radius:14px;background:none;color:var(--ink);cursor:pointer;touch-action:manipulation}
+.msb.on{background:color-mix(in srgb,var(--c) 18%,#fff);border-bottom-color:var(--c);color:var(--c)}
+.msb.ok{background:#e3f4e7;border-bottom-color:#2f9e4f;color:#1d7a3a}.msb.bad{background:#fde5e2;border-bottom-color:#d64535}
+/* Memory */
+.memw{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;height:100%}
+.memi{font-size:30px;font-weight:700;min-height:40px}
+.memg{display:grid;grid-template-columns:repeat(var(--sp,4),1fr);gap:14px;width:min(1180px,100%)}
+.memk{position:relative;height:118px;border-radius:18px;border:0;padding:0;cursor:pointer;background:var(--c);color:#fff;font:inherit;box-shadow:0 5px 0 rgba(0,0,0,.18);touch-action:manipulation}
+.memk .memv{font-size:56px;opacity:.85}.memk .memr{display:none}
+.memk.auf{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 4px var(--c)}.memk.auf .memv{display:none}.memk.auf .memr{display:flex;align-items:center;justify-content:center;height:100%}
+.memk .memr{font-size:64px}.memk .memr.wort{font-size:44px;font-weight:700}
+.memk.paar{background:#e3f4e7;box-shadow:inset 0 0 0 4px #2f9e4f}
+
+/* Druckvorlagen */
+#druckbox{display:none}
+@media print{@page{size:A4 portrait;margin:12mm}
+ html,body{background:#fff!important;overflow:visible!important;height:auto!important}
+ body>*:not(#druckbox){display:none!important}
+ #druckbox{display:block;color:#111;font-family:AndikaL,Arial,sans-serif}}
+.dblatt{break-after:page;font-size:13pt;line-height:1.35}
+.dblatt:last-child{break-after:auto}
+.dblatt h2{font-size:22pt;margin:0 0 2mm}.dblatt .dkopf{display:flex;justify-content:space-between;gap:8mm;font-size:12pt;margin-bottom:5mm}
+.dblatt .dkopf span{flex:1;border-bottom:1px solid #777;padding-bottom:1mm}
+.dzeile{display:grid;grid-template-columns:14mm 1fr;gap:3mm;align-items:start;margin:0 0 3.2mm;break-inside:avoid}
+.dzeile .dsym{font-size:20pt;line-height:1}.dzeile b{display:block;font-size:13.5pt}.dzeile small{font-size:10.5pt;color:#444}
+.dlin{height:13mm;border-bottom:1.2px solid #888}
+.dbox{border:1.5px solid #555;border-radius:4mm;padding:3mm 5mm;font-size:11.5pt;margin-top:2mm}
+.dcheck{width:100%;border-collapse:collapse;font-size:11.5pt;line-height:1.2}.dcheck td,.dcheck th{border:1px solid #888;padding:.8mm 2.5mm;text-align:left}
+.dcheck th{background:#f1eee8;font-size:10.5pt}.dcheck td.k,.dcheck th.k{width:17mm;text-align:center;font-size:13pt}
+.dschnitt{border-top:1.5px dashed #888;margin:4mm 0 3mm;position:relative}.dschnitt:after{content:'✂';position:absolute;left:0;top:-3.4mm;background:#fff;font-size:12pt}
+/* Einladungskarte */
+.einl{position:relative;background:#fffdf7;border:4px solid var(--c);border-radius:24px;padding:18px 46px 20px;text-align:left;font-size:38px;line-height:1.36;width:min(1120px,100%);box-sizing:border-box;box-shadow:0 6px 0 color-mix(in srgb,var(--c) 25%,transparent)}
+.einl p{margin:0}.einl .an{font-weight:700;margin-bottom:4px}.einl .gr{margin-top:8px}.einl .nm{font-weight:700}
+.einl .deko{position:absolute;right:24px;top:12px;font-size:62px;line-height:1}
+.einl.klein{font-size:33px;padding:12px 34px 14px}.einl.klein .deko{font-size:48px}
+.einl mark{background:color-mix(in srgb,var(--mk,var(--c)) 22%,#fff);color:inherit;border-radius:8px;padding:0 6px}
+.einl mark.fehl{background:#ffe08a}
+/* Team-Quiz */
+.tqo{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;width:100%;max-width:1400px}
+.tqo .dto{flex:0 1 auto;min-width:230px;justify-content:center;font-size:34px}.tqo .dto .emo{font-size:40px}
+
+/* Bildfolge */
+.bfl{display:flex;gap:18px;justify-content:center;align-items:flex-end;flex-wrap:wrap}
+.bfb{position:relative;flex:none;background:#fff;border:4px solid #d8d3ca;border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.bfb img{width:100%;height:100%;object-fit:contain}
+.bfb .bfp{line-height:1;letter-spacing:-.05em}
+.bfb .bfph{position:absolute;bottom:4px;right:10px;font-size:15px;color:#9a948a}
+.bfnr{position:absolute;left:8px;top:6px;background:var(--c);color:#fff;border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.bfmark .bfb{border-color:var(--c);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 30%,transparent)}
+.brs{display:flex;gap:16px;justify-content:center;margin:10px 0 18px}
+.brslot{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:28px;font-weight:700;color:var(--soft)}
+.brslot.bad .bfb{border-color:#d64535}
+.brleer{width:200px;height:150px;border:4px dashed #c9c3b8;border-radius:18px;box-sizing:border-box}
+.brp{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;min-height:160px}
+.brk{border:0;padding:0;background:none;cursor:pointer;touch-action:manipulation}.brk.weg{visibility:hidden}
+.ekw{display:flex;gap:40px;align-items:center;justify-content:center;width:100%;height:100%}
+.ekr{display:flex;flex-direction:column;align-items:center;gap:16px;min-width:520px}
+.ekwurf{font-size:110px;border:0;background:none;cursor:pointer;line-height:1;touch-action:manipulation}
+.ekwort{font-size:64px;font-weight:700;color:var(--soft);min-height:80px}.ekwort.fest{color:var(--c)}
+.ekl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:620px}.ekl span{background:var(--paper);border-radius:12px;padding:4px 12px;font-size:22px}
 </style>
 </head>
 <body>
@@ -526,7 +590,7 @@ T.choose=s=>{let sel=-1;const o=()=>[...main.querySelectorAll('.opt')];
 T.tap=s=>{const sel=new Set();const ws=()=>[...main.querySelectorAll('.tw')];
   const zeig=(w,i)=>s.klein&&!sel.has(i)&&!(i===0)?w.w.charAt(0).toLowerCase()+w.w.slice(1):w.w;
   const draw=()=>ws().forEach(b=>{const i=+b.dataset.i;b.className='tw'+(sel.has(i)?' sel':'');b.textContent=zeig(s.toks[i],i)+s.toks[i].k;});
-  return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="tapz" style="--tc:${s.farbe||'var(--c)'}">${s.toks.map((w,i)=>`<button class="tw" data-i="${i}"></button>`).join('')}<span class="tend">${s.end||''}</span></div>`,
+  return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="tapz" style="--tc:${s.farbe||'var(--c)'}">${s.toks.map((w,i)=>i===s.toks.length-1?`<span class="twend"><button class="tw" data-i="${i}"></button><span class="tend">${s.end||''}</span></span>`:`<button class="tw" data-i="${i}"></button>`).join('')}</div>`,
     mount(){draw();ws().forEach(b=>b.onclick=()=>{const i=+b.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);draw();say();});},
     check(){const hit=s.toks.map((w,i)=>w.hit?i:-1).filter(i=>i>=0);const fehl=hit.filter(i=>!sel.has(i)),zuviel=[...sel].filter(i=>!s.toks[i].hit);
       if(!sel.size)return [false,'Tippe die Wörter an.'];
@@ -666,7 +730,7 @@ T.bblitz=s=>{let k=0,lauf=false,tempo=1;const ZEIT=[4500,3000,2000];
     if(!it){$('bbF').className='bbf';$('bbF').innerHTML='<b style="font-size:70px">Geschafft! 🎉</b>';$('bbP').innerHTML='';lauf=false;knopf();return;}
     $('bbF').className='bbf';$('bbF').innerHTML=it.fig;$('bbP').innerHTML=s.frage||'Was machst du?';$('bbN').textContent=`Bild ${k+1} von ${s.items.length}`;
     requestAnimationFrame(()=>requestAnimationFrame(()=>{$('bbB').style.transition=`width ${ZEIT[tempo]}ms linear`;$('bbB').style.width='0%';}));
-    later(()=>{const l=s.L[it.k];$('bbF').className='bbf auf';$('bbF').style.setProperty('--k',l.c);
+    later(()=>{const l=s.L[it.k];$('bbF').className='bbf auf';$('bbF').style.setProperty('--k',l.c);if(it.loes)$('bbF').innerHTML=it.loes;
       $('bbP').innerHTML=`<span class="emo">${l.emo}</span> <b style="color:${l.c}">${l.n}</b> · ${esc(l.bew)}`;later(()=>{k++;if(lauf)zeig();else knopf();},2800);},ZEIT[tempo]);};
   return {html:`<div class="wbw"><div class="wbtop"><span id="bbN"></span><div class="schalter">${['langsam','mittel','schnell'].map((t,i)=>`<button class="wb" data-t="${i}" style="--k:var(--c);height:50px;font-size:22px" aria-pressed="${i===1}"><i></i>${t}</button>`).join('')}</div></div>
       <div class="bbf" id="bbF"><b style="font-size:60px;color:var(--soft)">Bereit?</b></div><div class="wbbar"><i id="bbB"></i></div><div class="wbprobe" id="bbP">Bei jedem Bild macht ihr die passende Bewegung.</div>
@@ -709,6 +773,8 @@ function showMenu(){ci=-1;closePop(true);wzAnsicht('menu');$('chap').textContent
     ${zus.length?`<div class="zus"><h3>Zusatz</h3>${zus.map(([t,i])=>tileHtml(t,i)).join('')}</div>`:''}</div>`;
   page.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{const i=+t.dataset.c;if(PR.themen[i].bald){t.classList.remove('wackel');void t.offsetWidth;t.classList.add('wackel');return;}showThema(i);});
   mwBind();}
+/* Druckvorlagen (z. B. Schreibplan): eigener Bereich, nur beim Drucken sichtbar */
+function drucke(d){let box=document.getElementById('druckbox');if(!box){box=document.createElement('div');box.id='druckbox';document.body.appendChild(box);}box.innerHTML=d.html;setTimeout(()=>window.print(),60);}
 function showThema(i){ci=i;wzAnsicht('thema-'+i);const th=PR.themen[i],im=th.impuls;
   $('chap').textContent=`${i+1} · ${th.t}`;$('bMenu').hidden=false;page.className='pthema';page.style.setProperty('--c',th.c);
   const tile=(x,j)=>{const d=done[i+'-'+j];return `<button class="xt${x.game?' game':''}" data-j="${j}">${ICON[x.icon||x.type]||ICON.choose}<span><b>${x.b}</b><small>${x.mehr&&PR.mehrKurz?PR.mehrKurz+' · ':''}${x.game?'Spiel':nTxt(x)}</small></span>${d?`<i class="done">✓</i>`:''}</button>`;};
@@ -716,11 +782,12 @@ function showThema(i){ci=i;wzAnsicht('thema-'+i);const th=PR.themen[i],im=th.imp
   const ziele=(th.ziel||[]).concat(MEHR&&th.zielMehr?th.zielMehr:[]);
   page.innerHTML=`<section class="imp${ziele.length?' mitziel':''}"><span class="tagl">Impuls</span><div class="prompt">${im.q}</div>${im.fig||''}${im.sub?`<div class="sub">${im.sub}</div>`:''}${ziele.length?`<div class="ziel"><span class="emo">🎯</span><div>${ziele.map(z=>`<p>${z}</p>`).join('')}</div></div>`:''}</section>
     <aside class="rail"><div class="duo">${th.info?`<button class="rb info" id="oInfo">${ICON.info}<span>Erklärung</span></button>`:''}${th.mit?`<button class="rb mit" id="oMit">${ICON.mit}<span>Gemeinsam</span></button>`:''}</div>
-     <div class="tools">${th.woerter?`<button class="tb" id="oW"><span class="emo">📖</span> Wörter</button>`:''}${th.versuch?`<button class="tb" id="oV"><span class="emo">🔬</span> Versuch</button>`:''}${mwHtml('mw2')}</div>
+     <div class="tools">${th.woerter?`<button class="tb" id="oW"><span class="emo">📖</span> Wörter</button>`:''}${th.versuch?`<button class="tb" id="oV"><span class="emo">🔬</span> Versuch</button>`:''}${(th.druck||[]).map((d,j)=>`<button class="tb" data-druck="${j}"><span class="emo">🖨️</span> ${d.name}</button>`).join('')}${mwHtml('mw2')}</div>
      <div class="rlbl">Üben und spielen</div><div class="exs">${th.ex.map((x,j)=>x.mehr&&!MEHR?'':tile(x,j)).join('')}</div>
      <div class="snav"><button class="btn small" id="sPrev" ${vor>=0?'':'style="visibility:hidden"'}>◀ ${vor+1}</button><button class="btn small" id="sNext" ${nach>=0?'':'style="visibility:hidden"'}>${nach+1} ▶</button></div></aside>`;
   if($('oInfo'))$('oInfo').onclick=()=>openPop({kind:'info'});if($('oMit'))$('oMit').onclick=()=>openPop({kind:'mit'});
   if($('oW'))$('oW').onclick=()=>openPop({kind:'woerter'});if($('oV'))$('oV').onclick=()=>openPop({kind:'versuch'});
+  page.querySelectorAll('[data-druck]').forEach(b=>b.onclick=()=>drucke(th.druck[+b.dataset.druck]));
   mwBind();
   page.querySelectorAll('.xt').forEach(b=>b.onclick=()=>openPop({kind:'ex',j:+b.dataset.j}));
   $('sPrev').onclick=()=>vor>=0&&showThema(vor);$('sNext').onclick=()=>nach>=0&&showThema(nach);}

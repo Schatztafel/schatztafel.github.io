@@ -32,7 +32,7 @@ Zweck: Jede Seite der Website ist eine einzelne, fertige HTML-Datei. Sie entsteh
 | `silben/` | `python3 build.py` | `silben-blitz.html` (Wörter aus `silben_woerter.json`) |
 | `spiele/` | `python3 build.py` | `pausenspiele.html` |
 | `stw/` | `python3 build.py` | `stellenwerttafel.html` |
-| `su/` | `python3 build.py` | Präsentationen mit Ich-kann-Zielen: `zaehne.html` (Sachunterricht, Inhalte `zaehne.js` + `zaehne_kacheln.js`, Schalter „Mehr wissen“) und `fresch.html` (Rechtschreib-Strategien, Inhalte `fresch.js`, Schalter „Klasse 1–2 / 3–4“ über `PR.stufen`). Gemeinsame Vorlage `template.html` (aus `praesi/` erweitert: Wortspeicher, Versuch, Zuordnen mit Wortkarten) |
+| `su/` | `python3 build.py` | Präsentationen mit Ich-kann-Zielen: `zaehne.html` (Sachunterricht, Inhalte `zaehne.js` + `zaehne_kacheln.js`, Schalter „Mehr wissen“), `fresch.html` (Rechtschreib-Strategien, `fresch.js`, Schalter „Klasse 1–2 / 3–4“ über `PR.stufen`), `merk.html` (Merkwörter, `merk.js`), `endungen.html` (Nomen mit Endungen, `endungen.js`), `einladung.html` (Einladung schreiben, `einladung.js`, mit Druckvorlagen über `druck` in einer Kachel) und `bildfolge.html` (Bildfolge, `bildfolge.js`, Grundgerüst mit Platzhaltern, noch nicht auf der Startseite). Gemeinsame Vorlage `template.html` (aus `praesi/` erweitert: Wortspeicher, Versuch, Zuordnen mit Wortkarten, Druckknöpfe). Gemeinsame Deutsch-Bausteine in `deutsch_basis.js`; sie werden an der Markierung `/*BASIS*/` eingesetzt |
 | `timer/` | `python3 build.py` | `timer.html` |
 | `uhr/` | `python3 build.py` | `uhr.html` |
 | `zahl/` | `python3 build.py` | `zahlenstrahl.html` |
@@ -55,6 +55,7 @@ Ebenfalls im Hauptordner und nicht hier: `ki/` (Handschrift-Erkennung der Schrei
   - das Tab-Symbol
   - `noindex`
   - Ersatzfarben für ältere Browser
+  - die Grundschrift (Playwrite DE Grund, SIL Open Font License, `tools/grundschrift-400.woff2`) in allen Seiten außer `schreibschrift.html` (`GRUND_AUSNAHMEN`)
 
 ## Kartendaten
 

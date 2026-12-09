@@ -31,7 +31,8 @@ for x in ki pdfjs; do [ -d "$REPO/$x" ] && cp -r "$REPO/$x" "$ZIEL/"; done
 cp "$W/blitz/blitzlesen.html" "$W/blitz/blitzrechnen.html" "$W/lern/lernwoerter.html" "$W/mengen/mengen-blitz.html" \
    "$W/punkt/punktfeld-blitz.html" "$W/praesi/satzarten.html" "$W/praesi/wortarten.html" "$W/rechenstrich/rechenstrich.html" \
    "$W/schuettel/schuettelbox.html" "$W/silben/silben-blitz.html" "$W/spiele/pausenspiele.html" "$W/stw/stellenwerttafel.html" \
-   "$W/timer/timer.html" "$W/uhr/uhr.html" "$W/zahl/zahlenstrahl.html" "$W/su/zaehne.html" "$W/su/fresch.html" "$ZIEL/"
+   "$W/timer/timer.html" "$W/uhr/uhr.html" "$W/zahl/zahlenstrahl.html" "$W/su/zaehne.html" "$W/su/fresch.html" \
+   "$W/su/merk.html" "$W/su/endungen.html" "$W/su/einladung.html" "$W/su/bildfolge.html" "$ZIEL/"
 cp "$W/satz/satz.html" "$ZIEL/satz-des-tages.html"
 cp "$W/geld/index.html" "$ZIEL/geld.html"
 for n in buchstaben escape geometrie karten leseverstehen memory schreibschrift tafel tagesstart woerterbuch woerterspiele wortbaukasten; do cp "$W/neu/out/$n.html" "$ZIEL/"; done
