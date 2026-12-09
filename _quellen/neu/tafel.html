@@ -99,7 +99,12 @@
 #bWi{position:relative;font-size:28px}
 #bWi.an{background:#fde8e6;border-color:#e3a39b}
 #bWi .wiPunkt{position:absolute;top:3px;right:3px;width:15px;height:15px;border-radius:50%;background:#c8362e;border:2px solid #fff}
-#wiMenu h3{margin:0;font-size:24px}
+#wiMenu h3,#spMenu h3{margin:0;font-size:24px}
+#spMenu .reihe{display:flex;gap:10px;align-items:center}#spMenu .lbl{font-size:20px;font-weight:700;color:var(--soft);min-width:90px}
+#spMenu .wiInfo{font-size:18px;color:var(--soft);font-weight:600;max-width:640px;line-height:1.35}
+.spIn{font:inherit;font-size:24px;height:56px;width:470px;padding:0 14px;border:3px solid var(--line);border-radius:14px;box-sizing:border-box}
+#opop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:900px;background:#fff;border-radius:24px;box-shadow:0 10px 40px rgba(0,0,0,.3);padding:26px 30px;border:3px solid var(--line);z-index:20}
+#opop h2{margin:0 0 8px;font-size:30px}#opop p{font-size:22px;color:var(--soft);margin:0 0 18px;line-height:1.4}#opop .opHinweis{font-size:18px;margin:14px 0 0}#opAn{background:var(--yellow)}
 #wiMenu .reihe{display:flex;gap:10px;align-items:center}
 #wiMenu .lbl{font-size:20px;font-weight:700;color:var(--soft);min-width:150px}
 #wiMenu .wiInfo{font-size:18px;color:var(--soft);font-weight:600;max-width:720px;line-height:1.35}
@@ -109,7 +114,7 @@
 <div id="wrap"><div id="stage">
 <div id="flaeche"><svg id="bg" viewBox="0 0 1600 816" aria-hidden="true"></svg><img id="blatt" alt="" hidden><canvas id="cm"></canvas><canvas id="cl"></canvas><canvas id="ci"></canvas><div id="fang" role="region" aria-label="Schreibfläche"></div><input id="tIn" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="Text für die Tafel" tabindex="-1"><div id="auswahl" hidden><div class="selk"><button class="wz" id="sKopie">⧉ Kopie</button><button class="wz" id="sWeg">🗑 Löschen</button><button class="wz" id="sKorr" hidden>Aa ändern</button></div></div></div>
 <div id="bar" class="unten">
-  <button class="wz" id="bHg" title="Hintergrund und Größe wählen">▦ <span id="hgName">Klasse 2</span></button><button class="wz" id="bBlatt" title="Arbeitsblatt (PDF oder Bild) laden">📄 Blatt</button><input type="file" id="dBlatt" accept="image/*,application/pdf,.pdf" hidden>
+  <button class="wz" id="bHg" title="Hintergrund und Größe wählen">▦ <span id="hgName">Klasse 2</span></button><button class="wz" id="bBlatt" title="Arbeitsblatt (PDF oder Bild) laden">📄 Blatt</button><input type="file" id="dBlatt" accept="image/*,application/pdf,.pdf" hidden><button class="wz" id="bSp" title="Tafelbild speichern oder öffnen" aria-label="Tafelbild speichern oder öffnen" aria-haspopup="true">💾</button><input type="file" id="dSp" accept=".tafel,.json,application/json" hidden>
   <span class="trenn"></span>
   <button class="wz klapp" id="bWz" title="Werkzeug wählen" aria-haspopup="true"><span id="wzIc"></span><span id="wzName">Stift</span><b>▾</b></button>
   <button class="wz klapp" id="bFb" title="Farbe und Stärke" aria-label="Farbe und Stärke" aria-haspopup="true"><span id="fbIc"></span><b>▾</b></button>
@@ -130,7 +135,8 @@
 <div id="vpop" hidden><div class="lk"><b>🧪 Vergleich: Standard gegen KI</b><span id="vStand"></span><span style="flex:1"></span><button class="wz" id="vLeer">↺ Nochmal</button><button class="wz" id="vSkip">Überspringen</button><button class="wz" id="vWeiter">Weiter ▶</button><button class="wz" id="vZu" aria-label="Schließen">✕</button></div>
   <p class="ltipp" id="vTipp">Schreib ab, was oben grau steht – in Druckbuchstaben, so wie sonst an der Tafel. Dann „Weiter“. 26 kurze Proben, du kannst jederzeit aufhören.</p>
   <canvas id="vcv" width="1520" height="500"></canvas><div id="vErg" hidden></div></div>
-<div id="wzMenu" class="klappMenu" hidden></div><div id="fbMenu" class="klappMenu" hidden></div><div id="wiMenu" class="klappMenu" hidden></div>
+<div id="wzMenu" class="klappMenu" hidden></div><div id="fbMenu" class="klappMenu" hidden></div><div id="wiMenu" class="klappMenu" hidden></div><div id="spMenu" class="klappMenu" hidden></div>
+<div id="opop" hidden><h2 id="opTitel">Tafelbild öffnen</h2><p id="opText"></p><div class="bpk"><button class="wz" id="opAn">＋ Hinten anhängen</button><button class="wz" id="opErs">Jetzige Seiten ersetzen</button><button class="wz" id="opAbbr">Abbrechen</button></div><p class="opHinweis">„Ersetzen“ löscht die Seiten, die jetzt auf der Tafel sind.</p></div>
 <div id="pop" hidden><button class="wz" id="popZu" aria-label="Schließen">✕</button><h2>Hintergrund</h2><div class="hg" id="hgw"></div>
   <button class="wz" id="bBlattWeg" hidden style="margin-top:14px">✕ Arbeitsblatt von dieser Seite entfernen</button>
   <div class="gr"><span>Größe</span><button class="wz" id="gMinus" aria-label="Kleiner">−</button><span class="pk" id="gPk"></span><button class="wz" id="gPlus" aria-label="Größer">+</button></div>
@@ -814,8 +820,8 @@ function markiere(){const t=WZ.find(w=>w[0]===(art==='weg'?vorher:art));$('wzIc'
   else ic.innerHTML=`<i style="width:${12+dicke*1.7}px;height:${12+dicke*1.7}px;border-radius:50%;background:${stiftFarbe}"></i>`;
   $('bRad').setAttribute('aria-pressed',String(art==='weg'));fang.className=art==='weg'?'radier':art==='wahl'?'wahl':art==='text'?'text':'';}
 function waehle(k){if(ANIM)ANIM.fertig();if(k==='hand'&&HW_KI&&!KI.st&&!KI.aus)KI.laden().catch(()=>{});/* KI schon im Hintergrund laden */if(HW.liste.length)hwUmwandeln();korrZu();if(k==='hand'&&!hwGelernt().length&&!store('tafel-hw-tipp')){store('tafel-hw-tipp',1);setTimeout(()=>melde('Tipp: Unter ▦ (Hintergrund) → „✍ Beibringen“ lernt die Tafel in 3 Minuten deine Handschrift.',7000),300);}if(k!=='wahl')auswahlWeg();if(k!=='text')textZu();art=k;if(k!=='weg')vorher=k;markiere();}
-function menuZu(){$('wzMenu').hidden=true;$('fbMenu').hidden=true;$('wiMenu').hidden=true;}
-function menuAuf(id,btn){const m=$(id),war=!m.hidden;menuZu();$('pop').hidden=true;if(war)return;if(id==='wzMenu')wzAufbau();else if(id==='fbMenu')fbAufbau();else wiAufbau();m.hidden=false;m.style.left=Math.max(8,Math.min(1600-m.offsetWidth-8,btn.offsetLeft))+'px';}
+function menuZu(){$('wzMenu').hidden=true;$('fbMenu').hidden=true;$('wiMenu').hidden=true;$('spMenu').hidden=true;}
+function menuAuf(id,btn){const m=$(id),war=!m.hidden;menuZu();$('pop').hidden=true;if(war)return;if(id==='wzMenu')wzAufbau();else if(id==='fbMenu')fbAufbau();else if(id==='spMenu')spAufbau();else wiAufbau();m.hidden=false;m.style.left=Math.max(8,Math.min(1600-m.offsetWidth-8,btn.offsetLeft))+'px';}
 function wzAufbau(){const akt=art==='weg'?vorher:art;$('wzMenu').innerHTML=WZ.map(([k,n,u])=>`<button class="wz wzw" data-k="${k}" aria-pressed="${k===akt}">${IC[k]}<span>${n}${u?`<small>${u}</small>`:''}</span></button>`).join('');
   $('wzMenu').querySelectorAll('.wzw').forEach(b=>b.onclick=()=>{waehle(b.dataset.k);menuZu();});}
 function fbAufbau(){const m=$('fbMenu'),mk=(art==='weg'?vorher:art)==='mark';
@@ -935,7 +941,7 @@ $('bpGanz').onclick=()=>blattEinfuegen(1);$('bpHalb').onclick=()=>blattEinfuegen
 /* Ziehen und Ablegen, Einfügen aus der Zwischenablage */
 ['dragenter','dragover'].forEach(t=>$('flaeche').addEventListener(t,e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();$('flaeche').classList.add('drop');}}));
 ['dragleave','drop'].forEach(t=>$('flaeche').addEventListener(t,()=>$('flaeche').classList.remove('drop')));
-$('flaeche').addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f)blattLaden(f);});
+$('flaeche').addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f){if(/\.(tafel|json)$/i.test(f.name||''))spLesen(f);else blattLaden(f);}});
 document.addEventListener('paste',e=>{const it=[...(e.clipboardData?e.clipboardData.items:[])].find(i=>/^image\//.test(i.type));if(it){e.preventDefault();blattLaden(it.getAsFile());}});
 /* ---------- Größe oder Lineatur wechseln: das Geschriebene wächst bzw. schrumpft mit und bleibt in den Linien ----------
    Jede Zeile wird auf die entsprechende neue Zeile gesetzt. Wird es größer und passt eine Zeile nicht mehr,
@@ -1175,7 +1181,7 @@ function wiZeigen(){const r=WI.streich;if(!r||r.sp!==seite())return;wiRingWeg();
 
 /* Zeitplan: ungefähr alle 5/10/15 Minuten, nur wenn gerade niemand schreibt */
 function wiRuhig(){return document.visibilityState==='visible'&&!aktiv.size&&!TEXT&&!ANIM&&!HW.liste.length&&!WI.laeuft&&Date.now()-WI.letzt>6000
-  &&['pop','wzMenu','fbMenu','wiMenu','lpop','vpop','bpop','kpop'].every(id=>$(id).hidden);}
+  &&['pop','wzMenu','fbMenu','wiMenu','spMenu','opop','lpop','vpop','bpop','kpop'].every(id=>$(id).hidden);}
 function wiPlanen(){clearTimeout(WI.t);WI.t=0;if(!WI_MIN)return;WI.t=setTimeout(wiVersuch,WI_MIN*60000*(0.7+Math.random()*0.6));}
 function wiVersuch(){WI.t=0;if(!WI_MIN)return;if(!wiRuhig()){WI.t=setTimeout(wiVersuch,15000);return;}wiStreich().finally(wiPlanen);}
 
@@ -1194,6 +1200,50 @@ function wiAufbau(){const m=$('wiMenu'),r=WI.streich&&WI.streich.sp===seite()?WI
   if(r){$('wiWo').onclick=()=>{menuZu();wiZeigen();};$('wiZur').onclick=()=>{menuZu();wiZurueck();};}
   WI.punkt=false;wiKnopf();}
 $('bWi').onclick=()=>menuAuf('wiMenu',$('bWi'));
+
+/* ===== Tafelbild speichern und öffnen (Wunsch 09.12.: zu Hause vorbereiten, in der Schule öffnen) =====
+   Datei <Name>.tafel = JSON {format:'schatztafel-tafelbild', version, name, seiten, bilder:{id:dataURL}}. */
+let SP_ALLE=true,SP_DATEN=null;
+const spHeute=()=>{const d=new Date();return d.getDate()+'.'+(d.getMonth()+1)+'.';};
+const spDatei=n=>(n.replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,' ').trim()||'Tafelbild')+'.tafel';
+function spAufbau(){const m=$('spMenu'),n=S.seiten.length;
+  m.innerHTML=`<h3>💾 Tafelbild speichern</h3>
+  <div class="reihe"><span class="lbl">Name</span><input id="spName" class="spIn" maxlength="60" autocomplete="off"></div>
+  <div class="reihe"><span class="lbl">Was?</span><button class="wz spw" data-a="1" aria-pressed="${SP_ALLE}">Alle Seiten (${n})</button><button class="wz spw" data-a="0" aria-pressed="${!SP_ALLE}">Nur diese Seite</button></div>
+  <div class="reihe"><button class="wz" id="spLos" style="background:var(--yellow)">💾 Als Datei speichern</button></div>
+  <div class="wiInfo">Die Datei landet im Download-Ordner. Nimm sie mit USB-Stick, OneDrive oder per Mail mit und öffne sie in der Schule hier mit „📂 Datei öffnen“.</div>
+  <h3 style="margin-top:8px">📂 Tafelbild öffnen</h3>
+  <div class="reihe"><button class="wz" id="spAuf">📂 Datei öffnen …</button></div>`;
+  $('spName').value=S.name||('Tafelbild '+spHeute());
+  m.querySelectorAll('.spw').forEach(b=>b.onclick=()=>{SP_ALLE=b.dataset.a==='1';m.querySelectorAll('.spw').forEach(x=>x.setAttribute('aria-pressed',String((x.dataset.a==='1')===SP_ALLE)));});
+  $('spLos').onclick=spSpeichern;$('spAuf').onclick=()=>{$('dSp').value='';$('dSp').click();};}
+async function spSpeichern(){const name=($('spName').value||'').trim().slice(0,60)||'Tafelbild '+spHeute();
+  if(HW.liste.length)hwUmwandeln();if(TEXT)textZu();S.name=name;
+  const seiten=JSON.parse(JSON.stringify(SP_ALLE?S.seiten:[seite()])),bilder={};
+  for(const sp of seiten){if(!sp.bild)continue;if(!bilder[sp.bild]){let u=CACHE[sp.bild];if(!u){try{u=await IDB.get(sp.bild);}catch(e){}}if(u)bilder[sp.bild]=u;}if(!bilder[sp.bild]){delete sp.bild;if(sp.hg==='leer')sp.hg='k2';}}
+  const daten={format:'schatztafel-tafelbild',version:1,name,gespeichert:new Date().toISOString(),seiten,bilder};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(daten)],{type:'application/json'}));a.download=spDatei(name);document.body.append(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},5000);menuZu();jetztSpeichern();
+  melde(`„${name}“ ist gespeichert (${seiten.length} ${seiten.length===1?'Seite':'Seiten'}). Die Datei ist im Download-Ordner.`,5500);}
+async function spLesen(f){if(!f)return;let d=null;try{d=JSON.parse(await f.text());}catch(e){}
+  if(!d||d.format!=='schatztafel-tafelbild'||!Array.isArray(d.seiten)||!d.seiten.length){melde('Diese Datei ist kein gespeichertes Tafelbild der Schreibtafel.',5000);return;}
+  const seiten=d.seiten.filter(sp=>sp&&typeof sp==='object').map(sp=>Object.assign({},sp,{hg:HG[sp.hg]?sp.hg:'k2',st:sp.st>=0&&sp.st<=4?sp.st:2,z:Array.isArray(sp.z)?sp.z.filter(x=>x&&typeof x==='object'):[]}));
+  if(!seiten.length){melde('In dieser Datei sind keine Seiten.',4000);return;}
+  SP_DATEN={name:String(d.name||(f.name||'').replace(/\.(tafel|json)$/i,'')||'Tafelbild').slice(0,60),seiten,bilder:d.bilder&&typeof d.bilder==='object'?d.bilder:{}};
+  menuZu();$('pop').hidden=true;$('opTitel').textContent=`📂 „${SP_DATEN.name}“ öffnen`;
+  $('opText').textContent=`${seiten.length} ${seiten.length===1?'Seite':'Seiten'}. Wie soll das Tafelbild auf die Tafel kommen?`;$('opop').hidden=false;}
+async function spEinfuegen(ersetzen){const D=SP_DATEN;SP_DATEN=null;$('opop').hidden=true;if(!D)return;
+  if(HW.liste.length)hwUmwandeln();if(TEXT)textZu();const neu=[];
+  for(const sp of D.seiten){const s2=Object.assign({},sp,{z:sp.z.slice()});
+    if(sp.bild){const u=D.bilder[sp.bild];delete s2.bild;if(typeof u==='string'&&/^data:image\//.test(u)){const id='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);try{await IDB.put(id,u);}catch(e){}CACHE[id]=u;s2.bild=id;}}
+    if(!s2.bild&&s2.hg==='leer'&&sp.bild)s2.hg='k2';neu.push(s2);}
+  const leer=S.seiten.length===1&&!S.seiten[0].z.length&&!S.seiten[0].bild;
+  if(ersetzen||leer){typeof wegReset==='function'&&wegReset();for(const sp of S.seiten)if(sp.bild){delete CACHE[sp.bild];IDB.del(sp.bild).catch(()=>{});}S.seiten=neu;S.i=0;}
+  else{const start=S.seiten.length;S.seiten.push(...neu);S.i=start;}
+  S.name=D.name;zeigeSeite();jetztSpeichern();melde(`„${D.name}“ ist auf der Tafel${!ersetzen&&!leer?' – hinten angehängt':''}.`,4000);}
+$('bSp').onclick=()=>menuAuf('spMenu',$('bSp'));
+$('dSp').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)spLesen(f);};
+$('opAn').onclick=()=>spEinfuegen(false);$('opErs').onclick=()=>spEinfuegen(true);$('opAbbr').onclick=()=>{SP_DATEN=null;$('opop').hidden=true;};
 
 markiere();aufloesung();zeigeSeite();wiKnopf();wiPlanen();
 /*HOOK*/

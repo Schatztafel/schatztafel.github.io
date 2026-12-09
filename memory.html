@@ -82,7 +82,7 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
 .karte2.weg{animation:pop .5s ease}
 @keyframes pop{50%{transform:scale(1.08)}}
 .emo{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
-.einst{position:absolute;right:30px;top:180px;width:820px;background:#fff;border-radius:24px;box-shadow:0 10px 40px rgba(0,0,0,.25);padding:20px 24px;display:flex;flex-direction:column;gap:10px;z-index:20}
+.einst{position:absolute;right:30px;top:96px;max-height:790px;overflow:auto;box-sizing:border-box;width:880px;background:#fff;border-radius:24px;box-shadow:0 10px 40px rgba(0,0,0,.25);padding:20px 24px;display:flex;flex-direction:column;gap:10px;z-index:20}
 .einst h3{margin:4px 0 0;font-size:22px;color:var(--soft)}
 .ende{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:28px;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:30px 50px;text-align:center;z-index:10}
 .ende h2{font-size:56px;margin:0 0 6px}
@@ -151,17 +151,42 @@ const THEMEN={
  tiere:'Affe Ameise Bär Biene Delfin Eule Ente Elefant Fisch Fuchs Frosch Giraffe Hase Hund Hahn Igel Kamel Katze Kuh Koala Löwe Lama Maus Pferd Pinguin Panda Raupe Schaf Schnecke Schlange Spinne Tiger Vogel Wal Wolf Zebra Ziege Pfau Hai',
  essen:'Ananas Apfel Banane Brot Ei Eis Gurke Käse Kuchen Keks Möhre Melone Milch Nuss Nudeln Orange Pilz Pizza Tomate Wurst Zitrone Kiwi Mais Kirsche Birne Traube Torte',
  dinge:'Auto Ball Boot Buch Bus Fahrrad Geschenk Haus Hut Jacke Kerze Krone Lampe Löffel Rakete Ring Schiff Schere Schuh Sofa Socke Tasse Uhr Würfel Taxi Zug Zelt Brief Mütze Glocke Stiefel Anker Teddy Schlüssel Stift Vase Pinsel'};
-const ARTEN={bild:{n:'Gleiche Bilder'},wortbild:{n:'Wort – Bild'},abc:{n:'Groß – klein',sub:'A – a'},plus:{n:'Plus bis 20',sub:'7 + 5 – 12'},mal:{n:'Einmaleins',sub:'6 · 4 – 24'}};
+const ARTEN={bild:{n:'Gleiche Bilder'},wortbild:{n:'Wort – Bild'},abc:{n:'Groß – klein',sub:'A – a'},plus:{n:'Plus und Minus',sub:'34 + 25 – 59'},mal:{n:'Einmaleins',sub:'6 · 4 – 24'}};
 const TEAMF=['#d93a2f','#2f6fd0','#2f9e4f'],TEAMN=['Team Rot','Team Blau','Team Grün'];
-const S=Object.assign({art:'bild',thema:'tiere',paare:8,teams:2,ton:true},store('memory')||{});
+const S=Object.assign({art:'bild',thema:'tiere',paare:8,teams:2,ton:true,rech:'plus',zr:20,stufe:'mittel'},store('memory')||{});
 const sp=()=>store('memory',S);
 let K=[],offen=[],dran=0,punkte=[0,0,0],zuege=0,sperre=false;
+/* ===== Plus und Minus (Wunsch 09.12.): Zahlenraum 10 bis 1 Million, leicht/mittel/schwer =====
+   Ab 100 wird im Hunderterraum gerechnet und mit u = Zahlenraum/100 vergrößert (bis 1000: 340 + 50).
+   leicht = ohne Übergang (Z ± Z, ZE ± E, ZE ± Z), mittel = ZE ± E mit Übergang oder ZE ± ZE ohne, schwer = ZE ± ZE mit Übergang. */
+const R=(a,b)=>a+rnd(b-a+1);
+const fmtZ=n=>n>=10000?String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f'):String(n);
+const ZR=[[10,'bis 10'],[20,'bis 20'],[100,'bis 100'],[1000,'bis 1000'],[10000,'bis 10 000'],[1000000,'bis 1 Million']];
+function r100(stufe,op){const typen={leicht:['zz','zee','zez'],mittel:['zee_u','zeze'],schwer:['zeze_u']}[stufe];
+  for(let t=0;t<2000;t++){const ty=pick(typen),nz=()=>{let x;do{x=R(11,99);}while(x%10===0);return x;};let a,b;
+    if(ty==='zz'){a=10*R(1,9);b=10*R(1,9);}else if(ty.startsWith('zee')){a=nz();b=R(1,9);}else if(ty==='zez'){a=nz();b=10*R(1,8);}else{a=nz();b=nz();}
+    let e,ueb;if(op==='+'){e=a+b;if(e>100)continue;ueb=(a%10+b%10)>=10&&b%10>0;}else{if(a<=b)continue;e=a-b;ueb=(a%10)<(b%10);}
+    if(ty.endsWith('_u')!==ueb)continue;return [a,b,e];}
+  return [30,40,op==='+'?70:-10];}
+function r20(zr,stufe,op){for(let t=0;t<2000;t++){let a,b,e,ueb;
+    if(zr===10){if(op==='+'){a=R(1,9);b=R(1,10-a);e=a+b;}else{a=R(2,10);b=R(1,a-1);e=a-b;}return [a,b,e];}
+    if(op==='+'){a=R(1,19);b=R(1,9);e=a+b;if(e>20)continue;ueb=(a%10)+b>10;}else{a=R(2,20);b=R(1,9);e=a-b;if(e<1)continue;ueb=a>10&&(a%10)<b;}
+    if(stufe==='leicht'&&ueb||stufe==='schwer'&&!ueb)continue;return [a,b,e];}
+  return [8,5,13];}
+function rechenPaare(n){const P=[],seen=new Set(),u=Math.max(1,S.zr/100);
+  for(let t=0;t<4000&&P.length<n;t++){const op=S.rech==='plus'?'+':S.rech==='minus'?'−':pick(['+','−']),o=op==='+'?'+':'-';
+    let [a,b,e]=S.zr<=20?r20(S.zr,S.stufe,o):r100(S.stufe,o);if(e<0)continue;a*=u;b*=u;e*=u;
+    if(seen.has(e))continue;seen.add(e);const A=fmtZ(a),B=fmtZ(b),txt=(A.length+B.length>7)?`${A}\n${op} ${B}`:`${A} ${op} ${B}`;
+    P.push([{t:'w',v:txt},{t:'w',v:fmtZ(e)}]);}
+  return P;}
+const beispiel=st=>{if(S.zr<=10)return '';if(S.zr===20)return {leicht:'ohne Übergang · 13 + 4',mittel:'gemischt',schwer:'mit Übergang · 8 + 5'}[st];
+  const u=S.zr/100,f=x=>fmtZ(x*u);return {leicht:`ohne Übergang · ${f(34)} + ${f(5)}`,mittel:`${f(37)} + ${f(6)} · ${f(34)} + ${f(25)}`,schwer:`mit Übergang · ${f(47)} + ${f(38)}`}[st];};
 /* ===== Paare erzeugen ===== */
 function paare(){const n=S.paare;const P=[];
   if(S.art==='bild'){const pool=S.thema==='alle'?BILDW.map(x=>x[0]):THEMEN[S.thema].split(' ').filter(w=>BILD[w]);take(pool,n).forEach(w=>P.push([{t:'e',v:BILD[w],l:w},{t:'e',v:BILD[w],l:w}]));}
   else if(S.art==='wortbild'){const pool=S.thema==='alle'?BILDW.map(x=>x[0]):THEMEN[S.thema].split(' ').filter(w=>BILD[w]);take(pool,n).forEach(w=>P.push([{t:'w',v:w},{t:'e',v:BILD[w],l:w}]));}
   else if(S.art==='abc'){take('ABDEFGHIJKLMNQRTU'.split(''),n).forEach(b=>P.push([{t:'w',v:b},{t:'w',v:b.toLowerCase()}]));}
-  else if(S.art==='plus'){const erg=take([...Array(17)].map((_,i)=>i+4),n);erg.forEach(e=>{const a=1+rnd(e-2);P.push([{t:'w',v:`${a} + ${e-a}`},{t:'w',v:String(e)}]);});}
+  else if(S.art==='plus'){P.push(...rechenPaare(n));}
   else{const erg=new Map();for(let t=0;t<400&&erg.size<n;t++){const a=2+rnd(9),b=2+rnd(9),e=a*b;if(!erg.has(e))erg.set(e,`${a} · ${b}`);}[...erg].forEach(([e,a])=>P.push([{t:'w',v:a},{t:'w',v:String(e)}]));}
   return P;}
 /* ===== Spiel ===== */
@@ -171,8 +196,8 @@ const RUECK=`<svg viewBox="0 0 100 130" preserveAspectRatio="xMidYMid slice" ari
   <circle cx="50" cy="65" r="26" fill="#fff" opacity=".95"/><path d="M50 47l5.3 10.8 11.9 1.7-8.6 8.4 2 11.8L50 74.1l-10.6 5.6 2-11.8-8.6-8.4 11.9-1.7z" fill="#ffd23f"/></svg>`;
 function masse(){const n=K.length,W=1540,H=696;let best=null;for(let c=2;c<=10;c++){const r=Math.ceil(n/c),w=Math.min((W-(c-1)*12)/c,(H-(r-1)*12)/r/1.25);if(!best||w>best.w)best={c,r,w};}return best;}
 function zeige(){const m=masse(),f=$('feld');f.style.gridTemplateColumns=`repeat(${m.c},${Math.floor(m.w)}px)`;f.style.gridAutoRows=Math.floor(m.w*1.25)+'px';
-  f.innerHTML=K.map((k,i)=>{const fs=k.t==='e'?m.w*.62:Math.min(m.w*.3,m.w*1.3/Math.max(2,k.v.length));
-    return `<button class="karte2${k.offen||k.fertig?' offen':''}${k.fertig?' paar':''}" data-i="${i}" aria-label="Karte ${i+1}" ${k.fertig?`style="--tc:${k.tc}"`:''}><div class="dreh"><div class="seite rueck">${RUECK}</div><div class="seite vorn"><span class="${k.t==='e'?'emo':''}" style="font-size:${Math.round(fs)}px">${esc(k.v)}</span></div></div></button>`;}).join('');
+  f.innerHTML=K.map((k,i)=>{const zl=String(k.v).split('\n'),lang=Math.max(...zl.map(z=>z.length)),fs=k.t==='e'?m.w*.62:Math.min(m.w*.3,m.w*1.3/Math.max(2,lang),m.w*1.25*.62/(zl.length*1.15));
+    return `<button class="karte2${k.offen||k.fertig?' offen':''}${k.fertig?' paar':''}" data-i="${i}" aria-label="Karte ${i+1}" ${k.fertig?`style="--tc:${k.tc}"`:''}><div class="dreh"><div class="seite rueck">${RUECK}</div><div class="seite vorn"><span class="${k.t==='e'?'emo':''}" style="font-size:${Math.round(fs)}px;line-height:1.15">${esc(k.v).replace(/\n/g,'<br>')}</span></div></div></button>`;}).join('');
   f.querySelectorAll('.karte2').forEach(b=>b.onclick=()=>tippe(+b.dataset.i));oben();}
 function oben(){const o=$('oben');const fertig=K.every(k=>k.fertig);
   o.innerHTML=(S.teams>1?[...Array(S.teams)].map((_,t)=>`<div class="team${t===dran&&!fertig?' dran':''}" style="--tc:${TEAMF[t]}"><i></i>${TEAMN[t]} <b>${punkte[t]}</b></div>`).join(''):`<div class="team dran" style="--tc:#7b4fc4">Gefundene Paare <b>${punkte[0]}</b></div>`)+
@@ -197,6 +222,9 @@ const tonK=()=>{$('bTon').textContent=S.ton?'🔊':'🔇';};$('bTon').onclick=()
 function einst(){const e=$('einst'),chip=(k,v,t,sub)=>`<button class="chip" data-k="${k}" data-v="${v}" aria-pressed="${String(S[k])===String(v)}">${t}${sub?`<small style="display:block;font-weight:400;font-size:16px;color:var(--soft)">${sub}</small>`:''}</button>`;
   e.innerHTML=`<h3>Was wird gesucht?</h3><div class="chips">${Object.entries(ARTEN).map(([k,a])=>chip('art',k,a.n,a.sub)).join('')}</div>
    ${S.art==='bild'||S.art==='wortbild'?`<h3>Bilder</h3><div class="chips">${chip('thema','tiere','Tiere')}${chip('thema','essen','Essen')}${chip('thema','dinge','Dinge')}${chip('thema','alle','Gemischt')}</div>`:''}
+   ${S.art==='plus'?`<h3>Rechnen</h3><div class="chips">${chip('rech','plus','Plus')}${chip('rech','minus','Minus')}${chip('rech','beides','Plus und Minus')}</div>
+   <h3>Zahlenraum</h3><div class="chips">${ZR.map(([z,t])=>chip('zr',z,t)).join('')}</div>
+   ${S.zr>10?`<h3>Aufgaben</h3><div class="chips">${['leicht','mittel','schwer'].map(st=>chip('stufe',st,st[0].toUpperCase()+st.slice(1),beispiel(st))).join('')}</div>`:''}${(()=>{const m=rechenPaare(S.paare).length;return m<S.paare?`<p style="margin:4px 0 0;color:var(--soft);font-size:17px">Hier gibt es nur ${m} verschiedene Ergebnisse – deshalb ${m} Paare.</p>`:'';})()}`:''}
    <h3>Paare</h3><div class="chips">${[6,8,10,12,15].map(n=>chip('paare',n,n)).join('')}</div>
    <h3>Wer spielt?</h3><div class="chips">${chip('teams',1,'Alle zusammen')}${chip('teams',2,'2 Teams')}${chip('teams',3,'3 Teams')}</div>
    <div style="display:flex;justify-content:flex-end"><button class="btn small prim" id="eZu">Fertig</button></div>`;
