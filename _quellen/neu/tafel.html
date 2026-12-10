@@ -71,13 +71,17 @@
 .wz[aria-pressed=true]{border-color:var(--ink);background:#fff6d1}
 .wz.warn{background:var(--red);color:#fff}
 #seite{font-size:22px;font-weight:700;min-width:58px;text-align:center}
-#pop{position:absolute;left:14px;bottom:96px;width:760px;background:#fff;border-radius:24px;box-shadow:0 10px 40px rgba(0,0,0,.25);padding:20px 22px;border:3px solid var(--line)}
-#pop h2{margin:0 0 12px;font-size:26px}
-.hg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.hgb{border:4px solid var(--line);border-radius:16px;background:#fff;padding:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:21px;font-weight:700;touch-action:manipulation}
-.hgb svg{width:200px;height:74px;border-radius:8px;background:#fff;border:1px solid #eee}
+#pop{position:absolute;left:14px;bottom:96px;width:700px;max-height:790px;overflow:auto;box-sizing:border-box;background:#fff;border-radius:24px;box-shadow:0 10px 40px rgba(0,0,0,.25);padding:16px 20px;border:3px solid var(--line)}
+#pop .wz{height:48px;min-width:48px;font-size:20px;border-radius:12px;padding:0 12px}
+#pop .pv[hidden]{display:none}#pop .pvZur{margin-bottom:8px}#pop .pvKn .wz{flex:1}
+#pop .pvInfo{font-size:16px;color:var(--soft);font-weight:600;margin:12px 0 0;line-height:1.35}
+#pvHw .gr>span:first-child{min-width:150px}
+#pop h2{margin:0 0 10px;font-size:24px}
+.hg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.hgb{border:4px solid var(--line);border-radius:14px;background:#fff;padding:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:19px;font-weight:700;touch-action:manipulation}
+.hgb svg{width:100%;height:54px;border-radius:8px;background:#fff;border:1px solid #eee}
 .hgb[aria-pressed=true]{border-color:var(--theme);background:#eef4ff}
-.gr{display:flex;align-items:center;gap:14px;margin-top:16px;font-size:22px;font-weight:700}
+.gr{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:20px;font-weight:700;flex-wrap:wrap}
 .gr .pk{display:flex;gap:8px}.gr .pk i{width:18px;height:18px;border-radius:50%;background:var(--line)}.gr .pk i.an{background:var(--theme)}
 #popZu{position:absolute;right:14px;top:12px}
 #bpop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:900px;background:#fff;border-radius:24px;box-shadow:0 10px 40px rgba(0,0,0,.3);padding:26px 30px;border:3px solid var(--line);z-index:20}
@@ -98,7 +102,7 @@
 @keyframes wiPuls{from{transform:scale(1);opacity:1}to{transform:scale(1.07);opacity:.5}}
 #wiMenu h3,#spMenu h3,#wiBox h3{margin:0;font-size:24px}
 #wiBox{display:flex;flex-direction:column;gap:12px}#wiBox[hidden]{display:none}
-#pop.ex>*:not(#wiBox):not(#popZu){display:none}#wiBox .wiZur{align-self:flex-start}
+#wiBox .wiZur{align-self:flex-start}
 #wiBox .reihe{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#wiBox .lbl{font-size:20px;font-weight:700;color:var(--soft);min-width:132px}#wiBox .wiInfo{font-size:17px;color:var(--soft);font-weight:600;line-height:1.35}
 #spMenu .reihe{display:flex;gap:10px;align-items:center}#spMenu .lbl{font-size:20px;font-weight:700;color:var(--soft);min-width:90px}
 #spMenu .wiInfo{font-size:18px;color:var(--soft);font-weight:600;max-width:640px;line-height:1.35}
@@ -136,15 +140,18 @@
   <canvas id="vcv" width="1520" height="500"></canvas><div id="vErg" hidden></div></div>
 <div id="wzMenu" class="klappMenu" hidden></div><div id="fbMenu" class="klappMenu" hidden></div><div id="wiMenu" class="klappMenu" hidden></div><div id="spMenu" class="klappMenu" hidden></div>
 <div id="opop" hidden><h2 id="opTitel">Tafelbild öffnen</h2><p id="opText"></p><div class="bpk"><button class="wz" id="opAn">＋ Hinten anhängen</button><button class="wz" id="opErs">Jetzige Seiten ersetzen</button><button class="wz" id="opAbbr">Abbrechen</button></div><p class="opHinweis">„Ersetzen“ löscht die Seiten, die jetzt auf der Tafel sind.</p></div>
-<div id="pop" hidden><button class="wz" id="popZu" aria-label="Schließen">✕</button><h2>Hintergrund</h2><div class="hg" id="hgw"></div>
-  <button class="wz" id="bBlattWeg" hidden style="margin-top:14px">✕ Arbeitsblatt von dieser Seite entfernen</button>
+<div id="pop" hidden><button class="wz" id="popZu" aria-label="Schließen">✕</button>
+<div class="pv" id="pvHaupt"><h2>Hintergrund</h2><div class="hg" id="hgw"></div>
+  <button class="wz" id="bBlattWeg" hidden style="margin-top:12px">✕ Arbeitsblatt von dieser Seite entfernen</button>
   <div class="gr"><span>Größe</span><button class="wz" id="gMinus" aria-label="Kleiner">−</button><span class="pk" id="gPk"></span><button class="wz" id="gPlus" aria-label="Größer">+</button></div>
-  <div class="gr" id="hwLernRow"><span>Handschrift</span><button class="wz" id="hwLehren">✍ Beibringen</button><span id="hwLernN" style="font-weight:600;color:var(--soft);font-size:18px;white-space:nowrap"></span><button class="wz" id="hwExport" title="Als Datei speichern">💾</button><button class="wz" id="hwImport" title="Aus Datei laden">📂</button><button class="wz" id="hwVergiss">Vergessen</button><input type="file" id="hwDatei" accept=".json,application/json" hidden></div>
-  <div class="gr" id="hwWarteRow"><span>Umwandeln nach</span><button class="wz hww" data-s="1">1 s</button><button class="wz hww" data-s="2">2 s</button><button class="wz hww" data-s="3">3 s</button><button class="wz hww" data-s="4">4 s</button><span style="font-weight:600;color:var(--soft);font-size:18px">Pause beim Schreiben</span></div>
+  <div class="gr pvKn"><button class="wz" id="pvHwAuf">✍️ Handschrift ›</button><button class="wz" id="exAuf" aria-expanded="false">⚙️ Weitere Einstellungen ›</button></div></div>
+<div class="pv" id="pvHw" hidden><button class="wz pvZur" id="pvHwZu">← Zurück</button><h2>✍️ Handschrift-Erkennung</h2>
   <div class="gr" id="kiRow"><span>Erkennung</span><button class="wz ke" data-k="0">Standard</button><button class="wz ke" data-k="1">KI</button><button class="wz" id="vTest">🧪 Vergleich</button><span id="kiStand"></span></div>
+  <div class="gr" id="hwWarteRow"><span>Umwandeln nach</span><button class="wz hww" data-s="1">1 s</button><button class="wz hww" data-s="2">2 s</button><button class="wz hww" data-s="3">3 s</button><button class="wz hww" data-s="4">4 s</button></div>
   <div class="gr"><span>Schrift glätten</span><button class="wz gl" data-g="0">Aus</button><button class="wz gl" data-g="1">Normal</button><button class="wz gl" data-g="2">Stark</button></div>
-  <div class="gr"><span>Mehr</span><button class="wz" id="exAuf" aria-expanded="false">⚙️ Weitere Einstellungen</button></div>
-  <div id="wiBox" hidden></div></div>
+  <div class="gr" id="hwLernRow"><span>Beibringen</span><button class="wz" id="hwLehren">✍ Meine Schrift beibringen</button><span id="hwLernN" style="font-weight:600;color:var(--soft);font-size:18px;white-space:nowrap"></span><button class="wz" id="hwExport" title="Als Datei speichern">💾</button><button class="wz" id="hwImport" title="Aus Datei laden">📂</button><button class="wz" id="hwVergiss">Vergessen</button><input type="file" id="hwDatei" accept=".json,application/json" hidden></div>
+  <p class="pvInfo">Umwandeln: Pause beim Schreiben, bevor die Schrift umgewandelt wird. Beigebrachte Buchstaben nutzt nur „Standard“.</p></div>
+<div id="wiBox" hidden></div></div>
 </div></div>
 <script>
 {
@@ -1200,7 +1207,10 @@ function wiAufbau(){const m=$('wiBox'),r=WI.streich&&WI.streich.sp===seite()?WI.
   $('wiJetzt').onclick=()=>{menuZu();$('pop').hidden=true;if(HW.liste.length)hwUmwandeln();wiStreich().then(ok=>{if(!ok&&!WI.laeuft)melde('Hier findet der Wichtel gerade nichts für einen Streich.',3000);wiPlanen();});};
   if(r){$('wiWo').onclick=()=>{menuZu();$('pop').hidden=true;wiZeigen();};$('wiZur').onclick=()=>{menuZu();$('pop').hidden=true;wiZurueck();};}
   WI.punkt=false;wiKnopf();}
-const exZeig=an=>{$('wiBox').hidden=!an;$('pop').classList.toggle('ex',an);$('exAuf').setAttribute('aria-expanded',String(an));if(an)wiAufbau();};
+/* Fenster-Ansichten: Hintergrund (Start), Handschrift-Erkennung, Weitere Einstellungen (Wichtel) */
+const popAnsicht=v=>{$('pvHaupt').hidden=v!=='haupt';$('pvHw').hidden=v!=='hw';$('wiBox').hidden=v!=='ex';$('exAuf').setAttribute('aria-expanded',String(v==='ex'));if(v==='ex')wiAufbau();$('pop').scrollTop=0;};
+const exZeig=an=>popAnsicht(an?'ex':'haupt');
+$('pvHwAuf').onclick=()=>popAnsicht('hw');$('pvHwZu').onclick=()=>popAnsicht('haupt');
 $('exAuf').onclick=()=>exZeig(true);
 
 /* ===== Tafelbild speichern und öffnen (Wunsch 09.12.: zu Hause vorbereiten, in der Schule öffnen) =====
