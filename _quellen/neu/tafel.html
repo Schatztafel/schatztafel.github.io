@@ -96,10 +96,10 @@
 #wiLayer .wiFunke{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px}#wiLayer .wiFunke svg{position:static;width:26px;height:26px;display:block}
 .wiRing{position:absolute;border:6px dashed #c8362e;border-radius:50%;box-sizing:border-box;animation:wiPuls .9s ease-in-out infinite alternate}
 @keyframes wiPuls{from{transform:scale(1);opacity:1}to{transform:scale(1.07);opacity:.5}}
-#bWi{position:relative;font-size:28px}
-#bWi.an{background:#fde8e6;border-color:#e3a39b}
-#bWi .wiPunkt{position:absolute;top:3px;right:3px;width:15px;height:15px;border-radius:50%;background:#c8362e;border:2px solid #fff}
-#wiMenu h3,#spMenu h3{margin:0;font-size:24px}
+#wiMenu h3,#spMenu h3,#wiBox h3{margin:0;font-size:24px}
+#wiBox{display:flex;flex-direction:column;gap:12px}#wiBox[hidden]{display:none}
+#pop.ex>*:not(#wiBox):not(#popZu){display:none}#wiBox .wiZur{align-self:flex-start}
+#wiBox .reihe{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#wiBox .lbl{font-size:20px;font-weight:700;color:var(--soft);min-width:132px}#wiBox .wiInfo{font-size:17px;color:var(--soft);font-weight:600;line-height:1.35}
 #spMenu .reihe{display:flex;gap:10px;align-items:center}#spMenu .lbl{font-size:20px;font-weight:700;color:var(--soft);min-width:90px}
 #spMenu .wiInfo{font-size:18px;color:var(--soft);font-weight:600;max-width:640px;line-height:1.35}
 .spIn{font:inherit;font-size:24px;height:56px;width:470px;padding:0 14px;border:3px solid var(--line);border-radius:14px;box-sizing:border-box}
@@ -121,7 +121,6 @@
   <button class="wz" id="bRad" aria-pressed="false" title="Radierer">🧽</button>
   <button class="wz" id="bZur" title="Rückgängig">↶</button>
   <button class="wz" id="bLeer" title="Seite leeren">🗑</button>
-  <button class="wz" id="bWi" title="Wichtelmodus" aria-haspopup="true" aria-label="Wichtelmodus">🧝</button>
   <span style="flex:1"></span>
   <button class="wz" id="bVor" aria-label="Vorige Seite">◀</button><span id="seite">1/1</span><button class="wz" id="bNach" aria-label="Nächste Seite">▶</button><button class="wz" id="bNeu" title="Neue Seite">＋</button><button class="wz" id="bWeg" title="Diese Seite löschen">✕ Seite</button>
   <button class="wz" id="bFull" aria-label="Vollbild">⛶</button>
@@ -143,7 +142,9 @@
   <div class="gr" id="hwLernRow"><span>Handschrift</span><button class="wz" id="hwLehren">✍ Beibringen</button><span id="hwLernN" style="font-weight:600;color:var(--soft);font-size:18px;white-space:nowrap"></span><button class="wz" id="hwExport" title="Als Datei speichern">💾</button><button class="wz" id="hwImport" title="Aus Datei laden">📂</button><button class="wz" id="hwVergiss">Vergessen</button><input type="file" id="hwDatei" accept=".json,application/json" hidden></div>
   <div class="gr" id="hwWarteRow"><span>Umwandeln nach</span><button class="wz hww" data-s="1">1 s</button><button class="wz hww" data-s="2">2 s</button><button class="wz hww" data-s="3">3 s</button><button class="wz hww" data-s="4">4 s</button><span style="font-weight:600;color:var(--soft);font-size:18px">Pause beim Schreiben</span></div>
   <div class="gr" id="kiRow"><span>Erkennung</span><button class="wz ke" data-k="0">Standard</button><button class="wz ke" data-k="1">KI</button><button class="wz" id="vTest">🧪 Vergleich</button><span id="kiStand"></span></div>
-  <div class="gr"><span>Schrift glätten</span><button class="wz gl" data-g="0">Aus</button><button class="wz gl" data-g="1">Normal</button><button class="wz gl" data-g="2">Stark</button></div></div>
+  <div class="gr"><span>Schrift glätten</span><button class="wz gl" data-g="0">Aus</button><button class="wz gl" data-g="1">Normal</button><button class="wz gl" data-g="2">Stark</button></div>
+  <div class="gr"><span>Mehr</span><button class="wz" id="exAuf" aria-expanded="false">⚙️ Weitere Einstellungen</button></div>
+  <div id="wiBox" hidden></div></div>
 </div></div>
 <script>
 {
@@ -1027,7 +1028,7 @@ const glattZeigen=()=>document.querySelectorAll('#pop .gl').forEach(b=>b.setAttr
 const warteZeigen=()=>document.querySelectorAll('#pop .hww').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===HW_WARTE)));
 document.querySelectorAll('#pop .hww').forEach(b=>b.onclick=()=>{HW_WARTE=+b.dataset.s;store('tafel-hw-warte',HW_WARTE);warteZeigen();});warteZeigen();
 document.querySelectorAll('#pop .gl').forEach(b=>b.onclick=()=>{GLATT=+b.dataset.g;store('tafel-glatt',GLATT);glattZeigen();});glattZeigen();
-$('bHg').onclick=()=>{const p=$('pop');p.hidden=!p.hidden;if(!p.hidden)popAufbau();};$('popZu').onclick=()=>{$('pop').hidden=true;};
+$('bHg').onclick=()=>{const p=$('pop');p.hidden=!p.hidden;if(!p.hidden){popAufbau();exZeig(false);}};$('popZu').onclick=()=>{$('pop').hidden=true;};
 fang.addEventListener('pointerdown',()=>{$('pop').hidden=true;},true);
 addEventListener('resize',()=>setTimeout(aufloesung,50));document.addEventListener('fullscreenchange',()=>setTimeout(aufloesung,120));
 /* ---------- Wichtelmodus (Wunsch 08.12.): Wichtel Flocke kommt ab und zu vorbei und spielt einen kleinen Streich.
@@ -1186,20 +1187,21 @@ function wiPlanen(){clearTimeout(WI.t);WI.t=0;if(!WI_MIN)return;WI.t=setTimeout(
 function wiVersuch(){WI.t=0;if(!WI_MIN)return;if(!wiRuhig()){WI.t=setTimeout(wiVersuch,15000);return;}wiStreich().finally(wiPlanen);}
 
 /* Knopf 🧝 und Menü */
-function wiKnopf(){const b=$('bWi');b.classList.toggle('an',WI_MIN>0);let p=b.querySelector('.wiPunkt');if(WI.punkt&&WI.streich){if(!p){p=document.createElement('span');p.className='wiPunkt';b.append(p);}}else if(p)p.remove();
-  b.title=WI_MIN?`Wichtelmodus an – der Wichtel kommt ungefähr alle ${WI_MIN} Minuten`:'Wichtelmodus';}
-function wiAufbau(){const m=$('wiMenu'),r=WI.streich&&WI.streich.sp===seite()?WI.streich:null;
-  m.innerHTML=`<h3>🧝 Wichtelmodus</h3>
-  <div class="reihe"><span class="lbl">Wichtel kommt</span>${[0,5,10,15].map(v=>`<button class="wz wim" data-m="${v}" aria-pressed="${WI_MIN===v}">${v?'ca. alle '+v+' Min.':'Aus'}</button>`).join('')}</div>
+function wiKnopf(){/* seit 10.12. kein Knopf mehr in der Leiste: Die Kinder sollen den Wichtel nicht kommen sehen */}
+function wiAufbau(){const m=$('wiBox'),r=WI.streich&&WI.streich.sp===seite()?WI.streich:null;
+  m.innerHTML=`<button class="wz wiZur" id="exZu">← Zurück</button><h3>🧝 Wichtelmodus</h3>
+  <div class="reihe"><span class="lbl">Er kommt</span>${[0,5,10,15].map(v=>`<button class="wz wim" data-m="${v}" aria-pressed="${WI_MIN===v}">${v?'ca. alle '+v+' Min.':'nie (aus)'}</button>`).join('')}</div>
   <div class="reihe"><span class="lbl">Streiche</span><button class="wz wia" data-a="lustig" aria-pressed="${WI_ART.lustig}">✨ Lustige</button><button class="wz wia" data-a="fehler" aria-pressed="${WI_ART.fehler}">🔍 Fehler zum Finden</button></div>
   <div class="reihe"><button class="wz" id="wiJetzt">▶ Wichtel jetzt holen</button>${r?`<button class="wz" id="wiWo">🔍 Wo war er?</button><button class="wz" id="wiZur">🪄 Zurückzaubern</button>`:''}</div>
   <div class="wiInfo">Er kommt nur, wenn gerade niemand schreibt. Lustig: Linie weg, bunte Karos, Mütze, Schneeflocken, bunte Wörter. Fehler: Buchstabe weg, vertauscht, umgedreht, groß/klein, Ziffer verwandelt.</div>`;
+  $('exZu').onclick=()=>{popAufbau();exZeig(false);};
   m.querySelectorAll('.wim').forEach(b=>b.onclick=()=>{WI_MIN=+b.dataset.m;store('tafel-wichtel',WI_MIN);wiPlanen();wiKnopf();wiAufbau();});
   m.querySelectorAll('.wia').forEach(b=>b.onclick=()=>{const k=b.dataset.a;WI_ART[k]=!WI_ART[k];if(!WI_ART.lustig&&!WI_ART.fehler)WI_ART[k==='lustig'?'fehler':'lustig']=true;store('tafel-wichtel-arten',WI_ART);wiAufbau();});
-  $('wiJetzt').onclick=()=>{menuZu();if(HW.liste.length)hwUmwandeln();wiStreich().then(ok=>{if(!ok&&!WI.laeuft)melde('Hier findet der Wichtel gerade nichts für einen Streich.',3000);wiPlanen();});};
-  if(r){$('wiWo').onclick=()=>{menuZu();wiZeigen();};$('wiZur').onclick=()=>{menuZu();wiZurueck();};}
+  $('wiJetzt').onclick=()=>{menuZu();$('pop').hidden=true;if(HW.liste.length)hwUmwandeln();wiStreich().then(ok=>{if(!ok&&!WI.laeuft)melde('Hier findet der Wichtel gerade nichts für einen Streich.',3000);wiPlanen();});};
+  if(r){$('wiWo').onclick=()=>{menuZu();$('pop').hidden=true;wiZeigen();};$('wiZur').onclick=()=>{menuZu();$('pop').hidden=true;wiZurueck();};}
   WI.punkt=false;wiKnopf();}
-$('bWi').onclick=()=>menuAuf('wiMenu',$('bWi'));
+const exZeig=an=>{$('wiBox').hidden=!an;$('pop').classList.toggle('ex',an);$('exAuf').setAttribute('aria-expanded',String(an));if(an)wiAufbau();};
+$('exAuf').onclick=()=>exZeig(true);
 
 /* ===== Tafelbild speichern und öffnen (Wunsch 09.12.: zu Hause vorbereiten, in der Schule öffnen) =====
    Datei <Name>.tafel = JSON {format:'schatztafel-tafelbild', version, name, seiten, bilder:{id:dataURL}}. */
