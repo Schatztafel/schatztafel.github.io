@@ -55,7 +55,7 @@ Ebenfalls im Hauptordner und nicht hier: `ki/` (Handschrift-Erkennung der Schrei
   - das Tab-Symbol
   - `noindex`
   - Ersatzfarben für ältere Browser
-  - die Grundschrift (Playwrite DE Grund, SIL Open Font License, `tools/grundschrift-400.woff2`) in allen Seiten außer `schreibschrift.html` (`GRUND_AUSNAHMEN`)
+  - die Grundschrift „Schatztafel Grund“ (`tools/grundschrift-400.woff2`: Playwrite DE Grund, SIL Open Font License, verändert: f und ß ohne Unterlänge; Original in `tools/grundschrift-400-original.woff2`) in allen Seiten außer `schreibschrift.html` (`GRUND_AUSNAHMEN`)
 
 ## Kartendaten
 

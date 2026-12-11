@@ -1,0 +1,10 @@
+Schatztafel Grund
+=================
+Die Grundschrift im Portal ist eine veränderte Fassung von „Playwrite DE Grund“
+(Copyright The Playwrite Project Authors / Google, SIL Open Font License 1.1,
+siehe Playwrite-DE-Grund-OFL.txt).
+
+Änderung (11.12.2026): Das kleine f und das ß enden auf der Grundlinie (keine
+Unterlänge), so wie Kinder sie in der Grundschule lernen. Die veränderte Schrift
+heißt deshalb „Schatztafel Grund“ und steht weiterhin unter der SIL Open Font
+License 1.1.
