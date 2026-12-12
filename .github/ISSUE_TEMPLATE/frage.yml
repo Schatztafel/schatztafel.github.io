@@ -1,0 +1,20 @@
+name: ❓ Frage
+description: Eine Frage zur Bedienung oder zum Einsatz im Unterricht stellen
+title: "Frage: "
+labels: ["Frage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Bitte keine Namen oder Daten von Kindern eintragen – dieser Beitrag ist öffentlich.
+  - type: input
+    id: seite
+    attributes:
+      label: Zu welcher Seite?
+      placeholder: z. B. Tagesstart, Lernwörter-Blitz
+  - type: textarea
+    id: frage
+    attributes:
+      label: Deine Frage
+    validations:
+      required: true

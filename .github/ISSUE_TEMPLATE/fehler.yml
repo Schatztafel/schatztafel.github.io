@@ -1,0 +1,50 @@
+name: 🐞 Fehler melden
+description: Etwas funktioniert nicht, sieht falsch aus oder ist abgeschnitten
+title: "Fehler: "
+labels: ["Fehler"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke fürs Melden! Ein Foto oder Bildschirmfoto hilft am meisten. Bitte keine Namen oder Daten von Kindern – dieser Beitrag ist öffentlich.
+  - type: input
+    id: seite
+    attributes:
+      label: Auf welcher Seite?
+      placeholder: z. B. Blitzlesen, Schreibtafel, Escape-Room Klasse 2
+    validations:
+      required: true
+  - type: textarea
+    id: was
+    attributes:
+      label: Was ist passiert?
+      description: Was hast du gemacht, und was ist dann passiert?
+    validations:
+      required: true
+  - type: textarea
+    id: erwartet
+    attributes:
+      label: Was hättest du erwartet?
+  - type: dropdown
+    id: geraet
+    attributes:
+      label: Auf welchem Gerät?
+      multiple: true
+      options:
+        - Digitale Tafel
+        - PC oder Laptop
+        - Tablet (iPad)
+        - Tablet (Android)
+        - Handy
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser (falls bekannt)
+      placeholder: z. B. Chrome, Edge, Safari, Firefox
+  - type: textarea
+    id: bild
+    attributes:
+      label: Foto oder Bildschirmfoto
+      description: Einfach hier hineinziehen oder einfügen.

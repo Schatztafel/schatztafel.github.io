@@ -1,1 +1,183 @@
-# schatztafel.github.io
+<p align="center">
+  <img src=".github/bilder/startseite.jpg" alt="Startseite der Schatztafel: ein Regal mit Ordnern für Klasse 1 bis 4 und „Für alle Klassen“" width="760">
+</p>
+
+<h1 align="center">Schatztafel</h1>
+<p align="center"><b>Unterrichtsportal für die digitale Tafel – Grundschule, Klasse 1 bis 4</b></p>
+
+<p align="center">
+  <a href="https://schatztafel.github.io"><b>➡️ Zur Schatztafel: schatztafel.github.io</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/Schatztafel/schatztafel.github.io/issues/new/choose">💬 Idee, Fehler oder Frage melden</a>
+</p>
+
+Die Schatztafel ist eine Sammlung von **Werkzeugen, Präsentationen und Spielen für den Unterricht an der digitalen Tafel**. Sie läuft direkt im Browser – **ohne Anmeldung, ohne Installation, kostenlos**. Gedacht ist sie für die Tafel im Klassenraum, sie funktioniert aber genauso am PC, Laptop oder Tablet.
+
+Entstanden ist sie aus dem Schulalltag: Werkzeuge, die man spontan in einer freien Minute öffnet, und Präsentationen für Einführungsstunden, die man nicht jedes Mal neu basteln möchte.
+
+**Inhalt:** [So funktioniert's](#so-funktionierts) · [Was es gibt](#was-es-gibt) · [Schreibtafel](#die-schreibtafel) · [Werkzeugleiste](#werkzeugleiste-auf-jeder-seite) · [Tipps](#tipps) · [Datenschutz](#datenschutz) · [Mitmachen](#ideen-fehler-fragen) · [Technik und Lizenzen](#technik-und-lizenzen)
+
+---
+
+## So funktioniert's
+
+1. **[schatztafel.github.io](https://schatztafel.github.io) öffnen.** Es erscheint ein Regal mit fünf Ordnern: **Klasse 1, 2, 3, 4** und **Für alle Klassen**.
+2. **Ordner antippen**, dann das Fach wählen (Mathe, Deutsch, Sachunterricht, Allgemein, Spiele) und das Material öffnen.
+3. In den Klassenordnern liegt, was zu einem Jahrgang gehört. Im Ordner **Für alle Klassen** liegen Werkzeuge, bei denen man Zahlenraum und Schwierigkeit selbst einstellt.
+4. **☰ Alle Materialien** (oben rechts) zeigt alles in einer Liste mit Suchfeld.
+5. Auf jeder Seite gibt es oben rechts **🏠** (zurück zum Ordner) und **⛶** (Vollbild) – und am linken Rand eine Lasche für die [Werkzeugleiste](#werkzeugleiste-auf-jeder-seite).
+
+<p align="center"><img src=".github/bilder/ordner.jpg" alt="Ordner Klasse 2, Fach Deutsch, mit Karten für die einzelnen Materialien" width="760"></p>
+
+---
+
+## Was es gibt
+
+### Präsentationen für Einführungsstunden
+
+Jede Präsentation startet mit **nummerierten Kacheln** – man wählt, was heute dran ist. Zu jedem Thema gibt es einen **Impuls** zum Einstieg, ein **Ich-kann-Ziel**, eine **Erklärung**, eine Aufgabe zum **gemeinsamen Lösen** und mehrere **Übungen**, die bei jedem Öffnen neue Aufgaben zeigen (mit „Prüfen“ und „Lösung zeigen“). **Spiele** (gelb) bringen Bewegung in die Klasse. Wo es passt, blendet **„Mehr wissen“** schwierigere Aufgaben und Zusatzseiten ein.
+
+| Präsentation | Ordner | Inhalt |
+|---|---|---|
+| Geld | Klasse 2 · Mathe | Euro und Cent in 10 Stunden, mit Einkaufskorb und Rückgeld |
+| Satzarten | Klasse 2 · Deutsch | Aussage-, Frage-, Ausrufe-, Aufforderungssatz, Sätze umstellen, Satzzeichen-Ampel |
+| Wortarten | Klasse 2 · Deutsch | Nomen, Verben, Adjektive, Proben, der/die/das, Einzahl/Mehrzahl, Wortarten-Blitz |
+| Merkwörter | Klasse 2 · Deutsch | aa, ee, oo · ie und die Ausnahmen · V und v, Merkwort-Blitz, Memory |
+| Eine Einladung schreiben | Klasse 2 · Deutsch | 6 Stunden: W-Fragen, Anrede und Gruß, Einladungs-Detektive, Schreibplan und Checkliste zum Drucken |
+| Zähne | Klasse 2 · Sachunterricht | 13 Themen vom Milchgebiss bis zum Zahnarzt, Versuche, Wortspeicher, Abschlussquiz |
+| Rechtschreib-Strategien | Für alle · Deutsch | Schwingen, Verlängern, Ableiten, kurzer Selbstlaut, Merkwörter, Großschreibung – Wörter für Kl. 1–2 oder 3–4 |
+| Nomen mit Endungen | Für alle · Deutsch | -chen und -lein mit dem Spiel „Riese und Zwerg“ |
+
+<p align="center">
+  <img src=".github/bilder/praesentation.jpg" alt="Präsentation Merkwörter: Startseite mit fünf Kacheln" width="49%">
+  <img src=".github/bilder/praesentation_thema.jpg" alt="Präsentation Merkwörter: Themenseite mit Impuls, Erklärung, Übungen und Spiel" width="49%">
+</p>
+
+### Mathe
+
+| Material | Klasse | Kurz gesagt |
+|---|---|---|
+| Mengen-Blitz | 1 | Würfel, Finger, Zehner- und Zwanzigerfeld kurz zeigen – wie viele? |
+| Schüttelbox | 1 | Zahlen zerlegen bis 10 (auch 20), Zahlenhaus, versteckte Plättchen |
+| Ziffern schreiben | 1 | Schreibweg 0–9 im Kästchen, Merksätze, Nachspuren |
+| Verliebte Zahlen | 1 | Herzhälften zur Zielzahl ziehen – Partner bis 10, 20 und 100 |
+| Blitzrechnen | 1–3 | Plus, Minus, Mal, Geteilt, Verdoppeln, Nachbarzahlen, Stellenwerte, Blitzblick |
+| Uhr | 1–4 | Tafeluhr mit Zeigern zum Ziehen, Uhr lesen und stellen |
+| Zahlenstrahl | 1–4 | bis 10, 20, 100, 1000 und 1 Million, Pfeile setzen, Zahlen finden |
+| Stellenwerttafel | 1–4 | Plättchen legen, bündeln und entbündeln |
+| Geometrie | 1–4 | Spiegeln, Formen, Körper (drehbar), Würfelgebäude mit Bauplan, Muster und Zahlenfolgen |
+| Zehnersystem | 2–4 | Einerwürfel, Zehnerstangen, Hunderterplatten, Tausenderwürfel |
+| Rechenstrich | 2–4 | Sprung für Sprung rechnen, auch selbst springen, bis 100 und 1000 |
+| Punktfeld-Blitz | 2–4 | Malaufgaben sehen, Malreihen wählbar, Malwinkel mit Fünfer-Trick |
+
+<p align="center"><img src=".github/bilder/geometrie.jpg" alt="Geometrie: Würfelgebäude – Wie viele Würfel sind es?" width="760"></p>
+
+### Deutsch
+
+| Material | Klasse | Kurz gesagt |
+|---|---|---|
+| Buchstaben lernen | 1 | Reihenfolge wie in der Niko-Fibel, Schreibweg im Häuschen, Anlaute, Lesen |
+| Silben-Blitz | 1 | Nur bekannte Buchstaben: Silben, Quatschwörter, echte Wörter, Silbenteppich |
+| Schreibschrift (SAS) | 2 | Schulausgangsschrift auf Lineatur, Schreibweg zum Vorschreiben, Nachspuren |
+| Blitzlesen | 1–4 | 4 Stufen von kurzen Wörtern bis zu Sätzen, Silben bunt |
+| Leseverstehen | 1–4 | Finde das Bild · Stimmt das? · Lesen und malen – 5 Stufen |
+| Lernwörter-Blitz | 1–4 | Merken – Schreiben – Kontrollieren, Grundwortschatz Hessen, eigene Listen |
+| Wörterspiele | 1–4 | Ballonfahrt (Wort erraten) und Wörtersuche, auch zum Ausdrucken |
+| Satz des Tages | 2–4 | Wortarten, Proben, Satzart, Strategien, Umstellprobe |
+| Wörterbuch-Training | 2–4 | ABC, nach dem 1., 2., 3. Buchstaben ordnen, Leitwörter |
+| Wortbaukasten | 2–4 | Nomen zusammensetzen, Vorsilben, Wortfamilien, Nachsilben |
+
+<p align="center"><img src=".github/bilder/blitzlesen.jpg" alt="Blitzlesen: Einstellungen mit Stufen, Wortarten, Silbenfarben und Zeit" width="760"></p>
+
+### Sachunterricht
+
+| Material | Klasse | Kurz gesagt |
+|---|---|---|
+| Zähne | 2 | Präsentation (siehe oben) |
+| Karten | 4 | Kontinente und Ozeane, Europa, Deutschland mit Bundesländern – erkunden und üben |
+
+### Für jeden Tag
+
+| Material | Kurz gesagt |
+|---|---|
+| Schreibtafel | Die digitale Tafel zum Schreiben – [mehr dazu unten](#die-schreibtafel) |
+| Tagesstart | Datum (auch als Rätsel), Wetter, Jahreszeit, Countdown bis zu den Ferien, Tagesablauf mit Symbolen |
+| Timer und Arbeitsphasen | Große Zeitscheibe, Einzel-, Partner-, Gruppenarbeit, Aufräumen, Abläufe mit mehreren Phasen |
+
+### Spiele
+
+Memory (auch Plus und Minus bis 1 Million und Einmaleins, in Teams), Adventskalender, Weihnachts-Escape-Room „Das Weihnachtsschloss“, Geburtstagstorte, Seifenblasen, Tafel-Xylophon, Zaubermalen, Vier gewinnt und Aquarium.
+
+<p align="center">
+  <img src=".github/bilder/memory.jpg" alt="Memory mit Plus- und Minusaufgaben, zwei Teams" width="49%">
+  <img src=".github/bilder/escape.jpg" alt="Weihnachts-Escape-Room: Klassenwahl vor dem Schloss" width="49%">
+</p>
+<p align="center"><img src=".github/bilder/advent.jpg" alt="Adventskalender: Wichtelhaus mit 24 Türchen" width="49%"></p>
+
+---
+
+## Die Schreibtafel
+
+Die Schreibtafel ersetzt eine Tafel-App – mit allem, was man in der Grundschule braucht:
+
+- **Hintergründe:** Karos oder Lineatur für Klasse 1 (mit Linienhaus), 2, 3 und 4, in fünf Größen
+- **Stift, Textmarker, Radierer**, Rückgängig, mehrere Seiten
+- **Formen werden gerade und rund** – Kreise, Linien, Rechtecke
+- **Tippen:** Text erscheint in Druckschrift oder Schreibschrift, auf Wunsch Buchstabe für Buchstabe vorgeschrieben
+- **Handschrift umwandeln:** Mit dem Finger geschriebene Wörter werden zu sauberer Druck- oder Schreibschrift
+- **Arbeitsblatt laden:** PDF oder Bild, auch vergrößert in 2 oder 4 Teilen
+- **Auswählen:** einkreisen, verschieben, kopieren, umfärben
+- **💾 Tafelbild speichern:** Zu Hause vorbereiten, als Datei speichern (USB-Stick, OneDrive, Mail) und in der Schule wieder öffnen
+
+<p align="center">
+  <img src=".github/bilder/schreibtafel.jpg" alt="Schreibtafel mit Lineatur Klasse 2, getipptem Text und gezeichneter Sonne" width="49%">
+  <img src=".github/bilder/schreibtafel_einst.jpg" alt="Schreibtafel: Fenster zur Wahl von Lineatur und Größe" width="49%">
+</p>
+
+---
+
+## Werkzeugleiste auf jeder Seite
+
+Am linken Rand jeder Seite sitzt eine kleine Lasche. Sie öffnet eine Werkzeugleiste mit **Stift, Textmarker, Radierer, Lineal, Geodreieck, Rechenrahmen (10, 20, 100), Timer, Stoppuhr und Arbeitsphasen**. So kann man auf jedem Material unterstreichen, markieren, messen oder die Zeit im Blick behalten.
+
+<p align="center"><img src=".github/bilder/werkzeugleiste.jpg" alt="Zahlenstrahl mit eingeblendetem Lineal und Rechenrahmen bis 20" width="760"></p>
+
+---
+
+## Tipps
+
+- **Einstellungen sichern:** Eigene Einstellungen, Listen und Arbeitsblätter liegen nur im Browser des Geräts. Wenn die Schul-IT die Browserdaten löscht (z. B. in den Ferien), sind sie weg. Auf der Startseite unten unter **„Sicherung“** kann man vorher alles als Datei sichern und danach wiederherstellen.
+- **Neue Version erscheint nicht?** Seite einmal mit **Strg + F5** neu laden.
+- **Vollbild** (⛶) lohnt sich an der Tafel fast immer.
+
+---
+
+## Datenschutz
+
+- **Kein Konto, keine Anmeldung, keine Werbung, kein Tracking.**
+- Die Schatztafel speichert nichts auf einem Server. Einstellungen und Tafelbilder bleiben **im Browser des jeweiligen Geräts**.
+- Die Seiten werden über **GitHub Pages** ausgeliefert. Wie jeder Webserver kann GitHub dabei technische Zugriffsdaten (z. B. die IP-Adresse) verarbeiten.
+- Bitte **keine Namen oder Daten von Kindern** in öffentliche Beiträge hier auf GitHub schreiben.
+
+---
+
+## Ideen, Fehler, Fragen
+
+Rückmeldungen sind ausdrücklich erwünscht! Unter **[Issues](https://github.com/Schatztafel/schatztafel.github.io/issues)** kann man:
+
+- 💡 **[eine Idee oder einen Wunsch einreichen](https://github.com/Schatztafel/schatztafel.github.io/issues/new?template=idee.yml)**
+- 🐞 **[einen Fehler melden](https://github.com/Schatztafel/schatztafel.github.io/issues/new?template=fehler.yml)** – am besten mit Foto oder Bildschirmfoto
+- ❓ **[eine Frage stellen](https://github.com/Schatztafel/schatztafel.github.io/issues/new?template=frage.yml)**
+
+Bestehende Beiträge kann man kommentieren oder mit 👍 unterstützen. Zum Schreiben braucht man ein **kostenloses GitHub-Konto**; lesen kann jeder. Alles hier ist **öffentlich sichtbar**.
+
+---
+
+## Technik und Lizenzen
+
+- Jedes Material ist eine **einzelne HTML-Datei** ohne Server-Anteil. Die Bauvorlagen liegen im Ordner [`_quellen/`](_quellen/) (Anleitung in [`_quellen/LIESMICH.md`](_quellen/LIESMICH.md)).
+- **Schriften:** „Schatztafel Grund“ – eine veränderte Fassung von *Playwrite DE Grund* (kleines f und ß ohne Unterlänge) – und *Andika*, beide unter der SIL Open Font License 1.1. Hinweise im Ordner [`lizenzen/`](lizenzen/).
+- **Arbeitsblätter laden:** [pdf.js](https://mozilla.github.io/pdf.js/) (Apache 2.0), Lizenz in [`pdfjs/`](pdfjs/).
+- **Handschrift-Erkennung (KI):** Modell DE·HTR (Apache 2.0) mit ONNX Runtime Web (MIT), Lizenzen in [`ki/`](ki/). Die Erkennung läuft auf dem Gerät – es werden keine Schriftproben verschickt.
+- **Karten:** Kartendaten von [Natural Earth](https://www.naturalearthdata.com/) (gemeinfrei).
+- Alle Bilder und Figuren (Wichtel, Zähne, Würfel …) sind selbst gezeichnet; Emojis stammen aus der Schrift des jeweiligen Geräts.

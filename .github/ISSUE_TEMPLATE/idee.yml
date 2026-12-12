@@ -1,0 +1,43 @@
+name: 💡 Idee oder Wunsch
+description: Ein neues Werkzeug, eine Präsentation, ein Spiel oder eine Verbesserung vorschlagen
+title: "Idee: "
+labels: ["Idee"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Schön, dass du eine Idee hast! Bitte keine Namen oder Daten von Kindern eintragen – dieser Beitrag ist öffentlich.
+  - type: dropdown
+    id: art
+    attributes:
+      label: Worum geht es?
+      options:
+        - Neues Werkzeug
+        - Neue Präsentation
+        - Neues Spiel
+        - Verbesserung an etwas, das es schon gibt
+        - Etwas anderes
+    validations:
+      required: true
+  - type: input
+    id: seite
+    attributes:
+      label: Welche Seite? (falls es um etwas Bestehendes geht)
+      placeholder: z. B. Schreibtafel, Blitzrechnen, Merkwörter
+  - type: textarea
+    id: idee
+    attributes:
+      label: Beschreibe deine Idee
+      description: Was soll es können? Wie würdest du es im Unterricht einsetzen?
+    validations:
+      required: true
+  - type: input
+    id: klasse
+    attributes:
+      label: Für welche Klasse(n)?
+      placeholder: z. B. Klasse 2, oder 1–4
+  - type: textarea
+    id: bilder
+    attributes:
+      label: Beispiele oder Bilder (optional)
+      description: Fotos, Skizzen oder Links hier hineinziehen.
