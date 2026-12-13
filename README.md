@@ -47,6 +47,7 @@ Jede Präsentation startet mit **nummerierten Kacheln** – man wählt, was heut
 | Zähne | Klasse 2 · Sachunterricht | 13 Themen vom Milchgebiss bis zum Zahnarzt, Versuche, Wortspeicher, Abschlussquiz |
 | Rechtschreib-Strategien | Für alle · Deutsch | Schwingen, Verlängern, Ableiten, kurzer Selbstlaut, Merkwörter, Großschreibung – Wörter für Kl. 1–2 oder 3–4 |
 | Nomen mit Endungen | Für alle · Deutsch | -chen und -lein mit dem Spiel „Riese und Zwerg“ |
+| Deutsch lernen (DaZ) | Für alle · Deutsch | Für Kinder mit Deutsch als Zweitsprache: Hallo, Anweisungen im Unterricht, Schulsachen mit der/die/das, wichtige Sätze, Zahlen und Farben – Deutsch steht im Mittelpunkt, ein Hilfe-Wort in 12 Sprachen erscheint nur auf Antippen 🌍, Wortkarten zum Drucken |
 
 <p align="center">
   <img src=".github/bilder/praesentation.jpg" alt="Präsentation Merkwörter: Startseite mit fünf Kacheln" width="49%">
