@@ -175,9 +175,11 @@ Bestehende Beiträge kann man kommentieren oder mit 👍 unterstützen. Zum Schr
 
 ## Technik und Lizenzen
 
-- Jedes Material ist eine **einzelne HTML-Datei** ohne Server-Anteil. Die Bauvorlagen liegen im Ordner [`_quellen/`](_quellen/) (Anleitung in [`_quellen/LIESMICH.md`](_quellen/LIESMICH.md)).
+- Jedes Material ist eine **einzelne HTML-Datei** ohne Server-Anteil.
 - **Schriften:** „Schatztafel Grund“ – eine veränderte Fassung von *Playwrite DE Grund* (kleines f und ß ohne Unterlänge) – und *Andika*, beide unter der SIL Open Font License 1.1. Hinweise im Ordner [`lizenzen/`](lizenzen/).
 - **Arbeitsblätter laden:** [pdf.js](https://mozilla.github.io/pdf.js/) (Apache 2.0), Lizenz in [`pdfjs/`](pdfjs/).
 - **Handschrift-Erkennung (KI):** Modell DE·HTR (Apache 2.0) mit ONNX Runtime Web (MIT), Lizenzen in [`ki/`](ki/). Die Erkennung läuft auf dem Gerät – es werden keine Schriftproben verschickt.
 - **Karten:** Kartendaten von [Natural Earth](https://www.naturalearthdata.com/) (gemeinfrei).
 - Alle Bilder und Figuren (Wichtel, Zähne, Würfel …) sind selbst gezeichnet; Emojis stammen aus der Schrift des jeweiligen Geräts.
+
+**© 2026 Schatztafel.** Die Nutzung im Unterricht ist frei. Kopieren, Verändern oder Veröffentlichen – ganz oder in Teilen – nur mit Erlaubnis (Anfrage gern über das Formular [❓ Frage](https://github.com/Schatztafel/schatztafel.github.io/issues/new?template=frage.yml)). Ausgenommen sind die oben genannten Bestandteile anderer (Schriften, pdf.js, KI-Modell, Kartendaten); für sie gelten ihre eigenen Lizenzen.
