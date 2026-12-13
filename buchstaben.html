@@ -148,12 +148,12 @@ addEventListener('resize',()=>{fit();passeZeilen();});fit();document.fonts&&docu
 $('bFull')&&($('bFull').onclick=()=>{try{const d=document;if(!d.fullscreenElement)d.documentElement.requestFullscreen().catch(()=>{});else d.exitFullscreen().catch(()=>{});}catch(e){}});
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}};
 /* Zeichenfläche: Canvas über einem Element */
-function Zeichenflaeche(host){const c=document.createElement('canvas');c.className='mal';host.appendChild(c);const ctx=c.getContext('2d');let farbe='#1f5fbf',dicke=9,an=false,last=null;
+function Zeichenflaeche(host){const c=document.createElement('canvas');c.className='mal';host.appendChild(c);const ctx=c.getContext('2d');let farbe='#1f5fbf',dicke=9;const F=new Map();/* je Finger eine eigene Linie */
   const groesse=()=>{const w=host.clientWidth,h=host.clientHeight;if(c.width!==w*2||c.height!==h*2){const img=c.width?ctx.getImageData(0,0,c.width,c.height):null;c.width=w*2;c.height=h*2;if(img)ctx.putImageData(img,0,0);}};
   const pos=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height];};
-  c.addEventListener('pointerdown',e=>{groesse();an=true;last=pos(e);c.setPointerCapture(e.pointerId);ctx.beginPath();ctx.arc(last[0],last[1],dicke,0,7);ctx.fillStyle=farbe;ctx.fill();});
-  c.addEventListener('pointermove',e=>{if(!an)return;const p=pos(e);ctx.strokeStyle=farbe;ctx.lineWidth=dicke*2;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(last[0],last[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();last=p;});
-  const ende=()=>{an=false;};c.addEventListener('pointerup',ende);c.addEventListener('pointercancel',ende);
+  c.addEventListener('pointerdown',e=>{groesse();const p=pos(e);F.set(e.pointerId,p);try{c.setPointerCapture(e.pointerId);}catch(x){}ctx.beginPath();ctx.arc(p[0],p[1],dicke,0,7);ctx.fillStyle=farbe;ctx.fill();});
+  c.addEventListener('pointermove',e=>{const a=F.get(e.pointerId);if(!a)return;const p=pos(e);ctx.strokeStyle=farbe;ctx.lineWidth=dicke*2;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();F.set(e.pointerId,p);});
+  const ende=e=>{F.delete(e.pointerId);};c.addEventListener('pointerup',ende);c.addEventListener('pointercancel',ende);c.addEventListener('lostpointercapture',ende);
   return {canvas:c,leeren(){groesse();ctx.clearRect(0,0,c.width,c.height);},farbe(f){farbe=f;},dicke(d){dicke=d;},aktiv(b){c.style.pointerEvents=b?'auto':'none';},groesse};}
 function malLeiste(z,id){const F=['#1f5fbf','#c8362e','#2f9e4f','#22252a'];
   $(id).innerHTML=F.map((f,i)=>`<button class="farbe" style="background:${f}" data-f="${f}" aria-pressed="${i===0}" aria-label="Farbe"></button>`).join('')+`<button class="btn small" data-l="1">🧽 Löschen</button>`;

@@ -218,12 +218,12 @@ addEventListener('resize',()=>{fit();passeZeilen();});fit();document.fonts&&docu
 $('bFull')&&($('bFull').onclick=()=>{try{const d=document;if(!d.fullscreenElement)d.documentElement.requestFullscreen().catch(()=>{});else d.exitFullscreen().catch(()=>{});}catch(e){}});
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}};
 /* Zeichenfläche: Canvas über einem Element */
-function Zeichenflaeche(host){const c=document.createElement('canvas');c.className='mal';host.appendChild(c);const ctx=c.getContext('2d');let farbe='#1f5fbf',dicke=9,an=false,last=null;
+function Zeichenflaeche(host){const c=document.createElement('canvas');c.className='mal';host.appendChild(c);const ctx=c.getContext('2d');let farbe='#1f5fbf',dicke=9;const F=new Map();/* je Finger eine eigene Linie */
   const groesse=()=>{const w=host.clientWidth,h=host.clientHeight;if(c.width!==w*2||c.height!==h*2){const img=c.width?ctx.getImageData(0,0,c.width,c.height):null;c.width=w*2;c.height=h*2;if(img)ctx.putImageData(img,0,0);}};
   const pos=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height];};
-  c.addEventListener('pointerdown',e=>{groesse();an=true;last=pos(e);c.setPointerCapture(e.pointerId);ctx.beginPath();ctx.arc(last[0],last[1],dicke,0,7);ctx.fillStyle=farbe;ctx.fill();});
-  c.addEventListener('pointermove',e=>{if(!an)return;const p=pos(e);ctx.strokeStyle=farbe;ctx.lineWidth=dicke*2;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(last[0],last[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();last=p;});
-  const ende=()=>{an=false;};c.addEventListener('pointerup',ende);c.addEventListener('pointercancel',ende);
+  c.addEventListener('pointerdown',e=>{groesse();const p=pos(e);F.set(e.pointerId,p);try{c.setPointerCapture(e.pointerId);}catch(x){}ctx.beginPath();ctx.arc(p[0],p[1],dicke,0,7);ctx.fillStyle=farbe;ctx.fill();});
+  c.addEventListener('pointermove',e=>{const a=F.get(e.pointerId);if(!a)return;const p=pos(e);ctx.strokeStyle=farbe;ctx.lineWidth=dicke*2;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();F.set(e.pointerId,p);});
+  const ende=e=>{F.delete(e.pointerId);};c.addEventListener('pointerup',ende);c.addEventListener('pointercancel',ende);c.addEventListener('lostpointercapture',ende);
   return {canvas:c,leeren(){groesse();ctx.clearRect(0,0,c.width,c.height);},farbe(f){farbe=f;},dicke(d){dicke=d;},aktiv(b){c.style.pointerEvents=b?'auto':'none';},groesse};}
 function malLeiste(z,id){const F=['#1f5fbf','#c8362e','#2f9e4f','#22252a'];
   $(id).innerHTML=F.map((f,i)=>`<button class="farbe" style="background:${f}" data-f="${f}" aria-pressed="${i===0}" aria-label="Farbe"></button>`).join('')+`<button class="btn small" data-l="1">🧽 Löschen</button>`;
@@ -440,14 +440,16 @@ function passe(){const bw=$('bw'),b=$('brett'),W=bw.clientWidth,H=bw.clientHeigh
 addEventListener('resize',()=>requestAnimationFrame(passe));
 
 /* ---------- Kreide ---------- */
-const KC=$('kreide'),kx=KC.getContext('2d');let kAn=false,kRad=false,kF=null,kLast=null,kDown=false;
+const KC=$('kreide'),kx=KC.getContext('2d');let kAn=false,kRad=false,kF=null;const kFinger=new Map();/* je Finger eine eigene Linie (vorher: zwei Finger wurden zu einem Zickzack verbunden) */
 const KF=()=>S.hell?['#22252a','#1f6fe0','#e03131','#2f9e44']:['#ffffff','#ffe066','#ff8f86','#8dbbff'];
 function kreideGroesse(){const r=$('bw');const w=r.clientWidth*1.5|0,h=r.clientHeight*1.5|0;if(KC.width!==w||KC.height!==h){KC.width=w;KC.height=h;}}
-function kreideLeeren(){kreideGroesse();kx.clearRect(0,0,KC.width,KC.height);}
+function kreideLeeren(){kreideGroesse();kx.clearRect(0,0,KC.width,KC.height);kFinger.clear();}
 const kPos=e=>{const r=KC.getBoundingClientRect();return [(e.clientX-r.left)*KC.width/r.width,(e.clientY-r.top)*KC.height/r.height];};
-KC.addEventListener('pointerdown',e=>{kDown=true;kLast=kPos(e);KC.setPointerCapture(e.pointerId);kx.globalCompositeOperation=kRad?'destination-out':'source-over';kx.fillStyle=kF;kx.beginPath();kx.arc(kLast[0],kLast[1],kRad?30:4.5,0,7);kx.fill();});
-KC.addEventListener('pointermove',e=>{if(!kDown)return;const p=kPos(e);kx.globalCompositeOperation=kRad?'destination-out':'source-over';kx.strokeStyle=kF;kx.lineWidth=kRad?60:9;kx.lineCap='round';kx.lineJoin='round';kx.beginPath();kx.moveTo(kLast[0],kLast[1]);kx.lineTo(p[0],p[1]);kx.stroke();kLast=p;});
-['pointerup','pointercancel'].forEach(t=>KC.addEventListener(t,()=>{kDown=false;}));
+const kStil=()=>{kx.globalCompositeOperation=kRad?'destination-out':'source-over';kx.fillStyle=kx.strokeStyle=kF;kx.lineWidth=kRad?60:9;kx.lineCap='round';kx.lineJoin='round';};
+KC.addEventListener('pointerdown',e=>{e.preventDefault();const p=kPos(e);kFinger.set(e.pointerId,p);try{KC.setPointerCapture(e.pointerId);}catch(x){}kStil();kx.beginPath();kx.arc(p[0],p[1],kRad?30:4.5,0,7);kx.fill();});
+KC.addEventListener('pointermove',e=>{if(!kFinger.has(e.pointerId))return;kStil();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+ for(const ev of (evs.length?evs:[e])){const a=kFinger.get(e.pointerId),p=kPos(ev);kx.beginPath();kx.moveTo(a[0],a[1]);kx.lineTo(p[0],p[1]);kx.stroke();kFinger.set(e.pointerId,p);}});
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>KC.addEventListener(t,e=>{kFinger.delete(e.pointerId);}));
 function kWerk(){const F2=KF();if(!F2.includes(kF))kF=F2[0];$('kwerk').innerHTML=F2.map(f=>`<button class="kdot" style="background:${f}" data-f="${f}" aria-pressed="${!kRad&&f===kF}" aria-label="Kreidefarbe"></button>`).join('')+`<button class="kb" id="kRad" aria-pressed="${kRad}">🧽</button><button class="kb" id="kWeg" aria-label="Alles wegwischen">🗑️</button>`;
  $('kwerk').querySelectorAll('.kdot').forEach(b=>b.onclick=()=>{kF=b.dataset.f;kRad=false;kWerk();});$('kRad').onclick=()=>{kRad=!kRad;kWerk();};$('kWeg').onclick=kreideLeeren;}
 $('bSchr').onclick=()=>{kAn=!kAn;$('bSchr').setAttribute('aria-pressed',String(kAn));KC.classList.toggle('an',kAn);$('kwerk').hidden=!kAn;kreideGroesse();kWerk();};
