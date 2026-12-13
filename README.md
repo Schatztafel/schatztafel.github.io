@@ -110,6 +110,8 @@ Jede Präsentation startet mit **nummerierten Kacheln** – man wählt, was heut
 
 Memory (auch Plus und Minus bis 1 Million und Einmaleins, in Teams), Adventskalender, Weihnachts-Escape-Room „Das Weihnachtsschloss“, Geburtstagstorte, Seifenblasen, Tafel-Xylophon, Zaubermalen, Vier gewinnt und Aquarium.
 
+> 🎄 **Weihnachtszeit:** Adventskalender, Weihnachts-Escape-Room und der Wichtelmodus der Schreibtafel erscheinen automatisch vom **15. November bis 1. Januar**. In der übrigen Zeit stehen sie unter „☰ Alle Materialien“ – gelöscht wird nichts.
+
 <p align="center">
   <img src=".github/bilder/memory.jpg" alt="Memory mit Plus- und Minusaufgaben, zwei Teams" width="49%">
   <img src=".github/bilder/escape.jpg" alt="Weihnachts-Escape-Room: Klassenwahl vor dem Schloss" width="49%">
