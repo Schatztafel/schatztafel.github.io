@@ -1,0 +1,139 @@
+(()=>{
+const $=s=>document.querySelector(s),icons={
+Stift:'<path fill="#f3bd63" d="M5 35l3-10L29 4l7 7-21 21Z"/><path fill="#ed947c" d="M25 8l5-5 7 7-5 5Z"/><path fill="#fff3d4" d="M5 35l3-10 7 7Z"/><path d="M7 31l2 2M12 27L27 12"/>',
+Radierer:'<path fill="#f29e91" d="M4 23L21 6q3-3 6 0l8 8q3 3 0 6L20 35H13L4 26Z"/><path fill="#bae1d9" d="M4 23l8-8 14 14-6 6h-7l-9-9Z"/><path d="M24 35H36"/>',
+Timer:'<circle cx="20" cy="21" r="16" fill="#fff5da"/><path d="M20 9a12 12 0 1 1-12 12h12Z" stroke="none" fill="#ed9a65"/><path d="M20 10v11l-6 4"/>',
+Stoppuhr:'<circle cx="20" cy="23" r="14" fill="#bee1d7"/><path d="M20 3v6M15 3h10M30 13l4-4M20 23l6-6"/>',
+Textmarker:'<path fill="#f8d873" d="M7 22L24 5l11 11-17 17Z"/><path d="M9 24l-5 8 4 4 8-5M20 10l10 10"/>',
+Lineal:'<path fill="#f3cf83" d="M3 27L27 3l10 10-24 24Z"/><path d="M8 22l5 5m0-10 3 3m2-8 5 5m0-10 3 3"/>',
+Vorhang:'<rect x="4" y="6" width="32" height="28" rx="4" fill="#d2e7df"/><path d="M4 6h32v14H4ZM12 6v14m8-14v14m8-14v14" fill="#e89885"/><path d="M20 20v9m-3-3 3 3 3-3"/>',
+Taschenlampe:'<path d="M20 11L33 2l5 6-9 12" fill="#ffe5a0" stroke="none"/><path d="M4 30l12-12 1-6 5-5 11 11-5 5-6 1-12 12Z" fill="#82c7bc"/><path d="M16 18l6 6M10 28l4 4"/>',
+Schrift:'<path d="M4 31l9-24 9 24M7 24h12M35 17v14"/><ellipse cx="29" cy="24" rx="6" ry="7" fill="#f2c481"/>',
+Haus:'<path d="M7 17v18h26V17L20 6Z" fill="#ffefca"/><path d="M3 19L20 4l17 15" stroke="#b65c49" stroke-width="4"/><path d="M16 35V23h8v12" fill="#8bbcaf"/>'}
+const svg=k=>`<svg viewBox="0 0 40 40" width="32" height="32" fill="none" stroke="#254a49" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[k]}</svg>`
+function mask(lamp){
+ const layer=document.createElement('div'),c=document.createElement('div');layer.id='st-layer';c.id='st-controls'
+ document.body.append(layer,c);let x=50,y=lamp?50:0,r=140,axis='y'
+ function draw(){layer.style.background=lamp?`radial-gradient(circle ${r}px at ${x}% ${y}%,transparent 90%,#10292ce8 100%)`:`linear-gradient(to ${axis==='y'?'bottom':'right'},transparent ${y}%,#94c9b8 ${y}%,#c9e6db ${y+.6}%,#dcebe5 100%)`}
+ function stop(){layer.remove();c.remove();removeEventListener('keydown',key,true)}
+ function key(e){if(e.key==='Escape'){e.stopImmediatePropagation();stop()}}
+ addEventListener('keydown',key,true)
+ layer.onpointerdown=e=>{layer.setPointerCapture(e.pointerId);move(e)}
+ function move(e){x=100*e.clientX/innerWidth;y=axis==='y'?100*e.clientY/innerHeight:x;draw()}
+ layer.onpointermove=e=>{if(layer.hasPointerCapture(e.pointerId)||lamp&&e.pointerType==='mouse')move(e)}
+ c.innerHTML=(lamp?'Lichtkreis <input aria-label="Radius" type="range" min="45" max="420" value="140">':'<button>− 10 %</button><button>+ 10 %</button><button>Richtung ändern</button>')+'<button>Schließen</button>'
+ if(lamp)c.querySelector('input').oninput=e=>{r=+e.target.value;draw()}
+ else{c.children[0].onclick=()=>{y=Math.max(0,y-10);draw()};c.children[1].onclick=()=>{y=Math.min(100,y+10);draw()};c.children[2].onclick=()=>{axis=axis==='y'?'x':'y';draw()}}
+ c.lastChild.onclick=stop;draw()
+}
+const fontOptions='<option value="">Originalschrift</option><option value="AndikaL">Druckschrift</option><option value="GrundL">Grundschrift</option><option value="PWSAS">Schulausgangsschrift</option>'
+function font(v){if(!['','AndikaL','GrundL','PWSAS'].includes(v))return;document.documentElement.style.setProperty('--schule',v);document.documentElement.classList.toggle('st-changed',!!v)}
+function selectFont(){if($('#st-font'))return;let box=document.createElement('div');box.id='st-font';box.innerHTML='Schrift für Lesetexte <select>'+fontOptions+'</select> <button style="cursor:pointer">Fertig</button>';document.body.append(box);let s=box.querySelector('select');s.value=document.documentElement.style.getPropertyValue('--schule');s.onchange=()=>{font(s.value);try{localStorage.setItem('st-school',s.value)}catch{}};box.lastChild.onclick=()=>box.remove()}
+try{font(localStorage.getItem('st-school'))}catch{}
+function install(){
+ let bar=$('.wz-bar')
+ if(bar){
+ for(let b of bar.querySelectorAll('button'))if(icons[b.title]&&b.querySelector('svg'))b.querySelector('svg').outerHTML=svg(b.title)
+ let ref=bar.querySelector('[title="Rückgängig"]')
+ for(let k of ['Vorhang','Taschenlampe','Schrift']){let b=document.createElement('button');b.title=k;b.setAttribute('aria-label',k);b.className='wz-b';b.innerHTML=svg(k);b.onclick=()=>{bar.querySelector('[title="Werkzeuge schließen"]')?.click();k==='Schrift'?selectFont():mask(k==='Taschenlampe')};bar.insertBefore(b,ref)}
+ }
+ for(let b of document.querySelectorAll('.bPortal'))b.innerHTML=svg('Haus')
+ if($('#bRad'))$('#bRad').innerHTML=svg('Radierer')
+ if($('#wzIc')&&$('#wzName')){const update=()=>{if($('#wzName').textContent.startsWith('Stift'))$('#wzIc').innerHTML=svg('Stift')};update();new MutationObserver(update).observe($('#wzName'),{childList:true})}
+
+}
+if(document.readyState==='loading')addEventListener('DOMContentLoaded',install);else install()
+window.stEffects={mask,selectFont,svg}
+})();
+(()=>{
+ const keys=['🍎','🍌','🥒','🍍','🎒','✏','📘','⚽','🐒','🐭','🦔','🦆','☀','🚗','🌳','🏠']
+ const animals=['🦦','🐨','🐼','🦜','🐢','🐉','🐻','🐺','🦁','🐬','🦫','🐕‍🦺','🦩']
+ const selector='.emo,.wbild,.memr,.zufig,.bild,.zfig'
+ function replace(s){
+ if(!s.matches(selector)||s.childElementCount||s.closest('.wz-bar,.wz-fly,.wz-w,header,.tile,svg'))return
+ let key=s.textContent.trim().replaceAll('️',''),i=keys.indexOf(key),pet=animals.indexOf(key);if(i<0&&pet<0)return
+ let isPet=i<0;if(isPet)i=pet
+ let x=(isPet?[0,310,628,939]:[0,313,625,935])[i%4],y=(isPet?[0,321,633,941]:[0,334,640,932])[Math.floor(i/4)]
+ s.classList.add('st-pic')
+ s.style.setProperty('--art',`url("${isPet?'tiere':'bilder'}.png")`)
+ s.style.setProperty('--pos',`${x/9.44}% ${y/9.44}%`)
+ }
+ function scan(el){if(el.nodeType!==1)return;replace(el);el.querySelectorAll(selector).forEach(replace)}
+ scan(document.body)
+ new MutationObserver(list=>{for(let item of list){if(item.target.matches?.(selector)){item.target.classList.remove('st-pic');replace(item.target)}item.addedNodes.forEach(scan)}}).observe(document.body,{childList:true,subtree:true})
+})()
+
+;(()=>{
+const one=s=>document.querySelector(s)
+const icons={
+'Bedienen (nicht malen)':'<path d="M7 4L34 21l-12 1 6 11-6 3-6-12-9 8Z" fill="#d2e8fa"/>',
+Stift:'<path d="M5 35l3-10L26 7l7 7-18 18Z" fill="#f3c568"/><path d="M8 25l7 7-10 3Z" fill="#fff3d4"/><path d="M26 7l4-4q1-1 3 1l4 4q1 1-1 3l-3 3Z" fill="#ed9584"/><path d="M24 10l6 6M7 31l2 2"/>',
+Textmarker:'<path d="M8 24L26 5l9 9-18 19Z" fill="#ffe575"/><path d="M10 26l-6 9h7l5-4Z" fill="#f3b04d"/><path d="M20 12l8 8"/>',
+Radierer:'<path d="M4 23L21 6q3-3 6 0l8 8q3 3 0 6L20 35H13L4 26Z" fill="#efa596"/><path d="M4 23l8-8 14 14-6 6h-7l-9-9Z" fill="#b5dbdc"/><path d="M24 35H36"/>',
+Vorhang:'<rect x="4" y="6" width="32" height="28" rx="4" fill="#d2e7df"/><path d="M4 6h32v14H4ZM12 6v14m8-14v14m8-14v14" fill="#e89885"/><path d="M20 20v9m-3-3 3 3 3-3"/>',
+Taschenlampe:'<path d="M20 11L33 2l5 6-9 12" fill="#ffda7c" stroke="none"/><path d="M4 30l12-12 1-6 5-5 11 11-5 5-6 1-12 12Z" fill="#82c7bc"/><path d="M16 18l6 6M10 28l4 4"/>',
+Schrift:'<path d="M4 31l9-24 9 24M7 24h12M35 17v14"/><ellipse cx="29" cy="24" rx="6" ry="7" fill="#f2c481"/>',
+Haftnotiz:'<path fill="#ffe39b" d="M5 5H35V25L25 35H5Z"/><path fill="#fff" d="M25 35V25H35Z"/><path d="M12 14H27M12 20H22"/>',
+Rückgängig:'<path d="M16 10L6 19l10 9M6 19h17q12 0 12 13" stroke-width="4"/>',
+'Alles Gemalte löschen':'<path d="M9 10h22l-2 25H11Z" fill="#f9d1c6"/><path d="M5 10h30M15 10V5h10v5M16 16v12M24 16v12"/>',
+Lineal:'<path fill="#f5d485" d="M3 27L27 3l10 10-24 24Z"/><path d="M8 22l5 5m0-10 3 3m2-8 5 5m0-10 3 3"/>',
+Geodreieck:'<path d="M3 31L20 8l17 23Z" fill="#b8dceb"/><path d="M14 26l6-9 6 9Z" fill="white"/><path d="M11 31v-3m9 3v-4m9 4v-3"/>',
+Rechenrahmen:'<rect x="3" y="6" width="34" height="28" rx="3" fill="#fbf4df"/><path d="M3 15h34M3 25h34"/><g fill="#e78970"><circle cx="10" cy="15" r="4"/><circle cx="19" cy="15" r="4"/></g><circle cx="29" cy="25" r="4" fill="#8bbadc"/>',
+Timer:'<circle cx="20" cy="20" r="16" fill="#fff5da"/><path d="M20 8a12 12 0 1 1-12 12h12Z" stroke="none" fill="#ed9a65"/><path d="M20 9v11l-6 4"/>',
+Stoppuhr:'<circle cx="20" cy="23" r="14" fill="#bee1d7"/><path d="M20 3v6M15 3h10M30 13l4-4M20 23l6-6"/>',
+Arbeitsphase:'<circle cx="13" cy="13" r="6" fill="#f9ce8d"/><circle cx="28" cy="14" r="5" fill="#b8dcec"/><path d="M3 33q0-12 10-12t10 12Z" fill="#abd8be"/><path d="M23 23q13-4 14 10H27" fill="#e5b3a7"/>',
+'Werkzeuge schließen':'<path d="M10 10l20 20m-20 0L30 10" stroke-width="3.5"/>'
+}
+const ico=k=>`<svg viewBox="0 0 40 40" fill="none" stroke="#264e4c" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[k]}</svg>`
+function note(){
+ const el=document.createElement('div');el.className='sticky3';const count=document.querySelectorAll('.sticky3').length%5
+ el.style.left=Math.min(100+count*32,innerWidth/4)+'px';el.style.top=Math.min(98+count*32,innerHeight/4)+'px'
+ el.innerHTML='<div><span>⠿ Ziehen</span><button aria-label="Farbe wechseln">◒</button><button aria-label="Notiz schließen">×</button></div><textarea aria-label="Haftnotiz" placeholder="Hier schreiben …"></textarea>'
+ document.body.append(el);const bar=el.firstChild;let j=0
+ bar.children[1].onclick=()=>el.style.background=['#ffe9a0','#bde8cf','#cce6ff','#ffd0c9'][++j%4]
+ bar.lastChild.onclick=()=>el.remove()
+ bar.onpointerdown=e=>{if(e.target.closest('button'))return;bar.setPointerCapture(e.pointerId);let x=e.clientX-el.offsetLeft,y=e.clientY-el.offsetTop;bar.onpointermove=v=>{if(!bar.hasPointerCapture(v.pointerId))return;el.style.left=Math.max(0,Math.min(innerWidth-el.offsetWidth,v.clientX-x))+'px';el.style.top=Math.max(0,Math.min(innerHeight-48,v.clientY-y))+'px'}}
+ el.addEventListener('keydown',e=>e.stopPropagation());el.lastChild.focus()
+}
+function setup(){
+ const bar=one('.wz-bar');if(!bar)return
+ const x=bar.querySelector('[title="Werkzeuge schließen"]')
+ const add=document.createElement('button');add.type='button';add.className='wz-b';add.title='Haftnotiz';add.setAttribute('aria-label',add.title);add.onclick=note;bar.insertBefore(add,bar.querySelector('[title="Schrift"]'))
+ const area=document.createElement('div');area.className='st-tools'
+ for(let b of [...bar.children]){
+ if(icons[b.title]){let dot=b.querySelector('.wz-dot');b.innerHTML=ico(b.title);if(dot)b.append(dot)}
+ if(b!==x)area.append(b)
+ }
+ bar.prepend(area);let tab=one('.wz-tab svg');if(tab)tab.outerHTML=ico('Stift')
+}
+if(document.readyState==='loading')addEventListener('DOMContentLoaded',setup);else setup()
+window.magnetize=function(row,pool,drop){
+ let active=null
+ function mark(e){
+ if(!active)return
+ const {x,y,el}=active
+ if(!active.ghost&&Math.hypot(e.clientX-x,e.clientY-y)<6)return
+ if(!active.ghost){const r=el.getBoundingClientRect(),g=document.createElement('div');g.className='drag3';g.textContent=el.textContent;g.style.fontSize=Math.min(40,r.height*.55)+'px';document.body.append(g);active.ghost=g}
+ const g=active.ghost;g.style.left=e.clientX+'px';g.style.top=e.clientY+'px'
+ }
+ function finish(e){
+ if(!active)return;const {el,ghost}=active;active=null
+ if(!ghost)return;ghost.remove()
+ const kill=ev=>{if(!ev.isTrusted)return;ev.preventDefault();ev.stopImmediatePropagation()};document.addEventListener('click',kill,true);setTimeout(()=>document.removeEventListener('click',kill,true),280)
+ if(e.type==='pointercancel')return
+ const target=document.elementFromPoint(e.clientX,e.clientY)
+ if(!target)return
+ if(!pool){target.closest('.korb')?.click();return}
+ if(pool.contains(target)){drop(+el.dataset.i,-1);return}
+ if(!row.contains(target))return
+ const ls=[...row.querySelectorAll('.karte')].filter(k=>k!==el)
+ const pos=ls.findIndex(k=>{const r=k.getBoundingClientRect();return e.clientY<r.top||e.clientY<=r.bottom&&e.clientX<r.left+r.width/2})
+ drop(+el.dataset.i,pos<0?ls.length:pos)
+ }
+ for(let zone of [row,pool].filter(Boolean)){
+ zone.classList.add('mag3')
+ zone.onpointerdown=e=>{let el=pool?e.target.closest('.karte'):row;if(!el||active||e.button!==0)return;active={x:e.clientX,y:e.clientY,el};el.setPointerCapture(e.pointerId)}
+ zone.onpointermove=mark;zone.onpointerup=zone.onpointercancel=finish
+ }
+}
+})();
