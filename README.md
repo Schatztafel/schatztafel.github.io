@@ -40,6 +40,7 @@ Jede Präsentation startet mit **nummerierten Kacheln** – man wählt, was heut
 | Präsentation | Ordner | Inhalt |
 |---|---|---|
 | Geld | Klasse 2 · Mathe | Euro und Cent in 10 Stunden, mit Einkaufskorb und Rückgeld |
+| Einmaleins | Klasse 2 · Mathe | Vom Bild zur Plus- und Malaufgabe, Bild – Plus – Mal zuordnen, selbst schreiben und legen, Tausch-, Kern- und Nachbaraufgaben, Einmaleins-Reihen am Zahlenstrahl, Rechengeschichten – Reihen wählbar (Standard 2, 5, 10) |
 | Satzarten | Klasse 2 · Deutsch | Aussage-, Frage-, Ausrufe-, Aufforderungssatz, Sätze umstellen, Satzzeichen-Ampel |
 | Wortarten | Klasse 2 · Deutsch | Nomen, Verben, Adjektive, Proben, der/die/das, Einzahl/Mehrzahl, Wortarten-Blitz |
 | Merkwörter | Klasse 2 · Deutsch | aa, ee, oo · ie und die Ausnahmen · V und v, Merkwort-Blitz, Memory |
