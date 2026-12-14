@@ -10,7 +10,7 @@ dialog{border:none;border-radius:22px;width:min(660px,94%);color:inherit;backgro
 @media(max-width:750px){.profile{display:block;margin:0}nav{justify-content:center}.hero h1{font-size:24px}.folder em{font-size:10px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}article svg{height:76px;width:76px}article svg[viewBox="0 0 220 120"]{height:88px}summary{font-size:12px}nav button{padding:7px}.hero h1{max-width:63%;overflow-wrap:anywhere}.hero svg{bottom:0}.hero input{max-width:55%}}
 @media(max-width:500px){.hero svg{bottom:60px}.hero input{max-width:100%}.folder em{display:none}.foot button{font-size:12px}article h3{overflow-wrap:anywhere}.grid{gap:7px}.profile{font-size:12px}.logo{width:auto}.hero h1{font-size:21px}}
 </style>
-<link rel="stylesheet" href="raum.css"><link rel="stylesheet" href="schule.css"><link rel="stylesheet" href="plus.css"><link rel="stylesheet" href="portal3.css"><header><nav id="nav"></nav></header><main id="app"></main><section class="panel" id="sicherung" aria-label="Sicherung">
+<link rel="stylesheet" href="raum.css"><link rel="stylesheet" href="schule.css"><link rel="stylesheet" href="plus.css?v=rat1"><link rel="stylesheet" href="portal3.css?v=rat1"><header><nav id="nav"></nav></header><main id="app"></main><section class="panel" id="sicherung" aria-label="Sicherung">
   <span class="info"><b>Sicherung:</b> Eigene Einstellungen und Arbeitsblätter der Schreibtafel liegen nur in diesem Browser. Vor längeren Ferien am besten als Datei sichern – die IT löscht dann oft die Browserdaten.</span>
   <button type="button" id="sSichern">💾 Sichern</button>
   <button type="button" id="sLaden">📂 Wiederherstellen …</button>
@@ -201,7 +201,71 @@ $('grid').innerHTML=ids.map(i=>{let m=M[i],j=[6,5,35,4].indexOf(i),bg=['e1edf8',
 return '<article><button aria-label="'+esc(m.titel)+'" style="background:#'+bg+'" onclick="tool('+i+')">'+(j>=0?pic(j):ICON[m.icon]||ICON.blatt)+'</button><button class="star" title="Favorit umschalten" aria-pressed="'+fav.includes(i)+'" onclick="star('+i+')">'+(fav.includes(i)?'★':'☆')+'</button><section><small>'+subjects[m.fach]+' · '+(m.klasse==='alle'?m.stufe||'Alle Klassen':'Klasse '+m.klasse)+'</small><h3>'+esc(m.titel)+'</h3><details><summary>'+esc(m.info.split(' · ')[0])+'</summary><p>'+esc(m.info)+'</p></details></section><div class="foot">'+button('Starten →','tool('+i+')')+'<button title="Zur Stunde hinzufügen" onclick="add('+i+')">+</button></div></article>'}).join('')||'<p>Keine Treffer. Mit dem Stern kannst du Favoriten auswählen.</p>'}
 function star(i){fav=fav.includes(i)?fav.filter(x=>x!==i):fav.concat(i);write('fav',fav);showMaterials()}
 function add(i){plan.push([i,5]);write('plan',plan);nav();notify('Zur Stunde hinzugefügt')}
-function lesson(){write('plan',plan);nav();a.innerHTML='<div class="line"><h1>Meine Stunde</h1><h2>'+plan.reduce((s,x)=>s+x[1],0)+' Minuten</h2></div><p>Mit dem Plus auf einer Materialkarte fügst du eine Phase hinzu.</p>'+plan.map(([i,m],j)=>'<div class="panel row"><b style="flex:1">'+(j+1)+'. '+esc(M[i].titel)+'</b><input type="number" min="1" value="'+m+'" onchange="plan['+j+'][1]=Math.max(1,Math.round(+this.value)||1);lesson()"> Min.'+(j?button('↑','move('+j+')'):'')+(j<plan.length-1?button('↓','move('+(j+1)+')'):'')+button('×','plan.splice('+j+',1);lesson()')+'</div>').join('')+button('+ Material hinzufügen','go(1)')+(plan.length?button('Stunde starten →','tool(plan[0][0],0)','primary'):'')}
+function council(){
+ const groups=['Wunsch','Danke','Problem','Lob','Entschuldigung']
+ const prompts=['Ich wünsche mir …','Danke für …','Mich stört …','Ich finde es toll, dass …','Es tut mir leid, dass …']
+ const areas=[[8,151,430,420],[446,153,424,420],[880,153,388,420],[1268,153,459,420],[1727,153,445,420]]
+ const icon=i=>`<svg aria-hidden="true" viewBox="0 0 460 420"><svg x="${(460-areas[i][2])/2}" y="0" width="${areas[i][2]}" height="420" viewBox="${areas[i].join(' ')}" overflow="hidden"><image href="klassenrat.webp" width="2172" height="724"/></svg></svg>`
+ const data=read('rat',[]),l=Array.isArray(data)?data:[],w=$('work')
+ let archive=false
+ w.classList.add('council')
+ function draw(){
+ const visible=l.map((x,j)=>[x,j]).filter(([x])=>!!x.done===archive)
+ w.innerHTML=`<h1 class="st-school">Was möchtest du sagen?</h1><div class="themes">${groups.map((g,i)=>`<button class="c${i}" data-group="${i}">${icon(i)}<strong>${g}</strong></button>`).join('')}</div>
+ <div class="agenda"><h2>${archive?'Erledigte Themen':'Unsere Themen'}</h2><button id="archive">${archive?'Offen':'Erledigt'} (${l.filter(x=>!!x.done!==archive).length})</button></div>
+ <div class="topics">${visible.map(([x,j])=>{const i=Math.max(0,groups.indexOf(x.v));return `<button data-topic="${j}" class="c${i}">${icon(i)}<span><small>${esc(x.v)}</small><b class="st-school">${esc(x.t)}</b>${x.note?`<span class="decision">Beschluss · ${esc(x.note)}</span>`:''}</span><b>›</b></button>`}).join('')||`<p>${archive?'Noch keine erledigten Themen.':'Tippe oben auf ein Bild, um ein Thema hinzuzufügen.'}</p>`}</div>`
+ $('archive').onclick=()=>{archive=!archive;draw()}
+ w.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>editor(+b.dataset.group))
+ w.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>editor(Math.max(0,groups.indexOf(l[b.dataset.topic].v)),+b.dataset.topic))
+ }
+ function editor(i,j){
+ const x=l[j],d=document.createElement('dialog');d.className='touchDialog c'+i;d.setAttribute('aria-label',groups[i])
+ document.body.append(d)
+ d.innerHTML=`<form><div class="councilTitle">${icon(i)}<h2>${groups[i]}</h2><button type="button" class="dismiss" aria-label="Schließen">×</button></div>
+ <label>${prompts[i]}<textarea rows="2" required maxlength="160" id="entry" placeholder="Thema ohne Namen">${esc(x?.t||'')}</textarea></label>
+ ${x?`<label>Unser Beschluss<textarea id="decision" rows="2" placeholder="Was vereinbaren wir?">${esc(x.note||'')}</textarea></label>`:''}
+ <p>Im Browser gespeichert. Bitte keine Namen oder persönlichen Angaben eingeben.</p>
+ <div class="groupbuttons">${x?`<button type="button" id="delTopic">Löschen</button><button type="submit" value="toggle">${x.done?'Wieder öffnen':'Erledigt'}</button>`:''}<button type="submit" class="primary">${x?'Speichern':'Hinzufügen'}</button></div></form>`
+ d.onclose=()=>d.remove();d.querySelector('.dismiss').onclick=()=>d.close()
+ const commit=()=>{write('rat',l);d.close();draw()}
+ if(x)$('delTopic').onclick=()=>{if(confirm('Dieses Thema und seinen Beschluss wirklich löschen?')){l.splice(j,1);commit()}}
+ d.firstChild.onsubmit=e=>{e.preventDefault();let t=$('entry').value.trim();if(!t){$('entry').focus();return}
+ if(x){x.t=t;x.note=$('decision').value.trim();if(e.submitter?.value==='toggle')x.done=!x.done}
+ else{l.unshift({v:groups[i],t,n:0,done:false,note:''});archive=false}
+ commit()}
+ d.showModal()
+ }
+ draw()
+}
+function lesson(){
+ write('plan',plan);nav()
+ a.innerHTML=`<div class="line"><h1>Meine Stunde</h1><h2 id="duration" aria-live="polite"></h2></div>
+ <p>Mit − und + änderst du die Dauer um eine Minute. Tippe auf die Zeit für die Schnellauswahl.</p>
+ <div class="phases">${plan.map(([i,m],j)=>`<div class="phase"><div class="phaseTitle"><span>${j+1}</span><b>${esc(M[i].titel)}</b></div>
+ <div class="stepTime"><button data-delta="-1" aria-label="Phase ${j+1} eine Minute kürzer">−</button><button class="minutes" aria-label="Dauer von Phase ${j+1} einstellen" aria-haspopup="dialog"></button><button data-delta="1" aria-label="Phase ${j+1} eine Minute länger">+</button></div>
+ <div class="sorting"><button ${j?'':'disabled'} onclick="move(${j})" aria-label="Nach oben">↑</button><button ${j<plan.length-1?'':'disabled'} onclick="move(${j+1})" aria-label="Nach unten">↓</button><button class="deletePhase" aria-label="Phase entfernen">×</button></div></div>`).join('')}</div>
+ <div class="groupbuttons"><button onclick="go(1)">+ Material hinzufügen</button>${plan.length?'<button class="primary" onclick="tool(plan[0][0],0)">Stunde starten →</button>':''}</div>`
+ function duration(){$('duration').textContent=plan.reduce((s,x)=>s+x[1],0)+' Min. gesamt'}
+ duration()
+ a.querySelectorAll('.phase').forEach((el,j)=>{
+ const m=el.querySelector('.minutes')
+ const update=()=>{m.textContent=plan[j][1]+' Min.';el.querySelector('[data-delta="-1"]').disabled=plan[j][1]<=1;duration()}
+ const set=n=>{if(Number.isSafeInteger(n)&&n>=1){plan[j][1]=n;write('plan',plan);update()}}
+ update();el.querySelectorAll('[data-delta]').forEach(b=>b.onclick=()=>set(plan[j][1]+Number(b.dataset.delta)))
+ el.querySelector('.deletePhase').onclick=()=>{if(confirm('„'+M[plan[j][0]].titel+'“ aus der Stunde entfernen?')){plan.splice(j,1);lesson()}}
+ m.onclick=()=>{
+ const d=document.createElement('dialog');document.body.append(d);d.className='touchDialog timeDialog';d.setAttribute('aria-label','Minuten wählen')
+ d.innerHTML=`<div class="councilTitle"><h2>${esc(M[plan[j][0]].titel)}</h2><button class="dismiss" aria-label="Schließen">×</button></div>
+ <div class="preset">${[1,2,3,5,10,15,20,25,30,45,60,90].map(t=>`<button data-fixed="${t}" aria-pressed="${plan[j][1]===t}">${t} Min.</button>`).join('')}</div>
+ <form><label>Eigene Dauer in Minuten<input type="number" inputmode="numeric" min="1" step="1" required value="${plan[j][1]}"></label><button class="primary">Übernehmen</button></form>`
+ d.onclose=()=>d.remove();d.querySelector('.dismiss').onclick=()=>d.close()
+ d.querySelectorAll('[data-fixed]').forEach(b=>b.onclick=()=>{set(+b.dataset.fixed);d.close()})
+ d.querySelector('input').onfocus=e=>e.target.select()
+ d.querySelector('form').onsubmit=e=>{e.preventDefault();set(+d.querySelector('input').value);d.close()}
+ d.showModal()
+ }
+ })
+}
 function move(j){plan.splice(j-1,0,plan.splice(j,1)[0]);lesson()}
 function tool(i,j=-1){
 recent=[i,...recent.filter(x=>x!==i)].slice(0,4);write('recent',recent)
@@ -221,7 +285,7 @@ function room(i){
  clean();clean=()=>{};roomId=i;p=4;nav()
  if(i<0){a.innerHTML='<div class="line"><h1>Mein Klassenraum</h1><button onclick="stEffects.selectFont()">Schrift wählen</button></div>'+[['Für unsere Klasse',[17,0,1,2,6,14,15]],['An der Tafel',[3,4,5,13,16]],['Mit dem Klassentier',[7,8,9,10,11,12]]].map(([t,list])=>`<div class="line"><h2>${t}</h2></div><div class="roomgrid">${list.map(roomLink).join('')}</div>`).join('');return}
  a.innerHTML=`<div class="line"><button onclick="location.hash='raum'">← Klassenraum</button><h2>${rooms[i]}</h2><button onclick="stEffects.selectFont()">Schrift</button></div><div id="work" class="panel"></div>`
- if(i===17)greeting();else if(i===1)homework();else if(i===14)vote();else if(i===15)sound();else if(i===16)camera();else if(i<3)organize(i);else if(i===3)split();else if(i===4)pdfTask();else if(i===6)goal();else playRoom(i)
+ if(i===0)council();else if(i===17)greeting();else if(i===1)homework();else if(i===14)vote();else if(i===15)sound();else if(i===16)camera();else if(i<3)organize(i);else if(i===3)split();else if(i===4)pdfTask();else if(i===6)goal();else playRoom(i)
 }
 function organize(i){
  const key=['rat','aufgaben','station'][i],l=read(key,[]),w=$('work')
