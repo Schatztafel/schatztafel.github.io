@@ -326,7 +326,7 @@ function greeting(){
  const key='willkommen-'+animal
  let config=read(key,{bg:4,title:'Guten Morgen,\nliebe '+classAnimal()+'klasse!',sub:'Schön, dass du da bist!',side:'rechts',date:true,font:'GrundL'})
  const bg=new Image(),pet=new Image()
- bg.src='natur.webp';pet.src='tiere.webp'
+ bg.src='natur.webp';pet.src='gruss-tiere.webp'
  w.innerHTML=`<div class="greeting"><div class="greetEdit"><h2>Dein Motiv</h2><div class="motives">${themes.map((t,i)=>`<button aria-pressed="${i===config.bg}"><i style="background-position:${(i%3)*50}% ${Math.floor(i/3)*50}%"></i>${t}</button>`).join('')}</div>
  <label>Gruß<textarea id="welcomeText" rows="2" maxlength="120">${esc(config.title)}</textarea></label><label>Darunter<input id="subtitle" maxlength="90" value="${esc(config.sub)}"></label>
  <div class="row"><label><input id="gdate" type="checkbox" ${config.date?'checked':''}> Datum</label><select aria-label="Tierposition" id="side"><option value="rechts">Tier rechts</option><option value="links">Tier links</option><option value="ohne">Ohne Tier</option></select><select id="style3" aria-label="Schrift"><option value="GrundL">Grundschrift</option><option value="AndikaL">Druckschrift</option><option value="PWSAS">Schreibschrift</option></select></div></div>
@@ -339,8 +339,8 @@ function greeting(){
  ctx.imageSmoothingQuality='high';ctx.imageSmoothingEnabled=true
  let col=config.bg%3,row=Math.floor(config.bg/3),bw=bg.naturalWidth/3,bh=bg.naturalHeight/3
  ctx.drawImage(bg,bw*col+3,bh*row+3,bw-6,bh-6,0,0,1920,1080)
- const left=config.side==='links',none=config.side==='ohne',x=none?960:left?1190:730,width=none?1500:1150
- ctx.save();ctx.fillStyle='rgba(255,253,243,.84)';ctx.shadowColor='#443e2115';ctx.shadowBlur=35;ctx.beginPath();ctx.roundRect(x-width/2-50,203,width+100,660,65);ctx.fill();ctx.restore()
+ const left=config.side==='links',none=config.side==='ohne',x=none?960:left?1190:730,width=none?1190:950
+ ctx.save();ctx.fillStyle='rgba(255,253,243,.84)';ctx.shadowColor='#443e2115';ctx.shadowBlur=35;ctx.beginPath();ctx.roundRect(x-width/2-46,266,width+92,530,55);ctx.fill();ctx.restore()
  ctx.fillStyle='#254e44';ctx.textAlign='center';ctx.textBaseline='middle'
  function lines(t,cy,start,h,font,color){
  if(!t.trim())return
@@ -350,10 +350,17 @@ function greeting(){
  if(ls.length*size*1.28<h||size<=20)break;size-=2}while(size>0)
  ctx.fillStyle=color;ls.forEach((s,i)=>ctx.fillText(s,x,cy+(i-(ls.length-1)/2)*size*1.28,width-15))
  }
- if(config.date)lines(new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),288,51,96,'AndikaL','#566e55')
- lines(config.title,config.sub?495:553,145,config.sub?321:420,config.font,'#214e46')
- lines(config.sub,744,70,149,'GrundL','#77482d')
- if(!none){let sx=[0,310,628,939][index%4],sy=[0,321,633,941][Math.floor(index/4)];ctx.drawImage(pet,sx,sy,310,index<4?319:306,left?32:1324,386,564,565)}
+ if(config.date)lines(new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),333,43,78,'AndikaL','#566e55')
+ lines(config.title,config.sub?510:560,118,config.sub?266:345,config.font,'#214e46')
+ lines(config.sub,706,59,126,'GrundL','#77482d')
+ if(!none){
+ const boxes=[[10,4,295,310],[322,4,300,310],[649,4,271,310],[969,4,279,310],
+ [8,324,310,296],[324,317,298,307],[650,316,273,308],[954,315,295,315],
+ [5,624,301,310],[320,632,308,308],[636,636,289,299],[926,637,324,298],[24,938,251,314]]
+ const [sx,sy,sw,sh]=boxes[index],scale=Math.min(532/sw,595/sh)*(index===9?1.12:1)
+ const dw=sw*scale,dh=sh*scale
+ ctx.drawImage(pet,sx,sy,sw,sh,(left?333:1587)-dw/2,946-dh,dw,dh)
+ }
  }
  for(let [id,k] of [['welcomeText','title'],['subtitle','sub'],['side','side'],['style3','font'],['gdate','date']])$(id).oninput=e=>{config[k]=k==='date'?e.target.checked:e.target.value;draw()}
  w.querySelectorAll('.motives button').forEach((el,i)=>el.onclick=()=>{config.bg=i;w.querySelectorAll('.motives button').forEach(b=>b.setAttribute('aria-pressed',String(b===el)));draw()})
