@@ -380,6 +380,8 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .stb[aria-pressed=true]{background:var(--c,#7b4fc4);color:#fff}
 .pmenu .stb[aria-pressed=true]{background:#5a4bb0}
 .tools .stufe .stb{font-size:20px;padding:0 12px;height:48px}
+.mwbox{display:inline-flex;flex-direction:column;align-items:center;gap:3px;flex:none}
+.mwinfo{font-size:16px;line-height:1.15;color:var(--soft);max-width:250px;text-align:center}
 .mgrid.ohnezus{grid-template-columns:1fr}.mgrid.ohnezus .menu.kern{grid-template-columns:repeat(4,1fr)}
 /* Rechtschreib-Strategien (FRESCH) */
 .lw{font-weight:700;line-height:1.15;text-align:center;color:var(--ink)}
@@ -1072,14 +1074,27 @@ if(typeof EXTRA_T==='object')Object.assign(T,EXTRA_T);
 const nTxt=x=>x.game?'Spiel · immer neu':x.txt||`${x.n||''} ${x.n===1?'Aufgabe':'Aufgaben'} · immer neu`.trim();
 let MEHR=false;try{MEHR=localStorage.getItem(PR.key+'-mehr')==='1';}catch(e){}
 const setMehr=v=>{MEHR=v;try{localStorage.setItem(PR.key+'-mehr',v?'1':'0');}catch(e){}document.querySelectorAll('.mw').forEach(b=>b.setAttribute('aria-pressed',String(MEHR)));document.querySelectorAll('.stb').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.v==='1')===MEHR)));if(ci>=0&&!pop.classList.contains('on'))showThema(ci);};
-const mwHtml=id=>PR.stufen?`<div class="stufe" role="group" aria-label="Stufe">${PR.stufen.map((l,i)=>`<button class="stb" data-v="${i}" aria-pressed="${(i===1)===MEHR}">${l}</button>`).join('')}</div>`:`<button class="mw" id="${id}" aria-pressed="${MEHR}"><i></i>Mehr wissen</button>`;
+/* „Mehr wissen“: kurze Dauer-Info, was sich ändert (Wunsch 15.12.) – aus den Kachel-Daten ermittelt; Übungen werden mit gleichem Zufall einmal ohne und einmal mit „Mehr“ erzeugt und verglichen */
+const mehrCache=new Map();
+const mehrAnders=x=>{if(!x.gen)return false;const R=Math.random,norm=s=>s.replace(/(id="|url\(#|href="#)[^")]*/g,'');let s=0;const seed=()=>{s=12345;Math.random=()=>{s=(s*16807)%2147483647;return (s-1)/2147483646;};};
+ try{seed();const a=norm(JSON.stringify(x.gen(false)));seed();return a!==norm(JSON.stringify(x.gen(true)));}catch(e){return false;}finally{Math.random=R;}};
+const mehrInfo=th=>{if(mehrCache.has(th))return mehrCache.get(th);const o=[],n=(k,e,m)=>k+' '+(k===1?e:m);
+ if((th.zielMehr||[]).length)o.push('+ Ziel');const ni=(th.info||[]).filter(x=>x&&x.mehr).length;if(ni)o.push('+ '+n(ni,'Erklärseite','Erklärseiten'));
+ if((th.mit||[]).some(x=>x&&x.mehr))o.push('+ Gemeinsam');const ne=(th.ex||[]).filter(x=>x.mehr).length;if(ne)o.push('+ '+n(ne,'Übung','Übungen'));
+ const sw=(th.ex||[]).filter(x=>!x.mehr&&mehrAnders(x)).length;if(sw)o.push(n(sw,'Übung','Übungen')+' schwerer');
+ const t=o.join(' · ');mehrCache.set(th,t);return t;};
+const mehrMenu=()=>{const ok=PR.themen.filter(t=>!t.bald),k=PR.themen.map((t,i)=>!t.bald&&mehrInfo(t)?i+1:0).filter(Boolean);if(!k.length)return '';
+ if(k.length===ok.length)return 'Ändert alle Kacheln';const r=[];k.forEach(x=>{const l=r[r.length-1];if(l&&l[1]===x-1)l[1]=x;else r.push([x,x]);});
+ return 'Ändert Kachel '+r.map(([a,b])=>a===b?a:b===a+1?a+', '+b:a+'–'+b).join(', ');};
+const mwKnopf=id=>PR.stufen?`<div class="stufe" role="group" aria-label="Stufe">${PR.stufen.map((l,i)=>`<button class="stb" data-v="${i}" aria-pressed="${(i===1)===MEHR}">${l}</button>`).join('')}</div>`:`<button class="mw" id="${id}" aria-pressed="${MEHR}"><i></i>Mehr wissen</button>`;
+const mwHtml=(id,info)=>info===undefined?mwKnopf(id):`<span class="mwbox">${mwKnopf(id)}<small class="mwinfo">${info||'hier keine Änderung'}</small></span>`;
 const mwBind=()=>{page.querySelectorAll('.mw').forEach(b=>b.onclick=()=>setMehr(!MEHR));page.querySelectorAll('.stb').forEach(b=>b.onclick=()=>setMehr(b.dataset.v==='1'));};
 const tileHtml=(t,i)=>`<button class="tile${t.bald?' bald':''}" data-c="${i}" style="--lesson:${t.c};background:${t.c}"><b>${i+1}</b>${t.sym?`<span class="sym">${t.sym}</span>`:''}<span>${t.t}<small>${t.bald?'kommt bald':t.kurz||''}</small></span></button>`;
 const wzAnsicht=d=>{try{dispatchEvent(new CustomEvent('wz-ansicht',{detail:d}));}catch(e){}};/* Werkzeugleiste: eigene Malebene je Seite, Übungsfenster startet leer */
 function showMenu(){ci=-1;closePop(true);wzAnsicht('menu');$('chap').textContent=PR.untertitel;$('bMenu').hidden=true;page.className='pmenu';page.style.removeProperty('--c');
   const alle=PR.themen.map((t,i)=>[t,i]);
   const zus=alle.filter(([t])=>t.zusatz);
-  page.innerHTML=`<div class="mehrz"><span>${PR.wahlText}</span>${mwHtml('mw1')}<small>${PR.mehrHinweis}</small></div>
+  page.innerHTML=`<div class="mehrz"><span>${PR.wahlText}</span>${mwHtml('mw1')}<small>${mehrMenu()||PR.mehrHinweis}</small></div>
     <div class="mgrid${zus.length?'':' ohnezus'}"><div class="menu kern">${alle.filter(([t])=>!t.zusatz).map(([t,i])=>tileHtml(t,i)).join('')}</div>
     ${zus.length?`<div class="zus"><h3>Zusatz</h3>${zus.map(([t,i])=>tileHtml(t,i)).join('')}</div>`:''}</div>`;
   page.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{const i=+t.dataset.c;if(PR.themen[i].bald){t.classList.remove('wackel');void t.offsetWidth;t.classList.add('wackel');return;}showThema(i);});
@@ -1093,7 +1108,7 @@ function showThema(i){ci=i;wzAnsicht('thema-'+i);const th=PR.themen[i],im=th.imp
   const ziele=(th.ziel||[]).concat(MEHR&&th.zielMehr?th.zielMehr:[]);
   page.innerHTML=`<section class="imp${ziele.length?' mitziel':''}"><span class="tagl">Impuls</span><div class="prompt">${im.q}</div>${im.fig||''}${im.sub?`<div class="sub">${im.sub}</div>`:''}${ziele.length?`<div class="ziel"><span class="emo">🎯</span><div>${ziele.map(z=>`<p>${z}</p>`).join('')}</div></div>`:''}</section>
     <aside class="rail"><div class="duo">${th.info?`<button class="rb info" id="oInfo">${ICON.info}<span>Erklärung</span></button>`:''}${th.mit?`<button class="rb mit" id="oMit">${ICON.mit}<span>Gemeinsam</span></button>`:''}</div>
-     <div class="tools">${th.woerter?`<button class="tb" id="oW"><span class="emo">📖</span> Wörter</button>`:''}${th.versuch?`<button class="tb" id="oV"><span class="emo">🔬</span> Versuch</button>`:''}${(th.druck||[]).map((d,j)=>`<button class="tb" data-druck="${j}"><span class="emo">🖨️</span> ${d.name}</button>`).join('')}${mwHtml('mw2')}</div>
+     <div class="tools">${th.woerter?`<button class="tb" id="oW"><span class="emo">📖</span> Wörter</button>`:''}${th.versuch?`<button class="tb" id="oV"><span class="emo">🔬</span> Versuch</button>`:''}${(th.druck||[]).map((d,j)=>`<button class="tb" data-druck="${j}"><span class="emo">🖨️</span> ${d.name}</button>`).join('')}${mwHtml('mw2',mehrInfo(th))}</div>
      <div class="rlbl">Üben und spielen</div><div class="exs">${th.ex.map((x,j)=>x.mehr&&!MEHR?'':tile(x,j)).join('')}</div>
      <div class="snav"><button class="btn small" id="sPrev" ${vor>=0?'':'style="visibility:hidden"'}>◀ ${vor+1}</button><button class="btn small" id="sNext" ${nach>=0?'':'style="visibility:hidden"'}>${nach+1} ▶</button></div></aside>`;
   if($('oInfo'))$('oInfo').onclick=()=>openPop({kind:'info'});if($('oMit'))$('oMit').onclick=()=>openPop({kind:'mit'});
