@@ -124,3 +124,141 @@ body.day3 .kb.klein{height:48px}
 #stage #unten:has(.bw) button{width:100%;height:62px;zoom:1!important;min-width:0!important}
 #stage #unten:has(.bw) button#gk{grid-column:span 2}
 }
+
+/* Winterillustrationen – nur für die zwei Weihnachtsansichten, ohne Druckvorlagen. */
+@media screen{
+#stage:has(>#welt>#tueren,>#s-start>#burg-start){
+ --w-night:#102745;--w-pine:#135449;--w-gold:linear-gradient(180deg,#ffea9b,#ffc35c);
+ --w-paper:#fffaf0;--w-sky:url("winterwald.webp");--w-house:url("wichtelhaus.webp");
+ --w-castle:url("weihnachtsschloss.webp");--w-friends:url("winterfreunde.webp");
+ background:#102745 var(--w-sky) center/cover no-repeat
+}
+#stage:has(>#welt>#tueren,>#s-start>#burg-start) #top{
+ background:linear-gradient(105deg,#0d253dee,#123653ed);box-shadow:0 3px 14px #06142642,0 0 0 1.5px #ffe4a655;
+ border-radius:20px;padding:0 10px 0 19px;height:68px;top:10px;color:#fffaf0}
+#stage:has(>#welt>#tueren,>#s-start>#burg-start) #top .tb{border-radius:14px;background-color:#ffffff21;box-shadow:inset 0 0 0 1.5px #ffffff38}
+#stage:has(>#welt>#tueren,>#s-start>#burg-start) #top .tb:hover{background-color:#ffffff38}
+#stage:has(>#welt>#tueren,>#s-start>#burg-start) button:focus-visible{outline:4px solid #ffc95d;outline-offset:3px}
+#stage:has(>#welt>#tueren) .klw{background:#071d30bb;border-radius:16px}
+#stage:has(>#welt>#tueren) .klw button[aria-pressed=true],#stage:has(>#s-start) #kl{background:var(--w-gold);color:#542d14}
+#stage:has(>#welt>#tueren) #zaehl{color:#ffe6a1}
+#stage:has(>#welt>#tueren) #menue{background:var(--w-paper);box-shadow:0 16px 42px #04122977,0 0 0 3px #ffd991;color:#1b4943}
+/* Dach und Fassade treffen sich oberhalb der ersten Reihe. */
+#welt:has(>#tueren){background:var(--w-sky) center/cover no-repeat}
+#welt:has(>#tueren)::before,#welt:has(>#tueren)::after{
+ content:"";position:absolute;left:142px;width:1316px;pointer-events:none;background-image:var(--w-house);background-repeat:no-repeat}
+#welt:has(>#tueren)::before{top:68px;height:245px;background-size:100% 552px}
+#welt:has(>#tueren)::after{top:312px;height:581px;background-position:bottom;background-size:100% 1044px}
+#welt #szene{z-index:1}
+#welt #szene>:not(.st,.rauch,.fig,#flieger,.lampe,[fill="url(#mondG)"],[fill="#fff4c9"],[fill="#f0e2ad"]){display:none}
+#welt #szene .st{filter:drop-shadow(0 0 4px #fff)}
+#welt #szene .lampe{transform:translateY(17px) scale(.62);transform-box:fill-box;transform-origin:center;fill:#ffed9c;filter:drop-shadow(0 0 9px #ffae00)}
+#welt #szene .rauch{translate:164px -10px}
+#welt #szene .fig{opacity:0;pointer-events:bounding-box}
+#welt #tueren{z-index:2}
+#welt #tueren::before,#welt #tueren::after,#kFig::after,#s-story #wStory,#s-finale #fwicht,#s-raum #tipp>svg{
+ background-image:var(--w-friends);background-repeat:no-repeat;background-size:300% 100%;background-position:0 0;filter:drop-shadow(0 7px 5px #10253344)}
+#welt #tueren::before,#welt #tueren::after{content:"";position:absolute;bottom:15px;width:213px;height:317px;pointer-events:none}
+#welt #tueren::before{left:4px}
+#welt #tueren::after{right:4px;background-position:50% 0}
+#welt #tueren .tuer{--paint:#aa2b38}
+#welt #tueren .tuer:nth-child(3n+2){--paint:#116052}
+#welt #tueren .tuer:nth-child(3n){--paint:#2a5185}
+#welt #tueren .tuer:is([data-n="7"],[data-n="16"],[data-n="18"],[data-n="6"],[data-n="21"]){--paint:#ab2835}
+#welt #tueren .tuer:is([data-n="4"],[data-n="2"],[data-n="5"],[data-n="9"],[data-n="3"]){--paint:#14604f}
+#welt #tueren .tuer:is([data-n="20"],[data-n="13"],[data-n="17"],[data-n="12"]){--paint:#315079}
+#welt #tueren .tuer[data-n="24"]{--paint:#b67519}
+#welt #tueren .rahmen{background:linear-gradient(#6f3119,#542010);box-shadow:0 4px 6px #44120488,inset 0 1px 3px #ffc47d}
+#welt #tueren .vorne{background:repeating-linear-gradient(90deg,transparent 0 18px,#300d0929 19px,#fff2c026 21px),linear-gradient(180deg,#fff1ce2b,transparent 40%,#240d172b),var(--paint);
+ box-shadow:inset 0 0 0 2px #ffd086a8,inset 0 0 14px #2b0d13aa}
+#welt #tueren .nr b{background:radial-gradient(ellipse at 38% 30%,#fffcf1 20%,#ffedc5 84%);box-shadow:0 0 0 3px #c08538,0 4px 8px #2a0a0677,inset 0 0 0 2px #fff9db;color:#442918;text-shadow:0 1px 0 white}
+#welt #tueren .deko{color:#ffdc89}
+#welt #tueren .innen{box-shadow:inset 0 0 10px #863615}
+#welt #tueren .kappe{background:linear-gradient(#fff,#eaf5ff);box-shadow:0 3px 0 #bdcfe3,0 6px 6px #4a1d1b55}
+#welt #tueren .heuteSchild{background:var(--w-gold);color:#462105;box-shadow:0 2px 6px #572e0d77,inset 0 0 0 2px #fff6bf}
+#welt .sprech{color:#143d37}
+#stage:has(>#welt>#tueren) #karte{background:var(--w-paper);color:#183e3c;box-shadow:0 22px 65px #020e24aa,0 0 0 3px #f7d8a1}
+#karte .kkopf:has(#kNr){background:linear-gradient(100deg,#18463f,#126057);box-shadow:0 3px 0 #ddac53;z-index:1}
+#karte #kNr{background:var(--w-gold);color:#4d2c0f}
+#karte #kTyp{background:#ffffff24}
+#karte #kFig{background:linear-gradient(#1024454d,transparent 50%),var(--w-sky) 7% 50%/auto 100%}
+#karte #kFig::after{content:"";position:absolute;left:10px;bottom:24px;width:240px;height:360px;animation:wipp 3.2s ease-in-out infinite;transform-origin:50% 100%;pointer-events:none}
+#karte #kFig:has(svg[viewBox="0 30 300 500"])::after{background-position:50% 0}
+#karte #kFig:has(svg[viewBox="30 20 260 500"])::after{background-position:100% 0}
+#karte #kFig:has(svg[viewBox="0 150 600 900"])::after{width:100%;height:130px;left:0;background-size:100% 100%}
+#karte #kFig>svg{opacity:0}
+#karte #kInh .blase{border-color:#e4c890;box-shadow:0 4px 9px #5c483012}
+#karte #kInh .blase::before{border-right-color:#e4c890}
+#karte #kInh .auftrag{background:#e5f1ee;color:#153e39}
+#karte #kInh .kb.gold,#stage:has(>#s-start) .tb.gold{background:var(--w-gold);box-shadow:inset 0 0 0 2px #fff0bc,0 4px 0 #af6b24,0 5px 10px #40190129;color:#452704}
+#karte #kInh .kb.gruen{background:#176452;box-shadow:0 4px 0 #123f37}
+
+/* Offene Fensterläden bleiben im Zwischenraum der Türchen. */
+#welt #tueren .tuer.offen .fl{--fold:.7}
+#welt #tueren .tuer.offen[data-n="21"] .fl{--fold:.34}
+#welt #tueren .tuer.offen .fl.l{transform:rotateY(-106deg) scaleX(var(--fold))}
+#welt #tueren .tuer.offen .fl.r{transform:rotateY(106deg) scaleX(var(--fold))}
+#welt #tueren .tuer.offen .innen b{transform:translateY(-8px)}
+#welt #tueren .tuer.offen .innen small{bottom:4px;margin:auto;width:37px;line-height:23px;border-radius:12px;background:#fff9dc;color:#5a2e16;opacity:1}
+/* Weihnachtsschloss */
+#stage:has(>#s-start>#burg-start) #sterne>circle[cx="1440"]{filter:drop-shadow(0 0 25px #ffecb3bb)}
+#s-start:has(#burg-start){background:linear-gradient(90deg,#06162daf,#0e254b80 38%,transparent 70%)}
+#s-start #burg-start{background:var(--w-castle) center/100% 100% no-repeat;width:694px;height:454px;right:9px;bottom:133px;filter:drop-shadow(0 12px 9px #0f244270)}
+#s-start #burg-start>*{opacity:0}
+#s-start:has(#burg-start)::after{content:"";position:absolute;bottom:58px;right:251px;width:210px;height:314px;pointer-events:none;background:var(--w-friends) left/300% 100% no-repeat;filter:drop-shadow(0 9px 5px #14294770)}
+#s-start #klassen{z-index:1}
+#s-start .titel h2{color:#fffaf0;text-shadow:0 4px 0 #162c4c,0 6px 21px #041635bd}
+#s-start .titel h2 span{color:#ffdc81}
+#s-start .titel p{opacity:1;color:white;text-shadow:0 2px 6px #05162c}
+#s-start .weiter-k{color:white;opacity:1;background:#0e2645e8;box-shadow:inset 0 0 0 1px #ffe9b770;border-radius:20px;padding:8px 23px}
+#s-start #klassen .geschenk svg{background:url("winterpakete.webp") 0 50%/400% 100% no-repeat;filter:drop-shadow(0 7px 6px #07132677)}
+#s-start #klassen .geschenk svg>*{opacity:0}
+#s-start #klassen .geschenk[data-k="2"] svg{background-position:33.333% 50%}
+#s-start #klassen .geschenk[data-k="3"] svg{background-position:66.667% 50%}
+#s-start #klassen .geschenk[data-k="4"] svg{background-position:100% 50%}
+#s-start #klassen .geschenk span{background:#fffae9;top:106px;left:20px;right:20px;padding:4px 0;border-radius:12px;box-shadow:0 2px 6px #34111866,inset 0 0 0 2px #e4b75e;color:#25354b;text-shadow:none}
+#s-start #klassen .geschenk:is(:focus-visible,:hover) svg{filter:drop-shadow(0 0 11px #ffe8ad)}
+#s-story #wStory,#s-finale #fwicht,#s-raum #tipp>svg{background-position:0 50%;background-size:300% 100%}
+#s-story #wStory>*,#s-finale #fwicht>*,#s-raum #tipp>svg>*{opacity:0}
+#s-story #brief,#s-finale #fbox,#s-raum .szene{
+ background:linear-gradient(155deg,#fffefa,#fff7e7);color:#183d39;border-color:#e7c084;
+ box-shadow:inset 0 0 0 4px #fffaec,inset 0 0 0 6px #debe8599,0 14px 30px #071b3666}
+#s-story #brief .unterschrift{color:#a52a3c}
+#s-karte:has(#burg){background:var(--w-castle) center 41px/1338px 814px no-repeat}
+#s-karte:has(#burg)::before,#s-karte:has(#burg)::after{
+ content:"";position:absolute;top:66px;width:210px;height:324px;pointer-events:none;
+ background:var(--w-castle) left top/1180px auto no-repeat;mask-image:linear-gradient(black 93%,transparent)}
+#s-karte:has(#burg)::before{left:457px}
+#s-karte:has(#burg)::after{right:457px;background-position:right top}
+#s-karte #burg>rect,#s-karte #burg>path:not([stroke-dasharray]){display:none}
+#s-karte #burg>path[stroke-dasharray]{stroke:#ffe495;filter:drop-shadow(0 1px 3px #542e16)}
+#s-karte #burg .tuer>g:first-child>path:nth-child(2){fill:#e2c28e;stroke:#432616;stroke-width:3px;filter:drop-shadow(0 7px 5px #00112aaa)}
+#s-karte #burg .tuer:not(.auf)>g:first-child>path:nth-child(3){fill:#733b27}
+#s-karte #burg .tuer>g:first-child>rect[width="3"]{fill:#4c271c}
+#s-karte #burg .tuer>g:first-child>rect[width="124"]{fill:#332b32}
+#s-karte #burg .tuer>rect{fill:#fff9e9;stroke:#c6944f;stroke-width:2px;filter:drop-shadow(0 3px 4px #0c193591)}
+#s-karte #burg .tuer>text{fill:#162f43}
+#s-karte #burg .tuer.dran>rect{fill:#ffe59c;stroke:#fffcda}
+#s-karte #burg .tuer.auf>rect{fill:#d7f3e5;stroke:#7bbca2}
+#s-karte #burg .tuer:not(.zu):hover>rect{stroke:#fffde3;stroke-width:4px}
+#s-karte #burg #schatz>path:not(.glanz2){stroke:#e6c692;filter:drop-shadow(0 3px 4px #0d183d77)}
+#s-karte #burg #schatz>rect{fill:#ffdd85;stroke:#fff0bd;stroke-width:2px}
+#s-karte #wort,#s-karte #neu{background:#0d2744f5;box-shadow:0 3px 8px #08153452,inset 0 0 0 2px #ffe4a898}
+#s-karte #wort .kachel:not(.da){border-color:#b3cde2}
+#s-raum,#s-finale{background:linear-gradient(90deg,#071d3c4f,#051a34b8)}
+#s-raum #rkopf h2,#s-finale #fkopf h2{text-shadow:0 2px 8px #071124}
+#s-raum #rnr,#s-finale #fkopf .nr,#s-raum #erfolg .bigb{background:var(--w-gold);color:#482512}
+#s-raum #auftrag{border-top:2px dashed #d3b783}
+#s-raum #bild .bkarte,#s-raum #bild .bf,#s-raum #bild .papier{box-shadow:0 5px 13px #63371220,inset 0 0 0 2px #e8d8ba}
+#s-raum #schloss .korpus{background:linear-gradient(140deg,#ffe6a2,#eab355 26%,#ffdd87 55%,#c88a38);box-shadow:inset 0 0 0 4px #ffd17b,inset 0 0 0 7px #ae691e70,inset 0 -12px 18px #76331655,0 10px 24px #040e2580;color:#412815}
+#s-raum #schloss .raeder{background:#7344218a}
+#s-raum #schloss .rad{background:#fffcf4;box-shadow:inset 0 2px 6px #41240b66}
+#s-raum #schloss .rad button{color:#77451a}
+#s-raum #schloss .rad button:hover{color:#15393c;background:#efd6984d}
+#s-raum #bTipp{background:#154c48!important;box-shadow:inset 0 0 0 2px #81b6a4,0 3px 0 #0f302c}
+#s-raum #meld:not(:empty){background:#102844ee;border-radius:13px;padding:5px 9px}
+#s-raum #tipp .blase{color:#173e37;background:#fff9e8;box-shadow:0 7px 32px #07172b77,inset 0 0 0 3px #efc678}
+#s-raum #erfolg{background:radial-gradient(ellipse at center,#164a46ef,#07172cf7)}
+#s-finale #fkacheln .fk{background:linear-gradient(#1f7063,#134f48);box-shadow:0 5px 0 #0a3b33}
+}
+
