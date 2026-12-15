@@ -141,6 +141,11 @@ function paint(el,a){
  el.classList.toggle('st-reindeer',file==='winterfreunde.webp')
  el.classList.toggle('st-portrait',file==='bild-extras.webp')
  if(getComputedStyle(el).position==='static')el.classList.add('st-relative')
+ // Farbige System-Emojis können trotz transparenter Schriftfarbe sichtbar bleiben.
+ // Nur das Zeichen ausblenden, damit Maße, Text und Trefferfläche erhalten bleiben.
+ const glyph=document.createElement('st-glyph')
+ glyph.append(...el.childNodes)
+ el.append(glyph)
 }
 function reset(el){
  if(el.classList.contains('st-art')){
@@ -155,6 +160,8 @@ function reset(el){
 function replace(el){
  if(el.closest(ignore))return
  if(el.matches('#flieger .wackel,.kfl .wackel')){fly(el);return}
+ // Auch vergrößerte Kopien fertiger Wortkarten nur einmal bebildern.
+ if(el.classList.contains('st-art')&&el.childNodes.length===1&&el.firstChild.localName==='st-glyph')return
  reset(el)
  if(el.childElementCount)return
  const orig=el.textContent,key=clean(orig)

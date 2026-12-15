@@ -266,6 +266,8 @@ body.day3 .kb.klein{height:48px}
 /* Die unveränderten Schriftzeichen halten die Breite und Höhe der Bildfelder. */
 @media screen{
 .st-art.st-relative{position:relative}
+.st-art>st-glyph{opacity:0!important;pointer-events:none!important}
+#wG.wgross{background-color:#fff}
 .st-art{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}
 .st-art::before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:1em;height:1em;max-width:100%;pointer-events:none;background:var(--st-img);filter:drop-shadow(0 .022em .017em #38241021)}
 .st-art.st-reindeer::before{width:.71em;height:1.065em}
