@@ -779,6 +779,8 @@ const ZN=[
  ['die','Schule','die','Tasche','Schultasche','🏫','🎒','🎒',1,'-e'],['die','Erdbeere','der','Kuchen','Erdbeerkuchen','🍓','🍰','🍰',1,'-e'],['die','Kirsche','der','Kuchen','Kirschkuchen','🍒','🍰','🍰',1,'-e']
 ].map(([a1,t1,a2,t2,w,e1,e2,eg,mehr,fuge])=>({a1,t1,a2,t2,w,e1,e2,eg,mehr:!!mehr,fuge}));
 const ZS=()=>ZN.filter(x=>!x.mehr);
+/* nicht wörtlich gemeint: Ein Handschuh ist kein Schuh (Hinweis der Lehrkraft 15.12.) – nicht für „… ist ein …“-Sätze verwenden */
+const NICHT_WOERTLICH=new Set(['Handschuh','Schneemann','Federball']),woertlich=x=>!NICHT_WOERTLICH.has(x.w);
 const DREI=[{w:'Fußballschuh',a:'der',t:['Fuß','Ball','Schuh'],e:'👟',es:['🦶','⚽','👟']},{w:'Haustürschlüssel',a:'der',t:['Haus','Tür','Schlüssel'],e:'🔑',es:['🏠','🚪','🔑']},
  {w:'Feuerwehrauto',a:'das',t:['Feuer','Wehr','Auto'],e:'🚒',es:['🔥','','🚗']},{w:'Kinderzimmertür',a:'die',t:['Kinder','Zimmer','Tür'],e:'🚪',es:['🧒','🛏','🚪']},
  {w:'Apfelsaftflasche',a:'die',t:['Apfel','Saft','Flasche'],e:'🧃',es:['🍎','🧃','']}];
@@ -913,13 +915,15 @@ const bauT=x=>x.t.map((t,i)=>`<span class="p${i%2}">${t}</span>`).join('<span cl
 const ETHEMEN=[
 /* ===== 1 Zusammengesetzte Nomen ===== */
 {t:'Zusammengesetzte Nomen',kurz:'Aus zwei mach eins',c:WF.zn,sym:symW('A+B',70,17),
- ziel:['Ich setze zwei Nomen zu einem neuen Nomen zusammen.','Ich weiß: Das letzte Wort sagt, was es ist.','Ich weiß: Der Begleiter kommt vom letzten Wort.'],
+ ziel:['Ich setze zwei Nomen zu einem neuen Nomen zusammen.','Ich weiß: Das letzte Wort sagt meistens, was es ist.','Ich weiß: Der Begleiter kommt immer vom letzten Wort.'],
  zielMehr:['Ich zerlege auch lange Wörter aus drei Teilen.'],
  impuls:{q:'Schnee und Mann – was wird daraus?',fig:gl(teil('❄','der Schnee',150),OP('+'),teil('👨','der Mann',150),OP('='),`<div class="tk">${B('❓',150)}<span>?</span></div>`),sub:'Kennst du noch mehr Wörter, die aus zwei Wörtern gebaut sind?'},
  info:[kasten(WF.zn,symW('A+B',92,22),'Zusammengesetzte Nomen','Aus zwei Nomen wird ein neues Nomen',`${gl(teil('❄','der Schnee'),OP('+'),teil('👨','der Mann'),OP('='),teil('⛄','der <b>Schneemann</b>',150))}
    ${merkBox('Das neue Wort schreibe ich zusammen.<br>Der zweite Teil wird klein: Schnee<b>m</b>ann.')}`),
-  kasten(WF.zn,symW('der',92,24),'Das letzte Wort','Es sagt, was es ist – und bestimmt den Begleiter',`${gl(teil('🏠','das Haus',92),OP('+'),teil('🚪','<b>die</b> Tür',92),OP('='),teil('🚪','<b>die</b> Haustür',92))}
-   <div class="ztab zcol" style="font-size:32px;gap:4px"><span>Eine Haus<b>tür</b> ist eine <b>Tür</b>.</span><span>Ein Baum<b>haus</b> ist ein <b>Haus</b>.</span></div>${merkBox('Das letzte Wort sagt, was es ist.<br>Es bestimmt auch den Begleiter.')}`),
+  kasten(WF.zn,symW('der',92,24),'Das letzte Wort','Es bestimmt den Begleiter',`${gl(teil('🏠','das Haus',92),OP('+'),teil('🚪','<b>die</b> Tür',92),OP('='),teil('🚪','<b>die</b> Haustür',92))}
+   <div class="ztab zcol" style="font-size:32px;gap:4px"><span>Eine Haus<b>tür</b> ist eine <b>Tür</b>.</span><span>Ein Baum<b>haus</b> ist ein <b>Haus</b>.</span></div>${merkBox('Das letzte Wort sagt meistens, was es ist.<br>Es bestimmt immer den Begleiter.')}`),
+  kasten(WF.zn,symW('!',92,44),'Aufgepasst','Nicht jedes Wort ist wörtlich gemeint',`${gl(teil('✋','die Hand',100),OP('+'),teil('👟','der Schuh',100),OP('='),teil('🧤','der Handschuh',100))}
+   <div class="sub" style="margin:0">Ein Handschuh ist <b>kein</b> Schuh – er wärmt die Hand. Und ein Schneemann ist kein echter Mann.</div>${merkBox('Der Begleiter kommt trotzdem vom letzten Wort:<br>der Schuh → <b>der</b> Handschuh.')}`),
   {mehr:true,html:kasten(WF.zn,symW('3',92,40),'Mehr wissen','Wörter aus drei Teilen',`${gl(teil('🦶','Fuß',110),OP('+'),teil('⚽','Ball',110),OP('+'),teil('👟','Schuh',110),OP('='),teil('👟','der <b>Fußballschuh</b>',130))}
    <div class="sub" style="margin:0">Auch hier sagt das letzte Wort, was es ist: Ein Fußballschuh ist ein Schuh.</div>`)}],
  mit:[{q:'Regen und Schirm – was wird daraus?',fig:gl(teil('🌧','der Regen',150),OP('+'),teil('☂','der Schirm',150)),steps:['Wir setzen zusammen: Regen + Schirm.','Das neue Wort: der Regenschirm. Der zweite Teil wird klein.','Ein Regenschirm ist ein Schirm. Darum heißt es <b>der</b> Regenschirm.']},
@@ -927,9 +931,9 @@ const ETHEMEN=[
  ex:[
   {b:'Wörter bauen',type:'stecken',icon:'build',n:6,gen:m=>take(ZS(),6).map(x=>{const and=[...new Set(shuffle(ZS().filter(y=>y.w!==x.w)).flatMap(y=>[y.t1,y.t2]).filter(t=>t!==x.t1&&t!==x.t2))].slice(0,2);
     return {type:'stecken',q:'Baue das Wort zum Bild.',fig:B(x.eg,200),steine:shuffle([x.t1,x.t2,...and]),ans:[[x.t1,x.t2]],form:p=>p[0]+p.slice(1).map(kl).join(''),farbe:()=>'n',
-     lob:`Richtig: ${x.a2} ${x.w}.`,hinweis:p=>p[0]===x.t2&&p[1]===x.t1?`Andersherum! Das letzte Wort sagt, was es ist: ${gr(einA(x.a2))} ${x.w} ist ${einA(x.a2)} ${x.t2}.`:'Schau dir das Bild genau an. Welche zwei Wörter stecken darin?'};})},
+     lob:`Richtig: ${x.a2} ${x.w}.`,hinweis:p=>p[0]===x.t2&&p[1]===x.t1?(woertlich(x)?`Andersherum! Das letzte Wort sagt, was es ist: ${gr(einA(x.a2))} ${x.w} ist ${einA(x.a2)} ${x.t2}.`:`Andersherum! Es heißt ${x.w}.`):'Schau dir das Bild genau an. Welche zwei Wörter stecken darin?'};})},
   {b:'Der, die oder das?',type:'choose',n:8,gen:m=>genArt(m)},
-  {b:'Was ist es?',type:'choose',n:8,gen:m=>take(ZS().filter(x=>x.t1!==x.t2),8).map(x=>{const o=shuffle([x.t2,x.t1]);
+  {b:'Was ist es?',type:'choose',n:8,gen:m=>take(ZS().filter(x=>x.t1!==x.t2&&woertlich(x)),8).map(x=>{const o=shuffle([x.t2,x.t1]);
     return {type:'choose',q:`${gr(einA(x.a2))} ${x.w} ist ${einA(x.a2)} …`,fig:`<div class="zfig mitte">${B(x.eg,200)}${W_(fw([x.t1,x.t2]),110)}</div>`,opts:o,ok:o.indexOf(x.t2),
      lob:`Richtig: ${gr(einA(x.a2))} ${x.w} ist ${einA(x.a2)} ${x.t2}.`,tipp:'Das letzte Wort sagt, was es ist.'};})},
   {b:'Wörter zerlegen',type:'trenn',icon:'grenzen',n:6,gen:m=>{const L=take(ZS(),6).map(x=>({type:'trenn',wort:x.w,teile:[x.t1,kl(x.t2)],fig:B(x.eg,150),
