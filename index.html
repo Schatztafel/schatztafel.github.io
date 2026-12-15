@@ -118,6 +118,68 @@ dialog #sicherung{display:block;width:auto;max-width:none;margin:18px 0 0;paddin
 .pickDialog h3{margin:18px 0 8px;font-size:16px;color:#487967}
 .pickDialog .preset{grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));gap:10px}
 .pickDialog .preset button{min-height:56px;font-size:17px;padding:6px 10px}
+/* Klassentierwahl auf der Startseite und im Klassenraum */
+.petDialog{width:min(805px,96vw);max-width:96vw;padding:16px 21px;max-height:95vh;max-height:95dvh;overscroll-behavior:contain}
+.petDialog .line{margin:0 0 8px}
+.petDialog .animals{grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:12px 0}
+.petDialog .animals button{min-width:0;font-size:clamp(13px,1.35vw,16px);min-height:88px;padding:5px 0;touch-action:manipulation;transform:none}
+.petDialog .animals svg{height:clamp(64px,11vh,98px);width:100%}
+.petDialog .animals button.active{box-shadow:0 0 0 1px #247459 inset}
+.petDialog .petSave{position:sticky;bottom:-16px;z-index:1;background:#faf9f5;padding:7px 0;margin:0;justify-content:space-between}
+.petSave input{max-width:140px}
+.petStyles{display:flex;gap:8px;align-items:stretch}
+.petStyles button,#work .petStyles button{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;font-size:17px;font-weight:bold;min-width:0;min-height:54px;padding:4px 8px;margin:0;background:white;color:#214e46;border:2px solid #dfe9e2;border-radius:14px;touch-action:manipulation;transform:none}
+.petStyles button[aria-pressed=true],#work .petStyles button[aria-pressed=true]{color:white;background:#236652;border-color:#236652}
+.petStyles button svg,#work .petStyles button svg{height:42px;width:42px;flex:none;pointer-events:none}
+.petDialog button:focus-visible{outline:3px solid #d88815;outline-offset:1px}
+#work #greetStyle{margin-top:9px}
+#work #motion3{width:100%;margin:7px 0 0}
+#work #motion3[hidden]{display:none}
+#work #motion3 span{font-size:15px;margin-left:auto}
+#work .greeting{align-items:start}
+#work .greeting>div:last-child{min-width:0;align-self:center}
+#work #sceneDialog .sceneBody{padding:14px 18px}
+#sceneGroups button[data-group="8"]{font-weight:bold}
+#sceneGroups button[data-group="8"]:not([aria-pressed=true]){background:#ffefd0;border-color:#efd9a8}
+#sceneGroups button[data-group="8"] b{width:clamp(56px,4.7vw,74px);display:grid;place-items:center}
+#sceneCards .motionMark{position:absolute;top:12px;left:12px;background:#fffcf4ee;color:#164235;display:flex;align-items:center;justify-content:center;gap:5px;border-radius:20px;padding:5px 9px;font:700 14px Arial;box-shadow:0 1px 5px #1f372327}
+#sceneCards button[aria-pressed=true]::after{width:31px;height:31px;line-height:30px;font-size:21px;border-width:2px}
+@media(min-width:901px){
+ #sceneCards.many{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+ #sceneCards.many button{font-size:clamp(15px,1.3vw,19px)}
+ #sceneGroups{gap:6px}
+ #sceneGroups button{min-height:52px;padding:4px 8px}
+ #sceneGroups .scenery{aspect-ratio:16/9}
+}
+@media(min-width:901px) and (max-height:780px){
+ #work:has(.greeting){padding:10px 14px}
+ #work #sceneDialog .sceneBody{padding:10px 16px}
+ #work #greetStyle{margin-top:5px}
+ #work #gdate.switch{margin-top:4px}
+ #work .greetEdit label{margin:4px 0}
+ #work .greetEdit textarea,#work .greetEdit input:not([type=checkbox]){margin-top:3px;padding:6px 9px}
+ #work .greeting .row{margin-top:6px}
+ #work #showcase:not(.screen3){width:min(100%,max(465px,calc((100vh - 357px)*1.7778)))}
+}
+@media(max-width:900px){
+ #sceneGroups button[data-group="8"] b{display:none}
+ #sceneGroups{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #work .greeting{align-items:stretch}
+}
+@media(max-width:750px){
+ .petDialog{padding:10px}
+ .petDialog .animals{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .petDialog .petSave{bottom:-10px}
+ .petDialog .animals button{font-size:13px;overflow-wrap:anywhere}
+ #sceneCards .motionMark{font-size:12px;padding:3px 6px}
+}
+@media(max-width:520px){
+ .petDialog .animals{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .petStyles button,#work .petStyles button{gap:5px;font-size:16px}
+ #sceneGroups{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #sceneGroups button:first-child{grid-column:span 2}
+ #sceneCards button[aria-pressed=true]::after{top:auto;bottom:40px;width:22px;height:22px;line-height:22px;font-size:16px}
+}
 </style><header><nav id="nav"></nav></header><main id="app"></main><section class="panel" id="sicherung" aria-label="Sicherung">
   <span class="info"><b>Sicherung:</b> Eigene Einstellungen und Arbeitsblätter der Schreibtafel liegen nur in diesem Browser. Vor längeren Ferien am besten als Datei sichern – die IT löscht dann oft die Browserdaten.</span>
   <button type="button" id="sSichern">💾 Sichern</button>
@@ -140,6 +202,7 @@ dialog #sicherung{display:block;width:auto;max-width:none;margin:18px 0 0;paddin
 <path d="M267 151V206M207 150L248 157M210 161L247 168M287 157L326 150M287 168L323 161" stroke="#b6a681" stroke-width="2"/>
 <g fill="#a66d49"><ellipse cx="196" cy="172" rx="17" ry="13"/><ellipse cx="338" cy="172" rx="17" ry="13"/></g></g>
 <path fill="#6fb4ae" d="M0 225Q90 192 179 214T376 213T500 209V225"/><path fill="#fff" d="M130 112l5 13 13 5-13 5-5 13-5-13-13-5 13-5Z"/></svg></template>
+<script src="bewegung.js"></script>
 <script>
 const MATERIAL = [
   {klasse:2, fach:'mathe', titel:'Geld', info:'Euro und Cent · 10 Stunden passend zum Heft · mit Einkaufskorb', icon:'geld', url:'geld.html'},
@@ -279,17 +342,67 @@ function mascot(){
  g.setAttribute('transform','translate(173 0)');g.setAttribute('stroke','none')
  g.innerHTML=portrait(animal).replace('<svg ','<svg x="0" y="0" width="231" height="227" ')
 }
-function portrait(n){
+let petStyle=read('tierstil','aquarell')==='3d'?'3d':'aquarell'
+// Name des Bildbogens, Breite, Höhe, Ausschnitt und Kantenlänge.
+function model(n){
+ const [name,slot=0]={
+  Otter:['otter'],Koala:['baeren'],Panda:['baeren',1],Papagei:['freunde'],
+  Schildkröte:['duo',1],Drache:['freunde',2],Bär:['baeren',2],Wolf:['wald'],
+  Löwe:['wald',1],Delfin:['delfin'],Biber:['wald',2],Dackel:['duo'],
+  Flamingo:['freunde',3],Eisbär:['baeren',3]
+ }[n]
+ const single=name==='otter'||name==='delfin',duo=name==='duo',size=single?660:duo?887:627
+ return ['tier3d-'+name+'.webp',single?size:size*2,single||duo?size:size*2,slot%2*size,Math.floor(slot/2)*size,size,size]
+}
+function portrait(n,style=petStyle){
+ if(style==='3d')return stickerCrop(...model(n))
  if(n==='Eisbär')return stickerCrop('eisbaer.webp',1100,550,77,45,467,466)
  return sticker(animals.indexOf(n))
 }
+function styleButtons(n,style){
+ return ['aquarell','3d'].map(s=>'<button type="button" data-petstyle="'+s+'" aria-pressed="'+(s===style)+'">'+portrait(n,s)+(s==='3d'?'3D':'Aquarell')+'</button>').join('')
+}
 function choose(){
-let d=document.createElement('dialog');document.body.append(d)
-const sic=$('sicherung');d.innerHTML='<div class="line"><h2>Dein Klassentier</h2>'+button('✕','this.closest(\'dialog\').close()')+'</div><div class="animals">'+animals.map((s,i)=>'<button data-id="'+i+'" class="'+(animal===s?'active':'')+'">'+portrait(s)+''+s+'</button>').join('')+'</div><div class="row"><label>Klasse <input id="className" maxlength="12" value="'+esc(label)+'"></label><button class="primary" id="save">Übernehmen</button></div>'
-$('sMsg').innerHTML='';d.append(sic)
-let selected=animal;d.querySelectorAll('[data-id]').forEach(x=>x.onclick=()=>{d.querySelector('.active').classList.remove('active');x.classList.add('active');selected=animals[x.dataset.id]})
-$('save').onclick=()=>{animal=selected;label=$('className').value.trim();write('animal',animal);write('label',label);d.close();render()}
-d.onclose=()=>{document.body.insertBefore(sic,document.querySelector('footer'));d.remove()};d.showModal()
+ const d=document.createElement('dialog'),sic=$('sicherung')
+ let selected=animal,style=petStyle
+ d.className='petDialog';d.setAttribute('aria-labelledby','petHeading')
+ d.innerHTML=`<div class="line"><h2 id="petHeading">Dein Klassentier</h2><button aria-label="Schließen" class="petCancel">✕</button></div>
+ <div role="group" class="petStyles" aria-label="Stil des Klassentiers"></div>
+ <div class="animals"></div>
+ <div class="row petSave"><label>Klasse <input id="className" maxlength="12" value="${esc(label)}"></label><button class="primary" id="save">Übernehmen</button></div>`
+ document.body.append(d)
+ $('sMsg').innerHTML='';d.append(sic)
+ const buttons=d.querySelector('.petStyles'),list=d.querySelector('.animals')
+ function previews(){
+  buttons.innerHTML=styleButtons(selected,style)
+  list.innerHTML=animals.map((s,i)=>'<button data-id="'+i+'" aria-pressed="'+(selected===s)+'" class="'+(selected===s?'active':'')+'">'+portrait(s,style)+s+'</button>').join('')
+ }
+ previews()
+ buttons.onclick=e=>{
+  const b=e.target.closest('button[data-petstyle]');if(!b)return
+  style=b.dataset.petstyle
+  previews()
+  buttons.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+ }
+ list.onclick=e=>{
+  const b=e.target.closest('button[data-id]');if(!b)return
+  selected=animals[b.dataset.id]
+  list.querySelectorAll('button').forEach(el=>{
+   el.classList.toggle('active',el===b);el.setAttribute('aria-pressed',el===b)
+  })
+  buttons.innerHTML=styleButtons(selected,style)
+ }
+ d.querySelector('.petCancel').onclick=()=>d.close()
+ $('save').onclick=()=>{
+  const same=animal===selected
+  animal=selected;petStyle=style;label=$('className').value.trim()
+  write('animal',animal);write('tierstil',petStyle);write('label',label)
+  d.close()
+  if(same&&$('greetStyle')){nav();$('greetStyle').dispatchEvent(new Event('stylechange'))}
+  else render()
+ }
+ d.onclose=()=>{document.body.insertBefore(sic,document.querySelector('footer'));d.remove()}
+ d.showModal()
 }
 const titles=['','Alle Materialien','Meine Favoriten','Meine Stunde']
 let common=read('common',{})||{}
@@ -464,13 +577,22 @@ function greeting(){
   'Kürbisfeld','Herbstweg','Glühwürmchen','Wasserfall',
   'Leuchtturm','Korallenriff','Bergsee','Abendsegeln',
   'Geburtstagstorte','Osterhase','Schulstart','Fasching')
+ const animated=['Herbstlaub','Winterhütte','Kaminfeuer','Schmetterlinge','Zauberwald','Unterwasserwelt','Pusteblumen','Sommerfest']
+ const movieIds=animated.map((name,j)=>{
+  const id=themes.push(name)-1
+  groups[[2,3,6,0,4,5,1,7][j]][1].unshift(id)
+  return id
+ })
+ const motionBadge='<b class="motionMark"><svg aria-hidden="true" width="13" height="14" viewBox="0 0 14 14"><path fill="currentColor" d="M2 1L13 7 2 13Z"/></svg> Animiert</b>'
  const sheets=['winter','advent','blueten','wald','wasser','feste']
  function source(i){
+  if(i>=33)return {file:'szene-'+['gold','fire','moon','sun'][Math.floor((i-33)/2)]+'.webp',n:1,col:0,row:(i-33)%2}
   const n=i<9?3:2,slot=i<9?i:(i-9)%4
   return {file:i<9?'natur.webp':'gruss-'+sheets[Math.floor((i-9)/4)]+'.webp',n,col:slot%n,row:Math.floor(slot/n)}
  }
  function thumb(i){
   const {file,n,col,row}=source(i)
+  if(i>=33)return '<i class="scenery" aria-hidden="true" style="background-image:url('+file+');background-size:104% 208%;background-position:50% '+(row?98:2)+'%"></i>'
   // Etwas Rand auslassen, damit keine benachbarten Bilder sichtbar sind.
   const scale=n*1.04,pos=k=>(k*1.04+.02)*100/(scale-1)
   return '<i class="scenery" aria-hidden="true" style="background-image:url('+file+');background-size:'+scale*100+'% '+scale*100+'%;background-position:'+pos(col)+'% '+pos(row)+'%"></i>'
@@ -481,19 +603,26 @@ function greeting(){
  }
  function openScenes(){
   const dlg=$('sceneDialog'),nav=$('sceneGroups'),cards=$('sceneCards')
-  nav.innerHTML=groups.map(([name,ids],k)=>'<button data-group="'+k+'">'+thumb(ids[0])+'<span>'+name+'</span></button>').join('')
+  stopFrames()
+  const categories=[...groups,['Animiert',movieIds]]
+  const order=[8,0,1,2,3,4,5,6,7]
+  nav.innerHTML=order.map(k=>{
+   const [name,ids]=categories[k]
+   return '<button data-group="'+k+'">'+(k===8?'<b aria-hidden="true">▶</b>':thumb(ids[1]))+'<span>'+name+'</span></button>'
+  }).join('')
   function chooseGroup(k){
-   const [name,ids]=groups[k]
-   nav.querySelectorAll('button').forEach((el,j)=>el.setAttribute('aria-pressed',j===k))
+   const [name,ids]=categories[k]
+   cards.classList.toggle('many',ids.length>6)
+   nav.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.group)===k))
    $('sceneHeading').textContent=name+' · '+ids.length+' Bilder'
-   cards.innerHTML=ids.map(i=>'<button data-scene="'+i+'" aria-pressed="'+(config.bg===i)+'">'+thumb(i)+'<span>'+themes[i]+'</span></button>').join('')
+   cards.innerHTML=ids.map(i=>'<button data-scene="'+i+'" aria-pressed="'+(config.bg===i)+'">'+thumb(i)+(i>=33?motionBadge:'')+'<span>'+themes[i]+'</span></button>').join('')
    cards.querySelectorAll('button').forEach(el=>el.onclick=()=>{
     config.bg=Number(el.dataset.scene)
-    pickerLabel();dlg.close();loadScene()
+    elapsed=0;pickerLabel();dlg.close();loadScene()
    })
   }
-  nav.querySelectorAll('button').forEach((el,k)=>el.onclick=()=>chooseGroup(k))
-  chooseGroup(groupOf(config.bg))
+  nav.querySelectorAll('button').forEach(el=>el.onclick=()=>chooseGroup(Number(el.dataset.group)))
+  chooseGroup(config.bg>=33?8:groupOf(config.bg))
   $('dismissScenes').onclick=()=>dlg.close()
   dlg.showModal()
   nav.querySelector('[aria-pressed=true]').focus({preventScroll:true})
@@ -510,7 +639,6 @@ function greeting(){
  let target=wd>=1&&wd<=5&&read(dayKey(wd),null)?wd:0,config=load(target)
  let bg,request=0
  const pet=new Image()
- pet.src=animal==='Eisbär'?'eisbaer.webp':'gruss-tiere.webp'
  w.innerHTML=`<dialog id="sceneDialog" aria-labelledby="sceneTitle">
  <div class="sceneTop"><h2 id="sceneTitle">Hintergrund wählen</h2><button id="dismissScenes">Schließen ×</button></div>
  <div class="sceneBody"><div id="sceneGroups" role="group" aria-label="Kategorien"></div>
@@ -519,9 +647,11 @@ function greeting(){
  <label>Gruß<textarea id="welcomeText" rows="2" maxlength="120"></textarea></label><label>Darunter<input id="subtitle" maxlength="90"></label>
  <div class="gopt"><span>Schrift</span><div class="seg" id="style3" role="group" aria-label="Schrift">${[['GrundL','Grundschrift'],['AndikaL','Druckschrift'],['PWSAS','Schreibschrift']].map(([f,t])=>`<button data-v="${f}" aria-label="${t}"><span style="font-family:${f},sans-serif">Hallo</span><small>${t}</small></button>`).join('')}</div></div>
  <div class="gopt"><span>Klassentier</span><div class="seg" id="side" role="group" aria-label="Klassentier">${[['rechts','rechts'],['links','links'],['ohne','ohne Tier']].map(([v,t])=>`<button data-v="${v}">${t}</button>`).join('')}</div></div>
- <button id="gdate" class="switch" role="switch"><i></i>Datum zeigen</button></div>
+ <div id="greetStyle" class="petStyles" role="group" aria-label="Stil des Klassentiers"></div>
+ <button id="gdate" class="switch" role="switch"><i></i>Datum zeigen</button>
+ <button id="motion3" class="switch" role="switch" hidden aria-label="Animation"><i></i>Animation<span></span></button></div>
  <div><div id="showcase"><canvas width="1920" height="1080" id="welcomeCanvas"></canvas><button id="leaveView" aria-label="Vollbild beenden">×</button></div><div class="row"><button id="show3" class="active">An der Tafel zeigen</button><button id="download3">PNG speichern</button><button id="pet3">${portrait(animal)}Klassentier wechseln</button></div><div class="row gday"><span>Gruß für</span><div class="seg" id="gday" role="group" aria-label="Gruß für">${['Jeden Tag','Mo','Di','Mi','Do','Fr'].map((t,d)=>`<button data-d="${d}">${t}</button>`).join('')}</div><button id="remember3">Merken</button><button id="forget3">Tagesgruß löschen</button></div><p>${classAnimal()}klasse · 16:9 · Ein Punkt markiert einen gespeicherten Tagesgruß. Er erscheint am passenden Wochentag automatisch.</p></div></div>`
- const canvas=$('welcomeCanvas'),ctx=canvas.getContext('2d'),index=animals.indexOf(animal),showcase=$('showcase')
+ const canvas=$('welcomeCanvas'),index=animals.indexOf(animal),showcase=$('showcase')
  function sync(){
  $('welcomeText').value=config.title;$('subtitle').value=config.sub
  pickerLabel()
@@ -530,15 +660,91 @@ function greeting(){
  $('gday').querySelectorAll('button').forEach(b=>{const d=+b.dataset.d;b.setAttribute('aria-pressed',String(d===target));b.classList.toggle('has',d>0&&!!read(dayKey(d),null))})
  $('remember3').textContent='Für '+dayNames[target]+' merken';$('forget3').hidden=!(target&&read(dayKey(target),null))
  }
+ const screen=canvas.getContext('2d')
+ const backdrop=document.createElement('canvas'),overlay=document.createElement('canvas')
+ for(const layer of [backdrop,overlay]){layer.width=1920;layer.height=1080}
+ const baseCtx=backdrop.getContext('2d'),ctx=overlay.getContext('2d')
+ let ready=false,dead=false,raf=0,elapsed=0,last=null
+ const motionId=()=>config.bg-33
+ const canMove=()=>motionId()>=0&&typeof classroomMotion==='function'
+ let moving=read('bewegung',!matchMedia('(prefers-reduced-motion: reduce)').matches)===true
+ function motionLabel(){
+  const button=$('motion3')
+  button.hidden=!canMove()
+  button.setAttribute('aria-checked',String(moving))
+  button.querySelector('span').textContent=moving?'An':'Aus'
+ }
+ function stopFrames(){
+  cancelAnimationFrame(raf);raf=0;last=null
+ }
+ function paint(){
+  screen.drawImage(backdrop,0,0)
+  if(canMove()){
+   screen.save();screen.scale(1.92,1.92)
+   classroomMotion(screen,motionId(),elapsed)
+   screen.restore()
+  }
+  screen.drawImage(overlay,0,0)
+ }
+ function frame(now){
+  if(last===null)last=now
+  if(now-last>=39){
+   elapsed+=Math.min(now-last,100)/1000;last=now
+   paint()
+  }
+  raf=requestAnimationFrame(frame)
+ }
+ function updateFrames(){
+  stopFrames()
+  if(!dead&&ready&&moving&&canMove()&&!document.hidden&&!$('sceneDialog').open&&!document.querySelector('.petDialog[open]'))raf=requestAnimationFrame(frame)
+ }
+ $('motion3').onclick=()=>{
+  moving=!moving;write('bewegung',moving)
+  motionLabel();updateFrames()
+ }
+ document.addEventListener('visibilitychange',updateFrames)
+ $('sceneDialog').addEventListener('close',updateFrames)
+ function styleSync(){
+  const el=$('greetStyle')
+  el.innerHTML=styleButtons(animal,petStyle)
+  $('pet3').innerHTML=portrait(animal)+'Klassentier wechseln'
+  pet.src=petStyle==='3d'?model(animal)[0]:animal==='Eisbär'?'eisbaer.webp':'gruss-tiere.webp'
+ }
+ $('greetStyle').addEventListener('stylechange',()=>{styleSync();loadScene()})
+ $('greetStyle').onclick=e=>{
+  const btn=e.target.closest('button[data-petstyle]')
+  if(!btn||btn.dataset.petstyle===petStyle)return
+  petStyle=btn.dataset.petstyle;write('tierstil',petStyle);styleSync()
+  $('greetStyle').querySelector('[aria-pressed=true]').focus({preventScroll:true})
+  loadScene()
+ }
+ styleSync()
  sync()
- let ready=false,dead=false
+ function prepareBackground(){
+  baseCtx.imageSmoothingQuality='high'
+  const {n,col,row}=source(config.bg)
+  if(motionId()>=0){
+   // Ausschnitt wie im 16:9-Entwurf. Das Waldmotiv endet sechs Pixel früher.
+   const mid=motionId()===4||motionId()===5?659:665
+   baseCtx.drawImage(bg,13,row*mid+4,bg.naturalWidth-26,650,0,0,1920,1080)
+  }else{
+   const bw=bg.naturalWidth/n,bh=bg.naturalHeight/n,pad=n===3?3:8
+   baseCtx.drawImage(bg,bw*col+pad,bh*row+pad,bw-2*pad,bh-2*pad,0,0,1920,1080)
+  }
+ }
  function draw(){
  if(!ready||dead)return
- ctx.imageSmoothingQuality='high';ctx.imageSmoothingEnabled=true
- const {n,col,row}=source(config.bg),bw=bg.naturalWidth/n,bh=bg.naturalHeight/n
- const pad=n===3?3:8
- ctx.drawImage(bg,bw*col+pad,bh*row+pad,bw-2*pad,bh-2*pad,0,0,1920,1080)
- const left=config.side==='links',none=config.side==='ohne',x=none?960:left?1190:730,width=none?1190:950
+ ctx.clearRect(0,0,1920,1080)
+ ctx.imageSmoothingQuality='high'
+ const left=config.side==='links',none=config.side==='ohne',movie=motionId()>=0
+ const width=none?1190:movie?828:950
+ // Die Feuerstelle links und die Meerestiere an den Rändern frei halten.
+ let x=none?960:left?1190:730,petX=left?333:1587
+ if(movie){
+  const center=[466,496,496,418,416,496,415,425][motionId()]
+  x=(none?(motionId()===2?610:500):left?Math.max(center,570):center)*1.92
+  petX=left?Math.max(260,x-726):Math.min(1680,x+726)
+ }
  ctx.save();ctx.fillStyle='rgba(255,253,243,.84)';ctx.shadowColor='#443e2115';ctx.shadowBlur=35;ctx.beginPath();ctx.roundRect(x-width/2-46,266,width+92,530,55);ctx.fill();ctx.restore()
  ctx.fillStyle='#254e44';ctx.textAlign='center';ctx.textBaseline='middle'
  function lines(t,cy,start,h,font,color){
@@ -556,17 +762,29 @@ function greeting(){
  const boxes=[[10,4,295,310],[322,4,300,310],[649,4,271,310],[969,4,279,310],
  [8,324,310,296],[324,317,298,307],[650,316,273,308],[954,315,295,315],
  [5,624,301,310],[320,632,308,308],[636,636,289,299],[926,637,324,298],[24,938,251,314],[579,31,416,486]]
- const [sx,sy,sw,sh]=boxes[index],scale=Math.min(532/sw,595/sh)*(index===9?1.12:1)
+ const is3d=petStyle==='3d'
+ const [sx,sy,sw,sh]=is3d?model(animal).slice(3):boxes[index]
+ const scale=Math.min((movie?470:532)/sw,(movie?510:595)/sh)*(index===9&&!is3d&&!movie?1.12:1)
  const dw=sw*scale,dh=sh*scale
- ctx.drawImage(pet,sx,sy,sw,sh,(left?333:1587)-dw/2,946-dh,dw,dh)
+ if(is3d){
+  ctx.save();ctx.translate(petX,925);ctx.scale(1,.14)
+  const shadow=ctx.createRadialGradient(0,0,0,0,0,dw*.48)
+  shadow.addColorStop(0,'#321f1166');shadow.addColorStop(1,'#321f1100')
+  ctx.fillStyle=shadow;ctx.fillRect(-dw,-dw,dw*2,dw*2);ctx.restore()
  }
+ ctx.drawImage(pet,sx,sy,sw,sh,petX-dw/2,946-dh,dw,dh)
+ }
+ paint()
  }
  for(let [id,k] of [['welcomeText','title'],['subtitle','sub']])$(id).oninput=e=>{config[k]=e.target.value;draw()}
  for(const [id,k] of [['side','side'],['style3','font']])$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{config[k]=b.dataset.v;sync();draw()})
  $('gdate').onclick=()=>{config.date=!config.date;sync();draw()}
  $('gday').querySelectorAll('button').forEach(b=>b.onclick=()=>{target=+b.dataset.d;config=load(target);sync();loadScene()})
  $('forget3').onclick=()=>{if(!confirm('Den Gruß für '+dayNames[target]+' löschen? Dann gilt wieder der Gruß für jeden Tag.'))return;try{localStorage.removeItem('schatz2-'+dayKey(target))}catch{}config=load(target);sync();loadScene();notify('Gruß für '+dayNames[target]+' gelöscht')}
- $('pet3').onclick=choose
+ $('pet3').onclick=()=>{
+  stopFrames();choose()
+  document.querySelector('.petDialog[open]').addEventListener('close',updateFrames,{once:true})
+ }
  $('pickScene').onclick=openScenes
  $('remember3').onclick=()=>{write(dayKey(target),config);sync();notify(target?'Gruß für '+dayNames[target]+' gespeichert':'Gruß für jeden Tag gespeichert')}
  $('download3').onclick=()=>{if(!ready)return;try{canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),link=document.createElement('a');link.download=classAnimal()+'klasse-'+themes[config.bg]+'.png';link.href=url;link.click();setTimeout(()=>URL.revokeObjectURL(url),20000)})}catch{notify('Für den PNG-Export bitte die Online-Version oder Start.py verwenden.')}}
@@ -577,21 +795,21 @@ function greeting(){
  $('show3').onclick=()=>{showcase.classList.add('screen3');showcase.requestFullscreen?.().catch(()=>{})}
  $('leaveView').onclick=leave
  const datecheck=setInterval(draw,60000)
- clean=()=>{dead=true;clearInterval(datecheck);document.removeEventListener('keydown',escKey);document.removeEventListener('fullscreenchange',exit);leave()}
+ clean=()=>{dead=true;stopFrames();document.removeEventListener('visibilitychange',updateFrames);clearInterval(datecheck);document.removeEventListener('keydown',escKey);document.removeEventListener('fullscreenchange',exit);leave()}
  async function loadScene(){
   const rev=++request,image=new Image()
-  ready=false
+  ready=false;stopFrames();motionLabel()
   showcase.setAttribute('aria-busy','true')
   $('show3').disabled=$('download3').disabled=true
   image.src=source(config.bg).file
   try{
    await Promise.all([image.decode(),pet.decode(),...['GrundL','AndikaL','PWSAS'].map(f=>document.fonts.load('80px '+f).catch(()=>{}))])
    if(dead||request!==rev)return
-   bg=image;ready=true;draw()
+   bg=image;prepareBackground();ready=true;draw();updateFrames()
    $('show3').disabled=$('download3').disabled=false
   }catch{
    if(dead||request!==rev)return
-   ready=false;ctx.clearRect(0,0,canvas.width,canvas.height)
+   ready=false;screen.clearRect(0,0,canvas.width,canvas.height)
    notify('Bild konnte nicht geladen werden. Bitte wähle den Hintergrund erneut.')
   }
   showcase.setAttribute('aria-busy','false')
