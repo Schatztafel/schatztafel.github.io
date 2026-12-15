@@ -45,6 +45,8 @@ Jede Präsentation startet mit **nummerierten Kacheln** – man wählt, was heut
 | Wortarten | Klasse 2 · Deutsch | Nomen, Verben, Adjektive, Proben, der/die/das, Einzahl/Mehrzahl, Wortarten-Blitz |
 | Merkwörter | Klasse 2 · Deutsch | aa, ee, oo · ie und die Ausnahmen · V und v, Merkwort-Blitz, Memory |
 | Eine Einladung schreiben | Klasse 2 · Deutsch | 6 Stunden: W-Fragen, Anrede und Gruß, Einladungs-Detektive, Schreibplan und Checkliste zum Drucken |
+| Zu einer Bildfolge erzählen | Klasse 2 · Deutsch | 7 Kacheln: genau hinschauen, roter Faden, laut und deutlich, Blickkontakt und frei erzählen, lebendig erzählen, jetzt oder früher, Erzähl-Sterne · Bild-Detektive, Was passiert dazwischen?, Erzählkette, Gefühle-Karten, Erzähl-Profis · Stichwortkarte und Beobachtungsbogen zum Drucken |
+| Eine Bildergeschichte schreiben | Klasse 2 · Deutsch | 8 Kacheln: Bilder ordnen, Satz zum Bild, Satzanfänge, treffende Wörter, Gefühle, Überschrift, Ende, eigene Geschichte · Text-Detektiv · Schreibplan und Checkliste zum Drucken |
 | Zähne | Klasse 2 · Sachunterricht | 13 Themen vom Milchgebiss bis zum Zahnarzt, Versuche, Wortspeicher, Abschlussquiz |
 | Rechtschreib-Strategien | Für alle · Deutsch | Schwingen, Verlängern, Ableiten, kurzer Selbstlaut, Merkwörter, Großschreibung – Wörter für Kl. 1–2 oder 3–4 |
 | Nomen mit Endungen | Für alle · Deutsch | -chen und -lein mit dem Spiel „Riese und Zwerg“ |
