@@ -60,22 +60,152 @@ function install(){
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',install);else install()
 window.stEffects={mask,selectFont,svg}
 })();
-(()=>{
- const keys=['🍎','🍌','🥒','🍍','🎒','✏','📘','⚽','🐒','🐭','🦔','🦆','☀','🚗','🌳','🏠']
- const animals=['🦦','🐨','🐼','🦜','🐢','🐉','🐻','🐺','🦁','🐬','🦫','🐕‍🦺','🦩']
- const selector='.emo,.wbild,.memr,.zufig,.bild,.zfig'
- function replace(s){
- if(!s.matches(selector)||s.childElementCount||s.closest('.wz-bar,.wz-fly,.wz-w,header,.tile,svg'))return
- let key=s.textContent.trim().replaceAll('️',''),i=keys.indexOf(key),pet=animals.indexOf(key);if(i<0&&pet<0)return
- let isPet=i<0;if(isPet)i=pet
- let x=(isPet?[0,310,628,939]:[0,313,625,935])[i%4],y=(isPet?[0,321,633,941]:[0,334,640,932])[Math.floor(i/4)]
- s.classList.add('st-pic')
- s.style.setProperty('--art',`url("${isPet?'tiere':'bilder'}.png")`)
- s.style.setProperty('--pos',`${x/9.44}% ${y/9.44}%`)
+/* Unterrichtsbilder. Text, Maße und Ereignisse der Aufgaben bleiben erhalten. */
+;(()=>{
+const art=new Map(),assets=new Map()
+function sheet(name,keys,cols=6,rows=cols){
+ const file='bild-'+name+'.webp'
+ Array.from(keys).forEach((key,i)=>{
+  if(key!=='_')art.set(key,{file,cols,rows,x:i%cols,y:Math.floor(i/cols)})
+ })
+}
+sheet('old','🍎🍌🥒🍍🎒✏📕⚽🐒🐭🦔🦆☀🚗🌳🏠',4)
+sheet('basis','🦦🐨🐼🦜🐢🐉🐻🐺🦁🐬🦫_🦩___',4)
+sheet('wald','🐕🐈🐇🦊🐴🐄🐷🐑🐐🐹🐿🦉🐧🐘🦒🐯🦓🐫🐸🐟🐋🦈🦕🦙🐦🐓🐔🐞🐝🦋🐜🕷🐌🐛🦘🐊')
+sheet('fest','🎄⛄🎁🔔👢🍪🕯🎈🍭🧸_🚂🎺🧤🍬🎨🧩🎲🛷⭐✉❄☕🎀📚🔥🌙🚀🌲🥕🥁🍦🧢🧊🎂🌍')
+sheet('kinder','🙂😄🙁😢😠😨😴😮😌🤒🥶🤢🤕🤩🤔🤫🥳😁👧👦🧒👶👵👴👍👎👏👋✋👉👂👃👁👄👅🦷')
+sheet('essen','🍞🥚🧀🍰🥛🍉🥜🍝🍊🍄🍕🍳🍅🌭🍋🥝🌽🌾🍒🍐🍇🍓🥦🥬🍫🍩🧃🥤🥣🍗_🥨🥖🥞🥫🍱')
+sheet('dinge','🌷⛵🚌🚲❤🎩🏝🧥👑💡🥄🌧💍🌹🚢✂👟🐍🛋⏰🌋☁🧙🚕📦⛺⚡⚓🤡🦶🚪🛢🦵👜🛍🔑')
+sheet('schule','🏺🏹🦚👖🛁💰🛏👕🏰🖌🪑🧦🏫📖📒🖋🖍📏📄💻🗑🚽🧼🧹🧺💧🔍🏆📣🏁🏖☂🦀🐚🏔🌸')
+for(const [k,v] of Object.entries({'🐶':'🐕','🐱':'🐈','🐰':'🐇','🐁':'🐭','🐖':'🐷','🐎':'🐴','🐳':'🐋','😊':'🙂','😀':'🙂','😔':'🙁','🔎':'🔍','📘':'📕','📗':'📕','📓':'📒','🌟':'⭐','☃':'⛄','⛱':'🏖'}))art.set(k,art.get(v))
+art.set('🦌',{file:'winterfreunde.webp',x:2,y:0,cols:3,rows:1})
+sheet('alltag','🪣🪶🪀🪜👩🥗☎🛸🪱🪓🪞💶📱🪚🪼👗🛞🪮🚒👫🍏🥯🐾🪨💉🧛🌿🐤🤠💐🧘🎉🥓🏦🍲🏘')
+sheet('aktiv','🌅🍂⛅⛈🌫💨🌱💬🕊🤝🏊🎵🔨📋🗣🏃🐣📅🙋🚴💃🙆👣💭🎯🔬❓🛒🎮🎧🛴🥅🌊🍵🎹🧚')
+sheet('extras','__🏅🧣💺_🍴✊🛡💦🥩🍽👨💇⚖☘🌼🎬⛽🌰🔦📐🎅✈🌪_💛📝😂🥱🤷🧍🚶😬🙏👻')
+for(const [k,i] of [['👩‍⚕',0],['👨‍⚕',1],['👩‍🏫',25]])art.set(k,{file:'bild-extras.webp',x:i%6,y:Math.floor(i/6),cols:6,rows:6})
+for(const [k,v] of [['🤣','😂'],['❔','❓'],['🗓','📅'],['🧑','🧒']])art.set(k,art.get(v))
+sheet('gesten','😌😅🤦🙈🙌🙅🧎🕺👀👇☝✌_🤲__',4)
+const elf=n=>({file:'bild-wichtel'+(n>12?2:1)+'.webp',cols:4,rows:3,x:(n-1)%4,y:Math.floor((n-1)%12/4)})
+const clean=t=>t.trim().replaceAll('\ufe0f','')
+const ns='http://www.w3.org/2000/svg'
+function ready(file,fn){
+ let asset=assets.get(file)
+ if(!asset){
+  const image=new Image()
+  asset=new Promise(ok=>{image.onload=()=>ok(true);image.onerror=()=>ok(false)})
+  assets.set(file,asset);image.src=file
  }
- function scan(el){if(el.nodeType!==1)return;replace(el);el.querySelectorAll(selector).forEach(replace)}
- scan(document.body)
- new MutationObserver(list=>{for(let item of list){if(item.target.matches?.(selector)){item.target.classList.remove('st-pic');replace(item.target)}item.addedNodes.forEach(scan)}}).observe(document.body,{childList:true,subtree:true})
+ asset.then(ok=>{if(ok)fn()})
+}
+function image(file,x,y,w,h){
+ const img=document.createElementNS(ns,'image')
+ for(const [k,v] of Object.entries({href:file,x,y,width:w,height:h,preserveAspectRatio:'none','pointer-events':'none','aria-hidden':'true'}))img.setAttribute(k,v)
+ return img
+}
+function fly(group){
+ if(group.querySelector('.st-kasimir'))return
+ ready('kasimir.webp',()=>{
+  if(!group.isConnected||group.querySelector('.st-kasimir'))return
+  const img=image('kasimir.webp',-114,-77,223,112)
+  img.classList.add('st-kasimir')
+  group.appendChild(img)
+  group.classList.add('st-flight')
+ })
+}
+let serial=0
+function vector(el,a){
+ if(el.classList.contains('st-painted'))return
+ const size=Number(el.getAttribute('font-size')),x=Number(el.getAttribute('x')),y=Number(el.getAttribute('y'))
+ if(!size||!el.hasAttribute('x')||!el.hasAttribute('y'))return
+ const tile=document.createElementNS(ns,'g'),clip=document.createElementNS(ns,'clipPath'),rect=document.createElementNS(ns,'rect')
+ const left=x-size/2,top=y-size*.88
+ for(const [k,v] of Object.entries({x:left,y:top,width:size,height:size}))rect.setAttribute(k,v)
+ clip.id='st-bild-'+(++serial)
+ clip.appendChild(rect)
+ const img=image(a.file,left-size*a.x,top-size*a.y,size*a.cols,size*a.rows)
+ img.setAttribute('clip-path','url(#'+clip.id+')')
+ tile.setAttribute('aria-hidden','true')
+ tile.classList.add('st-vector')
+ tile.append(clip,img)
+ el.after(tile);el.classList.add('st-painted')
+}
+const advent=!!document.querySelector('#welt #tueren')
+const selector='.chip.act b,.fluest,#kInh .sile,#kInh .gross,#kInh .bwl>span,#kInh .sd .se,.emo,.wbild,.memr,.zufig,.bild,.zfig,.bildhilfe,.item .e,.ware .e,.bkarte .emo,.wbprobe .emo,.symname,.bld,.wortbild,.kimg span,.fbk .fb span,.bildz span,.verd .ve,#tueren .innen b,#kTyp,#kInh .kb,#kInh .papier>span,#flieger .wackel,.kfl .wackel'
+const ignore='.wz-bar,.wz-fly,.wz-w,header,.malbar,.wz-tab,#druck,textarea,input,[contenteditable="true"],.sticky3,.st-vector'
+function paint(el,a){
+ const {file,x,y,cols,rows}=a
+ if(el.namespaceURI===ns){if(el.matches('.bild text.emo'))vector(el,a);return}
+ const px=100*x/(cols-1),py=rows===1?0:100*y/(rows-1)
+ el.style.setProperty('--st-img','url("'+file+'") '+px+'% '+py+'% / '+cols*100+'% '+rows*100+'% no-repeat')
+ el.classList.add('st-art')
+ el.classList.toggle('st-reindeer',file==='winterfreunde.webp')
+ el.classList.toggle('st-portrait',file==='bild-extras.webp')
+ if(getComputedStyle(el).position==='static')el.classList.add('st-relative')
+}
+function reset(el){
+ if(el.classList.contains('st-art')){
+  el.classList.remove('st-art','st-relative','st-portrait','st-reindeer')
+  el.style.removeProperty('--st-img')
+ }
+ if(el.classList.contains('st-painted')){
+  el.classList.remove('st-painted')
+  if(el.nextElementSibling?.classList.contains('st-vector'))el.nextElementSibling.remove()
+ }
+}
+function replace(el){
+ if(el.closest(ignore))return
+ if(el.matches('#flieger .wackel,.kfl .wackel')){fly(el);return}
+ reset(el)
+ if(el.childElementCount)return
+ const orig=el.textContent,key=clean(orig)
+ if(!key)return
+ let a=art.get(key)
+ const step=el.matches('#kInh .bwl>span,.fluest')
+ if(step)a=art.get(key.split(/\s+/)[0])
+ const door=el.closest('#tueren .tuer')
+ if(door)a=elf(Number(door.dataset.n))
+ if(advent&&el.id==='kTyp')a=elf(Number(document.getElementById('kNr').textContent))
+ if(advent&&key.startsWith('😂'))a=elf(3)
+ if(el.matches('.kb')&&!key.startsWith('😂'))return
+ const mixed=step||el.id==='kTyp'||(advent&&key.startsWith('😂')&&key.length>2)
+ if(mixed&&a){
+  const first=orig.match(/^\S+/)?.[0]
+  if(!first)return
+  ready(a.file,()=>{
+   if(!el.isConnected||el.textContent!==orig||el.childElementCount)return
+   const icon=document.createElement('i');icon.style.fontStyle='normal';icon.textContent=first
+   el.replaceChildren(icon,orig.slice(first.length));paint(icon,a)
+  })
+ }else if(a){
+  ready(a.file,()=>{if(el.isConnected&&el.textContent===orig&&!el.childElementCount)paint(el,a)})
+ }else if(el.matches('.emo,.wbild,#kInh .gross')&&/\s/.test(key)&&key.split(/\s+/).every(t=>art.has(t))){
+  const wrap=document.createElement('span')
+  for(const s of orig.split(/(\s+)/)){
+   const a=art.get(clean(s))
+   if(!a){wrap.append(s);continue}
+   const part=document.createElement('span');part.textContent=s;wrap.append(part)
+   ready(a.file,()=>{if(part.isConnected)paint(part,a)})
+  }
+  el.replaceChildren(wrap)
+ }
+}
+function scan(el){
+ if(el.nodeType!==1)return
+ if(el.matches(selector))replace(el)
+ el.querySelectorAll(selector).forEach(replace)
+}
+scan(document.body)
+new MutationObserver(list=>{
+ for(const item of list){
+  if(item.type==='characterData'){
+   const el=item.target.parentElement
+   if(el?.matches(selector))replace(el)
+  }else{
+   if(item.target.matches?.(selector))replace(item.target)
+   for(const node of item.addedNodes)scan(node)
+  }
+ }
+}).observe(document.body,{childList:true,subtree:true,characterData:true})
 })()
 
 ;(()=>{

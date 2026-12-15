@@ -262,3 +262,24 @@ body.day3 .kb.klein{height:48px}
 #s-finale #fkacheln .fk{background:linear-gradient(#1f7063,#134f48);box-shadow:0 5px 0 #0a3b33}
 }
 
+
+/* Die unveränderten Schriftzeichen halten die Breite und Höhe der Bildfelder. */
+@media screen{
+.st-art.st-relative{position:relative}
+.st-art{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}
+.st-art::before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:1em;height:1em;max-width:100%;pointer-events:none;background:var(--st-img);filter:drop-shadow(0 .022em .017em #38241021)}
+.st-art.st-reindeer::before{width:.71em;height:1.065em}
+.st-art.st-portrait::before{border-radius:18%;filter:none}
+#karte .sd .se.st-art::before{filter:none}
+.st-flight>:not(.st-kasimir),text.st-painted{opacity:0}
+.st-kasimir{filter:drop-shadow(0 3px 4px #071b3880)}
+#welt #tueren .innen b.st-art::before{width:1.38em;height:1.38em;max-width:none;filter:none}
+#welt #tueren .innen b.st-art{filter:drop-shadow(0 1px 2px #65360455)}
+#welt #tueren .innen{background:radial-gradient(ellipse at 50% 40%,#fffdf4,#ffedb9 61%,#e0a045 97%)}
+#welt #tueren .tuer.offen .innen small{background:#fffcf0;box-shadow:0 1px 3px #8a531f44}
+#karte #kTyp .st-art::before,#karte .kb .st-art::before{width:1.32em;height:1.32em;max-width:none}
+#karte .fbk .fb span.st-art::before,#karte .kimg .st-art::before{width:1.24em;height:1.24em}
+#karte .bildz .st-art::before{max-height:100%}
+}
+@media print{.st-vector,.st-kasimir{display:none!important}}
+
