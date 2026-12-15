@@ -120,9 +120,52 @@ function setup(){
  if(b!==x)area.append(b)
  }
  order(area);names(area,bar)
+ // Die Lasche öffnet per pointerup. Den anschließenden Touch-Klick auf das Werkzeug darunter vermeiden.
+ one(".wz-tab")?.addEventListener("touchstart",e=>e.preventDefault(),{passive:false})
+ phaseCards(area.querySelector('[title="Arbeitsphase"]'))
  bar.prepend(area);let tab=one('.wz-tab svg');if(tab)tab.outerHTML=ico('Stift')
 }
 const GRUPPEN=[['Bedienen (nicht malen)','Stift','Textmarker','Radierer','Haftnotiz','Rückgängig'],['Vorhang','Taschenlampe','Schrift','Rechenrahmen','Lineal','Geodreieck'],['Timer','Stoppuhr','Arbeitsphase']],LOESCHEN='Alles Gemalte löschen'
+// Die eingebetteten Werkzeugleisten bauen die Karte bei jedem Wechsel neu auf.
+function phaseCards(button){
+ if(!button)return
+ const boxes={
+  'Einzelarbeit':[0,0,440], 'Partnerarbeit':[441,0,438],
+  'Gruppenarbeit':[880,0,458], 'Sitzkreis':[1334,0,440],
+  'Alle schauen nach vorn':[0,444,439], 'Aufräumen':[440,444,443],
+  'Frühstückspause':[890,444,443], 'Bewegungspause':[1331,444,443]
+ }
+ function paint(container){
+  const card=container.querySelector('.wz-ph'),icon=card?.firstElementChild
+  if(!icon||icon.localName!=='svg'||icon.querySelector('image'))return
+  const box=boxes[icon.nextElementSibling?.textContent.trim()]
+  if(!box)return
+  const [x,y,size]=box
+  const art=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  art.setAttribute('viewBox',[x,y,size,size].join(' '))
+  art.setAttribute('aria-hidden','true')
+  art.style.cssText='display:block;width:178px;height:178px;margin:0 auto 6px;overflow:hidden;pointer-events:none'
+  const image=document.createElementNS(art.namespaceURI,'image')
+  image.setAttribute('width','1774')
+  image.setAttribute('height','887')
+  image.addEventListener('error',()=>art.replaceWith(icon),{once:true})
+  image.setAttribute('href','phasen.webp')
+  art.appendChild(image)
+  icon.replaceWith(art)
+ }
+ // Der vorhandene Klick-Handler öffnet die Karte vor diesem Listener.
+ button.addEventListener('click',()=>{
+  const container=one('.wz-karte .wz-ph')?.parentElement
+  if(!container)return
+  paint(container)
+  // Platz neben der geöffneten Leiste lassen, wenn die Tafel breit genug ist.
+  const panel=container.closest('.wz-w')
+  const rect=panel.getBoundingClientRect()
+  const edge=button.closest('.wz-bar').getBoundingClientRect().right+12
+  if(rect.left<edge&&edge+rect.width<=innerWidth-8)panel.style.left=(edge-rect.left)+'px'
+  container.addEventListener('click',()=>paint(container))
+ })
+}
 function order(area){
  const all=[...area.children],used=new Set(),out=[]
  for(const g of GRUPPEN){
