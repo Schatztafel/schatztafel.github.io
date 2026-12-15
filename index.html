@@ -199,8 +199,8 @@ function pic(i){return '<svg viewBox="0 0 220 120"><g fill="white" opacity=".55"
 '<circle cx="110" cy="62" r="42" fill="#fffdf7" stroke="#b78242" stroke-width="4"/><path d="M110 62V25A37 37 0 1 1 75 74Z" fill="#efb35f"/><path d="M110 31V62L91 79M102 13H118" fill="none" stroke="#654c3c" stroke-width="5" stroke-linecap="round"/><circle cx="110" cy="62" r="5" fill="#654c3c"/>',
 ['Nomen','Verben','Adjektive'].map((x,j)=>'<g transform="rotate('+(j===1?4:-4)+' 110 60)"><rect x="'+(j===1?65:50)+'" y="'+(12+j*32)+'" rx="7" width="105" height="30" fill="#'+['719fc1','d77d72','6f9e78'][j]+'"/><text x="'+(j===1?117:102)+'" y="'+(33+j*32)+'" fill="white" text-anchor="middle" font-size="17" font-weight="bold">'+x+'</text></g>').join('')].concat(Array(8).fill('<text x="110" y="80" text-anchor="middle" font-size="53" font-weight="bold" fill="#4a786e">'+''+'</text>'))[i]+'</svg>'}
 const $=s=>document.getElementById(s),a=$('app'),M=MATERIAL,idx=url=>M.findIndex(x=>x.url===url)
-const classAnimal=()=>({Löwe:'Löwen',Drache:'Drachen',Schildkröte:'Schildkröten'}[animal]||animal)
-const animals=['Otter','Koala','Panda','Papagei','Schildkröte','Drache','Bär','Wolf','Löwe','Delfin','Biber','Dackel','Flamingo']
+const classAnimal=()=>({Löwe:'Löwen',Drache:'Drachen',Schildkröte:'Schildkröten',Eisbär:'Eisbären'}[animal]||animal)
+const animals=['Otter','Koala','Panda','Papagei','Schildkröte','Drache','Bär','Wolf','Löwe','Delfin','Biber','Dackel','Flamingo','Eisbär']
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('schatz2-'+k))??d}catch{return d}}
 const write=(k,d)=>{try{localStorage.setItem('schatz2-'+k,JSON.stringify(d))}catch{notify('Speichern im Browser nicht möglich. Nutze einen lokalen Server.')}}
 let animal=read('animal','Otter'),label=read('label','2c'),fav=read('fav',[6,5,35,4]),plan=read('plan',[[33,5],[6,10],[4,15]]),recent=read('recent',[]),p=0,c='',q='',f='',toast
@@ -212,16 +212,23 @@ recent=Array.isArray(recent)?recent.filter(valid).slice(0,4):[]
 plan=Array.isArray(plan)?plan.filter(x=>Array.isArray(x)&&valid(x[0])&&Number.isSafeInteger(x[1])&&x[1]>0):[]
 const subjects={mathe:'Mathe',deutsch:'Deutsch',sachunterricht:'Sachunterricht',allgemein:'Allgemein',spiele:'Spiele'}
 function notify(t){$('msg').hidden=false;$('msg').textContent=t;clearTimeout(toast);toast=setTimeout(()=>$('msg').hidden=true,2400)}
+function stickerCrop(file,iw,ih,x,y,w,h){
+ // Auch bei breiten Schaltflächen nur das gewählte Motiv zeigen.
+ return `<svg aria-hidden="true" viewBox="0 0 ${w} ${h}"><svg style="width:${w}px;height:${h}px;overflow:hidden"><image href="${file}" x="${-x}" y="${-y}" width="${iw}" height="${ih}"/></svg></svg>`
+}
 function sticker(i){
 const xs=[0,310,628,939],ys=[0,321,633,941]
-return `<svg aria-hidden="true" viewBox="${xs[i%4]} ${ys[Math.floor(i/4)]} 310 ${i<4?319:306}" style="overflow:hidden"><image href="tiere.webp" width="1254" height="1254"/></svg>`
+return stickerCrop('tiere.webp',1254,1254,xs[i%4],ys[Math.floor(i/4)],310,i<4?319:306)
 }
 function mascot(){
  const g=$('otter');if(!g)return
  g.setAttribute('transform','translate(173 0)');g.setAttribute('stroke','none')
- g.innerHTML=sticker(animals.indexOf(animal)).replace('<svg ','<svg x="0" y="0" width="231" height="227" ')
+ g.innerHTML=portrait(animal).replace('<svg ','<svg x="0" y="0" width="231" height="227" ')
 }
-function portrait(n){return sticker(animals.indexOf(n))}
+function portrait(n){
+ if(n==='Eisbär')return stickerCrop('eisbaer.webp',1100,550,77,45,467,466)
+ return sticker(animals.indexOf(n))
+}
 function choose(){
 let d=document.createElement('dialog');document.body.append(d)
 const sic=$('sicherung');d.innerHTML='<div class="line"><h2>Dein Klassentier</h2>'+button('✕','this.closest(\'dialog\').close()')+'</div><div class="animals">'+animals.map((s,i)=>'<button data-id="'+i+'" class="'+(animal===s?'active':'')+'">'+portrait(s)+''+s+'</button>').join('')+'</div><div class="row"><label>Klasse <input id="className" maxlength="12" value="'+esc(label)+'"></label><button class="primary" id="save">Übernehmen</button></div>'
@@ -398,7 +405,7 @@ function greeting(){
  const load=d=>({...base,...(read(dayKey(d),null)||(d?read(key,null):null)||{})})
  let target=wd>=1&&wd<=5&&read(dayKey(wd),null)?wd:0,config=load(target)
  const bg=new Image(),pet=new Image()
- bg.src='natur.webp';pet.src='gruss-tiere.webp'
+ bg.src='natur.webp';pet.src=animal==='Eisbär'?'eisbaer.webp':'gruss-tiere.webp'
  w.innerHTML=`<div class="greeting"><div class="greetEdit"><h2>Dein Motiv</h2><div class="motives">${themes.map((t,i)=>`<button aria-pressed="${i===config.bg}"><i style="background-position:${(i%3)*50}% ${Math.floor(i/3)*50}%"></i>${t}</button>`).join('')}</div>
  <label>Gruß<textarea id="welcomeText" rows="2" maxlength="120"></textarea></label><label>Darunter<input id="subtitle" maxlength="90"></label>
  <div class="gopt"><span>Schrift</span><div class="seg" id="style3" role="group" aria-label="Schrift">${[['GrundL','Grundschrift'],['AndikaL','Druckschrift'],['PWSAS','Schreibschrift']].map(([f,t])=>`<button data-v="${f}" aria-label="${t}"><span style="font-family:${f},sans-serif">Hallo</span><small>${t}</small></button>`).join('')}</div></div>
@@ -438,7 +445,7 @@ function greeting(){
  if(!none){
  const boxes=[[10,4,295,310],[322,4,300,310],[649,4,271,310],[969,4,279,310],
  [8,324,310,296],[324,317,298,307],[650,316,273,308],[954,315,295,315],
- [5,624,301,310],[320,632,308,308],[636,636,289,299],[926,637,324,298],[24,938,251,314]]
+ [5,624,301,310],[320,632,308,308],[636,636,289,299],[926,637,324,298],[24,938,251,314],[579,31,416,486]]
  const [sx,sy,sw,sh]=boxes[index],scale=Math.min(532/sw,595/sh)*(index===9?1.12:1)
  const dw=sw*scale,dh=sh*scale
  ctx.drawImage(pet,sx,sy,sw,sh,(left?333:1587)-dw/2,946-dh,dw,dh)
