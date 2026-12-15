@@ -28,7 +28,22 @@ function mask(lamp){
 }
 const fontOptions='<option value="">Originalschrift</option><option value="AndikaL">Druckschrift</option><option value="GrundL">Grundschrift</option><option value="PWSAS">Schulausgangsschrift</option>'
 function font(v){if(!['','AndikaL','GrundL','PWSAS'].includes(v))return;document.documentElement.style.setProperty('--schule',v);document.documentElement.classList.toggle('st-changed',!!v)}
-function selectFont(){if($('#st-font'))return;let box=document.createElement('div');box.id='st-font';box.innerHTML='Schrift für Lesetexte <select>'+fontOptions+'</select> <button style="cursor:pointer">Fertig</button>';document.body.append(box);let s=box.querySelector('select');s.value=document.documentElement.style.getPropertyValue('--schule');s.onchange=()=>{font(s.value);try{localStorage.setItem('st-school',s.value)}catch{}};box.lastChild.onclick=()=>box.remove()}
+function selectFont(anchor){
+ const open=$('#st-font');if(open){open.remove();return}
+ const cur=document.documentElement.style.getPropertyValue('--schule').trim()
+ const box=document.createElement('div');box.id='st-font';box.className='st-font2';box.setAttribute('role','dialog');box.setAttribute('aria-label','Schrift für Lesetexte')
+ box.innerHTML='<b>Schrift für Lesetexte</b>'+[['','Originalschrift'],['AndikaL','Druckschrift'],['GrundL','Grundschrift'],['PWSAS','Schulausgangsschrift']].map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${v===cur}"${v?` style="font-family:${v},sans-serif"`:''}>${t}</button>`).join('')+'<button type="button" class="st-done">Fertig</button>'
+ document.body.append(box)
+ const r=anchor&&anchor.getBoundingClientRect?anchor.getBoundingClientRect():null,w=box.offsetWidth,h=box.offsetHeight
+ box.style.left=Math.max(8,Math.min(r?r.right-w:(innerWidth-w)/2,innerWidth-w-8))+'px'
+ box.style.top=Math.max(8,Math.min(r?r.bottom+8:innerHeight*.12,innerHeight-h-8))+'px'
+ const close=()=>{box.remove();removeEventListener('pointerdown',out,true);removeEventListener('keydown',key,true)}
+ const out=e=>{if(!box.contains(e.target)&&!(anchor&&anchor.contains&&anchor.contains(e.target)))close()}
+ const key=e=>{if(e.key==='Escape'){e.stopImmediatePropagation();close()}}
+ addEventListener('pointerdown',out,true);addEventListener('keydown',key,true)
+ box.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{font(b.dataset.v);try{localStorage.setItem('st-school',b.dataset.v)}catch{}box.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))})
+ box.querySelector('.st-done').onclick=close
+}
 try{font(localStorage.getItem('st-school'))}catch{}
 function install(){
  let bar=$('.wz-bar')
@@ -104,8 +119,48 @@ function setup(){
  if(icons[b.title]){let dot=b.querySelector('.wz-dot');b.innerHTML=ico(b.title);if(dot)b.append(dot)}
  if(b!==x)area.append(b)
  }
+ order(area);names(area,bar)
  bar.prepend(area);let tab=one('.wz-tab svg');if(tab)tab.outerHTML=ico('Stift')
 }
+const GRUPPEN=[['Bedienen (nicht malen)','Stift','Textmarker','Radierer','Haftnotiz','Rückgängig'],['Vorhang','Taschenlampe','Schrift','Rechenrahmen','Lineal','Geodreieck'],['Timer','Stoppuhr','Arbeitsphase']],LOESCHEN='Alles Gemalte löschen'
+function order(area){
+ const all=[...area.children],used=new Set(),out=[]
+ for(const g of GRUPPEN){
+ const items=g.map(t=>all.find(b=>b.title===t&&!used.has(b))).filter(Boolean)
+ if(!items.length)continue
+ if(out.length){const gap=document.createElement('i');gap.className='st-gap';gap.setAttribute('aria-hidden','true');out.push(gap)}
+ for(const b of items){used.add(b);out.push(b)}
+ }
+ const del=all.find(b=>b.title===LOESCHEN)
+ const rest=all.filter(b=>!used.has(b)&&b!==del)
+ area.replaceChildren(...out,...rest.filter(b=>!b.classList.contains('wz-sep')),...(del?[del]:[]),...rest.filter(b=>b.classList.contains('wz-sep')))
+}
+function names(area,bar){
+ const tip=document.createElement('div');tip.className='st-tip';tip.hidden=true;document.body.append(tip);let hide=0
+ function show(b){
+ const r=b.getBoundingClientRect(),br=bar.getBoundingClientRect()
+ tip.textContent=(b.title||b.getAttribute('aria-label')||'').replace(' (nicht malen)','');tip.hidden=false
+ const w=tip.offsetWidth;tip.style.left=(br.right+10+w>innerWidth?br.left-10-w:br.right+10)+'px';tip.style.top=(r.top+r.height/2)+'px'
+ clearTimeout(hide);hide=setTimeout(()=>tip.hidden=true,1800)
+ }
+ for(const b of area.querySelectorAll('button')){
+ let t=0,long=false
+ b.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;long=false;clearTimeout(t);t=setTimeout(()=>{long=true;show(b)},450)})
+ for(const ev of ['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>clearTimeout(t))
+ b.addEventListener('click',e=>{if(long){long=false;e.preventDefault();e.stopImmediatePropagation()}},true)
+ b.addEventListener('contextmenu',e=>e.preventDefault())
+ }
+}
+{const css=document.createElement('style');css.id='st-bedienung';css.textContent=`
+.st-tools{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.st-tools .st-gap{grid-column:1/-1;height:3px;margin:3px 5px;border-radius:2px;background:#d6e4dc}
+.st-tools .wz-b[title="Alles Gemalte löschen"]{background:#fcebe6}
+.st-tip{position:fixed;z-index:2147483000;transform:translateY(-50%);background:#24463f;color:#fff;font:700 18px 'Trebuchet MS',Arial,sans-serif;padding:10px 15px;border-radius:12px;box-shadow:0 4px 14px #0003;pointer-events:none;white-space:nowrap}
+#st-font.st-font2{position:fixed;right:auto;bottom:auto;display:grid;gap:8px;width:min(360px,92vw);padding:14px;font:700 17px 'Trebuchet MS',Arial,sans-serif;color:#1f493f;background:#fffefa;border:1px solid #bfd7ca;border-radius:16px;box-shadow:0 12px 36px #12302740;z-index:2147482999}
+#st-font.st-font2 [data-v]{min-height:58px;padding:8px 14px;text-align:left;font-size:24px;font-weight:normal;color:#1f493f;background:#fff;border:2px solid #e3ebe6;border-radius:12px;cursor:pointer}
+#st-font.st-font2 [data-v][aria-pressed=true]{border-color:#42806a;background:#e4f4ed}
+#st-font.st-font2 .st-done{min-height:52px;font-size:19px;font-weight:bold;color:#fff;background:#2f6f5c;border:none;border-radius:12px;cursor:pointer}
+`;document.head.append(css)}
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',setup);else setup()
 window.magnetize=function(row,pool,drop){
  let active=null
