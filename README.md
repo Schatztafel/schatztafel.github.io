@@ -48,6 +48,7 @@ Jede Präsentation startet mit **nummerierten Kacheln** – man wählt, was heut
 | Zähne | Klasse 2 · Sachunterricht | 13 Themen vom Milchgebiss bis zum Zahnarzt, Versuche, Wortspeicher, Abschlussquiz |
 | Rechtschreib-Strategien | Für alle · Deutsch | Schwingen, Verlängern, Ableiten, kurzer Selbstlaut, Merkwörter, Großschreibung – Wörter für Kl. 1–2 oder 3–4 |
 | Nomen mit Endungen | Für alle · Deutsch | -chen und -lein mit dem Spiel „Riese und Zwerg“ |
+| Wortbaukasten | Für alle · Deutsch | Zusammengesetzte Nomen, Wörter-Werkstatt mit freiem Baukasten, Quatschwort-Maschine und Wort-Domino, Vorsilben mit Vorsilben-Würfel, Wortfamilien mit Wörterfabrik, Nachsilben -ig, -lich, -bar, Das kann ich – Start für Klasse 2, „Mehr wissen“ für Klasse 3–4 |
 | Deutsch lernen (DaZ) | Für alle · Deutsch | Für Kinder mit Deutsch als Zweitsprache: Hallo, Anweisungen im Unterricht, Schulsachen mit der/die/das, wichtige Sätze, Zahlen und Farben – Deutsch steht im Mittelpunkt, ein Hilfe-Wort in 12 Sprachen erscheint nur auf Antippen 🌍, Wortkarten zum Drucken |
 
 <p align="center">
@@ -88,7 +89,6 @@ Jede Präsentation startet mit **nummerierten Kacheln** – man wählt, was heut
 | Wörterspiele | 1–4 | Ballonfahrt (Wort erraten) und Wörtersuche, auch zum Ausdrucken |
 | Satz des Tages | 2–4 | Wortarten, Proben, Satzart, Strategien, Umstellprobe |
 | Wörterbuch-Training | 2–4 | ABC, nach dem 1., 2., 3. Buchstaben ordnen, Leitwörter |
-| Wortbaukasten | 2–4 | Nomen zusammensetzen, Vorsilben, Wortfamilien, Nachsilben |
 
 <p align="center"><img src=".github/bilder/blitzlesen.jpg" alt="Blitzlesen: Einstellungen mit Stufen, Wortarten, Silbenfarben und Zeit" width="760"></p>
 
