@@ -970,7 +970,7 @@ const KTHEMEN=[
  mit:[{q:'Welches Bundesland ist markiert?',fig:deKarte({h:380,mark:['BY']}),steps:['Es liegt ganz unten, im Süden.','Es ist das größte Bundesland.','Das ist Bayern. Die Landeshauptstadt ist München.']}],
  ex:[
   {b:'Welches Bundesland?',type:'kchoose',icon:'choose',n:8,gen:m=>take(shuffle(KD.DE.laender.filter(l=>m||!['BE','HB','HH','SL'].includes(l.k))),8).map(l=>({type:'kchoose',q:'Welches Bundesland ist markiert?',fig:deKarte({h:540,mark:[l.k]}),...fragenOpts(l.n,take(KD.DE.laender.filter(x=>x!==l).map(x=>x.n),2)),lob:`Richtig: ${l.n}.`,tipp:'Norden ist oben. Wo liegt das Land?'}))},
-  {b:'Landeshauptstädte',type:'kchoose',icon:'choose',n:8,gen:m=>take(shuffle(KD.DE.laender.filter(l=>!STADTSTAAT.includes(l.k))),8).map(l=>({type:'kchoose',q:`Wie heißt die Landeshauptstadt von ${l.n}?`,fig:deKarte({h:540,mark:[l.k],hs:[l.k]}),...fragenOpts(l.h,take(KD.DE.laender.filter(x=>x!==l&&!STADTSTAAT.includes(x.k)).map(x=>x.h),m?3:2)),lob:`Richtig: ${l.h}.`,tipp:'Der Punkt zeigt die Landeshauptstadt.'}))},
+  {b:'Landeshauptstädte',type:'kchoose',icon:'choose',n:8,gen:m=>take(shuffle(KD.DE.laender.filter(l=>!STADTSTAAT.includes(l.k))),8).map(l=>({type:'kchoose',q:`Wie heißt die Landeshauptstadt ${von(l.n)}?`,fig:deKarte({h:540,mark:[l.k],hs:[l.k]}),...fragenOpts(l.h,take(KD.DE.laender.filter(x=>x!==l&&!STADTSTAAT.includes(x.k)).map(x=>x.h),m?3:2)),lob:`Richtig: ${l.h}.`,tipp:'Der Punkt zeigt die Landeshauptstadt.'}))},
   {b:'Nord, Süd, Ost oder West?',type:'teamquiz',icon:'stern',game:true,gen:m=>{const mi=DEMITTE(),s={titel:'🏆 Deutschland-Profis',text:'Jedes Team ist abwechselnd dran: Wo in Deutschland liegt das Bundesland?',opts:HAUPT.map(([n,k])=>({k:n,n:`im ${n}`,emo:{N:'⬆️',O:'➡️',S:'⬇️',W:'⬅️'}[k]}))};
     s.neu=()=>{s.items=shuffle(KD.DE.laender.map(l=>[l,richtung(mi,l,30)]).filter(x=>x[1]&&Math.hypot(x[0].c[0]-mi.c[0],x[0].c[1]-mi.c[1])>90)).map(([l,r])=>({fig:`<div class="tqk">${deKarte({h:300,mark:[l.k]})}<b>${l.n}</b></div>`,ok:r,why:`${l.n} liegt im ${r}.`}));};s.neu();return [s];}},
   {b:'Land und Hauptstadt',type:'memory',icon:'stern',game:true,gen:m=>{const s={};s.neu=()=>{s.paare=take(KD.DE.laender.filter(l=>!STADTSTAAT.includes(l.k)),6).map(l=>({a:l.n,b:`<span class="memhs"><small>Hauptstadt</small>${l.h}</span>`}));};s.neu();s.frage='Findet die Paare: Land und Hauptstadt.';return [s];}}],
@@ -988,14 +988,14 @@ const KTHEMEN=[
   {b:'Welcher Kontinent?',type:'kchoose',icon:'choose',n:7,gen:m=>shuffle(KD.WELT.kont).map(k=>({type:'kchoose',q:'Welcher Kontinent ist markiert?',fig:weltKarte({h:460,mark:[k.k],grau:true}),...fragenOpts(k.n,take(KD.WELT.kont.filter(x=>x!==k).map(x=>x.n),2)),lob:`Richtig: ${k.n}.`,tipp:'Wo liegt Europa? Von dort aus kannst du suchen.'}))},
   {b:'Welcher Ozean?',type:'kchoose',icon:'choose',n:5,gen:m=>{const M=ohneDoppelOzean();return M.map(([n,x,y])=>({type:'kchoose',q:'Welcher Ozean ist markiert?',fig:weltKarte({h:460,grau:true,punkt:[x,y]}),...fragenOpts(n,take(M.map(z=>z[0]).filter(z=>z!==n),2)),lob:`Richtig: ${n}.`,tipp:'Zwischen Europa und Amerika liegt der Atlantische Ozean.'}));}},
   {b:'Länder in Europa',type:'kchoose',icon:'choose',n:8,gen:m=>take(shuffle(m?[...EU_LEICHT,...EU_SCHWER]:EU_LEICHT),8).map(k=>{const l=EUL(k);return {type:'kchoose',q:'Welches Land ist markiert?',fig:euKarte({h:505,mark:[k]}),...fragenOpts(l.n,take((m?[...EU_LEICHT,...EU_SCHWER]:EU_LEICHT).filter(x=>x!==k).map(x=>EUL(x).n),2)),lob:`Richtig: ${l.n}.`,tipp:'Deutschland liegt in der Mitte. Liegt das Land nördlich, südlich, östlich oder westlich davon?'};})},
-  {b:'Hauptstädte in Europa',type:'kchoose',icon:'choose',n:8,mehr:true,gen:m=>take(shuffle([...EU_LEICHT,...EU_SCHWER]),8).map(k=>{const l=EUL(k);return {type:'kchoose',q:`Wie heißt die Hauptstadt von ${l.n}?`,fig:euKarte({h:505,mark:[k]}),...fragenOpts(l.h,take([...EU_LEICHT,...EU_SCHWER].filter(x=>x!==k).map(x=>EUL(x).h),2)),lob:`Richtig: ${l.h}.`,tipp:'Kennst du eine große Stadt in diesem Land?'};})}]},
+  {b:'Hauptstädte in Europa',type:'kchoose',icon:'choose',n:8,mehr:true,gen:m=>take(shuffle([...EU_LEICHT,...EU_SCHWER]),8).map(k=>{const l=EUL(k);return {type:'kchoose',q:`Wie heißt die Hauptstadt ${von(l.n)}?`,fig:euKarte({h:505,mark:[k]}),...fragenOpts(l.h,take([...EU_LEICHT,...EU_SCHWER].filter(x=>x!==k).map(x=>EUL(x).h),2)),lob:`Richtig: ${l.h}.`,tipp:'Kennst du eine große Stadt in diesem Land?'};})}]},
 
 /* ===== 7 Karten-Werkstatt ===== */
 {t:'Karten-Werkstatt',kurz:'Erkunden und üben',c:AC[6],sym:symTxt('🔍',70,30),
  ziel:['Ich erkunde Karten selbst: Welt, Europa und Deutschland.','Ich finde Länder und Hauptstädte auf der Karte.'],
  impuls:{q:'Was wollt ihr heute auf der Karte suchen?',fig:euKarte({h:355,de:true}),sub:'Kontinente, Länder oder Bundesländer?'},
- info:[`<div class="prompt">So funktioniert die Werkstatt</div>${sowie(['Wähle oben eine Karte: Welt, Europa oder Deutschland.','Erkunden: Tippe auf ein Land – der Name bleibt stehen.','„Wo liegt …?“: Tippe auf das richtige Land.','„Wie heißt …?“: Sage oder wähle den Namen.','Mit zwei Fingern vergrößern und verschieben.'])}`],
- ex:[{b:'Karten-Werkstatt',type:'werkstatt',icon:'lupe',txt:'Erkunden, Wo liegt …?, Wie heißt …?',auf:()=>kwerkAuf(),gen:m=>[{type:'werkstatt'}]}]}];
+ info:[`<div class="prompt">So funktioniert die Werkstatt</div>${sowie(['Wähle oben eine Karte: Welt, Europa oder Deutschland.','Erkunden: Tippe auf ein Land – der Name bleibt stehen.','„Wo liegt …?“: Tippe auf das richtige Land.','„Wie heißt …?“: Sage oder wähle den Namen.','„Hauptstädte“: Wie heißt die Hauptstadt? Wähle die richtige Stadt.','Mit zwei Fingern vergrößern und verschieben.'])}`],
+ ex:[{b:'Karten-Werkstatt',type:'werkstatt',icon:'lupe',txt:'Erkunden, Wo liegt …?, Wie heißt …?, Hauptstädte',auf:()=>kwerkAuf(),gen:m=>[{type:'werkstatt'}]}]}];
 
 /* Karten-Werkstatt gleich groß öffnen – ohne Zwischenfenster (Wunsch 16.12.); „✕ Schließen“ führt zurück zur Kachel */
 function kwerkAuf(){if(document.getElementById('kwerkGross'))return;const o=document.createElement('div');o.id='kwerkGross';
@@ -1004,6 +1004,10 @@ function kwerkAuf(){if(document.getElementById('kwerkGross'))return;const o=docu
 function kwerkZu(){const o=document.getElementById('kwerkGross');if(!o)return;o.remove();wzAnsicht('thema-'+ci);}
 addEventListener('message',e=>{if(e.data&&e.data.kwerk==='zu')kwerkZu();});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('kwerkGross'))kwerkZu();});
+
+/* „von der Schweiz“, „vom Saarland“ … (16.12.) */
+const VON={Schweiz:'von der Schweiz','Türkei':'von der Türkei',Ukraine:'von der Ukraine',Slowakei:'von der Slowakei',Niederlande:'von den Niederlanden',Vatikanstadt:'von der Vatikanstadt',Kosovo:'vom Kosovo',Saarland:'vom Saarland'};
+function von(n){return VON[n]||'von '+n;}
 
 /* Ozeane: Pazifik kommt zweimal vor (links und rechts) – je Runde nur einmal */
 function ohneDoppelOzean(){const M=shuffle(KD.WELT.meere),seen=new Set();return M.filter(([n])=>!seen.has(n)&&seen.add(n));}

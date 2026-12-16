@@ -72,6 +72,8 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
 .gebiet.ok{fill:#5cc87a!important}
 .gebiet.no{fill:#f4a261!important}
 .gebiet.ziel{fill:#5b3fa0!important;stroke:#fff;stroke-width:3;animation:puls 1.2s ease-in-out infinite}
+.kring{fill:none;stroke:#5b3fa0;stroke-width:3px;vector-effect:non-scaling-stroke;pointer-events:none;animation:puls 1.2s ease-in-out infinite}
+.hpunkt{fill:#d93a2f;stroke:#fff;pointer-events:none}
 @keyframes puls{50%{opacity:.6}}
 .zoom{position:absolute;right:16px;top:16px;display:flex;flex-direction:column;gap:8px}
 .zoom .btn{width:56px;height:56px;padding:0;font-size:30px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}
@@ -82,7 +84,7 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
 .infobox{position:absolute;left:18px;bottom:18px;background:#fff;border-radius:18px;padding:12px 20px;box-shadow:0 4px 14px rgba(0,0,0,.15);font-size:34px;font-weight:700;max-width:640px}
 .infobox small{display:block;font-size:22px;color:var(--soft)}
 .unten{display:flex;align-items:center;gap:12px;min-height:66px}
-.kfb{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);max-width:1100px;box-shadow:0 4px 14px rgba(0,0,0,.15);white-space:nowrap}
+.kfb{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);max-width:1100px;box-shadow:0 4px 14px rgba(0,0,0,.15);white-space:nowrap}.kfb.oben{bottom:auto;top:16px}
 .nachbar{font-family:GrundL,AndikaL,Arial,sans-serif;font-weight:700;fill:#9b958b;pointer-events:none;letter-spacing:.5px}
 .wahl .opt{white-space:nowrap}
 .auftrag{font-size:32px;font-weight:700;white-space:nowrap}
@@ -201,7 +203,9 @@ function verschiebbar(){const k=$('karte');k.onpointerdown=e=>{if(S.karte==='wel
   k.addEventListener('pointermove',mv);k.addEventListener('pointerup',up);k.addEventListener('pointercancel',up);};
   k.onwheel=e=>{if(S.karte==='welt')return;e.preventDefault();const sv=$('ksvg').getBoundingClientRect(),sk=Math.max(V.w/sv.width,V.h/sv.height);const cx=V.x+(e.clientX-sv.left-(sv.width-V.w/sk)/2)*sk,cy=V.y+(e.clientY-sv.top-(sv.height-V.h/sk)/2)*sk;zoom(e.deltaY<0?1.25:1/1.25,cx,cy);};}
 const stern=(x,y,r)=>{let d='';for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rr=i%2?r*.45:r;d+=(i?'L':'M')+(x+rr*Math.cos(a)).toFixed(1)+','+(y+rr*Math.sin(a)).toFixed(1);}return d+'Z';};
-function label(g,gross){const z=zoomF(),fs=(S.karte==='welt'?34:28)/z;return `<text class="kl" x="${g.c[0]}" y="${g.c[1]}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" style="stroke-width:${6/z}px">${esc(g.n)}</text>`;}
+function label(g,gross){const z=zoomF(),fs=(S.karte==='welt'?34:28)/z;
+  if(S.modus==='haupt'&&g.hp){const [x,y]=g.hp,links=x>V.x+V.w*.78,unten=y>V.y+V.h-34/z;return `<circle class="hpunkt" cx="${x}" cy="${y}" r="${9/z}" style="stroke-width:${3/z}px"/><text class="kl" x="${unten?x:x+(links?-16:16)/z}" y="${unten?y-26/z:y}" text-anchor="${unten?'middle':links?'end':'start'}" dominant-baseline="central" font-size="${fs}" style="stroke-width:${6/z}px">${esc(g.h)}</text>`;}
+  return `<text class="kl" x="${g.c[0]}" y="${g.c[1]}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" style="stroke-width:${6/z}px">${esc(g.n)}</text>`;}
 const setzeMark=g=>{const m=$('markierung');if(!m)return;m.dataset.k=g?g.k:'';m.innerHTML=g?label(g,true):'';};
 const G=k=>gebiete.find(g=>g.k===k),P=k=>$('karte').querySelector(`.gebiet[data-k="${k}"]`);
 function markiere(k,cls,dauer){const p=P(k);if(!p)return;p.classList.add(cls);if(dauer)setTimeout(()=>p.classList.remove(cls),dauer);}
@@ -214,28 +218,42 @@ function tippe(k){const g=G(k);
     else{quiz.fehler++;markiere(k,'no',1200);klang('nein');fb(`Das ist ${g.n}. Versuch es noch einmal!`,'no');setzeMark(g);setTimeout(()=>{if(!quiz.fertig)setzeMark(null);},1200);}
     zaehler();}}
 /* ===== Quiz ===== */
-function pool(){return gebiete.filter(g=>!g.klein&&g.k!=='AN'||S.karte==='welt');}
+function pool(){return gebiete.filter(g=>S.modus==='haupt'?!!g.h:(!g.klein&&g.k!=='AN'||S.karte==='welt'));}
+/* Hauptstädte (Wunsch 16.12.): „von der Schweiz“, „vom Saarland“ … */
+const VON={Schweiz:'von der Schweiz','Türkei':'von der Türkei',Ukraine:'von der Ukraine',Slowakei:'von der Slowakei',Niederlande:'von den Niederlanden',Vatikanstadt:'von der Vatikanstadt',Kosovo:'vom Kosovo',Saarland:'vom Saarland'};
+const von=n=>VON[n]||'von '+n;
+/* kleine Länder (z. B. Monaco, Bremen) bekommen einen Kreis, damit man sie sieht */
+function ring(g){const sv=$('ksvg');if(!sv)return;sv.querySelectorAll('.kring').forEach(r=>r.remove());if(!g)return;const p=P(g.k);if(!p)return;const b=p.getBBox();if(Math.max(b.width,b.height)>34&&b.width*b.height>1600)return;
+  sv.insertAdjacentHTML('beforeend',`<circle class="kring" cx="${b.x+b.width/2}" cy="${b.y+b.height/2}" r="${Math.max(b.width,b.height)/2+14}"/>`);}
 function naechste(){$('karte').querySelectorAll('.gebiet').forEach(p=>p.classList.remove('ok','no','ziel','aus'));setzeMark(null);fb('');
   const P2=pool().filter(g=>!quiz.gehabt.includes(g.k));if(!P2.length)quiz.gehabt=[];const z=pick(P2.length?P2:pool());quiz.gehabt.push(z.k);quiz.ziel=z;quiz.fertig=false;quiz.nr++;
+  ring(null);
   if(S.modus==='wo'){$('auftrag').textContent=`Wo liegt ${z.n}?`;}
+  else if(S.modus==='haupt'){markiere(z.k,'ziel');ring(z);const opts=shuffle([z,...take(shuffle(pool().filter(g=>g.k!==z.k&&g.h!==z.h)),2)]);
+    $('auftrag').textContent=`Wie heißt die ${LAND().hs} ${von(z.n)}?`;$('wahl').innerHTML=opts.map(o=>`<button class="opt" data-k="${o.k}">${esc(o.h)}</button>`).join('');
+    $('wahl').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(quiz.fertig)return;const o=G(b.dataset.k);
+      if(o.k===z.k){quiz.fertig=true;quiz.richtig++;b.classList.add('right');P(z.k).classList.remove('ziel');markiere(z.k,'ok');klang('ja');setzeMark(z);fb(`Richtig! ${z.h} ist die ${LAND().hs} ${von(z.n)}.`,'ok');setTimeout(naechste,2600);}
+      else{quiz.fehler++;b.classList.add('wrong');klang('nein');fb(`${o.h} ist die ${LAND().hs} ${von(o.n)}. Versuch es noch einmal!`,'no');}zaehler();});}
   else{markiere(z.k,'ziel');const opts=shuffle([z,...take(pool().filter(g=>g.k!==z.k),2)]);
     $('auftrag').textContent=S.karte==='welt'?'Wie heißt der markierte Kontinent?':`Wie heißt ${LAND().das}?`;$('wahl').innerHTML=opts.map(o=>`<button class="opt" data-k="${o.k}">${esc(o.n)}</button>`).join('');
     $('wahl').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(quiz.fertig)return;if(b.dataset.k===z.k){quiz.fertig=true;quiz.richtig++;b.classList.add('right');P(z.k).classList.remove('ziel');markiere(z.k,'ok');klang('ja');setzeMark(z);fb(z.h?`Richtig! ${LAND().hs}: ${z.h}`:'Richtig!','ok');setTimeout(naechste,2000);}
       else{quiz.fehler++;b.classList.add('wrong');klang('nein');fb('Schau noch einmal genau hin.','no');}zaehler();});}
   zaehler();}
 const zaehler=()=>{if($('zaehler'))$('zaehler').textContent=`${quiz.richtig} richtig · ${quiz.fehler} daneben`;};
-const fb=(t,c)=>{const f=$('fbx');if(f){f.className='fb kfb'+(c?' '+c:'');f.textContent=t||'';f.hidden=!t;}};
+const fb=(t,c)=>{const f=$('fbx');if(f){f.className='fb kfb'+(c?' '+c:'');f.textContent=t||'';f.hidden=!t;
+  /* liegt das gesuchte Land unten auf der Karte, steht die Rückmeldung oben – sie verdeckt es nicht (16.12.) */
+  const g=quiz&&quiz.ziel;if(g){const y=S.modus==='haupt'&&g.hp?g.hp[1]:g.c[1];f.classList.toggle('oben',y>V.y+V.h*.6);}}};
 /* ===== Steuerung ===== */
 function kopf(){document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.k===S.karte)));
-  $('modus').innerHTML=[['erkunden','🔎 Erkunden'],['wo','📍 Wo liegt …?'],['wie','❓ Wie heißt …?']].map(([m,t])=>`<button class="chip" data-m="${m}" aria-pressed="${S.modus===m}">${t}</button>`).join('');
-  $('schalter').innerHTML=(S.modus==='erkunden'?`<button class="chip" data-s="namen" aria-pressed="${S.namen}">Namen</button>`:'')+(S.karte!=='welt'?`<button class="chip" data-s="staedte" aria-pressed="${S.staedte}">★ ${S.karte==='deutschland'?'Landeshauptstädte':'Hauptstädte'}</button>`:'');
+  $('modus').innerHTML=[['erkunden','🔎 Erkunden'],['wo','📍 Wo liegt …?'],['wie','❓ Wie heißt …?'],...(S.karte!=='welt'?[['haupt','🏛️ '+(S.karte==='deutschland'?'Landeshauptstädte':'Hauptstädte')]]:[])].map(([m,t])=>`<button class="chip" data-m="${m}" aria-pressed="${S.modus===m}">${t}</button>`).join('');
+  $('schalter').innerHTML=(S.modus==='erkunden'?`<button class="chip" data-s="namen" aria-pressed="${S.namen}">Namen</button>`:'')+(S.karte!=='welt'?`<button class="chip" data-s="staedte" aria-pressed="${S.staedte}" title="Hauptstädte als Sterne zeigen">★ Hauptstadt-Sterne</button>`:'');
   $('modus').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.modus=b.dataset.m;sp();start();});
   $('schalter').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S[b.dataset.s]=!S[b.dataset.s];sp();start();});
   $('unten').innerHTML=S.modus==='erkunden'?`<div class="auftrag" style="font-size:26px;color:var(--soft);flex:1">Tippe auf ${S.karte==='welt'?'einen Kontinent':LAND().ein} – der Name bleibt stehen.</div><button class="btn small" id="bReset" ${offen.size?'':'disabled'}>↺ Zurücksetzen</button>`
    :`<div class="auftrag" id="auftrag"></div><div class="wahl" id="wahl"></div><span style="flex:1"></span><span class="zaehler" id="zaehler"></span><button class="btn small" id="bWeiter">Überspringen ▶</button>`;
   if($('bWeiter'))$('bWeiter').onclick=naechste;
   if($('bReset'))$('bReset').onclick=()=>{offen.clear();$('karte').querySelectorAll('.gebiet.aus').forEach(p=>p.classList.remove('aus'));$('info').hidden=true;$('lbls').innerHTML=beschriften();$('bReset').disabled=true;};}
-function start(){offen.clear();kopf();zeichne();verschiebbar();quiz=null;if(S.modus!=='erkunden'){quiz={richtig:0,fehler:0,nr:0,gehabt:[]};naechste();}}
+function start(){if(S.modus==='haupt'&&S.karte==='welt'){S.modus='erkunden';sp();}offen.clear();kopf();zeichne();verschiebbar();quiz=null;if(S.modus!=='erkunden'){quiz={richtig:0,fehler:0,nr:0,gehabt:[]};naechste();}}
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{S.karte=t.dataset.k;sp();start();});
 /* ===== Ton ===== */
 let AC=null;function klang(a){if(!S.ton)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime;
