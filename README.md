@@ -52,6 +52,7 @@ Jede Präsentation startet mit **nummerierten Kacheln** – man wählt, was heut
 | Nomen mit Endungen | Für alle · Deutsch | -chen und -lein mit dem Spiel „Riese und Zwerg“ |
 | Wortbaukasten | Für alle · Deutsch | Zusammengesetzte Nomen, Wörter-Werkstatt mit freiem Baukasten, Quatschwort-Maschine und Wort-Domino, Vorsilben mit Vorsilben-Würfel, Wortfamilien mit Wörterfabrik, Nachsilben -ig, -lich, -bar, Das kann ich – Start für Klasse 2, „Mehr wissen“ für Klasse 3–4 |
 | Deutsch lernen (DaZ) | Für alle · Deutsch | Für Kinder mit Deutsch als Zweitsprache: Hallo, Anweisungen im Unterricht, Schulsachen mit der/die/das, wichtige Sätze, Zahlen und Farben – Deutsch steht im Mittelpunkt, ein Hilfe-Wort in 12 Sprachen erscheint nur auf Antippen 🌍, Wortkarten zum Drucken |
+| Der Apfel | Klasse 1 · Sachunterricht | 6 Kacheln: außen, innen, Apfelbaum im Jahr, Farben und Geschmack, Apfel-Produkte, Spiele · Versuche |
 | Haustiere | Klasse 1 · Sachunterricht | 6 Kacheln: Haustiere, Haustier oder Wildtier, Was braucht mein Tier, Hund und Katze verstehen, Nicht allein, Pflege |
 | Steckbriefe | Klasse 2 · Deutsch | 7 Kacheln: Was ist ein Steckbrief?, Aufbau, Stichpunkte, Infos aus einem Text, Wer bin ich?, Mein Steckbrief, Tier-Steckbrief · Vorlagen |
 | Schriftlich rechnen | Klasse 3–4 · Mathe | 7 Kacheln: untereinander schreiben, addieren, subtrahieren (Ergänzen), Überschlag und Probe, multiplizieren, dividieren, Fehler finden · Rechenraster |
@@ -106,6 +107,7 @@ Jede Präsentation startet mit **nummerierten Kacheln** – man wählt, was heut
 |---|---|---|
 | Zähne | 2 | Präsentation (siehe oben) |
 | Karten | 4 | Präsentation mit 7 Kacheln: Von oben gesehen, Himmelsrichtungen, Kartenzeichen und Farben, Hessen, Deutschland, Europa und die Welt, Karten-Werkstatt (Kontinente, Europa, Deutschland erkunden und üben) · stumme Karten zum Drucken |
+| Der Apfel | 1 | Präsentation (siehe oben) |
 | Haustiere | 1 | Präsentation (siehe oben) |
 
 ### Für jeden Tag
