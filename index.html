@@ -8,7 +8,7 @@ article>button:first-child{display:grid;place-items:center}article svg{height:94
 article p{overflow-wrap:anywhere}summary{cursor:pointer;font-size:14px;color:#527569;line-height:1.45}details[open] p{padding:8px 0}.folder em{font-size:12px;display:block;margin-top:8px;font-style:normal}.hero svg{pointer-events:none}
 dialog{border:none;border-radius:22px;width:min(660px,94%);color:inherit;background:#faf9f5;padding:20px}dialog::backdrop{background:#1b382f80}.animals{display:grid;grid-template-columns:repeat(auto-fit,minmax(98px,1fr));gap:7px}.animals button{padding:8px 3px;background:white;border:2px solid #e8eee8;font-size:14px}.animals button.active{border-color:#42806a;background:#e4f4ed}.animals svg{display:block;width:100%;height:76px}.animals button:hover{border-color:#89ad9b}#className{width:105px}#stage{position:fixed;inset:0;z-index:20;background:#fff;display:flex;flex-direction:column}#stage iframe{flex:1;min-height:0;border:0;width:100%}#stage .row{margin:0;padding:4px 10px;justify-content:center;gap:7px}#stage button{padding:8px}.profile{background:#f4f3ec;font-size:14px}nav{gap:4px}nav button{padding:11px 12px}.row .primary{background:#25654e}.row a{color:inherit} [hidden]{display:none!important}
 @media(max-width:750px){.profile{display:block;margin:0}nav{justify-content:center}.hero h1{font-size:24px}.folder em{font-size:10px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}article svg{height:76px;width:76px}article svg[viewBox="0 0 220 120"]{height:88px}summary{font-size:12px}nav button{padding:7px}.hero h1{max-width:63%;overflow-wrap:anywhere}.hero svg{bottom:0}.hero input{max-width:55%}}
-@media(max-width:500px){.hero svg{bottom:60px}.hero input{max-width:100%}.folder em{display:none}.foot button{font-size:12px}article h3{overflow-wrap:anywhere}.grid{gap:7px}.profile{font-size:12px}.logo{width:auto}.hero h1{font-size:21px}}
+@media(max-width:500px){.hero>svg{bottom:70px}.hero input{max-width:100%}.folder em{display:none}.foot button{font-size:12px}article h3{overflow-wrap:anywhere}.grid{gap:7px}.profile{font-size:12px}.logo{width:auto}.hero h1{font-size:21px}}
 </style>
 <link rel="stylesheet" href="raum.css"><link rel="stylesheet" href="schule.css"><link rel="stylesheet" href="plus.css?v=rat1"><link rel="stylesheet" href="portal3.css?v=rat1"><style id="bedienung">
 /* Startseite: kompakte Favoriten – ganze Karte startet */
@@ -187,21 +187,7 @@ dialog #sicherung{display:block;width:auto;max-width:none;margin:18px 0 0;paddin
   <input type="file" id="sDatei" accept=".json,application/json" hidden>
   <div class="msg" id="sMsg" role="status"></div>
 </section><footer>Schatztafel</footer><aside id="msg" hidden></aside>
-<template id="art"><svg viewBox="0 0 500 225" preserveAspectRatio="xMaxYMax meet">
-<circle cx="375" cy="85" r="63" fill="#fbe4ab"/><path fill="#fffdf0" d="M75 90q14-26 40-17q30-41 56 1q30-6 39 16M331 54q15-24 34-13q25-35 45 4q23-7 32 9"/>
-<path fill="#b5dcd1" d="M0 225Q60 120 189 150T500 97V225"/><path fill="#87c7bf" d="M0 225Q40 154 123 172T325 162T500 157V225"/>
-<g stroke="#598d77" stroke-width="5" fill="none"><path d="M426 226Q425 157 406 122M432 225Q440 156 465 134M420 225Q409 191 384 167"/></g>
-<g fill="#649b80"><ellipse cx="406" cy="122" rx="8" ry="25" transform="rotate(-20 406 122)"/><ellipse cx="465" cy="134" rx="8" ry="25" transform="rotate(29 465 134)"/><ellipse cx="384" cy="167" rx="8" ry="22" transform="rotate(-45 384 167)"/></g>
-<g id="otter" transform="translate(22 10)" stroke="#754b35" stroke-width="3">
-<ellipse cx="267" cy="176" rx="68" ry="64" fill="#ae734c"/>
-<g fill="#aa714e"><circle cx="216" cy="54" r="18"/><circle cx="318" cy="54" r="18"/></g><ellipse cx="267" cy="88" rx="67" ry="57" fill="#b97e53"/>
-<path d="M213 94Q225 70 247 82Q267 97 286 82Q311 71 323 96Q320 135 267 140Q217 135 213 94" fill="#f4d9b2" stroke="none"/>
-<g fill="#392f28" stroke="none"><ellipse cx="239" cy="81" rx="6" ry="8"/><ellipse cx="295" cy="81" rx="6" ry="8"/><ellipse cx="267" cy="96" rx="10" ry="6"/><g fill="white"><circle cx="237" cy="78" r="2"/><circle cx="293" cy="78" r="2"/></g><g fill="#df9e83"><ellipse cx="222" cy="99" rx="9" ry="5"/><ellipse cx="312" cy="99" rx="9" ry="5"/></g></g>
-<path d="M267 101V108Q256 118 250 107M267 108Q278 118 284 107M235 102L203 98M235 108L204 114M300 102L331 98M300 108L331 114" fill="none" stroke-width="2.4" stroke-linecap="round"/>
-<path d="M185 140Q227 128 267 150Q306 128 348 140L337 201Q304 193 267 208Q228 193 197 201Z" fill="#fdf5db" stroke="#3b7165" stroke-width="5"/>
-<path d="M267 151V206M207 150L248 157M210 161L247 168M287 157L326 150M287 168L323 161" stroke="#b6a681" stroke-width="2"/>
-<g fill="#a66d49"><ellipse cx="196" cy="172" rx="17" ry="13"/><ellipse cx="338" cy="172" rx="17" ry="13"/></g></g>
-<path fill="#6fb4ae" d="M0 225Q90 192 179 214T376 213T500 209V225"/><path fill="#fff" d="M130 112l5 13 13 5-13 5-5 13-5-13-13-5 13-5Z"/></svg></template>
+<template id="art"><svg viewBox="0 0 500 225" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><g id="seasonLandscape"></g><g id="otter"></g></svg></template>
 <script src="bewegung.js"></script>
 <script>
 const MATERIAL = [
@@ -341,7 +327,94 @@ function sticker(i){
 const xs=[0,310,628,939],ys=[0,321,633,941]
 return stickerCrop('tiere.webp',1254,1254,xs[i%4],ys[Math.floor(i/4)],310,i<4?319:306)
 }
+// Das Datum der Tafel entscheidet. Bewegliche Feste folgen dem gregorianischen Osterdatum.
+function heroSeason(date){
+ const y=date.getFullYear(),m=date.getMonth()+1,d=date.getDate(),md=m*100+d
+ const a=y%19,b=Math.floor(y/100),c=y%100
+ const h=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30
+ const l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7
+ const n=h+l-7*Math.floor((a+11*h+22*l)/451)+114
+ // Mit UTC-Tagesnummern bleibt der Abstand auch beim Wechsel der Sommerzeit ganzzahlig.
+ const delta=(Date.UTC(y,m-1,d)-Date.UTC(y,Math.floor(n/31)-1,n%31+1))/86400000
+ if(delta>=-52&&delta<=-47)return 'fasching'
+ if(delta>=-7&&delta<=1)return 'ostern'
+ if(md>=1025&&md<=1031)return 'halloween'
+ if(md>=1106&&md<=1111)return 'martin'
+ if(md===1205||md===1206)return 'nikolaus'
+ if(md>=1220&&md<=1226)return 'weihnachten'
+ if(md===1231||md<=103)return 'neujahr'
+ return ['winter','fruehling','sommer','herbst'][Math.floor(m%12/3)]
+}
+function seasonalArt(name){
+ const cold=['winter','weihnachten','nikolaus','neujahr'].includes(name)
+ const dusk=['halloween','martin','neujahr'].includes(name)
+ const colors={
+  winter:['#e4f2f8','#c0dff1','#fff1bb','#91bbd0','#6193a8'],
+  weihnachten:['#e3f2ef','#b3dcda','#ffecae','#74b1ab','#41867c'],
+  nikolaus:['#e5f2f7','#c1d9ed','#ffe6ab','#8fb6cc','#538da5'],
+  neujahr:['#ebeffa','#8497c7','#feefbd','#7287ba','#455b93'],
+  fasching:['#f6ecfa','#edd8f5','#ffdc97','#d4b8ea','#af92cc'],
+  ostern:['#fff3dc','#ffdfb4','#fff7cc','#b5d292','#81b580'],
+  fruehling:['#e3f4ea','#c1e6da','#ffdf96','#9ccfb0','#67ae8d'],
+  sommer:['#def2f5','#acdfeb','#ffda7c','#6bc6c9','#389fae'],
+  herbst:['#fcf0d9','#f9d99d','#fff3c8','#e8af6a','#cd8156'],
+  halloween:['#f4ebf9','#a58ac0','#fff2c2','#9573ac','#665380'],
+  martin:['#eaeefb','#8b9bca','#fff1b1','#677eac','#465d8b']
+ }
+ const [sky,horizon,sun,far,near]=colors[name]
+ const group=(x,y,s,body,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${body}</g>`
+ const dot=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`
+ const star=(x,y,s,f='#fff')=>group(x,y,s,`<path fill="${f}" d="M0-13Q2-2 11 0Q2 2 0 13Q-2 2-11 0Q-2-2 0-13"/>`)
+ const snow=(x,y,s)=>group(x,y,s,'<g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round">'+[0,60,120,180,240,300].map(r=>`<path transform="rotate(${r})" d="M0 0V-16M-4-12L0-8L4-12"/>`).join('')+'</g>')
+ const pine=(x,y,s,f)=>group(x,y,s,`<path stroke="#756957" stroke-width="8" d="M0 0v-29"/><path fill="${f}" d="M0-124Q-9-96-26-76L-14-77Q-22-58-36-44L-21-46Q-30-28-45-14Q0-5 45-14Q30-28 21-46L36-44Q22-58 14-77L26-76Q9-96 0-124"/><path fill="#fff" d="M0-124Q-9-96-26-76Q-11-77-5-86Q1-77 9-82Q18-75 26-76Q9-96 0-124M-36-44L-24-58Q-4-49 14-61L26-55L36-44Q9-46 6-50Q-14-40-36-44M-45-14L-34-27Q-20-20 1-28Q26-20 34-27L45-14Q0-5-45-14"/>`)
+ const bloom=(x,y,s,f)=>group(x,y,s,`<path stroke="#508e66" stroke-width="4" d="M0 1v30"/><path fill="#6ba976" d="M0 28Q-18 25-16 13Q-4 14 0 28Q7 13 16 15Q16 26 0 28"/>`+[0,72,144,216,288].map(r=>group(0,0,1,dot(0,-8,6.6,f),r)).join('')+dot(0,0,5,'#ffb643'))
+ const leaf=(x,y,s,f,r)=>group(x,y,s,`<path fill="${f}" d="M0 15L-16 8L-11 5L-20-5L-8-4L-10-14L-4-11L0-22L5-12L11-15L8-4L19-6L12 4L16 8Z"/><path stroke="#905536" stroke-width="2" d="M0 23V-9M0 7l9-7M0 7L-10 0" opacity=".65"/>`,r)
+ const egg=(x,y,f,r)=>group(x,y,1,`<path fill="${f}" d="M0-28C-18-28-30 20 0 20S18-28 0-28"/><path fill="none" stroke="#fff7d6" stroke-width="4" d="M-16-2l8-5 8 5 8-5 8 5M-15 7H15"/>`,r)
+ const bat=(x,y,s,r)=>group(x,y,s,'<path fill="#493657" d="M-30-10Q-13-13-6-4L-4-10L0-6L5-10L6-4Q16-13 30-10Q19-5 19 6Q9 2 0 12Q-10 2-19 6Q-19-4-30-10"/>',r)
+ const lantern=(x,y,s,f)=>group(x,y,s,`<path stroke="#695178" stroke-width="2" d="M0-200V-30"/>${dot(0,0,42,'#fff5b42b')}<rect x="-18" y="-25" width="36" height="50" rx="8" fill="${f}"/><rect x="-12" y="-23" width="24" height="46" rx="8" fill="#ffdb72"/><path stroke="#59446b" stroke-width="6" stroke-linecap="round" d="M-14-25H14M-14 25H14"/>${star(0,0,1,'#fff9cc')}`)
+ let art=dusk?group(396,56,1,'<path d="M-1-33A33 33 0 1 1-30 14A30 30 0 0 0-1-33" fill="#fff1bc"/>'):dot(382,75,52,sun)+'<path fill="#fffdf3" d="M55 92q14-24 34-16q29-40 54 1q26-7 36 15M345 58q10-14 24-10q19-22 34 1q20-6 28 9"/>'
+ if(dusk)art+=star(96,65,.95)+star(160,34,.68)+star(460,24,.75)+star(351,24,.65)
+ art+=`<path fill="${far}" d="M0 225Q74 130 175 152T340 151Q422 147 500 92V225"/>`
+ if(cold)art+=pine(169,177,.67,far)+pine(454,183,1.08,near)+pine(405,183,.74,far)+pine(119,204,.97,near)
+ art+=`<path fill="${cold?'#f9fdff':near}" d="M0 225Q51 167 119 177Q210 198 308 181T500 171V225Z"/>`
+ if(cold)art+='<path fill="#cfe6f3" d="M0 225Q78 200 179 211T380 210T500 196V225Z"/>'+snow(194,56,.79)+snow(455,50,.92)+snow(62,137,.6)+star(146,34,.52)+dot(98,49,3,'#fff')+dot(168,113,3,'#fff')+dot(422,97,4,'#fff')+dot(483,130,3,'#fff')
+ if(name==='weihnachten')art+=star(454,48,1.24,'#ffbf35')+dot(448,100,6,'#dd4b42')+dot(465,120,5,'#ffc347')+dot(437,143,6,'#dd4b42')+group(139,192,1,'<rect x="-25" y="-16" width="50" height="36" rx="4" fill="#dd5541"/><path fill="none" stroke="#ffda71" stroke-width="6" d="M0-17V20M-25-5H25M0-16c-40-2-14-29 0 0c40-2 14-29 0 0"/>')
+ if(name==='nikolaus')art+=group(149,173,1,'<path fill="#df5342" d="M-14-26H19V12Q22 34 8 34H-30Q-49 31-37 16L-14 6Z"/><rect x="-21" y="-34" width="46" height="17" rx="8" fill="white"/>'+star(2,2,.8,'#ffe584'))
+ if(name==='herbst')art+=leaf(111,128,1.1,'#de6830',-24)+leaf(178,65,.96,'#cc5732',39)+leaf(418,119,1.35,'#b64430',20)+leaf(462,164,1.15,'#ffcb51',-38)+leaf(148,185,.88,'#f9cc4c',65)
+ if(name==='fruehling'||name==='ostern')art+=bloom(109,165,1,'#fff9ed')+bloom(157,171,1.24,'#fc98a2')+bloom(453,152,1.32,'#fff')+bloom(408,177,1,'#f899a9')+star(151,47,.88)
+ if(name==='ostern')art+=egg(132,193,'#9b80cb',-20)+egg(166,196,'#df805f',23)+egg(434,189,'#709dda',-16)
+ if(name==='sommer')art+='<path d="M0 225Q58 197 158 200T381 186T500 179V225" fill="#ffdf93"/><path fill="#fff" d="M98 146L147 86V146H98M155 103L188 146H155Z"/><path fill="#e47759" d="M92 150H193L178 165H107Z"/><path d="M395 150q17-17 45 0t60 0" fill="none" stroke="#fff" stroke-width="6"/>'+star(412,116,.7)
+ if(name==='martin')art+=lantern(119,109,1.12,'#dc644a')+lantern(186,65,.8,'#d77b4c')+lantern(449,124,1,'#df5f45')
+ if(name==='halloween')art+=bat(108,105,1,-18)+bat(181,67,.63,20)+bat(443,93,.7,18)+group(432,164,1,'<path stroke="#52684b" stroke-width="9" d="M0-23Q-1-35 9-42"/><ellipse rx="39" ry="31" fill="#e97c31"/><ellipse rx="21" ry="32" fill="#ff9d38"/><path fill="#683d4b" d="M-24-3L-15-16L-7-3ZM24-3L15-16L7-3ZM-21 6Q0 15 21 6Q0 34-21 6"/>')
+ if(name==='fasching'||name==='neujahr'){
+  const colors=['#ea7661','#3d9d94','#ffc746','#9064aa']
+  for(let i=0;i<16;i++)art+=group(i%2?404+i*6:70+i*9,20+i*37%150,1,`<rect width="7" height="15" rx="2" fill="${colors[i%4]}"/>`,i*53)
+  if(name==='fasching')art+=group(136,139,1,'<path d="M0-9Q-25-29-58-21Q-42 33-10 13L0 21L10 13Q42 33 58-21Q25-29 0-9" fill="#884895" stroke="#fdbd3a" stroke-width="5"/><path fill="#fff6df" d="M-39-10Q-21-12-11 2Q-33 10-39-10M39-10Q21-12 11 2Q33 10 39-10"/>',-13)
+  else art+=[0,45,90,135,180,225,270,315].map(r=>group(139,98,1,'<path stroke="#ffe28d" stroke-width="5" stroke-linecap="round" d="M0-17V-39"/>',r)).join('')
+ }
+ return {sky,horizon,art}
+}
+function refreshHero(){
+ const hero=document.querySelector('.hero'),layer=$('seasonLandscape')
+ if(!hero||!layer)return
+ const now=new Date(),name=heroSeason(now)
+ hero.querySelector('small').textContent=now.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})
+ if(hero.dataset.season===name)return
+ const {sky,horizon,art}=seasonalArt(name)
+ hero.style.background='linear-gradient(105deg,'+sky+' 0%,'+sky+' 55%,'+horizon+' 100%)'
+ layer.innerHTML=art
+ hero.dataset.season=name
+}
+function scheduleHero(){
+ const now=new Date()
+ setTimeout(()=>{refreshHero();scheduleHero()},new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)-now+250)
+}
+scheduleHero()
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshHero()})
+window.addEventListener('pageshow',refreshHero)
+
 function mascot(){
+ refreshHero()
  const g=$('otter');if(!g)return
  g.setAttribute('transform','translate(173 0)');g.setAttribute('stroke','none')
  g.innerHTML=portrait(animal).replace('<svg ','<svg x="0" y="0" width="231" height="227" ')
