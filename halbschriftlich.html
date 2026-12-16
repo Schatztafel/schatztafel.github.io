@@ -284,6 +284,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .rpool{background:var(--paper);border-radius:24px;padding:16px}
 /* Versuch */
 .vs{display:flex;flex-direction:column;gap:18px;width:100%;max-width:1420px}
+.vfrage .vfig{margin-left:auto;flex:none}.vfrage .vfig img,.vfrage .vfig .emo{height:120px;font-size:96px!important}
 .vfrage{display:flex;align-items:center;gap:18px;background:#e4eeff;border-radius:24px;padding:14px 26px;font-size:36px;font-weight:700}
 .vfrage .emo{font-size:52px}
 .vfrage small{display:block;font-size:21px;color:#1d4e9e}
@@ -1121,7 +1122,7 @@ T.reihe=s=>{const n=s.cards.length;let line=[];const order=shuffle(s.cards.map((
       $('rS').querySelectorAll('.rslot').forEach((r,j)=>{if(falsch.includes(j))r.querySelector('.rk').classList.add('bad');});
       return [false,falsch.length===n?'Überlegt noch einmal: Was kommt zuerst?':`${falsch.length} Karten stehen noch nicht richtig.`];},
     solve(){line=s.cards.map((c,i)=>i);draw();}};};
-T.versuch=s=>({html:`<div class="vs"><div class="vfrage"><span class="emo">❓</span><div><small>Unsere Frage</small>${s.frage}</div></div>
+T.versuch=s=>({html:`<div class="vs"><div class="vfrage"><span class="emo">❓</span><div><small>Unsere Frage</small>${s.frage}</div>${s.fig?`<span class="vfig">${s.fig}</span>`:''}</div>
     <div class="vgrid"><div class="vbox"><h3>🧺 Das brauchen wir</h3><ul>${s.material.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="vbox"><h3>👣 So geht es</h3><ol>${s.schritte.map(x=>`<li>${x}</li>`).join('')}</ol></div></div>
     <div class="vunten"><div class="vverm">💭 Was vermutet ihr? Sprecht zuerst darüber.</div><button class="btn prim" id="vB">👀 Was beobachten wir?</button></div>
     <div class="merk" id="vO" hidden>${s.beob}</div>${s.tipp?`<div class="vtipp">${s.tipp}</div>`:''}</div>`,
