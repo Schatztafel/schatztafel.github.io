@@ -54,7 +54,7 @@ Jede Präsentation startet mit **nummerierten Kacheln** – man wählt, was heut
 | Deutsch lernen (DaZ) | Für alle · Deutsch | Für Kinder mit Deutsch als Zweitsprache: Hallo, Anweisungen im Unterricht, Schulsachen mit der/die/das, wichtige Sätze, Zahlen und Farben – Deutsch steht im Mittelpunkt, ein Hilfe-Wort in 12 Sprachen erscheint nur auf Antippen 🌍, Wortkarten zum Drucken |
 | Mit dem Fahrrad unterwegs | Klasse 4 · Sachunterricht | 7 Kacheln: sicheres Fahrrad, Helm, Wo darf ich fahren?, Verkehrszeichen, Vorfahrt (Kreuzung zum Fahren), Abbiegen, Gefahren |
 | Mein Körper | Klasse 2 · Sachunterricht | 8 Kacheln: Körperteile, Skelett, Wirbelsäule, Gelenke, Herz und Blutkreislauf, Atmung, Verdauung, Organe |
-| Die Sinne | Klasse 2 · Sachunterricht | 7 Kacheln: Welcher Sinn?, Sehen, Hören, Riechen und Schmecken, Tasten, Wörter für die Sinne, Sinne schützen · Versuche |
+| Die Sinne | Klasse 2 · Sachunterricht | 8 Kacheln: Welcher Sinn?, Sehen, Hören, Riechen, Schmecken, Tasten, Wörter für die Sinne, Sinne schützen · Versuche |
 | Der Otter | Klasse 2 · Sachunterricht | 7 Kacheln: Wer ist das?, gebaut fürs Wasser, Nahrung, Lebensraum, Familie, Gefahren, Quiz |
 | Jahreszeiten und Monate | Klasse 2 · Sachunterricht | 7 Kacheln: Das Jahr, Monate, Wie viele Tage?, Frühling und Sommer, Herbst und Winter, Was passt wann?, Feste und Geburtstage |
 | Der Apfel | Klasse 1 · Sachunterricht | 6 Kacheln: außen, innen, Apfelbaum im Jahr, Farben und Geschmack, Apfel-Produkte, Spiele · Versuche |
