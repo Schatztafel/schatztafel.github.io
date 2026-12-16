@@ -52,6 +52,7 @@ Jede Präsentation startet mit **nummerierten Kacheln** – man wählt, was heut
 | Nomen mit Endungen | Für alle · Deutsch | -chen und -lein mit dem Spiel „Riese und Zwerg“ |
 | Wortbaukasten | Für alle · Deutsch | Zusammengesetzte Nomen, Wörter-Werkstatt mit freiem Baukasten, Quatschwort-Maschine und Wort-Domino, Vorsilben mit Vorsilben-Würfel, Wortfamilien mit Wörterfabrik, Nachsilben -ig, -lich, -bar, Das kann ich – Start für Klasse 2, „Mehr wissen“ für Klasse 3–4 |
 | Deutsch lernen (DaZ) | Für alle · Deutsch | Für Kinder mit Deutsch als Zweitsprache: Hallo, Anweisungen im Unterricht, Schulsachen mit der/die/das, wichtige Sätze, Zahlen und Farben – Deutsch steht im Mittelpunkt, ein Hilfe-Wort in 12 Sprachen erscheint nur auf Antippen 🌍, Wortkarten zum Drucken |
+| Schriftlich rechnen | Klasse 3–4 · Mathe | 7 Kacheln: untereinander schreiben, addieren, subtrahieren (Ergänzen), Überschlag und Probe, multiplizieren, dividieren, Fehler finden · Rechenraster |
 | Halbschriftlich rechnen | Klasse 2–3 · Mathe | 7 Kacheln: Rechenwege, Zehnerstopp, schrittweise, stellenweise, Minus und Ergänzen, Hilfsaufgabe, Mal und Geteilt zerlegen |
 | Der, die, das – ein, eine | Klasse 2 · Deutsch | 7 Kacheln: der, die, das, Artikelprobe, sortieren, ein und eine, ein Hund – der Hund, Mehrzahl, Spiele |
 | Das ABC | Klasse 1–2 · Deutsch | 7 Kacheln: Das ABC, Der Reihe nach, Davor und danach, Selbstlaute und Mitlaute, nach dem 1. und 2. Buchstaben ordnen, Wörterbuch · ABC-Lückenblatt |

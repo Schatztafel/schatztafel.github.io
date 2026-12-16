@@ -790,16 +790,16 @@ Object.assign(EXTRA_T,{
   const html=(s.zeilen||[]).map(z=>`<div class="ezeile">${z.replace(/⟦(\d+)⟧/g,(m,i)=>`<button class="elz${s.ziffer?' ez1':''}" data-i="${i}" aria-label="Lücke"></button>`)}</div>`).join('');
   const bs=()=>[...main.querySelectorAll('.elz')];
   const zeig=()=>{bs().forEach(b=>{const i=+b.dataset.i;b.textContent=wert[i];b.classList.toggle('akt',i===akt);});};
-  const weiter=()=>{const k=ord.indexOf(akt);for(let j=1;j<=n;j++){const c=ord[(k+j)%n];if(wert[c]===''){akt=c;return;}}};
+  const weiter=()=>{const k=ord.indexOf(akt);for(let j=1;j<=n;j++){const c=ord[(k+j)%n];if(wert[c]===''){akt=c;return;}}akt=null;};
   const tippe=t=>{if(akt==null)return;bs().forEach(b=>b.classList.remove('right','wrong'));
     if(t==='⌫'){wert[akt]=wert[akt].slice(0,-1);}
-    else{const soll=String(s.loes[akt]);if(wert[akt].length>=Math.max(soll.length,s.ziffer?1:4))wert[akt]='';wert[akt]+=t;if(wert[akt].length>=soll.length)weiter();}
+    else{const soll=String(s.loes[akt]);if(wert[akt].length>=Math.max(soll.length,s.ziffer?1:4))wert[akt]='';wert[akt]+=t;if(wert[akt].length>=Math.max(1,soll.length))weiter();}
     zeig();say();};
-  return {html:`${s.q?`<div class="prompt">${s.q}</div>`:''}${s.fig||''}<div class="eblock${s.raster?' eraster':''}">${html}</div>
-    <div class="etasten">${['1','2','3','4','5','6','7','8','9','0','⌫'].map(t=>`<button class="et${t==='⌫'?' del':''}" data-t="${t}">${t}</button>`).join('')}</div>`,
+  return {html:`${s.q?`<div class="prompt">${s.q}</div>`:''}${s.fig||''}<div class="ewrap${s.seite?' seite':''}"><div class="eblock${s.raster?' eraster':''}">${html}</div>
+    <div class="etasten">${['1','2','3','4','5','6','7','8','9','0','⌫'].map(t=>`<button class="et${t==='⌫'?' del':''}" data-t="${t}">${t}</button>`).join('')}</div></div>`,
    mount(){bs().forEach(b=>b.onclick=()=>{akt=+b.dataset.i;zeig();});main.querySelectorAll('.et').forEach(b=>b.onclick=()=>tippe(b.dataset.t));
      main.tabIndex=-1;main.onkeydown=e=>{if(/^[0-9]$/.test(e.key)){tippe(e.key);e.preventDefault();}else if(e.key==='Backspace'){tippe('⌫');e.preventDefault();}};zeig();},
-   check(){if(wert.some(v=>v===''))return [false,'Fülle zuerst alle Lücken aus.'];let f=0;
+   check(){if(wert.some((v,i)=>v===''&&String(s.loes[i])!==''))return [false,'Fülle zuerst alle Lücken aus.'];let f=0;
      bs().forEach(b=>{const i=+b.dataset.i,ok=String(s.loes[i])===wert[i];b.classList.toggle('right',ok);b.classList.toggle('wrong',!ok);if(!ok)f++;});
      return f?[false,s.tipp||(f===1?'Eine Lücke stimmt noch nicht.':`${f} Lücken stimmen noch nicht.`)]:[true,s.lob||'Richtig!'];},
    solve(){s.loes.forEach((v,i)=>wert[i]=String(v));akt=null;zeig();bs().forEach(b=>b.classList.add('right'));}};}
@@ -816,6 +816,9 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .et.del{width:96px;color:#c8362e}
 .et:active{transform:scale(.95)}
 .rstrich{display:block;margin:0 auto}
+.ewrap.seite{display:grid;grid-template-columns:1fr auto;align-items:center;gap:40px;max-width:1300px;margin:0 auto}
+.ewrap.seite .eblock{gap:6px}.ewrap.seite .ezeile{font-size:46px}
+.ewrap.seite .etasten{display:grid;grid-template-columns:repeat(3,76px);gap:10px;margin:0}.ewrap.seite .et.del{width:76px}
 .weg3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1250px;margin:0 auto}
 .weg3>div{background:#fff;border:4px solid var(--k);border-radius:18px;padding:12px 14px;text-align:center}
 .weg3 h3{margin:0 0 6px;color:var(--k);font-size:34px}.weg3 p{margin:2px 0;font-size:32px;white-space:nowrap}
