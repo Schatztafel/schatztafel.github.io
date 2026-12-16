@@ -52,6 +52,7 @@ Jede Präsentation startet mit **nummerierten Kacheln** – man wählt, was heut
 | Nomen mit Endungen | Für alle · Deutsch | -chen und -lein mit dem Spiel „Riese und Zwerg“ |
 | Wortbaukasten | Für alle · Deutsch | Zusammengesetzte Nomen, Wörter-Werkstatt mit freiem Baukasten, Quatschwort-Maschine und Wort-Domino, Vorsilben mit Vorsilben-Würfel, Wortfamilien mit Wörterfabrik, Nachsilben -ig, -lich, -bar, Das kann ich – Start für Klasse 2, „Mehr wissen“ für Klasse 3–4 |
 | Deutsch lernen (DaZ) | Für alle · Deutsch | Für Kinder mit Deutsch als Zweitsprache: Hallo, Anweisungen im Unterricht, Schulsachen mit der/die/das, wichtige Sätze, Zahlen und Farben – Deutsch steht im Mittelpunkt, ein Hilfe-Wort in 12 Sprachen erscheint nur auf Antippen 🌍, Wortkarten zum Drucken |
+| Das ABC | Klasse 1–2 · Deutsch | 7 Kacheln: Das ABC, Der Reihe nach, Davor und danach, Selbstlaute und Mitlaute, nach dem 1. und 2. Buchstaben ordnen, Wörterbuch · ABC-Lückenblatt |
 
 <p align="center">
   <img src=".github/bilder/praesentation.jpg" alt="Präsentation Merkwörter: Startseite mit fünf Kacheln" width="49%">
