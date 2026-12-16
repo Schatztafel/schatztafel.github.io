@@ -52,6 +52,7 @@ Jede Präsentation startet mit **nummerierten Kacheln** – man wählt, was heut
 | Nomen mit Endungen | Für alle · Deutsch | -chen und -lein mit dem Spiel „Riese und Zwerg“ |
 | Wortbaukasten | Für alle · Deutsch | Zusammengesetzte Nomen, Wörter-Werkstatt mit freiem Baukasten, Quatschwort-Maschine und Wort-Domino, Vorsilben mit Vorsilben-Würfel, Wortfamilien mit Wörterfabrik, Nachsilben -ig, -lich, -bar, Das kann ich – Start für Klasse 2, „Mehr wissen“ für Klasse 3–4 |
 | Deutsch lernen (DaZ) | Für alle · Deutsch | Für Kinder mit Deutsch als Zweitsprache: Hallo, Anweisungen im Unterricht, Schulsachen mit der/die/das, wichtige Sätze, Zahlen und Farben – Deutsch steht im Mittelpunkt, ein Hilfe-Wort in 12 Sprachen erscheint nur auf Antippen 🌍, Wortkarten zum Drucken |
+| Mit dem Fahrrad unterwegs | Klasse 4 · Sachunterricht | 7 Kacheln: sicheres Fahrrad, Helm, Wo darf ich fahren?, Verkehrszeichen, Vorfahrt (Kreuzung zum Fahren), Abbiegen, Gefahren |
 | Mein Körper | Klasse 2 · Sachunterricht | 8 Kacheln: Körperteile, Skelett, Wirbelsäule, Gelenke, Herz und Blutkreislauf, Atmung, Verdauung, Organe |
 | Die Sinne | Klasse 2 · Sachunterricht | 7 Kacheln: Welcher Sinn?, Sehen, Hören, Riechen und Schmecken, Tasten, Wörter für die Sinne, Sinne schützen · Versuche |
 | Der Otter | Klasse 2 · Sachunterricht | 7 Kacheln: Wer ist das?, gebaut fürs Wasser, Nahrung, Lebensraum, Familie, Gefahren, Quiz |
@@ -111,6 +112,7 @@ Jede Präsentation startet mit **nummerierten Kacheln** – man wählt, was heut
 |---|---|---|
 | Zähne | 2 | Präsentation (siehe oben) |
 | Karten | 4 | Präsentation mit 7 Kacheln: Von oben gesehen, Himmelsrichtungen, Kartenzeichen und Farben, Hessen, Deutschland, Europa und die Welt, Karten-Werkstatt (Kontinente, Europa, Deutschland erkunden und üben) · stumme Karten zum Drucken |
+| Mit dem Fahrrad unterwegs | 4 | Präsentation (siehe oben) |
 | Mein Körper | 2 | Präsentation (siehe oben) |
 | Die Sinne | 2 | Präsentation (siehe oben) |
 | Der Otter | 2 | Präsentation (siehe oben) |
