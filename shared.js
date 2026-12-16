@@ -230,6 +230,7 @@ Rückgängig:'<path d="M16 10L6 19l10 9M6 19h17q12 0 12 13" stroke-width="4"/>',
 'Alles Gemalte löschen':'<path d="M9 10h22l-2 25H11Z" fill="#f9d1c6"/><path d="M5 10h30M15 10V5h10v5M16 16v12M24 16v12"/>',
 Lineal:'<path fill="#f5d485" d="M3 27L27 3l10 10-24 24Z"/><path d="M8 22l5 5m0-10 3 3m2-8 5 5m0-10 3 3"/>',
 Geodreieck:'<path d="M3 31L20 8l17 23Z" fill="#b8dceb"/><path d="M14 26l6-9 6 9Z" fill="white"/><path d="M11 31v-3m9 3v-4m9 4v-3"/>',
+Formen:'<path d="M4 34L13 18l9 16Z" fill="#f7c9bd"/><circle cx="28" cy="13" r="8" fill="#bde0f5"/><path d="M22 24h10l4-4H26ZM22 24v12h10V24M32 36l4-4V20" fill="#fde3a6"/>',
 Rechenrahmen:'<rect x="3" y="6" width="34" height="28" rx="3" fill="#fbf4df"/><path d="M3 15h34M3 25h34"/><g fill="#e78970"><circle cx="10" cy="15" r="4"/><circle cx="19" cy="15" r="4"/></g><circle cx="29" cy="25" r="4" fill="#8bbadc"/>',
 Timer:'<circle cx="20" cy="20" r="16" fill="#fff5da"/><path d="M20 8a12 12 0 1 1-12 12h12Z" stroke="none" fill="#ed9a65"/><path d="M20 9v11l-6 4"/>',
 Stoppuhr:'<circle cx="20" cy="23" r="14" fill="#bee1d7"/><path d="M20 3v6M15 3h10M30 13l4-4M20 23l6-6"/>',
@@ -251,6 +252,7 @@ function setup(){
  const bar=one('.wz-bar');if(!bar)return
  const x=bar.querySelector('[title="Werkzeuge schließen"]')
  const add=document.createElement('button');add.type='button';add.className='wz-b';add.title='Haftnotiz';add.setAttribute('aria-label',add.title);add.onclick=note;bar.insertBefore(add,bar.querySelector('[title="Schrift"]'))
+ const fo=document.createElement('button');fo.type='button';fo.className='wz-b';fo.title='Formen';fo.setAttribute('aria-label',fo.title);fo.onclick=()=>window.stFormen&&stFormen.offen(fo);bar.insertBefore(fo,x)
  const area=document.createElement('div');area.className='st-tools'
  for(let b of [...bar.children]){
  if(icons[b.title]){let dot=b.querySelector('.wz-dot');b.innerHTML=ico(b.title);if(dot)b.append(dot)}
@@ -262,7 +264,7 @@ function setup(){
  phaseCards(area.querySelector('[title="Arbeitsphase"]'))
  bar.prepend(area);let tab=one('.wz-tab svg');if(tab)tab.outerHTML=ico('Stift')
 }
-const GRUPPEN=[['Bedienen (nicht malen)','Stift','Textmarker','Radierer','Haftnotiz','Rückgängig'],['Vorhang','Taschenlampe','Schrift','Rechenrahmen','Lineal','Geodreieck'],['Timer','Stoppuhr','Arbeitsphase']],LOESCHEN='Alles Gemalte löschen'
+const GRUPPEN=[['Bedienen (nicht malen)','Stift','Textmarker','Radierer','Haftnotiz','Rückgängig'],['Vorhang','Taschenlampe','Schrift','Rechenrahmen','Lineal','Geodreieck','Formen'],['Timer','Stoppuhr','Arbeitsphase']],LOESCHEN='Alles Gemalte löschen'
 // Die eingebetteten Werkzeugleisten bauen die Karte bei jedem Wechsel neu auf.
 function phaseCards(button){
  if(!button)return
@@ -371,4 +373,134 @@ window.magnetize=function(row,pool,drop){
  zone.onpointermove=mark;zone.onpointerup=zone.onpointercancel=finish
  }
 }
+})();
+
+/* ===== Formen auf der Tafel (Wunsch 16.12.): Flächen und Körper einfügen, verschieben, vergrößern, drehen, färben =====
+   Formen liegen unter der Malschicht: Im Modus „Bedienen“ verschiebt man sie, mit dem Stift malt man darüber. */
+;(()=>{
+const NS='http://www.w3.org/2000/svg',Z=2147481990
+const FARBEN=[['blau','#2c6fbf'],['rot','#d93a2f'],['grün','#2f8a5f'],['gelb','#e0a21b'],['lila','#7b4fc4'],['schwarz','#22252a']]
+let farbe=FARBEN[0][1],voll=true,sel=null,nr=0,wahl=null
+const L=(d,dash)=>`<path d="${d}" fill="none" stroke="var(--fc)" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"${dash?' stroke-dasharray="7 6"':''}/>`
+const F=(d,o)=>`<path d="${d}" fill="var(--fc)" fill-opacity="${o}" stroke="none" class="stf-fill"/>`
+const P=pts=>'M'+pts.map(p=>p.join(' ')).join('L')+'Z'
+const sechs=[...Array(6).keys()].map(k=>[50+46*Math.cos(Math.PI/3*k-Math.PI/2),50+46*Math.sin(Math.PI/3*k-Math.PI/2)].map(v=>+v.toFixed(1)))
+const ELL=(cx,cy,rx,ry)=>`M${cx-rx} ${cy}a${rx} ${ry} 0 1 0 ${2*rx} 0a${rx} ${ry} 0 1 0 ${-2*rx} 0Z`
+const FORMEN={
+ Kreis:{w:220,h:220,fest:1,svg:()=>F(ELL(50,50,46,46),.35)+L(ELL(50,50,46,46))},
+ Quadrat:{w:220,h:220,fest:1,svg:()=>F('M4 4H96V96H4Z',.35)+L('M4 4H96V96H4Z')},
+ Rechteck:{w:320,h:190,svg:()=>F('M4 4H96V96H4Z',.35)+L('M4 4H96V96H4Z')},
+ Dreieck:{w:240,h:210,svg:()=>F('M50 4L96 96H4Z',.35)+L('M50 4L96 96H4Z')},
+ 'Rechtwinkliges Dreieck':{w:240,h:210,svg:()=>F('M4 4V96H96Z',.35)+L('M4 4V96H96Z')+L('M4 82H18V96',false)},
+ Raute:{w:200,h:260,svg:()=>F('M50 3L97 50 50 97 3 50Z',.35)+L('M50 3L97 50 50 97 3 50Z')},
+ Sechseck:{w:230,h:230,fest:1,svg:()=>F(P(sechs),.35)+L(P(sechs))},
+ 'Würfel':{w:230,h:230,koerper:1,fest:1,svg:()=>F('M6 36H64V94H6Z',.42)+F('M6 36L36 6H94L64 36Z',.22)+F('M64 36L94 6V64L64 94Z',.32)
+   +L('M36 6V64M36 64H94M36 64L6 94',true)+L('M6 36H64V94H6ZM6 36L36 6H94L64 36M94 6V64L64 94')},
+ Quader:{w:330,h:220,koerper:1,svg:()=>F('M6 36H70V94H6Z',.42)+F('M6 36L30 6H94L70 36Z',.22)+F('M70 36L94 6V64L70 94Z',.32)
+   +L('M30 6V64M30 64H94M30 64L6 94',true)+L('M6 36H70V94H6ZM6 36L30 6H94L70 36M94 6V64L70 94')},
+ Kugel:{w:230,h:230,koerper:1,fest:1,svg:(id)=>`<defs><radialGradient id="${id}" cx="38%" cy="34%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".55" stop-color="var(--fc)" stop-opacity=".35"/><stop offset="1" stop-color="var(--fc)" stop-opacity=".6"/></radialGradient></defs>`
+   +`<circle cx="50" cy="50" r="46" fill="url(#${id})" class="stf-fill"/>`+L('M4 50A46 12 0 0 1 96 50',true)+L('M4 50A46 12 0 0 0 96 50')+L(ELL(50,50,46,46))},
+ Zylinder:{w:200,h:250,koerper:1,svg:()=>F('M8 16V84A42 12 0 0 0 92 84V16Z',.35)+F(ELL(50,16,42,12),.18)
+   +L('M8 84A42 12 0 0 1 92 84',true)+L('M8 16V84A42 12 0 0 0 92 84V16')+L(ELL(50,16,42,12))},
+ Kegel:{w:210,h:250,koerper:1,svg:()=>F('M50 5L8 84A42 12 0 0 0 92 84Z',.38)
+   +L('M8 84A42 12 0 0 1 92 84',true)+L('M8 84L50 5 92 84A42 12 0 0 1 8 84')},
+ Pyramide:{w:240,h:240,koerper:1,svg:()=>F('M50 6L6 92H66Z',.4)+F('M50 6L66 92 94 66Z',.28)
+   +L('M50 6L34 66M34 66L6 92M34 66H94',true)+L('M6 92H66L94 66M50 6L6 92M50 6L66 92M50 6L94 66')}
+}
+const ICO={Formen:'<path d="M4 34L13 18l9 16Z" fill="#f7c9bd"/><circle cx="28" cy="13" r="8" fill="#bde0f5"/><path d="M22 24h10l4-4H26ZM22 24v12h10V24M32 36l4-4V20" fill="#fde3a6"/>'}
+const css=`
+.stf{position:fixed;left:0;top:0;z-index:${Z};touch-action:none;cursor:grab;transform-origin:50% 50%}
+.stf svg{width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
+.stf.umriss .stf-fill{display:none}
+.stf.sel{outline:3px dashed #4b8fd6;outline-offset:8px}
+.stf i{position:absolute;width:34px;height:34px;border-radius:50%;background:#fff;border:3px solid #4b8fd6;display:none;touch-action:none}
+.stf.sel i{display:block}
+.stf .stf-gr{right:-27px;bottom:-27px;cursor:nwse-resize}
+.stf .stf-dr{left:50%;top:-58px;margin-left:-17px;cursor:grab}
+.stf .stf-dr::after{content:'⟳';position:absolute;inset:0;display:grid;place-items:center;font:700 20px Arial;color:#4b8fd6}
+.stf .stf-dr::before{content:'';position:absolute;left:14px;top:31px;width:3px;height:18px;background:#4b8fd6}
+.stf-bar{position:fixed;z-index:${Z+3};display:flex;gap:6px;align-items:center;background:#fff;border-radius:16px;box-shadow:0 6px 22px #0003;padding:6px 8px}
+.stf-bar button,.stf-wahl button{border-bottom:0!important;text-decoration:none;font:inherit;border:0;background:#f4f1ea;border-radius:12px;min-width:46px;height:46px;cursor:pointer;font-size:20px;touch-action:manipulation}
+.stf-bar .fb,.stf-wahl .fb{min-width:38px;width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #0002}
+.stf-bar .fb.an,.stf-wahl .fb.an{box-shadow:0 0 0 3px #22252a}
+.stf-wahl{position:fixed;z-index:${Z+999};background:#fffefa;border:1px solid #d8d2c4;border-radius:18px;box-shadow:0 12px 36px #12302740;padding:12px 14px;width:min(560px,94vw);max-height:92vh;overflow:auto;font:600 16px 'Trebuchet MS',Arial,sans-serif;color:#22252a}
+.stf-wahl h3{margin:4px 2px 6px;font-size:17px}
+.stf-wahl .stf-rei{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.stf-wahl .stf-rei button{height:auto;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;background:#fff;border:2px solid #e8e2d6}
+.stf-wahl .stf-rei svg{width:64px;height:54px}
+.stf-wahl .stf-rei span{font-size:14px;line-height:1.1}
+.stf-wahl .stf-zeile{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.stf-wahl .stf-zeile .an{background:#ffe7a3}
+.stf-wahl .stf-zu{margin-left:auto}`
+const st=document.createElement('style');st.textContent=css;document.head.append(st)
+const kleinSvg=(k,c)=>`<svg viewBox="-4 -4 108 108" preserveAspectRatio="xMidYMid meet" style="--fc:${c}">${FORMEN[k].svg('stfk'+k.replace(/\W/g,''))}</svg>`
+function bedienen(){const b=document.querySelector('.wz-bar [title="Bedienen (nicht malen)"]');if(b&&b.getAttribute('aria-pressed')!=='true')b.click()}
+function lage(el){return {x:+el.dataset.x,y:+el.dataset.y,w:+el.dataset.w,h:+el.dataset.h,a:+el.dataset.a}}
+function setz(el,o){Object.assign(el.dataset,{x:o.x,y:o.y,w:o.w,h:o.h,a:o.a});el.style.width=o.w+'px';el.style.height=o.h+'px';el.style.transform=`translate(${o.x}px,${o.y}px) rotate(${o.a}deg)`;if(el===sel)leiste()}
+let bar=null
+function leiste(){
+ if(!sel){bar&&bar.remove();bar=null;return}
+ if(!bar){bar=document.createElement('div');bar.className='stf-bar';document.body.append(bar)}
+ bar.innerHTML=FARBEN.map(([n,c])=>`<button class="fb${sel.style.getPropertyValue('--fc')===c?' an':''}" style="background:${c}" title="${n}" data-c="${c}"></button>`).join('')
+  +`<button data-t="voll" title="gefüllt oder nur Umriss">${sel.classList.contains('umriss')?'◻︎':'◼︎'}</button><button data-t="kopie" title="Kopieren">⧉</button><button data-t="weg" title="Löschen">🗑</button>`
+ bar.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();if(!sel)return
+  if(b.dataset.c){sel.style.setProperty('--fc',b.dataset.c);farbe=b.dataset.c}
+  else if(b.dataset.t==='voll'){sel.classList.toggle('umriss');voll=!sel.classList.contains('umriss')}
+  else if(b.dataset.t==='kopie'){const o=lage(sel);neu(sel.dataset.k,{...o,x:o.x+30,y:o.y+30},sel.style.getPropertyValue('--fc'),!sel.classList.contains('umriss'))}
+  else if(b.dataset.t==='weg'){const s=sel;waehle(null);s.remove()}
+  leiste()})
+ const r=sel.getBoundingClientRect(),bw=bar.offsetWidth,bh=bar.offsetHeight
+ let x=Math.max(6,Math.min(innerWidth-bw-6,r.left+r.width/2-bw/2)),y=r.top-bh-76;if(y<6)y=Math.min(innerHeight-bh-6,r.bottom+20)
+ bar.style.left=x+'px';bar.style.top=y+'px'
+}
+function waehle(el){if(sel)sel.classList.remove('sel');sel=el;if(el)el.classList.add('sel');leiste()}
+function neu(k,o,c,v){
+ const f=FORMEN[k];if(!f)return
+ const el=document.createElement('div');el.className='stf'+(v?'':' umriss');el.dataset.k=k;el.title=k;el.style.setProperty('--fc',c)
+ el.innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none">${f.svg('stfg'+(++nr))}</svg><i class="stf-gr" title="Größe ändern"></i><i class="stf-dr" title="Drehen"></i>`
+ document.body.append(el)
+ if(!o){const n=document.querySelectorAll('.stf').length%6;o={w:f.w,h:f.h,x:Math.round(innerWidth/2-f.w/2+n*28),y:Math.round(innerHeight/2-f.h/2+n*28-40),a:0}}
+ setz(el,o);greif(el);waehle(el);return el
+}
+function greif(el){
+ el.addEventListener('pointerdown',e=>{
+  if(e.button>0)return;e.stopPropagation();e.preventDefault();waehle(el);el.setPointerCapture(e.pointerId)
+  const o=lage(el),art=e.target.classList.contains('stf-gr')?'gr':e.target.classList.contains('stf-dr')?'dr':'zieh'
+  const mx=o.x+o.w/2,my=o.y+o.h/2,sx=e.clientX,sy=e.clientY,rad=o.a*Math.PI/180
+  const mv=v=>{const dx=v.clientX-sx,dy=v.clientY-sy
+   if(art==='zieh')setz(el,{...o,x:Math.round(o.x+dx),y:Math.round(o.y+dy)})
+   else if(art==='gr'){const lx=dx*Math.cos(rad)+dy*Math.sin(rad),ly=-dx*Math.sin(rad)+dy*Math.cos(rad)
+    let w=Math.max(60,o.w+lx),h=Math.max(60,o.h+ly);if(v.shiftKey||FORMEN[el.dataset.k].fest){const s=Math.max(w/o.w,h/o.h);w=o.w*s;h=o.h*s}
+    const ncx=o.x+(w-o.w)/2*Math.cos(rad)-(h-o.h)/2*Math.sin(rad),ncy=o.y+(w-o.w)/2*Math.sin(rad)+(h-o.h)/2*Math.cos(rad)
+    setz(el,{...o,w:Math.round(w),h:Math.round(h),x:Math.round(ncx),y:Math.round(ncy)})}
+   else{let a=Math.atan2(v.clientY-my,v.clientX-mx)*180/Math.PI+90;const r15=Math.round(a/15)*15;if(Math.abs(a-r15)<4)a=r15;setz(el,{...o,a:Math.round(a)%360})}}
+  const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up)}
+  el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)
+ })
+}
+document.addEventListener('pointerdown',e=>{if(sel&&!e.target.closest('.stf,.stf-bar,.stf-wahl'))waehle(null)},true)
+document.addEventListener('keydown',e=>{if(!sel||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return
+ if(e.key==='Delete'||e.key==='Backspace'){const s=sel;waehle(null);s.remove();e.preventDefault()}
+ else if(e.key==='Escape')waehle(null)})
+function offen(anker){
+ if(wahl){wahl.remove();wahl=null;return}
+ wahl=document.createElement('div');wahl.className='stf-wahl';wahl.setAttribute('role','dialog');wahl.setAttribute('aria-label','Formen einfügen')
+ const knopf=k=>`<button data-k="${k}" title="${k}">${kleinSvg(k,farbe)}<span>${k}</span></button>`
+ const malen=()=>{wahl.innerHTML=`<h3>Flächen</h3><div class="stf-rei">${Object.keys(FORMEN).filter(k=>!FORMEN[k].koerper).map(knopf).join('')}</div>
+  <h3 style="margin-top:12px">Körper</h3><div class="stf-rei">${Object.keys(FORMEN).filter(k=>FORMEN[k].koerper).map(knopf).join('')}</div>
+  <div class="stf-zeile">${FARBEN.map(([n,c])=>`<button class="fb${c===farbe?' an':''}" style="background:${c}" title="${n}" data-c="${c}"></button>`).join('')}
+   <button data-v="1" class="${voll?'an':''}">◼︎ gefüllt</button><button data-v="0" class="${voll?'':'an'}">◻︎ Umriss</button></div>
+  <div class="stf-zeile"><button data-t="alle">Alle Formen entfernen</button><button class="stf-zu" data-t="zu">Fertig</button></div>`
+  wahl.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation()
+   if(b.dataset.k){bedienen();neu(b.dataset.k,null,farbe,voll);wahl.remove();wahl=null;return}
+   if(b.dataset.c){farbe=b.dataset.c}else if(b.dataset.v){voll=b.dataset.v==='1'}
+   else if(b.dataset.t==='alle'){waehle(null);document.querySelectorAll('.stf').forEach(x=>x.remove())}
+   else if(b.dataset.t==='zu'){wahl.remove();wahl=null;return}
+   malen()})}
+ malen();document.body.append(wahl)
+ const r=anker?anker.getBoundingClientRect():{right:80,top:80,height:0},br=anker&&anker.closest('.wz-bar')?anker.closest('.wz-bar').getBoundingClientRect().right:r.right,w=wahl.offsetWidth,h=wahl.offsetHeight
+ wahl.style.left=Math.min(innerWidth-w-8,br+12)+'px';wahl.style.top=Math.max(8,Math.min(innerHeight-h-8,r.top+r.height/2-h/2))+'px'
+}
+addEventListener('pointerdown',e=>{if(wahl&&!e.target.closest('.stf-wahl,[title="Formen"]')){wahl.remove();wahl=null}},true)
+window.stFormen={offen,neu,ICO,FORMEN}
 })();
