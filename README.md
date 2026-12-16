@@ -99,7 +99,7 @@ Jede Präsentation startet mit **nummerierten Kacheln** – man wählt, was heut
 | Material | Klasse | Kurz gesagt |
 |---|---|---|
 | Zähne | 2 | Präsentation (siehe oben) |
-| Karten | 4 | Kontinente und Ozeane, Europa, Deutschland mit Bundesländern – erkunden und üben |
+| Karten | 4 | Präsentation mit 7 Kacheln: Von oben gesehen, Himmelsrichtungen, Kartenzeichen und Farben, Hessen, Deutschland, Europa und die Welt, Karten-Werkstatt (Kontinente, Europa, Deutschland erkunden und üben) · stumme Karten zum Drucken |
 
 ### Für jeden Tag
 
