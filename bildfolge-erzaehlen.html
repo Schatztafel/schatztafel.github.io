@@ -515,7 +515,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 /* Sterne-Schalter (Wunsch 15.12.) */
 .pstern{display:flex;align-items:center;gap:8px;flex:none;max-width:560px}
 .pstern .psb{border:4px solid #d8d3ca;background:#fff;border-radius:14px;height:56px;min-width:68px;padding:0 10px;font:inherit;font-size:24px;cursor:pointer;touch-action:manipulation;line-height:1}
-.pstern .psb[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,#fff);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
+.pstern .psb[aria-pressed=true]{border-color:var(--c);background:#fff;background:color-mix(in srgb,var(--c) 14%,#fff);box-shadow:0 0 0 3px transparent;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
 .pstern small{font-size:20px;line-height:1.15;color:var(--soft);max-width:340px}
 .xt small .xst{font-style:normal;white-space:nowrap}
 .mwinfo{max-width:270px}
@@ -842,6 +842,8 @@ const bildSrc=(g,i)=>`bilder/bildfolgen/${g.id}-${i+1}.webp`;
 const platzH=(g,i,h)=>`<span class="bfp">${g.platz[i].map(e=>EMO(e,Math.round(h*.34))).join('')}</span><small class="bfph">Bild folgt</small>`;
 const bildInnen=(g,i,h)=>`${platzH(g,i,h)}<img src="${bildSrc(g,i)}" alt="" onerror="this.remove()">`;
 const bildH=(g,i,h=230,nr=true)=>`<div class="bfb" style="height:${h}px;width:${Math.round(h*4/3)}px">${bildInnen(g,i,h)}${nr?`<b class="bfnr">${i+1}</b>`:''}</div>`;
+/* 2 oben, 2 unten (Wunsch 16.12.: im Impuls alle 4 Bilder ganz sehen) */
+const raster=(g,h=165,n=4,verdeckt=false)=>`<div class="bfr">${[...Array(n).keys()].map(i=>verdeckt&&i===n-1?`<div class="bfb verdeckt" style="height:${h}px;width:${Math.round(h*4/3)}px"><span>?</span><b class="bfnr">${i+1}</b></div>`:bildH(g,i,h)).join('')}</div>`;
 const leiste=(g,h=170,mark=-1)=>`<div class="bfl">${g.jetzt.map((x,i)=>`<div class="${i===mark?'bfmark':''}">${bildH(g,i,h)}</div>`).join('')}</div>`;
 const G0=()=>pick(GESCH);
 const satzBild=(g,i,m,h=150)=>`<div class="sbb">${bildH(g,i,h)}<p>${SZ(g,m)[i]}</p></div>`;
@@ -897,7 +899,7 @@ Object.assign(EXTRA_T,{
 const exOrdnen={b:'Bilder ordnen',type:'bildreihe',icon:'sort',txt:'Reihenfolge legen · 5 Geschichten',gen:m=>shuffle(GESCH).map(g=>({type:'bildreihe',g,q:'Tippe die Bilder in der richtigen Reihenfolge an.',lob:`Richtig – so stimmt „${g.titel}“!`}))};
 const exSatzBild={b:'Welcher Satz passt?',type:'choose',n:8,gen:m=>take(GESCH.flatMap(g=>[0,1,2,3].map(i=>({g,i,r:kurzS(g,m,i)}))),8).map(({g,i,r})=>{const h=pick(GESCH.filter(x=>x!==g)),f=take(g.falsch.map(x=>x[m?1:0]).concat([0,1,2,3].map(j=>kurzS(h,m,j))),2),o=shuffle([r,...f]);
   return {type:'choose',q:`Welcher Satz passt zu Bild ${i+1}?`,fig:bildH(g,i,210),opts:o,ok:o.indexOf(r),col:true,lob:'Richtig!',tipp:'Schau genau: Wer ist auf dem Bild? Was passiert?'};})};
-const exSatzZuord={b:'Satz und Bild',type:'zuord',icon:'sort',txt:'Sätze zuordnen · immer neu',gen:m=>shuffle(GESCH).slice(0,2).map(g=>({q:'Schiebe jeden Satz zu seinem Bild.',karten:SZ(g,m).map((t,i)=>({t,k:'b'+i})),ziele:SZ(g,m).map((t,i)=>({k:'b'+i,fig:bildH(g,i,120)})),lob:'Richtig – alle Sätze passen!'}))};
+const exSatzZuord={b:'Satz und Bild',type:'zuord',icon:'sort',txt:'Sätze zuordnen · immer neu',gen:m=>shuffle(GESCH).slice(0,2).map(g=>({q:'Schiebe jeden Satz zu seinem Bild.',karten:SZ(g,m).map((t,i)=>({t,k:'b'+i})),ziele:SZ(g,m).map((t,i)=>({k:'b'+i,fig:bildH(g,i,150)})),lob:'Richtig – alle Sätze passen!'}))};
 /* eindeutige Ablenker: nur Gefühle, die sicher nicht passen */
 const GEFX={fröhlich:['traurig','wütend','ängstlich','müde'],traurig:['fröhlich','stolz'],überrascht:['traurig','müde','stolz'],stolz:['traurig','wütend','ängstlich','müde'],erleichtert:['traurig','wütend','müde'],wütend:['fröhlich','stolz','müde']};
 const wieFuehlt=(g,i)=>`Wie ${g.wer.includes(' und ')?'fühlen':'fühlt'} sich ${g.wer} auf Bild ${i+1}?`;
@@ -930,6 +932,11 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .spr.erzcol{flex-direction:column;gap:18px}.spr.erzcol .sprr{align-items:center;text-align:center}.spr.erzcol .prompt{text-align:center!important}
 .opts.col .opt{text-align:left;font-size:28px;line-height:1.3}
 .imp .bfl{flex-wrap:nowrap}
+.bfr{display:grid;grid-template-columns:repeat(2,auto);gap:12px;justify-content:center}
+/* Satz und Bild (Wunsch 16.12.): Satzkarten gleich als Kästchen, so groß wie die Ablagen */
+.zupool .zuk{width:330px;white-space:normal;text-align:center;font-size:25px;line-height:1.25;padding:8px 12px}
+.zuziel .zudrop .zuk{width:100%;white-space:normal;text-align:center;font-size:25px;line-height:1.25}
+.zuziele .zufig{height:auto}
 .brleer{width:220px!important;height:165px!important}
 .bfz{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:transform .9s ease}
 .sbb{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:330px;text-align:center}.sbb p{margin:0;font-size:25px;line-height:1.25}
@@ -976,7 +983,7 @@ const ETHEMEN=[
 /* ===== 1 Genau hinschauen ===== */
 {t:'Genau hinschauen',kurz:'Wer? Wo? Was?',c:AC[0],sym:symTxt('?',70,30),
  ziel:['Ich schaue jedes Bild genau an: Wer? Wo? Was passiert?','Ich weiß, in welcher Reihenfolge die Bilder kommen.'],
- impuls:{q:'Was seht ihr auf den Bildern?',fig:leiste(D,135),sub:'Erst nur schauen – noch nicht erzählen.'},
+ impuls:{q:'Was seht ihr auf den Bildern?',fig:raster(D),sub:'Erst nur schauen – noch nicht erzählen.'},
  info:[{get html(){return `<div class="prompt">Drei Fragen helfen dir</div><div class="fbsp">${bildH(D,0,300)}<div class="wfr">${[['Wer?','Ein Mädchen: Mia.'],['Wo?','Auf einer Wiese.'],['Was passiert?',SZ(D,MEHR)[0]]].map(([f,a],i)=>`<p style="--k:${AC[i+1]}"><b>${f}</b> ${a}</p>`).join('')}</div></div>`;}},
   `<div class="prompt">Schau dir zuerst alle Bilder an</div>${leiste(D,170)}${merkBox('Achte auf die Zahlen: Bild 1 ist der Anfang, das letzte Bild ist das Ende.','Erst schauen, dann erzählen.')}`],
  mit:[{q:'Was seht ihr auf Bild 3?',fig:bildH(D,2,300),get steps(){return ['Wer? Mia.','Wo? Unter einem Baum.',`Was passiert? Der Drachen ${MEHR?'hing':'hängt'} im Baum fest.`,`Und wie fühlt sich Mia? Sie ${MEHR?'war':'ist'} traurig.`];}}],
@@ -988,7 +995,7 @@ const ETHEMEN=[
 /* ===== 2 Der rote Faden ===== */
 {t:'Der rote Faden',kurz:'Anfang – Mitte – Ende',c:AC[1],sym:symTxt('1–4',70,18),
  ziel:['Ich erzähle der Reihe nach: Anfang – Mitte – Ende.','Erzählwörter verbinden die Bilder: Eines Tages, Plötzlich, Zum Schluss.'],
- impuls:{q:'Wie fängt die Geschichte an – und wie hört sie auf?',fig:leiste(D,135),sub:'Was ist das Problem in der Mitte?'},
+ impuls:{q:'Wie fängt die Geschichte an – und wie hört sie auf?',fig:raster(D,150),sub:'Was ist das Problem in der Mitte?'},
  info:[{get html(){return `<div class="prompt">Anfang – Mitte – Ende</div><div class="ame">${[['Anfang','Wer? Wo?',[0]],['Mitte','Was passiert? Das Problem!',[1,2]],['Ende','Wie geht es aus?',[3]]].map(([t,u,b],k)=>`<div style="--k:${AC[k+1]}"><h3>${t}</h3><small>${u}</small><div class="bfl">${b.map(i=>bildH(D,i,165)).join('')}</div></div>`).join('')}</div>`;}},
   `<div class="prompt">Erzählwörter verbinden die Bilder</div><div class="ame">${[['Anfang',ANF.anfang],['Mitte',ANF.mitte],['Ende',ANF.ende]].map(([t,w],k)=>`<div style="--k:${AC[k+1]}"><h3>${t}</h3><p class="ew">${w.join('<br>')}</p></div>`).join('')}</div>${merkBox('Nicht immer „und dann“ – nimm verschiedene Erzählwörter.')}`],
  mit:[{get q(){return 'Welches Erzählwort passt zu Bild 2?';},fig:bildH(D,1,280),get steps(){return ['Bild 2 ist in der Mitte.','Hier passiert etwas Überraschendes.',`Plötzlich ${MEHR?'kam':'kommt'} ein starker Wind.`];}}],

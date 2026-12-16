@@ -515,7 +515,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 /* Sterne-Schalter (Wunsch 15.12.) */
 .pstern{display:flex;align-items:center;gap:8px;flex:none;max-width:560px}
 .pstern .psb{border:4px solid #d8d3ca;background:#fff;border-radius:14px;height:56px;min-width:68px;padding:0 10px;font:inherit;font-size:24px;cursor:pointer;touch-action:manipulation;line-height:1}
-.pstern .psb[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,#fff);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
+.pstern .psb[aria-pressed=true]{border-color:var(--c);background:#fff;background:color-mix(in srgb,var(--c) 14%,#fff);box-shadow:0 0 0 3px transparent;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
 .pstern small{font-size:20px;line-height:1.15;color:var(--soft);max-width:340px}
 .xt small .xst{font-style:normal;white-space:nowrap}
 .mwinfo{max-width:270px}
@@ -842,6 +842,8 @@ const bildSrc=(g,i)=>`bilder/bildfolgen/${g.id}-${i+1}.webp`;
 const platzH=(g,i,h)=>`<span class="bfp">${g.platz[i].map(e=>EMO(e,Math.round(h*.34))).join('')}</span><small class="bfph">Bild folgt</small>`;
 const bildInnen=(g,i,h)=>`${platzH(g,i,h)}<img src="${bildSrc(g,i)}" alt="" onerror="this.remove()">`;
 const bildH=(g,i,h=230,nr=true)=>`<div class="bfb" style="height:${h}px;width:${Math.round(h*4/3)}px">${bildInnen(g,i,h)}${nr?`<b class="bfnr">${i+1}</b>`:''}</div>`;
+/* 2 oben, 2 unten (Wunsch 16.12.: im Impuls alle 4 Bilder ganz sehen) */
+const raster=(g,h=165,n=4,verdeckt=false)=>`<div class="bfr">${[...Array(n).keys()].map(i=>verdeckt&&i===n-1?`<div class="bfb verdeckt" style="height:${h}px;width:${Math.round(h*4/3)}px"><span>?</span><b class="bfnr">${i+1}</b></div>`:bildH(g,i,h)).join('')}</div>`;
 const leiste=(g,h=170,mark=-1)=>`<div class="bfl">${g.jetzt.map((x,i)=>`<div class="${i===mark?'bfmark':''}">${bildH(g,i,h)}</div>`).join('')}</div>`;
 const G0=()=>pick(GESCH);
 const satzBild=(g,i,m,h=150)=>`<div class="sbb">${bildH(g,i,h)}<p>${SZ(g,m)[i]}</p></div>`;
@@ -897,7 +899,7 @@ Object.assign(EXTRA_T,{
 const exOrdnen={b:'Bilder ordnen',type:'bildreihe',icon:'sort',txt:'Reihenfolge legen · 5 Geschichten',gen:m=>shuffle(GESCH).map(g=>({type:'bildreihe',g,q:'Tippe die Bilder in der richtigen Reihenfolge an.',lob:`Richtig – so stimmt „${g.titel}“!`}))};
 const exSatzBild={b:'Welcher Satz passt?',type:'choose',n:8,gen:m=>take(GESCH.flatMap(g=>[0,1,2,3].map(i=>({g,i,r:kurzS(g,m,i)}))),8).map(({g,i,r})=>{const h=pick(GESCH.filter(x=>x!==g)),f=take(g.falsch.map(x=>x[m?1:0]).concat([0,1,2,3].map(j=>kurzS(h,m,j))),2),o=shuffle([r,...f]);
   return {type:'choose',q:`Welcher Satz passt zu Bild ${i+1}?`,fig:bildH(g,i,210),opts:o,ok:o.indexOf(r),col:true,lob:'Richtig!',tipp:'Schau genau: Wer ist auf dem Bild? Was passiert?'};})};
-const exSatzZuord={b:'Satz und Bild',type:'zuord',icon:'sort',txt:'Sätze zuordnen · immer neu',gen:m=>shuffle(GESCH).slice(0,2).map(g=>({q:'Schiebe jeden Satz zu seinem Bild.',karten:SZ(g,m).map((t,i)=>({t,k:'b'+i})),ziele:SZ(g,m).map((t,i)=>({k:'b'+i,fig:bildH(g,i,120)})),lob:'Richtig – alle Sätze passen!'}))};
+const exSatzZuord={b:'Satz und Bild',type:'zuord',icon:'sort',txt:'Sätze zuordnen · immer neu',gen:m=>shuffle(GESCH).slice(0,2).map(g=>({q:'Schiebe jeden Satz zu seinem Bild.',karten:SZ(g,m).map((t,i)=>({t,k:'b'+i})),ziele:SZ(g,m).map((t,i)=>({k:'b'+i,fig:bildH(g,i,150)})),lob:'Richtig – alle Sätze passen!'}))};
 /* eindeutige Ablenker: nur Gefühle, die sicher nicht passen */
 const GEFX={fröhlich:['traurig','wütend','ängstlich','müde'],traurig:['fröhlich','stolz'],überrascht:['traurig','müde','stolz'],stolz:['traurig','wütend','ängstlich','müde'],erleichtert:['traurig','wütend','müde'],wütend:['fröhlich','stolz','müde']};
 const wieFuehlt=(g,i)=>`Wie ${g.wer.includes(' und ')?'fühlen':'fühlt'} sich ${g.wer} auf Bild ${i+1}?`;
@@ -930,6 +932,11 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .spr.erzcol{flex-direction:column;gap:18px}.spr.erzcol .sprr{align-items:center;text-align:center}.spr.erzcol .prompt{text-align:center!important}
 .opts.col .opt{text-align:left;font-size:28px;line-height:1.3}
 .imp .bfl{flex-wrap:nowrap}
+.bfr{display:grid;grid-template-columns:repeat(2,auto);gap:12px;justify-content:center}
+/* Satz und Bild (Wunsch 16.12.): Satzkarten gleich als Kästchen, so groß wie die Ablagen */
+.zupool .zuk{width:330px;white-space:normal;text-align:center;font-size:25px;line-height:1.25;padding:8px 12px}
+.zuziel .zudrop .zuk{width:100%;white-space:normal;text-align:center;font-size:25px;line-height:1.25}
+.zuziele .zufig{height:auto}
 .brleer{width:220px!important;height:165px!important}
 .bfz{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:transform .9s ease}
 .sbb{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:330px;text-align:center}.sbb p{margin:0;font-size:25px;line-height:1.25}
@@ -986,7 +993,7 @@ const BTHEMEN=[
 /* ===== 1 Bilder ordnen ===== */
 {t:'Bilder ordnen',kurz:'Erst schauen',c:BC[0],sym:symTxt('1–4',70,18),
  ziel:['Ich schaue die Bilder genau an: Wer? Wo? Was passiert?','Ich lege die Bilder in die richtige Reihenfolge.'],
- impuls:{q:'Was passiert in dieser Geschichte?',fig:leiste(D,180),sub:'Erzählt euch die Geschichte erst mündlich.'},
+ impuls:{q:'Was passiert in dieser Geschichte?',fig:raster(D),sub:'Erzählt euch die Geschichte erst mündlich.'},
  info:[`<div class="prompt">Bevor du schreibst</div>${sowie(['Schau dir alle Bilder genau an.','Frag dich: Wer? Wo? Was passiert?','Erzähl die Geschichte einem Partner.','Dann erst schreibst du.'])}`],
  mit:[{q:'Was ist das Problem in der Geschichte?',fig:leiste(D,150,2),get steps(){return ['Schaut auf Bild 3.',`Der Drachen ${MEHR?'hing':'hängt'} im Baum fest.`,'Das Problem ist die spannendste Stelle der Geschichte.'];}}],
  ex:[exOrdnen,{b:'Was passiert dazwischen?',type:'dazwischen',icon:'lupe',game:true,gen:m=>[{type:'dazwischen',m}]}]},
@@ -1054,7 +1061,7 @@ const BTHEMEN=[
 /* ===== 7 Ein gutes Ende ===== */
 {t:'Ein gutes Ende',kurz:'Das Problem wird gelöst',c:BC[6],sym:symTxt('Ende',70,16),
  ziel:['Mein Ende passt zur Geschichte.','Am Ende wird das Problem gelöst.'],
- impuls:{q:'Wie könnte die Geschichte ausgehen?',fig:`<div class="bfl">${[0,1,2].map(i=>bildH(D,i,160)).join('')}<div class="bfb verdeckt" style="height:160px;width:213px"><span>?</span></div></div>`,sub:'Erzählt euch eure Ideen.'},
+ impuls:{q:'Wie könnte die Geschichte ausgehen?',fig:raster(D,165,4,true),sub:'Erzählt euch eure Ideen.'},
  info:[{get html(){return `<div class="prompt">Problem und Lösung</div><div class="ame"><div style="--k:#d64535"><h3>Das Problem</h3>${bildH(D,2,150)}<p class="sub" style="margin:0;font-size:28px">${SZ(D,MEHR)[2]}</p></div><div style="--k:#2f8a5f"><h3>Das Ende</h3>${bildH(D,3,150)}<p class="sub" style="margin:0;font-size:28px">${SZ(D,MEHR)[3]}</p></div></div>${merkBox('Ein gutes Ende löst das Problem.')}`;}}],
  ex:[
   {b:'Welches Ende passt?',type:'choose',n:5,gen:m=>shuffle(GESCH).map(g=>{const r=g.loesung[m?1:0],o=shuffle([r,...g.endeX.map(x=>x[m?1:0])]);
