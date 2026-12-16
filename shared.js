@@ -470,8 +470,12 @@ function greif(el){
   const mv=v=>{const dx=v.clientX-sx,dy=v.clientY-sy
    if(art==='zieh')setz(el,{...o,x:Math.round(o.x+dx),y:Math.round(o.y+dy)})
    else if(art==='gr'){const lx=dx*Math.cos(rad)+dy*Math.sin(rad),ly=-dx*Math.sin(rad)+dy*Math.cos(rad)
-    let w=Math.max(60,o.w+lx),h=Math.max(60,o.h+ly);if(v.shiftKey||FORMEN[el.dataset.k].fest){const s=Math.max(w/o.w,h/o.h);w=o.w*s;h=o.h*s}
-    const ncx=o.x+(w-o.w)/2*Math.cos(rad)-(h-o.h)/2*Math.sin(rad),ncy=o.y+(w-o.w)/2*Math.sin(rad)+(h-o.h)/2*Math.cos(rad)
+    let w,h
+    if(v.shiftKey||FORMEN[el.dataset.k].fest){/* Seitenverhältnis fest: Ecke läuft auf der Diagonalen genau unter dem Zeiger mit */
+     const s=Math.max(60/Math.min(o.w,o.h),((o.w+lx)*o.w+(o.h+ly)*o.h)/(o.w*o.w+o.h*o.h));w=o.w*s;h=o.h*s}
+    else{w=Math.max(60,o.w+lx);h=Math.max(60,o.h+ly)}
+    /* gegenüberliegende Ecke bleibt stehen (Drehung um die Mitte) */
+    const dw=w-o.w,dh=h-o.h,ncx=o.x+dw/2*Math.cos(rad)-dh/2*Math.sin(rad)-dw/2,ncy=o.y+dw/2*Math.sin(rad)+dh/2*Math.cos(rad)-dh/2
     setz(el,{...o,w:Math.round(w),h:Math.round(h),x:Math.round(ncx),y:Math.round(ncy)})}
    else{let a=Math.atan2(v.clientY-my,v.clientX-mx)*180/Math.PI+90;const r15=Math.round(a/15)*15;if(Math.abs(a-r15)<4)a=r15;setz(el,{...o,a:Math.round(a)%360})}}
   const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up)}
