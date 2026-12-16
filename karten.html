@@ -826,7 +826,11 @@ const OBEN={
  Haus:'<rect x="10" y="20" width="80" height="60" fill="#d7684f" stroke="#8a3a2a" stroke-width="3"/><path d="M10 20L32 50H68L90 20M10 80L32 50M68 50L90 80" stroke="#8a3a2a" stroke-width="3" fill="none"/>',
  Pflanze:'<g fill="#5aa65a" stroke="#2f6e33" stroke-width="2">'+[0,60,120,180,240,300].map(a=>`<ellipse cx="50" cy="22" rx="10" ry="22" transform="rotate(${a} 50 50)"/>`).join('')+'</g><circle cx="50" cy="50" r="13" fill="#a35a1c" stroke="#6b3410" stroke-width="2"/>'};
 const SEITE={Stuhl:'🪑',Bett:'🛏',Regenschirm:'☂️',Tasse:'☕',Auto:'🚗',Haus:'🏠',Pflanze:'🪴'};
-const obenSvg=(k,h=130)=>`<svg viewBox="0 0 100 100" style="height:${h}px;width:${h}px">${OBEN[k]}</svg>`;
+/* Gemalte Bilder (ChatGPT, bilder/karten/LIESMICH.md) ersetzen Zeichnung und Bildkarte automatisch, sobald sie da sind */
+const SLUG=k=>k.toLowerCase().replace(/ü/g,'ue').replace(/ä/g,'ae').replace(/ö/g,'oe');
+const mitBild=(inhalt,datei,h)=>`<span class="kbild" style="height:${h}px;width:${h}px">${inhalt}<img src="bilder/karten/${datei}.webp" alt="" onerror="this.remove()"></span>`;
+const obenSvg=(k,h=130)=>mitBild(`<svg viewBox="0 0 100 100" style="height:${h}px;width:${h}px">${OBEN[k]}</svg>`,SLUG(k)+'-oben',h);
+const seiteBild=(k,h=120)=>mitBild(EMO(SEITE[k],Math.round(h*.8)),SLUG(k)+'-seite',h);
 /* Klassenzimmer von oben */
 const RAUM=[['Tafel','<rect x="140" y="8" width="120" height="14" rx="3" fill="#2f5d4a"/>'],['Lehrertisch','<rect x="160" y="40" width="80" height="34" rx="4" fill="#c98d3f"/>'],
  ['Gruppentische','<g fill="#e9c58f">'+[[60,110],[170,110],[280,110],[60,190],[170,190],[280,190]].map(([x,y])=>`<rect x="${x}" y="${y}" width="70" height="44" rx="4"/>`).join('')+'</g>'],
@@ -886,15 +890,15 @@ const KTHEMEN=[
 /* ===== 1 Von oben gesehen ===== */
 {t:'Von oben gesehen',kurz:'Vom Bild zum Plan',c:AC[0],sym:symTxt('👀',70,30),
  ziel:['Ich weiß, wie Dinge von oben aussehen.','Ich kann einen Plan lesen: Er zeigt alles von oben.'],
- impuls:{q:'Wie sieht ein Stuhl von oben aus?',fig:`<div class="vbsp" style="gap:40px">${EMO('🪑',170)}<span style="font-size:80px">→</span><span class="kfrage">?</span></div>`,sub:'Stellt euch vor, ihr seid ein Vogel.'},
- info:[`<div class="prompt">Von der Seite – von oben</div><div class="obgrid">${['Stuhl','Regenschirm','Tasse','Auto'].map(k=>`<div>${EMO(SEITE[k],100)}<span>→</span>${obenSvg(k,110)}<b>${k}</b></div>`).join('')}</div>${merkBox('Von oben sieht man nur, was oben ist – wie ein Vogel.')}`,
+ impuls:{q:'Wie sieht ein Stuhl von oben aus?',fig:`<div class="vbsp" style="gap:40px">${seiteBild('Stuhl',190)}<span style="font-size:80px">→</span><span class="kfrage">?</span></div>`,sub:'Stellt euch vor, ihr seid ein Vogel.'},
+ info:[`<div class="prompt">Von der Seite – von oben</div><div class="obgrid">${['Stuhl','Regenschirm','Tasse','Auto'].map(k=>`<div>${seiteBild(k,120)}<span>→</span>${obenSvg(k,120)}<b>${k}</b></div>`).join('')}</div>${merkBox('Von oben sieht man nur, was oben ist – wie ein Vogel.')}`,
   `<div class="prompt">Ein Plan zeigt alles von oben</div><div class="fbsp">${raumSvg(null,420)}<div class="kleg">${RAUM.map(([n])=>`<span><i style="background:${RAUMF[n]};width:26px;height:18px;border-radius:4px;border:2px solid #0002"></i>${n}</span>`).join('')}</div></div>${merkBox('Ein Plan zeigt einen Raum von oben und kleiner.')}`,
   {mehr:true,html:`<div class="prompt">Vom Plan zur Karte</div><div class="tbl vtab">${[['🏠','Plan','zeigt einen Raum, ein Haus oder den Schulhof'],['🗺','Karte','zeigt eine Stadt, ein Land oder die ganze Welt']].map(([e,h,t],i)=>`<div style="--k:${AC[i]};min-width:420px;max-width:560px">${EMO(e,70)}<h3>${h}</h3><p>${t}</p></div>`).join('')}</div>${merkBox('Plan und Karte zeigen alles von oben und verkleinert.')}`}],
  mit:[{q:'Was ist auf dem Plan markiert?',fig:raumSvg('Tafel',300),steps:['Oben ist ein dunkles, langes Rechteck.','Davor steht ein Tisch.','Das ist die Tafel!']}],
  ex:[
-  {b:'Seite und oben',type:'zuord',icon:'sort',txt:'Zuordnen · immer neu',gen:m=>[0,1].map(()=>{const W=take(Object.keys(OBEN),4);return {q:'Welcher Gegenstand gehört zu welcher Ansicht von oben?',karten:W.map((k,i)=>({t:`${EMO(SEITE[k],44)} ${k}`,k:'o'+i})),ziele:W.map((k,i)=>({k:'o'+i,fig:obenSvg(k,140)})),lob:'Richtig – alles erkannt!'};})},
+  {b:'Seite und oben',type:'zuord',icon:'sort',txt:'Zuordnen · immer neu',gen:m=>[0,1].map(()=>{const W=take(Object.keys(OBEN),4);return {q:'Welcher Gegenstand gehört zu welcher Ansicht von oben?',karten:W.map((k,i)=>({t:`${seiteBild(k,56)} ${k}`,k:'o'+i})),ziele:W.map((k,i)=>({k:'o'+i,fig:obenSvg(k,140)})),lob:'Richtig – alles erkannt!'};})},
   {b:'Wie sieht das von oben aus?',type:'choose',n:7,gen:m=>shuffle(Object.keys(OBEN)).map(k=>{const o=shuffle([k,...take(Object.keys(OBEN).filter(x=>x!==k),2)]);
-    return {type:'choose',q:`Wie sieht ${({Stuhl:'der Stuhl',Bett:'das Bett',Regenschirm:'der Regenschirm',Tasse:'die Tasse',Auto:'das Auto',Haus:'das Haus',Pflanze:'die Pflanze'})[k]} von oben aus?`,fig:EMO(SEITE[k],170),opts:o.map(x=>obenSvg(x,120)),ok:o.indexOf(k),lob:'Richtig!',tipp:'Was sieht ein Vogel, der darüber fliegt?'};})},
+    return {type:'choose',q:`Wie sieht ${({Stuhl:'der Stuhl',Bett:'das Bett',Regenschirm:'der Regenschirm',Tasse:'die Tasse',Auto:'das Auto',Haus:'das Haus',Pflanze:'die Pflanze'})[k]} von oben aus?`,fig:seiteBild(k,190),opts:o.map(x=>obenSvg(x,120)),ok:o.indexOf(k),lob:'Richtig!',tipp:'Was sieht ein Vogel, der darüber fliegt?'};})},
   {b:'Was ist markiert?',type:'kchoose',icon:'choose',n:8,gen:m=>shuffle(RAUM.map(r=>r[0])).map(n=>{const o=shuffle([n,...take(RAUM.map(r=>r[0]).filter(x=>x!==n),2)]);
     return {type:'kchoose',q:'Was ist auf dem Plan markiert?',fig:raumSvg(n,440),opts:o,ok:o.indexOf(n),lob:`Richtig: ${n}.`,tipp:'Wo im Klassenzimmer ist das?'};})}]},
 
@@ -1008,6 +1012,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .kfarbe{display:inline-block;border-radius:14px;border:3px solid #0002}
 .raum{display:block}
 .klist{columns:2;column-gap:28px;font-size:23px;margin:0;padding-left:40px;line-height:1.55}.klist.hs{font-size:20px;line-height:1.45}.klist.hs b{font-weight:700;margin-right:6px}.klist.hs b::after{content:' –'}
+.kbild{position:relative;display:inline-grid;place-items:center;vertical-align:middle}.kbild img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;border-radius:12px}
 .kwerk{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;height:100%}.kwerk iframe{width:100%;flex:1;min-height:560px;border:3px solid #e6dfd2;border-radius:18px;background:#fff}
 .tqk{display:flex;flex-direction:column;align-items:center;gap:6px}.tqk b{font-size:34px}
 .opts .opt svg{display:block}
