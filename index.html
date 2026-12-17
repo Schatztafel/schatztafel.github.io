@@ -121,7 +121,7 @@ dialog #sicherung{display:block;width:auto;max-width:none;margin:18px 0 0;paddin
 /* Klassentierwahl auf der Startseite und im Klassenraum */
 .petDialog{width:min(805px,96vw);max-width:96vw;padding:16px 21px;max-height:95vh;max-height:95dvh;overscroll-behavior:contain}
 .petDialog .line{margin:0 0 8px}
-.petDialog .animals{grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:12px 0}
+.petDialog .animals{grid-template-columns:repeat(8,minmax(0,1fr));gap:7px;margin:12px 0}
 .petDialog .animals button{min-width:0;font-size:clamp(13px,1.35vw,16px);min-height:88px;padding:5px 0;touch-action:manipulation;transform:none}
 .petDialog .animals svg{height:clamp(64px,11vh,98px);width:100%}
 .petDialog .animals button.active{box-shadow:0 0 0 1px #247459 inset}
@@ -325,8 +325,8 @@ function pic(i){return '<svg viewBox="0 0 220 120"><g fill="white" opacity=".55"
 '<circle cx="110" cy="62" r="42" fill="#fffdf7" stroke="#b78242" stroke-width="4"/><path d="M110 62V25A37 37 0 1 1 75 74Z" fill="#efb35f"/><path d="M110 31V62L91 79M102 13H118" fill="none" stroke="#654c3c" stroke-width="5" stroke-linecap="round"/><circle cx="110" cy="62" r="5" fill="#654c3c"/>',
 ['Nomen','Verben','Adjektive'].map((x,j)=>'<g transform="rotate('+(j===1?4:-4)+' 110 60)"><rect x="'+(j===1?65:50)+'" y="'+(12+j*32)+'" rx="7" width="105" height="30" fill="#'+['719fc1','d77d72','6f9e78'][j]+'"/><text x="'+(j===1?117:102)+'" y="'+(33+j*32)+'" fill="white" text-anchor="middle" font-size="17" font-weight="bold">'+x+'</text></g>').join('')].concat(Array(8).fill('<text x="110" y="80" text-anchor="middle" font-size="53" font-weight="bold" fill="#4a786e">'+''+'</text>'))[i]+'</svg>'}
 const $=s=>document.getElementById(s),a=$('app'),M=MATERIAL,idx=url=>M.findIndex(x=>x.url===url)
-const classAnimal=()=>({Löwe:'Löwen',Drache:'Drachen',Schildkröte:'Schildkröten',Bär:'Bären',Eisbär:'Eisbären'}[animal]||animal)
-const animals=['Otter','Koala','Panda','Papagei','Schildkröte','Drache','Bär','Wolf','Löwe','Delfin','Biber','Dackel','Flamingo','Eisbär']
+const classAnimal=()=>({Löwe:'Löwen',Drache:'Drachen',Schildkröte:'Schildkröten',Bär:'Bären',Eisbär:'Eisbären',Biene:'Bienen'}[animal]||animal)
+const animals=['Otter','Koala','Panda','Papagei','Schildkröte','Drache','Bär','Wolf','Löwe','Delfin','Biber','Dackel','Flamingo','Eisbär','Biene']
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('schatz2-'+k))??d}catch{return d}}
 const zuAdr=i=>M[i]?M[i].url:i
 const write=(k,d)=>{try{if(k==='fav'||k==='recent')d=d.map(zuAdr);else if(k==='plan')d=d.map(x=>[zuAdr(x[0]),x[1]]);localStorage.setItem('schatz2-'+k,JSON.stringify(d))}catch{notify('Speichern im Browser nicht möglich. Nutze einen lokalen Server.')}}
@@ -445,6 +445,7 @@ function mascot(){
 let petStyle=read('tierstil','aquarell')==='3d'?'3d':'aquarell'
 // Name des Bildbogens, Breite, Höhe, Ausschnitt und Kantenlänge.
 function model(n){
+ if(n==='Biene')return ['tier3d-biene.webp',660,660,0,0,660,660]
  const [name,slot=0]={
   Otter:['otter'],Koala:['baeren'],Panda:['baeren',1],Papagei:['freunde'],
   Schildkröte:['duo',1],Drache:['freunde',2],Bär:['baeren',2],Wolf:['wald'],
@@ -456,6 +457,7 @@ function model(n){
 }
 function portrait(n,style=petStyle){
  if(style==='3d')return stickerCrop(...model(n))
+ if(n==='Biene')return stickerCrop('biene.webp',660,660,0,0,660,660)
  if(n==='Eisbär')return stickerCrop('eisbaer.webp',1100,550,77,45,467,466)
  return sticker(animals.indexOf(n))
 }
@@ -808,7 +810,7 @@ function greeting(){
   const el=$('greetStyle')
   el.innerHTML=styleButtons(animal,petStyle)
   $('pet3').innerHTML=portrait(animal)+'Klassentier wechseln'
-  pet.src=petStyle==='3d'?model(animal)[0]:animal==='Eisbär'?'eisbaer.webp':'gruss-tiere.webp'
+  pet.src=petStyle==='3d'?model(animal)[0]:animal==='Biene'?'biene.webp':animal==='Eisbär'?'eisbaer.webp':'gruss-tiere.webp'
  }
  $('greetStyle').addEventListener('stylechange',()=>{styleSync();loadScene()})
  $('greetStyle').onclick=e=>{
@@ -861,7 +863,7 @@ function greeting(){
  if(!none){
  const boxes=[[10,4,295,310],[322,4,300,310],[649,4,271,310],[969,4,279,310],
  [8,324,310,296],[324,317,298,307],[650,316,273,308],[954,315,295,315],
- [5,624,301,310],[320,632,308,308],[636,636,289,299],[926,637,324,298],[24,938,251,314],[579,31,416,486]]
+ [5,624,301,310],[320,632,308,308],[636,636,289,299],[926,637,324,298],[24,938,251,314],[579,31,416,486],[0,0,660,660]]
  const is3d=petStyle==='3d'
  const [sx,sy,sw,sh]=is3d?model(animal).slice(3):boxes[index]
  const scale=Math.min((movie?470:532)/sw,(movie?510:595)/sh)*(index===9&&!is3d&&!movie?1.12:1)
