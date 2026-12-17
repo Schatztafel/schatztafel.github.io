@@ -240,6 +240,30 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .kern .tile .sym,.kern .tile .sym .emo{font-size:60px}
 .zus .tile .sym,.zus .tile .sym .emo{font-size:42px}
 .tile.bald{filter:saturate(.35);opacity:.62}
+/* Abschluss einer Übung */
+#feier{position:fixed;inset:0;z-index:60;background:#1f2a2e66;display:grid;place-items:center;animation:fein .25s}
+#feier canvas{position:fixed;inset:0;pointer-events:none}
+#feier .fbox{position:relative;background:#fff;border-radius:34px;padding:34px 70px 30px;text-align:center;box-shadow:0 20px 60px #0004;min-width:560px;animation:fpop .45s cubic-bezier(.2,1.6,.4,1)}
+#feier .fsym{font-size:130px;line-height:1.05}
+#feier h2{margin:6px 0 4px;font-size:62px;color:var(--ink,#243f40)}
+#feier.gut h2{color:#2f7d5e}
+#feier p{margin:0 0 6px;font-size:32px;color:var(--soft,#516865)}
+#feier small{display:block;font-size:22px;color:var(--soft,#516865);margin-bottom:18px}
+#feier .btn{min-width:160px;font-size:34px}
+@keyframes fein{from{opacity:0}}@keyframes fpop{from{transform:scale(.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){#feier,#feier .fbox{animation:none}}
+/* große Bilder/Symbole in der Übersicht */
+.kern .tile.gross{align-items:center;justify-content:flex-end;text-align:center;gap:6px;padding:14px 16px 14px}
+.kern .tile.gross>b{position:absolute;left:18px;top:12px;font-size:40px}
+.kern .tile.gross .ttit{width:100%}
+.kern .tile.gross .tbild{flex:1 1 0;height:0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:4px 34px 0}
+.kern .tile.gross .tbild img{height:100%;width:100%;object-fit:contain;border-radius:14px}
+.kern .tile.gross.mitbild .sym{display:none}
+.kern .tile.gross:not(.mitbild) .sym{position:static;flex:1 1 0;height:0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.kern .tile.gross:not(.mitbild) .sym svg{width:auto;height:100%;max-height:112px}
+#stage #page.pmenu .kern .tile.gross .sym svg circle[fill="#fff"]{fill:transparent}#stage #page.pmenu .kern .tile.gross .sym svg{filter:none}
+.kern .tile.gross:not(.mitbild) .sym .emo{font-size:96px}
+.zus .tile .tbild{display:none}
 .tile.wackel{animation:sh .35s}
 .rb{height:92px}
 .tools{display:flex;gap:12px}
@@ -1267,7 +1291,8 @@ const genStufe=(c,x)=>PR.stern?(sternTxt(c,x)?sternAn(c,x):!!x.mehr):MEHR;
 const mwKnopf=id=>PR.stufen?`<div class="stufe" role="group" aria-label="Stufe">${PR.stufen.map((l,i)=>`<button class="stb" data-v="${i}" aria-pressed="${(i===1)===MEHR}">${l}</button>`).join('')}</div>`:`<button class="mw" id="${id}" aria-pressed="${MEHR}"><i></i>Mehr wissen</button>`;
 const mwHtml=(id,info)=>info===undefined?mwKnopf(id):`<span class="mwbox">${mwKnopf(id)}<small class="mwinfo">${info||'hier keine Zusatzseiten'}</small></span>`;
 const mwBind=()=>{page.querySelectorAll('.mw').forEach(b=>b.onclick=()=>setMehr(!MEHR));page.querySelectorAll('.stb').forEach(b=>b.onclick=()=>setMehr(b.dataset.v==='1'));};
-const tileHtml=(t,i)=>`<button class="tile${t.bald?' bald':''}" data-c="${i}" style="--lesson:${t.c};background:${t.c}"><b>${i+1}</b>${t.sym?`<span class="sym">${t.sym}</span>`:''}<span>${t.t}<small>${t.bald?'kommt bald':t.kurz||''}</small></span></button>`;
+/* Übersicht: großes Bild (t.bild) oder großes Symbol in der Mitte, wie beim Einmaleins. Fehlt das Bild, erscheint das Symbol. */
+const tileHtml=(t,i)=>`<button class="tile gross${t.bild?' mitbild':''}${t.bald?' bald':''}" data-c="${i}" style="--lesson:${t.c};background:${t.c}"><b>${i+1}</b>${t.bild?`<span class="tbild"><img src="${t.bild}" alt="" onerror="const k=this.closest('.tile');k.classList.remove('mitbild');this.parentNode.remove()"></span>`:''}${t.sym?`<span class="sym">${t.sym}</span>`:''}<span class="ttit">${t.t}<small>${t.bald?'kommt bald':t.kurz||''}</small></span></button>`;
 const wzAnsicht=d=>{try{dispatchEvent(new CustomEvent('wz-ansicht',{detail:d}));}catch(e){}};/* Werkzeugleiste: eigene Malebene je Seite, Übungsfenster startet leer */
 function showMenu(){ci=-1;closePop(true);wzAnsicht('menu');$('chap').textContent=PR.untertitel;$('bMenu').hidden=true;page.className='pmenu';page.style.removeProperty('--c');
   const alle=PR.themen.map((t,i)=>[t,i]);
@@ -1312,18 +1337,31 @@ function renderPop(){quiet();sternZeigen();wzAnsicht('pop-'+vi);const n=SET.page
   $('ptitle').textContent=SET.title;$('pic').innerHTML=ICON[SET.icon]||'';
   $('pcnt').textContent=n>1?`${SET.key?'Aufgabe':'Seite'} ${vi+1} von ${n}`:'';$('pcnt').hidden=n<2;
   cur=T[s.type](s);main.innerHTML=cur.html;cur.mount&&cur.mount();
-  const inter=!!cur.check;$('bCheck').hidden=!inter;$('bSolve').hidden=!(cur.solve);
+  const inter=!!cur.check;if(!SET.erg){SET.erg=[];SET.inter=[];}SET.inter[vi]=inter;$('bCheck').hidden=!inter;$('bSolve').hidden=!(cur.solve);
   $('bPrev').style.visibility=vi>0?'visible':'hidden';$('bNext').textContent=vi<n-1?'▶':'✓';$('bNext').title=vi<n-1?'Weiter':'Fertig';}
 function closePop(silent){quiet();if(!pop.classList.contains('on'))return;pop.classList.remove('on');pop.setAttribute('aria-hidden','true');main.innerHTML='';cur=null;S=null;if(!silent&&ci>=0)showThema(ci);}
 $('bClose').onclick=()=>closePop();
-$('bCheck').onclick=()=>{if(!cur||!cur.check)return;const [ok,msg]=cur.check();const n=SET.pages.length;
+$('bCheck').onclick=()=>{if(!cur||!cur.check)return;const [ok,msg]=cur.check();const n=SET.pages.length;if(SET.erg&&SET.erg[vi]===undefined)SET.erg[vi]=ok?'ok':'fehler';
   if(ok){if(SET.key&&vi===n-1)done[SET.key]=true;say(true,(msg||'Super!')+(vi<n-1?' Weiter mit ▶':''));}else say(false,msg);};
-$('bSolve').onclick=()=>{if(cur&&cur.solve){cur.solve();say('info','Das ist die Lösung.');}};
+$('bSolve').onclick=()=>{if(cur&&cur.solve){cur.solve();if(SET.erg&&SET.erg[vi]!=='ok')SET.erg[vi]='fehler';say('info','Das ist die Lösung.');}};
 $('bPrev').onclick=()=>{if(vi>0){vi--;renderPop();}};
-$('bNext').onclick=()=>{const n=SET.pages.length;if(vi<n-1){vi++;renderPop();}else{if(SET.key)done[SET.key]=true;closePop();}};
+$('bNext').onclick=()=>{const n=SET.pages.length;if(vi<n-1){vi++;renderPop();}else{if(SET.key)done[SET.key]=true;if(!feiern())closePop();}};
+/* Am Ende einer Übung: 0 oder 1 Fehler → „Super!“ mit Konfetti, ab 2 Fehlern → „Geschafft!“ ohne Konfetti.
+   Fehler = beim ersten Prüfen falsch, mit „Lösung zeigen“ gelöst oder nicht geprüft. Spiele und Erklärungen bleiben wie bisher. */
+function feiern(){if(!SET||!SET.key||SET.game||!SET.inter)return false;const idx=SET.inter.map((x,i)=>x?i:-1).filter(i=>i>=0);if(!idx.length)return false;
+  const f=idx.filter(i=>SET.erg[i]!=='ok').length,gut=f<=1,alle=f===0;quiet();
+  const o=document.createElement('div');o.id='feier';o.className=gut?'gut':'ok';
+  o.innerHTML=`<canvas id="konfetti"></canvas><div class="fbox"><div class="fsym">${alle?'🌟':gut?'😃':'👍'}</div><h2>${alle?'Super! Alles richtig!':gut?'Super gemacht!':'Geschafft!'}</h2><p>${alle?'Ihr habt alles gewusst.':gut?'Fast alles richtig.':'Übt ruhig noch einmal – das hilft.'}</p><small>${idx.length-f} von ${idx.length} Aufgaben gleich richtig</small><button class="btn prim" id="fOk">✓</button></div>`;
+  document.body.appendChild(o);const zu=()=>{o.remove();closePop();};$('fOk').onclick=zu;o.onclick=e=>{if(e.target===o||e.target.id==='konfetti')zu();};$('fOk').focus();
+  if(gut&&!matchMedia('(prefers-reduced-motion: reduce)').matches)konfetti($('konfetti'));return true;}
+function konfetti(cv){const W=cv.width=innerWidth,H=cv.height=innerHeight,c=cv.getContext('2d'),F=['#f2b705','#e8505b','#3d8a6f','#2563a8','#7b4fc4','#f28c28','#14a3b8'];
+  const P=Array.from({length:170},()=>({x:Math.random()*W,y:-20-Math.random()*H*.6,w:8+Math.random()*9,h:12+Math.random()*12,vx:-1.5+Math.random()*3,vy:2.4+Math.random()*3.4,r:Math.random()*6,vr:-.15+Math.random()*.3,f:F[Math.floor(Math.random()*F.length)]}));
+  const t0=performance.now();const step=t=>{if(!cv.isConnected)return;c.clearRect(0,0,W,H);const alt=t-t0;
+    for(const p of P){p.x+=p.vx+Math.sin((t/400)+p.r)*.6;p.y+=p.vy;p.r+=p.vr;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.globalAlpha=alt>3800?Math.max(0,1-(alt-3800)/900):1;c.fillStyle=p.f;c.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*1.3))+2);c.restore();}
+    if(alt<4700)requestAnimationFrame(step);else c.clearRect(0,0,W,H);};requestAnimationFrame(step);}
 $('bMenu').onclick=showMenu;
 $('bFull').onclick=()=>{try{const d=document;if(!d.fullscreenElement)d.documentElement.requestFullscreen().catch(()=>{});else d.exitFullscreen().catch(()=>{});}catch(e){}};
-addEventListener('keydown',e=>{if(!S)return;if(e.key==='Escape')closePop();if(e.key==='ArrowRight')$('bNext').click();if(e.key==='ArrowLeft'&&vi>0)$('bPrev').click();});
+addEventListener('keydown',e=>{if($('feier')){if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();$('fOk').click();}return;}if(!S)return;if(e.key==='Escape')closePop();if(e.key==='ArrowRight')$('bNext').click();if(e.key==='ArrowLeft'&&vi>0)$('bPrev').click();});
 document.fonts&&document.fonts.ready.then(fit);
 showMenu();
 

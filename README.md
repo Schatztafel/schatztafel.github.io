@@ -61,7 +61,7 @@ Jede Präsentation startet mit **nummerierten Kacheln** – man wählt, was heut
 | Haustiere | Klasse 1 · Sachunterricht | 6 Kacheln: Haustiere, Haustier oder Wildtier, Was braucht mein Tier, Hund und Katze verstehen, Nicht allein, Pflege |
 | Steckbriefe | Klasse 2 · Deutsch | 7 Kacheln: Was ist ein Steckbrief?, Aufbau, Stichpunkte, Infos aus einem Text, Wer bin ich?, Mein Steckbrief, Tier-Steckbrief · Vorlagen |
 | Schriftlich rechnen | Klasse 3–4 · Mathe | 7 Kacheln: untereinander schreiben, addieren, subtrahieren (Ergänzen), Überschlag und Probe, multiplizieren, dividieren, Fehler finden · Rechenraster |
-| Halbschriftlich rechnen | Klasse 2–3 · Mathe | 7 Kacheln: Rechenwege, Zehnerstopp, schrittweise, stellenweise, Minus und Ergänzen, Hilfsaufgabe, Mal und Geteilt zerlegen |
+| Halbschriftlich rechnen | Klasse 2–3 · Mathe | 8 Kacheln: Rechenwege, Zehnerstopp, schrittweise, stellenweise, Minus und Ergänzen, Hilfsaufgabe, halbschriftlich multiplizieren (Malkreuz), halbschriftlich dividieren |
 | Der, die, das – ein, eine | Klasse 2 · Deutsch | 7 Kacheln: der, die, das, Artikelprobe, sortieren, ein und eine, ein Hund – der Hund, Mehrzahl, Spiele |
 | Das ABC | Klasse 1–2 · Deutsch | 7 Kacheln: Das ABC, Der Reihe nach, Davor und danach, Selbstlaute und Mitlaute, nach dem 1. und 2. Buchstaben ordnen, Wörterbuch · ABC-Lückenblatt |
 

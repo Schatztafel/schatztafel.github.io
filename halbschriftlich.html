@@ -240,6 +240,30 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .kern .tile .sym,.kern .tile .sym .emo{font-size:60px}
 .zus .tile .sym,.zus .tile .sym .emo{font-size:42px}
 .tile.bald{filter:saturate(.35);opacity:.62}
+/* Abschluss einer Übung */
+#feier{position:fixed;inset:0;z-index:60;background:#1f2a2e66;display:grid;place-items:center;animation:fein .25s}
+#feier canvas{position:fixed;inset:0;pointer-events:none}
+#feier .fbox{position:relative;background:#fff;border-radius:34px;padding:34px 70px 30px;text-align:center;box-shadow:0 20px 60px #0004;min-width:560px;animation:fpop .45s cubic-bezier(.2,1.6,.4,1)}
+#feier .fsym{font-size:130px;line-height:1.05}
+#feier h2{margin:6px 0 4px;font-size:62px;color:var(--ink,#243f40)}
+#feier.gut h2{color:#2f7d5e}
+#feier p{margin:0 0 6px;font-size:32px;color:var(--soft,#516865)}
+#feier small{display:block;font-size:22px;color:var(--soft,#516865);margin-bottom:18px}
+#feier .btn{min-width:160px;font-size:34px}
+@keyframes fein{from{opacity:0}}@keyframes fpop{from{transform:scale(.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){#feier,#feier .fbox{animation:none}}
+/* große Bilder/Symbole in der Übersicht */
+.kern .tile.gross{align-items:center;justify-content:flex-end;text-align:center;gap:6px;padding:14px 16px 14px}
+.kern .tile.gross>b{position:absolute;left:18px;top:12px;font-size:40px}
+.kern .tile.gross .ttit{width:100%}
+.kern .tile.gross .tbild{flex:1 1 0;height:0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:4px 34px 0}
+.kern .tile.gross .tbild img{height:100%;width:100%;object-fit:contain;border-radius:14px}
+.kern .tile.gross.mitbild .sym{display:none}
+.kern .tile.gross:not(.mitbild) .sym{position:static;flex:1 1 0;height:0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.kern .tile.gross:not(.mitbild) .sym svg{width:auto;height:100%;max-height:112px}
+#stage #page.pmenu .kern .tile.gross .sym svg circle[fill="#fff"]{fill:transparent}#stage #page.pmenu .kern .tile.gross .sym svg{filter:none}
+.kern .tile.gross:not(.mitbild) .sym .emo{font-size:96px}
+.zus .tile .tbild{display:none}
 .tile.wackel{animation:sh .35s}
 .rb{height:92px}
 .tools{display:flex;gap:12px}
@@ -577,7 +601,7 @@ const TM=new Set(),IV=new Set();
 const later=(f,ms)=>{const id=setTimeout(()=>{TM.delete(id);f();},ms);TM.add(id);return id;};
 const quiet=()=>{TM.forEach(clearTimeout);TM.clear();IV.forEach(clearInterval);IV.clear();};
 /* ===== Halbschriftlich rechnen – Mathe Klasse 2–3 (Plan 16.12., bestätigt) =====
-   Kacheln: Viele Rechenwege · Zehnerstopp · Schrittweise · Stellenweise · Minus und Ergänzen · Hilfsaufgabe · Mal und Geteilt.
+   Kacheln: Viele Rechenwege · Zehnerstopp · Schrittweise · Stellenweise · Minus und Ergänzen · Hilfsaufgabe · Halbschriftlich multiplizieren · Halbschriftlich dividieren (17.12. ausgebaut).
    Kinder tippen Ergebnisse auf der Ziffern-Tastatur ein. ⭐⭐: Zahlenraum bis 1000 bzw. größere Zahlen. */
 /* ===== Gemeinsame Bausteine der Deutsch-Präsentationen (FRESCH, Merkwörter, Nomen mit Endungen …) =====
    Wird von build.py an der Markierung „BASIS“ eingesetzt. */
@@ -837,7 +861,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .rechnung small{display:block;font-size:30px;font-weight:400;opacity:.8}
 </style>`);
 
-const AC=['#2f8a5f','#c2407e','#2563a8','#a35a1c','#7b4fc4','#0f7c8a','#56657a'];
+const AC=['#2f8a5f','#c2407e','#2563a8','#a35a1c','#7b4fc4','#0f7c8a','#56657a','#8a6a12'];
 const ohne0=(a,b)=>{let x;do{x=zz(a,b);}while(x%10===0);return x;};
 /* a + b mit Zehnerübergang, b einstellig */
 const zsPlus=m=>{let a,b;do{a=m?ohne0(101,989):ohne0(11,89);b=zz(2,9);}while(a%10+b<=10||(m?a+b>999:a+b>100));return [a,b];};
@@ -866,12 +890,30 @@ const hilfsAufg=(op,m)=>{let a,k=zz(1,2),r;do{a=m?ohne0(110,850):ohne0(21,70);r=
 const hilfsWahl=m=>{const op=rnd(2)?'+':'−',k=zz(1,2);let a,r;do{a=ohne0(21,70);r=zz(1,4)*10+10;}while(op==='+'?a+r>100:a-r<5);const b=r-k;
   const ok=`${a} ${op} ${r} ${op==='+'?'−':'+'} ${k}`,o=shuffle([ok,`${a} ${op} ${r} ${op==='+'?'+':'−'} ${k}`,`${a} ${op} ${r-10} ${op==='+'?'−':'+'} ${k}`]);
   return {type:'choose',q:`Welche Hilfsaufgabe passt zu ${a} ${op} ${b}?`,opts:o,ok:o.indexOf(ok),col:true,lob:`Richtig: ${op} ${b} ist dasselbe wie ${op} ${r} ${op==='+'?'−':'+'} ${k}.`,tipp:op==='+'?'Wenn du zu viel dazutust, musst du es wieder wegnehmen.':'Wenn du zu viel wegnimmst, musst du es wieder dazugeben.'};};
-const malZerl=m=>{const a=zz(2,9),b=m?ohne0(21,49):ohne0(11,19),z=b-b%10,e=b%10;
-  return {type:'eintippen',q:`${a} · ${b} = ?`,zeilen:[`${a} · ${z} = ${L(0)}`,`${a} · ${e} = ${L(1)}`,`${L(2)} + ${L(3)} = ${L(4)}`],loes:[a*z,a*e,a*z,a*e,a*b],
-   lob:`Richtig: ${a} · ${b} = ${a*z} + ${a*e} = ${a*b}.`,tipp:`Zerlege ${b} in ${z} und ${e}.`};};
-const geteiltZerl=m=>{let d,t,u;do{d=zz(2,9);t=m?zz(1,4)*10:10;u=zz(1,9);}while(m?d*(t+u)>999:d*(t+u)>100);const g=d*(t+u);
-  return {type:'eintippen',q:`${g} : ${d} = ?`,zeilen:[`${d*t} : ${d} = ${L(0)}`,`${d*u} : ${d} = ${L(1)}`,`${L(2)} + ${L(3)} = ${L(4)}`],loes:[t,u,t,u,t+u],
-   lob:`Richtig: ${g} : ${d} = ${t} + ${u} = ${t+u}.`,tipp:`Zerlege ${g} in ${d*t} und ${d*u} – beide kann man gut durch ${d} teilen.`};};
+/* ----- Halbschriftlich multiplizieren: zerlegen in (H,) Z und E ----- */
+const malZerl=m=>{const a=zz(m?2:3,m?6:9);let b;do{b=m?ohne0(112,249):ohne0(12,49);}while(m&&Math.floor(b/10)%10===0);
+  const T=m?[b-b%100,b%100-b%10,b%10]:[b-b%10,b%10],P=T.map(x=>a*x);
+  return {type:'eintippen',q:`${a} · ${b} = ?`,zeilen:[...T.map((x,k)=>`${a} · ${x} = ${L(k)}`),`${T.map((x,k)=>L(T.length+k)).join(' + ')} = ${L(2*T.length)}`],loes:[...P,...P,a*b],
+   lob:`Richtig: ${a} · ${b} = ${P.join(' + ')} = ${a*b}.`,tipp:`Zerlege ${b} in ${T.join(' und ')}.`};};
+const mkTab=(a,T,P)=>`<table class="mk"><tr><td class="mko">·</td>${T.map(x=>`<td class="mkk">${x}</td>`).join('')}</tr><tr><td class="mkk">${a}</td>${P.map(x=>`<td>${x}</td>`).join('')}</tr></table>`;
+const malKreuz=m=>{const a=zz(3,9),b=ohne0(12,m?89:49),T=[b-b%10,b%10],P=T.map(x=>a*x);
+  return {type:'eintippen',q:`${a} · ${b} im Malkreuz`,zeilen:[mkTab(a,T,[L(0),L(1)]),`${L(2)} + ${L(3)} = ${L(4)}`],loes:[P[0],P[1],P[0],P[1],a*b],
+   lob:`Richtig: ${P[0]} + ${P[1]} = ${a*b}.`,tipp:`Rechne ${a} · ${T[0]} und ${a} · ${T[1]} – dann zusammenzählen.`};};
+const malWahl=()=>{const a=zz(3,9),b=ohne0(12,49),z=b-b%10,e=b%10,ok=`${a} · ${z} + ${a} · ${e}`;
+  const o=shuffle([ok,`${a} · ${z/10} + ${a} · ${e}`,`${a} · ${z} + ${e}`,`${a} + ${z} · ${e}`]);
+  return {type:'choose',q:`Welche Zerlegung passt zu ${a} · ${b}?`,opts:o,ok:o.indexOf(ok),col:true,lob:`Richtig: ${a} · ${b} = ${a} · ${z} + ${a} · ${e} = ${a*b}.`,tipp:`Beide Teile von ${b} – ${z} und ${e} – werden mal ${a} gerechnet.`};};
+/* ----- Halbschriftlich dividieren: in leichte Teile zerlegen ----- */
+const geteiltZerl=m=>{let d,q;do{d=zz(2,9);q=m?ohne0(21,99):ohne0(11,49);}while(m?(d*q>999||d*q<100):d*q>99||Math.floor(q/10)<1);
+  const t=q-q%10,u=q%10,g=d*q;
+  return {type:'eintippen',q:`${g} : ${d} = ?`,zeilen:[`${d*t} : ${d} = ${L(0)}`,`${d*u} : ${d} = ${L(1)}`,`${L(2)} + ${L(3)} = ${L(4)}`],loes:[t,u,t,u,q],
+   lob:`Richtig: ${g} : ${d} = ${t} + ${u} = ${q}.`,tipp:`Zerlege ${g} in ${d*t} und ${d*u} – beide kann man gut durch ${d} teilen.`};};
+const geteiltRest=()=>{let d,q,r;do{d=zz(3,9);q=ohne0(11,29);r=zz(1,d-1);}while(d*q+r>99);const t=q-q%10,u=q%10,g=d*q+r;
+  return {type:'eintippen',q:`${g} : ${d} = ?`,zeilen:[`${d*t} : ${d} = ${L(0)}`,`${d*u} : ${d} = ${L(1)}`,`übrig: ${g} − ${d*q} = ${L(2)}`,`${g} : ${d} = ${L(3)} <small class="rest">Rest</small> ${L(4)}`],loes:[t,u,r,q,r],
+   lob:`Richtig: ${g} : ${d} = ${q} Rest ${r}.`,tipp:`Nimm ${d*t} und ${d*u} – was bleibt übrig, ist der Rest.`};};
+const geteiltWahl=()=>{let d,q;do{d=zz(2,6);q=ohne0(11,24);}while(d*q>99);const t=q-q%10,u=q%10,g=d*q,ok=`${d*t} : ${d} + ${d*u} : ${d}`;
+  const o=shuffle([ok,`${d*t} : ${d} + ${d*u}`,`${(d*t)/10} : ${d} + ${d*u} : ${d}`,`${d*t+d} : ${d} + ${d*u} : ${d}`]);
+  return {type:'choose',q:`${g} : ${d} – welche Zerlegung passt?`,opts:o,ok:o.indexOf(ok),col:true,lob:`Richtig: ${ok.replace(/ : /g,' : ')} = ${t} + ${u} = ${q}.`,tipp:`Suche zwei Teile, die man gut durch ${d} teilen kann.`};};
+const hsRech=(kopf,teile,fuss='')=>`<table class="hsr"><tr class="hk">${kopf.map(x=>`<td>${x}</td>`).join('')}</tr>${teile.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>${fuss?`<div class="hsf">${fuss}</div>`:''}`;
 const wegErkennen=()=>{const [a,b]=zePlus(false),bz=b-b%10,be=b%10,az=a-a%10,ae=a%10,r=bz+10,k=r-b;
   const W={s:['Schrittweise',[`${a} + ${bz} = ${a+bz}`,`${a+bz} + ${be} = ${a+b}`]],t:['Stellenweise',[`${az} + ${bz} = ${az+bz}`,`${ae} + ${be} = ${ae+be}`,`${az+bz} + ${ae+be} = ${a+b}`]],h:['Hilfsaufgabe',[`${a} + ${r} = ${a+r}`,`${a+r} − ${k} = ${a+b}`]]};
   const k0=take(['s','t','h'],1)[0],o=['Schrittweise','Stellenweise','Hilfsaufgabe'];
@@ -883,7 +925,9 @@ const DRUCK_MERK={name:'Merkblatt Rechenwege',html:`<div class="dblatt"><h2>🪜
    ['➖','Ergänzen','63 − 58: von 58 bis 63','58 + 5 = 63 · also 63 − 58 = 5'],['💡','Hilfsaufgabe','erst zu viel, dann zurück','47 + 39: 47 + 40 = 87 · 87 − 1 = 86']].map(([e,b,s,r])=>`<div class="dzeile"><span class="dsym">${e}</span><div><b>${b}</b><small>${s}</small><div style="font-size:16pt;margin-top:1mm">${r}</div></div></div>`).join('')}
  <div class="dbox"><b>Mein Lieblingsweg:</b><div class="dlin"></div></div></div>`};
 
-document.head.insertAdjacentHTML('beforeend',`<style>.zt{display:inline-block;background:#e9eef5;border-radius:10px;padding:0 .3em;font-size:.6em;margin-right:8px}</style>`);
+document.head.insertAdjacentHTML('beforeend',`<style>.hsr{border-collapse:collapse;margin:0 auto;font-size:54px;font-weight:700}.hsr td{padding:2px 8px;text-align:right}.hsr td:nth-child(2),.hsr td:nth-child(4){text-align:center;padding:2px 4px}.hsr tr:not(.hk) td{color:#56657a;font-weight:400;font-size:.9em}.hsr tr.hk td:last-child{color:var(--k,#2f8a5f)}.hsf{font-size:34px;color:#56657a;margin-top:6px}
+.mk{border-collapse:collapse;margin:0 auto;font-size:50px;font-weight:700}.mk td{border:4px solid #56657a;min-width:2.6em;height:1.5em;text-align:center;padding:0 8px;background:#fff}.mk td.mko{background:#e9eef5}.mk td.mkk{background:#f4f1e6}.rest{font-size:.6em;color:#56657a;font-weight:400}
+.zt{display:inline-block;background:#e9eef5;border-radius:10px;padding:0 .3em;font-size:.6em;margin-right:8px}</style>`);
 const weg3=(a,b)=>{const bz=b-b%10,be=b%10,az=a-a%10,ae=a%10,r=bz+10,k=r-b;return `<div class="weg3"><div style="--k:${AC[2]}"><h3>Schrittweise</h3><p>${a} + ${bz} = ${a+bz}</p><p>${a+bz} + ${be} = ${a+b}</p></div>
   <div style="--k:${AC[3]}"><h3>Stellenweise</h3><p>${az} + ${bz} = ${az+bz}</p><p>${ae} + ${be} = ${ae+be}</p><p>${az+bz} + ${ae+be} = ${a+b}</p></div><div style="--k:${AC[5]}"><h3>Hilfsaufgabe</h3><p>${a} + ${r} = ${a+r}</p><p>${a+r} − ${k} = ${a+b}</p></div></div>`;};
 
@@ -894,7 +938,7 @@ const THEMEN=[
  ziel:['Ich kenne verschiedene Rechenwege.','Ich erkläre meinen Rechenweg.'],
  impuls:{q:'47 + 38 – wie rechnest du?',fig:`<div class="rechnung" style="font-size:110px">47 + 38</div>`,sub:'Erklärt eurem Partner, wie ihr rechnet.'},
  info:[kasten(AC[0],symTxt('?',92,40),'Rechenwege','Viele Wege führen zum Ergebnis',weg3(47,38)),`<div class="prompt">Welcher Weg ist geschickt?</div>${sowie(['Es gibt nicht nur einen richtigen Weg.','Nimm den Weg, mit dem du sicher rechnest.','Bei 9 oder 19 hilft oft eine Hilfsaufgabe.'])}`],
- mit:[{q:'Wir vergleichen unsere Rechenwege: 56 + 27',fig:`<div class="rechnung" style="font-size:100px">56 + 27</div>`,steps:['Jedes Kind rechnet zuerst allein.','Zwei Kinder zeigen ihren Weg an der Tafel.','Was ist gleich, was ist verschieden?','Alle kommen auf 83 – auf verschiedenen Wegen.']}],
+ mit:[{q:'Wir vergleichen unsere Rechenwege: 56 + 27',fig:`<div class="rechnung" style="font-size:84px">56 + 27</div>`,steps:['Jedes Kind rechnet zuerst allein.','Zwei Kinder zeigen ihren Weg an der Tafel.','Was ist gleich, was ist verschieden?','Alle kommen auf 83 – auf verschiedenen Wegen.']}],
  ex:[
   {b:'Welcher Rechenweg ist das?',type:'choose',icon:'choose',txt:'6 Aufgaben · immer neu',gen:m=>[0,1,2,3,4,5].map(wegErkennen)},
   {b:'Stimmt der Rechenweg?',type:'stimmt',icon:'daumen',txt:'Stimmt das? · mit Bewegung',gen:m=>[0,1,2,3,4,5].map(i=>{const [a,b]=zePlus(false),bz=b-b%10,be=b%10,ok=i%2===0;const satz=ok?`${a} + ${b} = ${a} + ${bz} + ${be}`:`${a} + ${b} = ${a} + ${bz} + ${be+1}`;
@@ -954,18 +998,34 @@ const THEMEN=[
   {b:'Welche Hilfsaufgabe passt?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:m=>[0,1,2,3,4].map(()=>hilfsWahl(m))},
   {b:'Mit Hilfsaufgabe rechnen',type:'eintippen',icon:'choose',txt:'6 Aufgaben · immer neu',gen:m=>[0,1,2,3,4,5].map(i=>hilfsAufg(i%2?'−':'+',m))}]},
 
-/* ===== 7 Mal und Geteilt ===== */
-{t:'Mal und Geteilt',kurz:'zerlegen',c:AC[6],sym:symTxt('·:',70,30),
- ziel:['Ich rechne Malaufgaben durch Zerlegen.','Ich rechne Geteiltaufgaben durch Zerlegen.'],zielMehr:['Ich zerlege auch größere Zahlen.'],
- impuls:{q:'7 · 14 = ?',fig:`<div class="rechnung">14 = 10 + 4</div>`,sub:'7 · 10 kennt ihr schon …'},
- info:[kasten(AC[6],symTxt('·',92,48),'Mal','Zerlegen in Zehner und Einer',`<div class="rechnung">7 · 14<br>7 · 10 = 70 &nbsp;·&nbsp; 7 · 4 = 28<br>70 + 28 = 98</div>`),
-  kasten(AC[6],symTxt(':',92,48),'Geteilt','Zerlegen in leichte Teile',`<div class="rechnung">84 : 4<br>80 : 4 = 20 &nbsp;·&nbsp; 4 : 4 = 1<br>20 + 1 = 21</div>`)],
+/* ===== 7 Halbschriftlich multiplizieren ===== */
+{t:'Halbschriftlich multiplizieren',kurz:'zerlegen und zusammenzählen',c:AC[6],sym:symTxt('·',70,48),
+ ziel:['Ich zerlege eine Zahl in Zehner und Einer und rechne mal.'],zielMehr:['Ich rechne auch mit Hunderten.'],
+ impuls:{q:'6 · 23 = ?',fig:`<div class="rechnung" style="font-size:90px">23 = 20 + 3</div>`,sub:'6 · 20 und 6 · 3 könnt ihr schon …'},
+ info:[kasten(AC[6],symTxt('·',92,52),'Zerlegen','Zehner und Einer getrennt mal rechnen',`<div style="--k:${AC[6]}">${hsRech(['6 · 23','=','138'],[['6 · 20','=','120'],['6 · 3','=','18']],'120 + 18 = 138')}</div>`),
+  kasten(AC[6],symTxt('✕',92,44),'Das Malkreuz','Alles auf einen Blick',`${mkTab(6,[20,3],[120,18])}<div class="hsf" style="text-align:center">120 + 18 = 138</div>`),
+  {mehr:true,html:kasten(AC[6],symTxt('H',92,44),'Mit Hundertern','Drei Teile',`<div style="--k:${AC[6]}">${hsRech(['4 · 123','=','492'],[['4 · 100','=','400'],['4 · 20','=','80'],['4 · 3','=','12']],'400 + 80 + 12 = 492')}</div>`)}],
+ mit:[{q:'Wir rechnen 7 · 34',fig:`<div class="rechnung" style="font-size:90px">7 · 34</div>`,steps:['Wir zerlegen 34 in 30 und 4.','7 · 30 = 210','7 · 4 = 28','210 + 28 = 238 – also ist 7 · 34 = 238.']}],
  ex:[
   {b:'Mal zerlegen',type:'eintippen',icon:'choose',txt:'4 Aufgaben · immer neu',gen:m=>[0,1,2,3].map(()=>malZerl(m))},
-  {b:'Geteilt zerlegen',type:'eintippen',icon:'choose',txt:'4 Aufgaben · immer neu',gen:m=>[0,1,2,3].map(()=>geteiltZerl(m))}]}];
+  {b:'Malkreuz ausfüllen',type:'eintippen',icon:'choose',txt:'4 Aufgaben · immer neu',gen:m=>[0,1,2,3].map(()=>malKreuz(m))},
+  {b:'Welche Zerlegung passt?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:m=>[0,1,2,3,4].map(malWahl)}]},
+
+/* ===== 8 Halbschriftlich dividieren ===== */
+{t:'Halbschriftlich dividieren',kurz:'in leichte Teile zerlegen',c:AC[7],sym:symTxt(':',70,48),
+ ziel:['Ich zerlege die Zahl in Teile, die ich leicht teilen kann.'],zielMehr:['Ich dividiere auch mit Rest.'],
+ impuls:{q:'96 : 4 = ?',fig:`<div class="rechnung" style="font-size:90px">96 = 80 + 16</div>`,sub:'Welche Teile kann man gut durch 4 teilen?'},
+ info:[kasten(AC[7],symTxt(':',92,52),'Zerlegen','In leichte Teile',`<div style="--k:${AC[7]}">${hsRech(['96 : 4','=','24'],[['80 : 4','=','20'],['16 : 4','=','4']],'20 + 4 = 24 · Tipp: 4 · 20 = 80 hilft.')}</div>`),
+  kasten(AC[7],symTxt('✓',92,44),'Probe','Mit der Malaufgabe prüfen',`<div class="rechnung">96 : 4 = 24<br>Probe: 24 · 4 = 96 ✓</div>`),
+  {mehr:true,html:kasten(AC[7],symTxt('R',92,44),'Mit Rest','Es bleibt etwas übrig',`<div style="--k:${AC[7]}">${hsRech(['97 : 4','=','24 Rest 1'],[['80 : 4','=','20'],['16 : 4','=','4']],'übrig: 97 − 96 = 1 · Probe: 24 · 4 + 1 = 97')}</div>`)}],
+ mit:[{q:'Wir rechnen 78 : 3',fig:`<div class="rechnung" style="font-size:90px">78 : 3</div>`,steps:['Welche Zehnerzahl kann man gut durch 3 teilen? 60!','60 : 3 = 20','Von 78 bleiben 18 übrig: 18 : 3 = 6.','20 + 6 = 26 – also ist 78 : 3 = 26.']}],
+ ex:[
+  {b:'Geteilt zerlegen',type:'eintippen',icon:'choose',txt:'4 Aufgaben · immer neu',gen:m=>[0,1,2,3].map(()=>geteiltZerl(m))},
+  {b:'Welche Zerlegung passt?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:m=>[0,1,2,3,4].map(geteiltWahl)},
+  {b:'Geteilt mit Rest',mehr:true,type:'eintippen',icon:'choose',txt:'4 Aufgaben · immer neu',gen:m=>[0,1,2,3].map(geteiltRest)}]}];
 
 const PR={titel:'Halbschriftlich rechnen',untertitel:'Mathe · Klasse 2–3',farbe:'#2f8a5f',key:'halbschriftlich',wahl:[],wahlText:'Zusatz:',mehrHinweis:'„Mehr wissen“ zeigt Zusatzseiten und -übungen.',themen:THEMEN};
-PR.stern={'2:Zehnerstopp plus':'bis 1000','2:Zehnerstopp minus':'bis 1000','3:Schrittweise plus':'bis 1000','3:Schrittweise minus':'bis 1000','4:Stellenweise plus':'größere Zehner','5:Ergänzen':'bis 1000','6:Mit Hilfsaufgabe rechnen':'bis 1000','7:Mal zerlegen':'Zahlen bis 49','7:Geteilt zerlegen':'Ergebnisse bis 50'};
+PR.stern={'2:Zehnerstopp plus':'bis 1000','2:Zehnerstopp minus':'bis 1000','3:Schrittweise plus':'bis 1000','3:Schrittweise minus':'bis 1000','4:Stellenweise plus':'größere Zehner','5:Ergänzen':'bis 1000','6:Mit Hilfsaufgabe rechnen':'bis 1000','7:Mal zerlegen':'dreistellige Zahlen','7:Malkreuz ausfüllen':'Zahlen bis 89','8:Geteilt zerlegen':'dreistellige Zahlen'};
 
 const ICON={
   info:'<svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><circle cx="30" cy="30" r="25" stroke-width="4"/><path d="M30 27v16"/><circle cx="30" cy="18" r="1.5" fill="currentColor"/></svg>',
@@ -1129,7 +1189,7 @@ T.reihe=s=>{const n=s.cards.length;let line=[];const order=shuffle(s.cards.map((
   const draw=()=>{$('rS').innerHTML=s.cards.map((c,j)=>{const i=line[j];return `<div class="rslot"><b>${j+1}</b>${i!==undefined?`<button class="rk" data-i="${i}">${s.cards[i]}</button>`:'<span class="rleer"></span>'}</div>`;}).join('');
     $('rP').querySelectorAll('.rk').forEach(b=>b.classList.toggle('weg',line.includes(+b.dataset.i)));
     $('rS').querySelectorAll('.rk').forEach(b=>b.onclick=()=>{line=line.filter(x=>x!==+b.dataset.i);draw();say();});};
-  const lang=s.cards.some(c=>String(c).replace(/<[^>]+>/g,"").length>24),viele=n>6;
+  const lang=s.cards.some(c=>String(c).replace(/<[^>]+>/g,"").length>24),viele=n>5;
   return {html:`<div class="prompt">${s.q}</div><div class="rwrap${lang?' lang':''}${viele?' viele':''}"><div><h3>Reihenfolge</h3><div class="rslots" id="rS"></div></div><div><h3>Karten – tippe der Reihe nach an</h3><div class="rpool" id="rP">${order.map(i=>`<button class="rk" data-i="${i}">${s.cards[i]}</button>`).join('')}</div></div></div>`,
     mount(){$('rP').querySelectorAll('.rk').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(!line.includes(i)&&line.length<n){line.push(i);draw();say();}});draw();},
     check(){if(line.length<n)return [false,'Lege zuerst alle Karten.'];const falsch=line.map((i,j)=>String(s.cards[i])!==String(s.cards[j])?j:-1).filter(j=>j>=0);
@@ -1210,7 +1270,8 @@ const genStufe=(c,x)=>PR.stern?(sternTxt(c,x)?sternAn(c,x):!!x.mehr):MEHR;
 const mwKnopf=id=>PR.stufen?`<div class="stufe" role="group" aria-label="Stufe">${PR.stufen.map((l,i)=>`<button class="stb" data-v="${i}" aria-pressed="${(i===1)===MEHR}">${l}</button>`).join('')}</div>`:`<button class="mw" id="${id}" aria-pressed="${MEHR}"><i></i>Mehr wissen</button>`;
 const mwHtml=(id,info)=>info===undefined?mwKnopf(id):`<span class="mwbox">${mwKnopf(id)}<small class="mwinfo">${info||'hier keine Zusatzseiten'}</small></span>`;
 const mwBind=()=>{page.querySelectorAll('.mw').forEach(b=>b.onclick=()=>setMehr(!MEHR));page.querySelectorAll('.stb').forEach(b=>b.onclick=()=>setMehr(b.dataset.v==='1'));};
-const tileHtml=(t,i)=>`<button class="tile${t.bald?' bald':''}" data-c="${i}" style="--lesson:${t.c};background:${t.c}"><b>${i+1}</b>${t.sym?`<span class="sym">${t.sym}</span>`:''}<span>${t.t}<small>${t.bald?'kommt bald':t.kurz||''}</small></span></button>`;
+/* Übersicht: großes Bild (t.bild) oder großes Symbol in der Mitte, wie beim Einmaleins. Fehlt das Bild, erscheint das Symbol. */
+const tileHtml=(t,i)=>`<button class="tile gross${t.bild?' mitbild':''}${t.bald?' bald':''}" data-c="${i}" style="--lesson:${t.c};background:${t.c}"><b>${i+1}</b>${t.bild?`<span class="tbild"><img src="${t.bild}" alt="" onerror="const k=this.closest('.tile');k.classList.remove('mitbild');this.parentNode.remove()"></span>`:''}${t.sym?`<span class="sym">${t.sym}</span>`:''}<span class="ttit">${t.t}<small>${t.bald?'kommt bald':t.kurz||''}</small></span></button>`;
 const wzAnsicht=d=>{try{dispatchEvent(new CustomEvent('wz-ansicht',{detail:d}));}catch(e){}};/* Werkzeugleiste: eigene Malebene je Seite, Übungsfenster startet leer */
 function showMenu(){ci=-1;closePop(true);wzAnsicht('menu');$('chap').textContent=PR.untertitel;$('bMenu').hidden=true;page.className='pmenu';page.style.removeProperty('--c');
   const alle=PR.themen.map((t,i)=>[t,i]);
@@ -1255,18 +1316,31 @@ function renderPop(){quiet();sternZeigen();wzAnsicht('pop-'+vi);const n=SET.page
   $('ptitle').textContent=SET.title;$('pic').innerHTML=ICON[SET.icon]||'';
   $('pcnt').textContent=n>1?`${SET.key?'Aufgabe':'Seite'} ${vi+1} von ${n}`:'';$('pcnt').hidden=n<2;
   cur=T[s.type](s);main.innerHTML=cur.html;cur.mount&&cur.mount();
-  const inter=!!cur.check;$('bCheck').hidden=!inter;$('bSolve').hidden=!(cur.solve);
+  const inter=!!cur.check;if(!SET.erg){SET.erg=[];SET.inter=[];}SET.inter[vi]=inter;$('bCheck').hidden=!inter;$('bSolve').hidden=!(cur.solve);
   $('bPrev').style.visibility=vi>0?'visible':'hidden';$('bNext').textContent=vi<n-1?'▶':'✓';$('bNext').title=vi<n-1?'Weiter':'Fertig';}
 function closePop(silent){quiet();if(!pop.classList.contains('on'))return;pop.classList.remove('on');pop.setAttribute('aria-hidden','true');main.innerHTML='';cur=null;S=null;if(!silent&&ci>=0)showThema(ci);}
 $('bClose').onclick=()=>closePop();
-$('bCheck').onclick=()=>{if(!cur||!cur.check)return;const [ok,msg]=cur.check();const n=SET.pages.length;
+$('bCheck').onclick=()=>{if(!cur||!cur.check)return;const [ok,msg]=cur.check();const n=SET.pages.length;if(SET.erg&&SET.erg[vi]===undefined)SET.erg[vi]=ok?'ok':'fehler';
   if(ok){if(SET.key&&vi===n-1)done[SET.key]=true;say(true,(msg||'Super!')+(vi<n-1?' Weiter mit ▶':''));}else say(false,msg);};
-$('bSolve').onclick=()=>{if(cur&&cur.solve){cur.solve();say('info','Das ist die Lösung.');}};
+$('bSolve').onclick=()=>{if(cur&&cur.solve){cur.solve();if(SET.erg&&SET.erg[vi]!=='ok')SET.erg[vi]='fehler';say('info','Das ist die Lösung.');}};
 $('bPrev').onclick=()=>{if(vi>0){vi--;renderPop();}};
-$('bNext').onclick=()=>{const n=SET.pages.length;if(vi<n-1){vi++;renderPop();}else{if(SET.key)done[SET.key]=true;closePop();}};
+$('bNext').onclick=()=>{const n=SET.pages.length;if(vi<n-1){vi++;renderPop();}else{if(SET.key)done[SET.key]=true;if(!feiern())closePop();}};
+/* Am Ende einer Übung: 0 oder 1 Fehler → „Super!“ mit Konfetti, ab 2 Fehlern → „Geschafft!“ ohne Konfetti.
+   Fehler = beim ersten Prüfen falsch, mit „Lösung zeigen“ gelöst oder nicht geprüft. Spiele und Erklärungen bleiben wie bisher. */
+function feiern(){if(!SET||!SET.key||SET.game||!SET.inter)return false;const idx=SET.inter.map((x,i)=>x?i:-1).filter(i=>i>=0);if(!idx.length)return false;
+  const f=idx.filter(i=>SET.erg[i]!=='ok').length,gut=f<=1,alle=f===0;quiet();
+  const o=document.createElement('div');o.id='feier';o.className=gut?'gut':'ok';
+  o.innerHTML=`<canvas id="konfetti"></canvas><div class="fbox"><div class="fsym">${alle?'🌟':gut?'😃':'👍'}</div><h2>${alle?'Super! Alles richtig!':gut?'Super gemacht!':'Geschafft!'}</h2><p>${alle?'Ihr habt alles gewusst.':gut?'Fast alles richtig.':'Übt ruhig noch einmal – das hilft.'}</p><small>${idx.length-f} von ${idx.length} Aufgaben gleich richtig</small><button class="btn prim" id="fOk">✓</button></div>`;
+  document.body.appendChild(o);const zu=()=>{o.remove();closePop();};$('fOk').onclick=zu;o.onclick=e=>{if(e.target===o||e.target.id==='konfetti')zu();};$('fOk').focus();
+  if(gut&&!matchMedia('(prefers-reduced-motion: reduce)').matches)konfetti($('konfetti'));return true;}
+function konfetti(cv){const W=cv.width=innerWidth,H=cv.height=innerHeight,c=cv.getContext('2d'),F=['#f2b705','#e8505b','#3d8a6f','#2563a8','#7b4fc4','#f28c28','#14a3b8'];
+  const P=Array.from({length:170},()=>({x:Math.random()*W,y:-20-Math.random()*H*.6,w:8+Math.random()*9,h:12+Math.random()*12,vx:-1.5+Math.random()*3,vy:2.4+Math.random()*3.4,r:Math.random()*6,vr:-.15+Math.random()*.3,f:F[Math.floor(Math.random()*F.length)]}));
+  const t0=performance.now();const step=t=>{if(!cv.isConnected)return;c.clearRect(0,0,W,H);const alt=t-t0;
+    for(const p of P){p.x+=p.vx+Math.sin((t/400)+p.r)*.6;p.y+=p.vy;p.r+=p.vr;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.globalAlpha=alt>3800?Math.max(0,1-(alt-3800)/900):1;c.fillStyle=p.f;c.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*1.3))+2);c.restore();}
+    if(alt<4700)requestAnimationFrame(step);else c.clearRect(0,0,W,H);};requestAnimationFrame(step);}
 $('bMenu').onclick=showMenu;
 $('bFull').onclick=()=>{try{const d=document;if(!d.fullscreenElement)d.documentElement.requestFullscreen().catch(()=>{});else d.exitFullscreen().catch(()=>{});}catch(e){}};
-addEventListener('keydown',e=>{if(!S)return;if(e.key==='Escape')closePop();if(e.key==='ArrowRight')$('bNext').click();if(e.key==='ArrowLeft'&&vi>0)$('bPrev').click();});
+addEventListener('keydown',e=>{if($('feier')){if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();$('fOk').click();}return;}if(!S)return;if(e.key==='Escape')closePop();if(e.key==='ArrowRight')$('bNext').click();if(e.key==='ArrowLeft'&&vi>0)$('bPrev').click();});
 document.fonts&&document.fonts.ready.then(fit);
 showMenu();
 

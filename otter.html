@@ -240,6 +240,30 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .kern .tile .sym,.kern .tile .sym .emo{font-size:60px}
 .zus .tile .sym,.zus .tile .sym .emo{font-size:42px}
 .tile.bald{filter:saturate(.35);opacity:.62}
+/* Abschluss einer Übung */
+#feier{position:fixed;inset:0;z-index:60;background:#1f2a2e66;display:grid;place-items:center;animation:fein .25s}
+#feier canvas{position:fixed;inset:0;pointer-events:none}
+#feier .fbox{position:relative;background:#fff;border-radius:34px;padding:34px 70px 30px;text-align:center;box-shadow:0 20px 60px #0004;min-width:560px;animation:fpop .45s cubic-bezier(.2,1.6,.4,1)}
+#feier .fsym{font-size:130px;line-height:1.05}
+#feier h2{margin:6px 0 4px;font-size:62px;color:var(--ink,#243f40)}
+#feier.gut h2{color:#2f7d5e}
+#feier p{margin:0 0 6px;font-size:32px;color:var(--soft,#516865)}
+#feier small{display:block;font-size:22px;color:var(--soft,#516865);margin-bottom:18px}
+#feier .btn{min-width:160px;font-size:34px}
+@keyframes fein{from{opacity:0}}@keyframes fpop{from{transform:scale(.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){#feier,#feier .fbox{animation:none}}
+/* große Bilder/Symbole in der Übersicht */
+.kern .tile.gross{align-items:center;justify-content:flex-end;text-align:center;gap:6px;padding:14px 16px 14px}
+.kern .tile.gross>b{position:absolute;left:18px;top:12px;font-size:40px}
+.kern .tile.gross .ttit{width:100%}
+.kern .tile.gross .tbild{flex:1 1 0;height:0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:4px 34px 0}
+.kern .tile.gross .tbild img{height:100%;width:100%;object-fit:contain;border-radius:14px}
+.kern .tile.gross.mitbild .sym{display:none}
+.kern .tile.gross:not(.mitbild) .sym{position:static;flex:1 1 0;height:0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.kern .tile.gross:not(.mitbild) .sym svg{width:auto;height:100%;max-height:112px}
+#stage #page.pmenu .kern .tile.gross .sym svg circle[fill="#fff"]{fill:transparent}#stage #page.pmenu .kern .tile.gross .sym svg{filter:none}
+.kern .tile.gross:not(.mitbild) .sym .emo{font-size:96px}
+.zus .tile .tbild{display:none}
 .tile.wackel{animation:sh .35s}
 .rb{height:92px}
 .tools{display:flex;gap:12px}
@@ -938,7 +962,7 @@ const liste=(L)=>`<div class="regelk">${L.map(([e,t])=>`<div><span class="emo">$
 /* ---------- Kacheln ---------- */
 const THEMEN=[
 /* ===== 1 Wer ist das? ===== */
-{t:'Wer ist das?',kurz:'den Fischotter kennenlernen',c:AC[0],sym:symTxt('🦦',70,32),
+{t:'Wer ist das?',bild:'bilder/kacheln/otter-1.webp',kurz:'den Fischotter kennenlernen',c:AC[0],sym:symTxt('🦦',70,32),
  ziel:['Ich erkenne einen Fischotter.','Ich weiß, wo der Fischotter lebt.'],
  impuls:{q:'Warum heißen wir Otterklasse?',fig:ob('otter',240),sub:'Was wisst ihr schon über Otter?'},
  info:[kasten(AC[0],symTxt('🦦',92,40),'Der Fischotter','Ein Marder, der im Wasser zu Hause ist',`<div style="display:flex;gap:30px;align-items:center;justify-content:center">${ob('otter',230)}${liste([[LB('otter','fluss','🏞️'),'lebt an Flüssen, Bächen und Seen'],['📏','mit Schwanz gut 1 Meter lang'],['🌙','vor allem nachts unterwegs'],[LB('otter','otter-schwimmt','🏊'),'schwimmt und taucht sehr gut']]).replace('regelk"','regelk" style="grid-template-columns:1fr"')}</div>`)],
@@ -949,7 +973,7 @@ const THEMEN=[
   {b:'Wo lebt der Fischotter?',type:'choose',icon:'choose',txt:'1 Aufgabe',gen:m=>{const o=shuffle(['am Fluss und am See','in der Wüste','im Hochhaus']);return [{type:'choose',q:'Wo lebt der Fischotter?',fig:ob('otter-schwimmt',200),opts:o,ok:o.indexOf('am Fluss und am See'),lob:'Richtig: an Flüssen, Bächen und Seen.'}];}}]},
 
 /* ===== 2 Gebaut fürs Wasser ===== */
-{t:'Gebaut fürs Wasser',kurz:'Fell, Schwimmhäute, Tasthaare',c:AC[1],sym:symTxt('💧',70,32),
+{t:'Gebaut fürs Wasser',bild:'bilder/kacheln/otter-2.webp',kurz:'Fell, Schwimmhäute, Tasthaare',c:AC[1],sym:symTxt('💧',70,32),
  ziel:['Ich weiß, warum der Otter so gut schwimmen kann.'],
  impuls:{q:'Warum friert der Otter im kalten Wasser nicht?',fig:ob('otter-schwimmt',240),sub:'Schaut auf sein Fell und seine Pfoten.'},
  info:[kasten(AC[1],symTxt('💧',92,40),'Das Fell','Das dichteste Fell aller Tiere bei uns',`<div class="zahlk"><div style="--k:${AC[1]}"><b>50.000</b><span>Haare hat der Otter<br>auf so einer kleinen Fläche</span></div><div style="--k:#56657a"><b>120</b><span>Haare hat ein Mensch<br>auf dem Kopf</span></div></div><div class="sub" style="margin:0">Die Fläche ist so groß wie dein Daumennagel. Im Fell bleiben kleine Luftbläschen hängen. Sie halten den Otter warm und trocken.</div>`),
@@ -960,7 +984,7 @@ const THEMEN=[
     ziele:[['s','Schwimmhäute'],['t','Tasthaare'],['f','dichtes Fell'],['w','Schwanz']].map(([k,txt])=>({k,txt})),lob:'Richtig – der Otter ist perfekt für das Wasser gebaut!'}]}]},
 
 /* ===== 3 Was frisst der Otter? ===== */
-{t:'Was frisst der Otter?',kurz:'Fische, Frösche, Krebse',c:AC[2],sym:symTxt('🐟',70,32),
+{t:'Was frisst der Otter?',bild:'bilder/kacheln/otter-3.webp',kurz:'Fische, Frösche, Krebse',c:AC[2],sym:symTxt('🐟',70,32),
  ziel:['Ich weiß, was der Otter frisst.'],
  impuls:{q:'Was steht auf dem Speiseplan?',fig:ob('otter-frisst',240),sub:'Fische – und was noch?'},
  info:[kasten(AC[2],symTxt('🐟',92,40),'Nahrung','Der Otter ist ein Jäger',`${liste([[LB('otter','futter-fisch','🐟'),'vor allem Fische'],[LB('otter','futter-frosch','🐸'),'Frösche'],[LB('otter','futter-krebs','🦀'),'Krebse'],[LB('otter','futter-ente','🦆'),'Wasservögel und kleine Tiere']])}<div class="sub" style="margin:0">Ein Otter frisst etwa ein halbes bis ein Kilo am Tag. Oft fängt er alte und schwache Fische.</div>`)],
@@ -969,7 +993,7 @@ const THEMEN=[
   {b:'Wie viel frisst er?',type:'choose',icon:'choose',txt:'1 Aufgabe',gen:m=>{const o=shuffle(['etwa 1 Kilo – so viel wie 4 Päckchen Butter','nur einen Löffel voll','einen ganzen Eimer voll']);return [{type:'choose',q:'Wie viel frisst ein Otter ungefähr am Tag?',opts:o,ok:o.indexOf('etwa 1 Kilo – so viel wie 4 Päckchen Butter'),col:true,lob:'Richtig: ein halbes bis ein Kilo am Tag.'}];}}]},
 
 /* ===== 4 Wo lebt der Otter? ===== */
-{t:'Wo lebt der Otter?',kurz:'Fluss, Bach und See',c:AC[3],sym:symTxt('🏞️',70,32),
+{t:'Wo lebt der Otter?',bild:'bilder/kacheln/otter-4.webp',kurz:'Fluss, Bach und See',c:AC[3],sym:symTxt('🏞️',70,32),
  ziel:['Ich weiß, wo und wie der Otter lebt.'],
  impuls:{q:'Wo würdet ihr einen Otter suchen?',fig:ob('otter-bau',240,'🏞️'),sub:'Am Tag oder in der Nacht?'},
  info:[kasten(AC[3],symTxt('🏞️',92,40),'Lebensraum','Hier fühlt sich der Otter wohl',liste([[LB('otter','fluss','💧'),'saubere Flüsse, Bäche und Seen'],[LB('otter','ufer-buesche','🌳'),'Büsche und Bäume am Ufer als Versteck'],[LB('otter','otter-bau','🕳️'),'ein Bau am Ufer – der Eingang liegt oft unter Wasser'],['🌙','nachts jagen, am Tag schlafen'],[LB('otter','winter','❄️'),'kein Winterschlaf – auch im Winter unterwegs']]))],
@@ -977,7 +1001,7 @@ const THEMEN=[
   {b:'Stimmt das?',type:'stimmt',icon:'daumen',txt:'mit Bewegung',gen:m=>shuffle([{satz:'Otter halten Winterschlaf.',ok:false,warum:'Otter sind das ganze Jahr unterwegs.'},{satz:'Otter sind vor allem nachts unterwegs.',ok:true,warum:'Am Tag schlafen sie im Versteck.'},{satz:'Otter brauchen sauberes Wasser.',ok:true,warum:'Nur dort gibt es genug Fische.'},{satz:'Der Eingang zum Otterbau kann unter Wasser liegen.',ok:true,warum:'So ist der Bau gut geschützt.'},{satz:'Otter leben in der Wüste.',ok:false,warum:'Otter brauchen Wasser.'}]).map(x=>({type:'stimmt',...x}))}]},
 
 /* ===== 5 Die Otter-Familie ===== */
-{t:'Die Otter-Familie',kurz:'Junge, spielen, lernen',c:AC[4],sym:symTxt('👪',70,32),
+{t:'Die Otter-Familie',bild:'bilder/kacheln/otter-5.webp',kurz:'Junge, spielen, lernen',c:AC[4],sym:symTxt('👪',70,32),
  ziel:['Ich weiß, wie Otter-Junge aufwachsen.'],
  impuls:{q:'Was lernen kleine Otter?',fig:ob('otter-familie',240),sub:'Schwimmen, tauchen, jagen …'},
  info:[kasten(AC[4],symTxt('👪',92,40),'Otter-Kinder','Aufwachsen im Bau',liste([[LB('otter','otter-familie','🍼'),'meist 2 bis 4 Junge'],['👩','Die Mutter kümmert sich allein um sie.'],[LB('otter','otter-spielen','🛝'),'Junge Otter spielen viel – so lernen sie.'],[LB('otter','otter-frisst','🏊'),'Sie lernen schwimmen, tauchen und Fische fangen.']]))],
@@ -985,7 +1009,7 @@ const THEMEN=[
   {b:'Ein Otterleben',type:'reihe',icon:'build',txt:'Reihenfolge legen',gen:m=>[{type:'reihe',q:'Was passiert zuerst? Lege die Karten der Reihe nach.',cards:m?LEBEN:LEBEN.slice(0,5),lob:'Richtig – so wird aus einem Otter-Baby ein großer Otter!'}]}]},
 
 /* ===== 6 Otter in Gefahr ===== */
-{t:'Otter in Gefahr',kurz:'Straßen, Schmutz, Schutz',c:AC[5],sym:symTxt('⚠️',70,32),
+{t:'Otter in Gefahr',bild:'bilder/kacheln/otter-6.webp',kurz:'Straßen, Schmutz, Schutz',c:AC[5],sym:symTxt('⚠️',70,32),
  ziel:['Ich weiß, was dem Otter schadet und was ihm hilft.'],
  impuls:{q:'Was macht dem Otter Probleme?',fig:ob('otter-strasse',240,'🚗'),sub:'Wie können wir helfen?'},
  info:[kasten(AC[5],symTxt('⚠️',92,40),'Gefahren','Das macht dem Otter das Leben schwer',liste([[LB('otter','otter-strasse','🚗'),'Straßen an Flüssen – viele Otter werden überfahren'],[LB('otter','fluss-schmutzig','🧴'),'schmutzige Flüsse ohne Fische'],[LB('otter','ufer-beton','🧱'),'Ufer aus Beton ohne Verstecke'],[LB('otter','reuse','🎣'),'Netze und Reusen im Wasser']])),
@@ -1168,7 +1192,7 @@ T.reihe=s=>{const n=s.cards.length;let line=[];const order=shuffle(s.cards.map((
   const draw=()=>{$('rS').innerHTML=s.cards.map((c,j)=>{const i=line[j];return `<div class="rslot"><b>${j+1}</b>${i!==undefined?`<button class="rk" data-i="${i}">${s.cards[i]}</button>`:'<span class="rleer"></span>'}</div>`;}).join('');
     $('rP').querySelectorAll('.rk').forEach(b=>b.classList.toggle('weg',line.includes(+b.dataset.i)));
     $('rS').querySelectorAll('.rk').forEach(b=>b.onclick=()=>{line=line.filter(x=>x!==+b.dataset.i);draw();say();});};
-  const lang=s.cards.some(c=>String(c).replace(/<[^>]+>/g,"").length>24),viele=n>6;
+  const lang=s.cards.some(c=>String(c).replace(/<[^>]+>/g,"").length>24),viele=n>5;
   return {html:`<div class="prompt">${s.q}</div><div class="rwrap${lang?' lang':''}${viele?' viele':''}"><div><h3>Reihenfolge</h3><div class="rslots" id="rS"></div></div><div><h3>Karten – tippe der Reihe nach an</h3><div class="rpool" id="rP">${order.map(i=>`<button class="rk" data-i="${i}">${s.cards[i]}</button>`).join('')}</div></div></div>`,
     mount(){$('rP').querySelectorAll('.rk').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(!line.includes(i)&&line.length<n){line.push(i);draw();say();}});draw();},
     check(){if(line.length<n)return [false,'Lege zuerst alle Karten.'];const falsch=line.map((i,j)=>String(s.cards[i])!==String(s.cards[j])?j:-1).filter(j=>j>=0);
@@ -1249,7 +1273,8 @@ const genStufe=(c,x)=>PR.stern?(sternTxt(c,x)?sternAn(c,x):!!x.mehr):MEHR;
 const mwKnopf=id=>PR.stufen?`<div class="stufe" role="group" aria-label="Stufe">${PR.stufen.map((l,i)=>`<button class="stb" data-v="${i}" aria-pressed="${(i===1)===MEHR}">${l}</button>`).join('')}</div>`:`<button class="mw" id="${id}" aria-pressed="${MEHR}"><i></i>Mehr wissen</button>`;
 const mwHtml=(id,info)=>info===undefined?mwKnopf(id):`<span class="mwbox">${mwKnopf(id)}<small class="mwinfo">${info||'hier keine Zusatzseiten'}</small></span>`;
 const mwBind=()=>{page.querySelectorAll('.mw').forEach(b=>b.onclick=()=>setMehr(!MEHR));page.querySelectorAll('.stb').forEach(b=>b.onclick=()=>setMehr(b.dataset.v==='1'));};
-const tileHtml=(t,i)=>`<button class="tile${t.bald?' bald':''}" data-c="${i}" style="--lesson:${t.c};background:${t.c}"><b>${i+1}</b>${t.sym?`<span class="sym">${t.sym}</span>`:''}<span>${t.t}<small>${t.bald?'kommt bald':t.kurz||''}</small></span></button>`;
+/* Übersicht: großes Bild (t.bild) oder großes Symbol in der Mitte, wie beim Einmaleins. Fehlt das Bild, erscheint das Symbol. */
+const tileHtml=(t,i)=>`<button class="tile gross${t.bild?' mitbild':''}${t.bald?' bald':''}" data-c="${i}" style="--lesson:${t.c};background:${t.c}"><b>${i+1}</b>${t.bild?`<span class="tbild"><img src="${t.bild}" alt="" onerror="const k=this.closest('.tile');k.classList.remove('mitbild');this.parentNode.remove()"></span>`:''}${t.sym?`<span class="sym">${t.sym}</span>`:''}<span class="ttit">${t.t}<small>${t.bald?'kommt bald':t.kurz||''}</small></span></button>`;
 const wzAnsicht=d=>{try{dispatchEvent(new CustomEvent('wz-ansicht',{detail:d}));}catch(e){}};/* Werkzeugleiste: eigene Malebene je Seite, Übungsfenster startet leer */
 function showMenu(){ci=-1;closePop(true);wzAnsicht('menu');$('chap').textContent=PR.untertitel;$('bMenu').hidden=true;page.className='pmenu';page.style.removeProperty('--c');
   const alle=PR.themen.map((t,i)=>[t,i]);
@@ -1294,18 +1319,31 @@ function renderPop(){quiet();sternZeigen();wzAnsicht('pop-'+vi);const n=SET.page
   $('ptitle').textContent=SET.title;$('pic').innerHTML=ICON[SET.icon]||'';
   $('pcnt').textContent=n>1?`${SET.key?'Aufgabe':'Seite'} ${vi+1} von ${n}`:'';$('pcnt').hidden=n<2;
   cur=T[s.type](s);main.innerHTML=cur.html;cur.mount&&cur.mount();
-  const inter=!!cur.check;$('bCheck').hidden=!inter;$('bSolve').hidden=!(cur.solve);
+  const inter=!!cur.check;if(!SET.erg){SET.erg=[];SET.inter=[];}SET.inter[vi]=inter;$('bCheck').hidden=!inter;$('bSolve').hidden=!(cur.solve);
   $('bPrev').style.visibility=vi>0?'visible':'hidden';$('bNext').textContent=vi<n-1?'▶':'✓';$('bNext').title=vi<n-1?'Weiter':'Fertig';}
 function closePop(silent){quiet();if(!pop.classList.contains('on'))return;pop.classList.remove('on');pop.setAttribute('aria-hidden','true');main.innerHTML='';cur=null;S=null;if(!silent&&ci>=0)showThema(ci);}
 $('bClose').onclick=()=>closePop();
-$('bCheck').onclick=()=>{if(!cur||!cur.check)return;const [ok,msg]=cur.check();const n=SET.pages.length;
+$('bCheck').onclick=()=>{if(!cur||!cur.check)return;const [ok,msg]=cur.check();const n=SET.pages.length;if(SET.erg&&SET.erg[vi]===undefined)SET.erg[vi]=ok?'ok':'fehler';
   if(ok){if(SET.key&&vi===n-1)done[SET.key]=true;say(true,(msg||'Super!')+(vi<n-1?' Weiter mit ▶':''));}else say(false,msg);};
-$('bSolve').onclick=()=>{if(cur&&cur.solve){cur.solve();say('info','Das ist die Lösung.');}};
+$('bSolve').onclick=()=>{if(cur&&cur.solve){cur.solve();if(SET.erg&&SET.erg[vi]!=='ok')SET.erg[vi]='fehler';say('info','Das ist die Lösung.');}};
 $('bPrev').onclick=()=>{if(vi>0){vi--;renderPop();}};
-$('bNext').onclick=()=>{const n=SET.pages.length;if(vi<n-1){vi++;renderPop();}else{if(SET.key)done[SET.key]=true;closePop();}};
+$('bNext').onclick=()=>{const n=SET.pages.length;if(vi<n-1){vi++;renderPop();}else{if(SET.key)done[SET.key]=true;if(!feiern())closePop();}};
+/* Am Ende einer Übung: 0 oder 1 Fehler → „Super!“ mit Konfetti, ab 2 Fehlern → „Geschafft!“ ohne Konfetti.
+   Fehler = beim ersten Prüfen falsch, mit „Lösung zeigen“ gelöst oder nicht geprüft. Spiele und Erklärungen bleiben wie bisher. */
+function feiern(){if(!SET||!SET.key||SET.game||!SET.inter)return false;const idx=SET.inter.map((x,i)=>x?i:-1).filter(i=>i>=0);if(!idx.length)return false;
+  const f=idx.filter(i=>SET.erg[i]!=='ok').length,gut=f<=1,alle=f===0;quiet();
+  const o=document.createElement('div');o.id='feier';o.className=gut?'gut':'ok';
+  o.innerHTML=`<canvas id="konfetti"></canvas><div class="fbox"><div class="fsym">${alle?'🌟':gut?'😃':'👍'}</div><h2>${alle?'Super! Alles richtig!':gut?'Super gemacht!':'Geschafft!'}</h2><p>${alle?'Ihr habt alles gewusst.':gut?'Fast alles richtig.':'Übt ruhig noch einmal – das hilft.'}</p><small>${idx.length-f} von ${idx.length} Aufgaben gleich richtig</small><button class="btn prim" id="fOk">✓</button></div>`;
+  document.body.appendChild(o);const zu=()=>{o.remove();closePop();};$('fOk').onclick=zu;o.onclick=e=>{if(e.target===o||e.target.id==='konfetti')zu();};$('fOk').focus();
+  if(gut&&!matchMedia('(prefers-reduced-motion: reduce)').matches)konfetti($('konfetti'));return true;}
+function konfetti(cv){const W=cv.width=innerWidth,H=cv.height=innerHeight,c=cv.getContext('2d'),F=['#f2b705','#e8505b','#3d8a6f','#2563a8','#7b4fc4','#f28c28','#14a3b8'];
+  const P=Array.from({length:170},()=>({x:Math.random()*W,y:-20-Math.random()*H*.6,w:8+Math.random()*9,h:12+Math.random()*12,vx:-1.5+Math.random()*3,vy:2.4+Math.random()*3.4,r:Math.random()*6,vr:-.15+Math.random()*.3,f:F[Math.floor(Math.random()*F.length)]}));
+  const t0=performance.now();const step=t=>{if(!cv.isConnected)return;c.clearRect(0,0,W,H);const alt=t-t0;
+    for(const p of P){p.x+=p.vx+Math.sin((t/400)+p.r)*.6;p.y+=p.vy;p.r+=p.vr;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.globalAlpha=alt>3800?Math.max(0,1-(alt-3800)/900):1;c.fillStyle=p.f;c.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*1.3))+2);c.restore();}
+    if(alt<4700)requestAnimationFrame(step);else c.clearRect(0,0,W,H);};requestAnimationFrame(step);}
 $('bMenu').onclick=showMenu;
 $('bFull').onclick=()=>{try{const d=document;if(!d.fullscreenElement)d.documentElement.requestFullscreen().catch(()=>{});else d.exitFullscreen().catch(()=>{});}catch(e){}};
-addEventListener('keydown',e=>{if(!S)return;if(e.key==='Escape')closePop();if(e.key==='ArrowRight')$('bNext').click();if(e.key==='ArrowLeft'&&vi>0)$('bPrev').click();});
+addEventListener('keydown',e=>{if($('feier')){if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();$('fOk').click();}return;}if(!S)return;if(e.key==='Escape')closePop();if(e.key==='ArrowRight')$('bNext').click();if(e.key==='ArrowLeft'&&vi>0)$('bPrev').click();});
 document.fonts&&document.fonts.ready.then(fit);
 showMenu();
 

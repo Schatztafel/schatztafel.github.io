@@ -42,7 +42,23 @@ dialog #sicherung{display:block;width:auto;max-width:none;margin:18px 0 0;paddin
 #work .stepper{display:inline-flex;align-items:center;gap:6px;font-weight:bold}
 #work .stepper button{min-width:50px;min-height:50px;padding:0;font-size:26px;background:#ecf4ef;border-radius:12px}
 #work .stepper output{min-width:42px;text-align:center;font-size:23px}
+/* Abstimmung: eigene Antworten */
+.poll .vvor{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:4px 0 2px}.poll .vvor span{font-weight:bold;color:#487967}
+.poll .vvor button{padding:8px 14px;margin:0;font:700 18px GrundL,sans-serif;border-radius:12px;max-width:100%}
+.poll .vlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:8px 16px;text-align:left}
+.poll .vz{display:flex;align-items:center;gap:8px}.poll .vz b{flex:none;width:34px;height:34px;border-radius:50%;background:#2c705e;color:#fff;display:grid;place-items:center;font-size:18px}
+.poll .vz input{width:auto!important;flex:1;min-width:0;margin:0!important;font-size:22px!important;padding:9px 12px!important}
+.poll .vz .vx{flex:none;width:46px;height:46px;padding:0;margin:0;font-size:26px;border-radius:12px;background:#f3e6e2;color:#8a3a2a}.poll .vz .vx:disabled{opacity:.3}
+.poll .vadd{margin:12px 0 0;padding:10px 20px;font-size:21px;background:#ecf5ef;color:#1b5346;border:2px dashed #a1c9b8}.poll .vadd:disabled{opacity:.4}
+.poll.viele .answers{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}.poll.viele .answers button,.poll.viele .answers>div{padding:12px;font-size:22px}
 /* Begrüßungsbilder */
+#work .greeting .farben{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+#work .greeting .farben button{width:40px;min-width:40px;max-width:40px;height:40px;min-height:40px;flex:none;padding:0;margin:0;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #a1c9b8;transform:none}
+#work .greeting .farben button:not([aria-pressed=true]):focus{box-shadow:0 0 0 2px #a1c9b8}
+#work .greeting .farben button.fstd{width:auto;max-width:none;border-radius:20px;padding:0 12px;font-size:15px;background:linear-gradient(90deg,#d9ece4,#f6e4d6);color:#1b5346}
+#work .greeting .farben button[aria-pressed=true],#work .greeting .farben .feigen.an{box-shadow:0 0 0 4px #1b5346}
+#work .greeting .farben .feigen{display:inline-flex;align-items:center;gap:5px;font-size:15px;font-weight:bold;color:#1b5346;border-radius:20px;padding:2px 10px 2px 3px;box-shadow:0 0 0 2px #a1c9b8;cursor:pointer}
+#work .greeting .farben .feigen input{width:34px;height:34px;padding:0;border:0;background:none;cursor:pointer}
 .greetEdit .gopt{margin:9px 0 4px}
 .greetEdit .gopt>span{display:block;font-weight:bold;margin-bottom:5px}
 #work .greetEdit .seg button{padding:6px 3px;font-size:15px}
@@ -134,7 +150,7 @@ dialog #sicherung{display:block;width:auto;max-width:none;margin:18px 0 0;paddin
 .petDialog button:focus-visible{outline:3px solid #d88815;outline-offset:1px}
 #work #greetStyle{margin-top:9px}
 #work #motion3{width:100%;margin:7px 0 0}
-#work #motion3[hidden]{display:none}
+#work #motion3[hidden],#work #gdate[hidden]{display:none}
 #work #motion3 span{font-size:15px;margin-left:auto}
 #work .greeting{align-items:start}
 #work .greeting>div:last-child{min-width:0;align-self:center}
@@ -241,7 +257,7 @@ const MATERIAL = [
   {klasse:2, fach:'deutsch', titel:'Eine Bildergeschichte schreiben', info:'Präsentation · Satz zum Bild · Satzanfänge · treffende Wörter · Gefühle · Überschrift · Ende · jetzt oder früher · Text-Detektiv · Schreibplan und Checkliste zum Drucken', icon:'bildgesch', url:'bildergeschichte.html'},
   {klasse:'alle', stufe:'Klasse 1–2', fach:'deutsch', titel:'Das ABC', info:'Präsentation · 26 Buchstaben, groß und klein · Reihenfolge und Nachbarn · Selbstlaute und Mitlaute · nach dem 1. und 2. Buchstaben ordnen · vorne, Mitte, hinten im Wörterbuch · ABC-Lückenblatt zum Drucken', icon:'wbuch', url:'abc.html'},
   {klasse:2, fach:'deutsch', titel:'Der, die, das – ein, eine', info:'Präsentation · bestimmte und unbestimmte Artikel · Artikelprobe · der blau, die rot, das grün · ein Hund – der Hund · Mehrzahl immer die · Artikel-Blitz, Memory, Team-Quiz', icon:'wortarten', url:'artikel.html'},
-  {klasse:'alle', stufe:'Klasse 2–3', fach:'mathe', titel:'Halbschriftlich rechnen', info:'Präsentation · Rechenwege vergleichen · Zehnerstopp · schrittweise · stellenweise · Minus und Ergänzen · Hilfsaufgabe · Mal und Geteilt durch Zerlegen', icon:'rstrich', url:'halbschriftlich.html'},
+  {klasse:'alle', stufe:'Klasse 2–3', fach:'mathe', titel:'Halbschriftlich rechnen', info:'Präsentation · Rechenwege vergleichen · Zehnerstopp · schrittweise · stellenweise · Minus und Ergänzen · Hilfsaufgabe · halbschriftlich multiplizieren (Malkreuz) · halbschriftlich dividieren', icon:'rstrich', url:'halbschriftlich.html'},
   {klasse:'alle', stufe:'Klasse 3–4', fach:'mathe', titel:'Schriftlich rechnen', info:'Präsentation · stellengerecht untereinander · Addition mit Übertrag · Subtraktion durch Ergänzen · Überschlag und Probe · Multiplikation · Division · Fehler finden · Rechenraster zum Eintippen', icon:'schr', url:'schriftlich.html'},
   {klasse:2, fach:'deutsch', titel:'Steckbriefe', info:'Präsentation · Steckbrief erkennen · Aufbau mit Rubriken · Stichpunkte statt Sätze · Infos aus einem Sachtext · Tier-Rätsel und Team-Quiz · Ich-Steckbrief · Tier-Steckbrief mit Schreibplan · Vorlagen zum Drucken', icon:'blatt', url:'steckbrief.html'},
   {klasse:1, fach:'sachunterricht', titel:'Haustiere', info:'Präsentation · Unsere Haustiere · Haustier oder Wildtier? · Was braucht mein Tier? · Hund und Katze verstehen · Kaninchen und Meerschweinchen nicht allein · Ein Haustier ist Arbeit', icon:'haustier', url:'haustiere.html'},
@@ -731,7 +747,7 @@ function greeting(){
   nav.querySelector('[aria-pressed=true]').focus({preventScroll:true})
  }
  const key='willkommen-'+animal
- const base={bg:4,title:'Guten Morgen,\nliebe '+classAnimal()+'klasse!',sub:'Schön, dass du da bist!',side:'rechts',date:true,font:'GrundL'}
+ const base={bg:4,title:'Guten Morgen,\nliebe '+classAnimal()+'klasse!',sub:'Schön, dass du da bist!',side:'rechts',date:true,font:'GrundL',feld:'weiss',farbe:''}
  const dayKey=d=>d?key+'-'+d:key,dayNames=['jeden Tag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag'],wd=new Date().getDay()
  function load(d){
   const settings={...base,...(read(dayKey(d),null)||(d?read(key,null):null)||{})}
@@ -749,6 +765,8 @@ function greeting(){
  <div class="greeting"><div class="greetEdit"><button id="pickScene" aria-haspopup="dialog" aria-controls="sceneDialog"></button>
  <label>Gruß<textarea id="welcomeText" rows="2" maxlength="120"></textarea></label><label>Darunter<input id="subtitle" maxlength="90"></label>
  <div class="gopt"><span>Schrift</span><div class="seg" id="style3" role="group" aria-label="Schrift">${[['GrundL','Grundschrift'],['AndikaL','Druckschrift'],['PWSAS','Schreibschrift']].map(([f,t])=>`<button data-v="${f}" aria-label="${t}"><span style="font-family:${f},sans-serif">Hallo</span><small>${t}</small></button>`).join('')}</div></div>
+ <div class="gopt"><span>Text</span><div class="seg" id="feld3" role="group" aria-label="Text">${[['weiss','mit weißem Feld'],['ohne','ohne Feld'],['kein','kein Text']].map(([v,t])=>`<button data-v="${v}">${t}</button>`).join('')}</div></div>
+ <div class="gopt" id="farbOpt"><span>Textfarbe</span><div class="farben" id="farbe3" role="group" aria-label="Textfarbe"><button data-f="" class="fstd" aria-label="Standardfarben">Standard</button>${[['#ffffff','Weiß'],['#1f2328','Schwarz'],['#214e46','Dunkelgrün'],['#1f5fbf','Blau'],['#c8362e','Rot'],['#6b3fa0','Lila'],['#f2c230','Gelb'],['#e07b1f','Orange']].map(([f,t])=>`<button data-f="${f}" aria-label="${t}" title="${t}" style="background:${f}"></button>`).join('')}<label class="feigen" title="Eigene Farbe"><input type="color" id="farbeEigen" value="#214e46">eigene</label></div></div>
  <div class="gopt"><span>Klassentier</span><div class="seg" id="side" role="group" aria-label="Klassentier">${[['rechts','rechts'],['links','links'],['ohne','ohne Tier']].map(([v,t])=>`<button data-v="${v}">${t}</button>`).join('')}</div></div>
  <div id="greetStyle" class="petStyles" role="group" aria-label="Stil des Klassentiers"></div>
  <button id="gdate" class="switch" role="switch"><i></i>Datum zeigen</button>
@@ -760,6 +778,10 @@ function greeting(){
  pickerLabel()
  for(const [id,k] of [['side','side'],['style3','font']])$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===config[k])))
  $('gdate').setAttribute('aria-checked',String(!!config.date))
+ $('feld3').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===(config.feld||'weiss'))))
+ $('farbe3').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===(config.farbe||''))))
+ const eig=$('farbe3').querySelector('.feigen');eig.classList.toggle('an',!!config.farbe&&![...$('farbe3').querySelectorAll('button')].some(b=>b.dataset.f===config.farbe));if(config.farbe)$('farbeEigen').value=config.farbe
+ $('farbOpt').hidden=config.feld==='kein';$('gdate').hidden=config.feld==='kein'
  $('gday').querySelectorAll('button').forEach(b=>{const d=+b.dataset.d;b.setAttribute('aria-pressed',String(d===target));b.classList.toggle('has',d>0&&!!read(dayKey(d),null))})
  $('remember3').textContent='Für '+dayNames[target]+' merken';$('forget3').hidden=!(target&&read(dayKey(target),null))
  }
@@ -848,7 +870,8 @@ function greeting(){
   x=(none?(motionId()===2?610:500):left?Math.max(center,570):center)*1.92
   petX=left?Math.max(260,x-726):Math.min(1680,x+726)
  }
- ctx.save();ctx.fillStyle='rgba(255,253,243,.84)';ctx.shadowColor='#443e2115';ctx.shadowBlur=35;ctx.beginPath();ctx.roundRect(x-width/2-46,266,width+92,530,55);ctx.fill();ctx.restore()
+ const feld=config.feld||'weiss'
+ if(feld==='weiss'){ctx.save();ctx.fillStyle='rgba(255,253,243,.84)';ctx.shadowColor='#443e2115';ctx.shadowBlur=35;ctx.beginPath();ctx.roundRect(x-width/2-46,266,width+92,530,55);ctx.fill();ctx.restore()}
  ctx.fillStyle='#254e44';ctx.textAlign='center';ctx.textBaseline='middle'
  function lines(t,cy,start,h,font,color){
  if(!t.trim())return
@@ -856,11 +879,17 @@ function greeting(){
  do{ctx.font=size+'px '+font+', sans-serif';ls=[]
  for(let paragraph of t.trim().split('\n')){let s='';for(let word of paragraph.split(/\s+/)){let tmp=s?s+' '+word:word;if(s&&ctx.measureText(tmp).width>width-12){ls.push(s);s=word}else s=tmp}if(s)ls.push(s)}
  if(ls.length*size*1.28<h||size<=20)break;size-=2}while(size>0)
+ color=config.farbe||color
+ if(feld==='ohne'){const hx=color.replace('#',''),L=hx.length===6?(0.299*parseInt(hx.slice(0,2),16)+0.587*parseInt(hx.slice(2,4),16)+0.114*parseInt(hx.slice(4,6),16))/255:0;
+  ctx.save();ctx.lineJoin='round';ctx.lineWidth=Math.max(5,size*.16);ctx.strokeStyle=L>.6?'rgba(25,33,35,.8)':'rgba(255,253,243,.93)';ctx.shadowColor=L>.6?'#000a':'#fff9';ctx.shadowBlur=size*.35
+  ls.forEach((s,i)=>ctx.strokeText(s,x,cy+(i-(ls.length-1)/2)*size*1.28,width-15));ctx.restore()}
  ctx.fillStyle=color;ls.forEach((s,i)=>ctx.fillText(s,x,cy+(i-(ls.length-1)/2)*size*1.28,width-15))
  }
+ if(feld!=='kein'){
  if(config.date)lines(new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),333,43,78,'AndikaL','#566e55')
  lines(config.title,config.sub?510:560,118,config.sub?266:345,config.font,'#214e46')
  lines(config.sub,706,59,126,'GrundL','#77482d')
+ }
  if(!none){
  const boxes=[[10,4,295,310],[322,4,300,310],[649,4,271,310],[969,4,279,310],
  [8,324,310,296],[324,317,298,307],[650,316,273,308],[954,315,295,315],
@@ -882,6 +911,9 @@ function greeting(){
  for(let [id,k] of [['welcomeText','title'],['subtitle','sub']])$(id).oninput=e=>{config[k]=e.target.value;draw()}
  for(const [id,k] of [['side','side'],['style3','font']])$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{config[k]=b.dataset.v;sync();draw()})
  $('gdate').onclick=()=>{config.date=!config.date;sync();draw()}
+ $('feld3').querySelectorAll('button').forEach(b=>b.onclick=()=>{config.feld=b.dataset.v;sync();draw()})
+ $('farbe3').querySelectorAll('button').forEach(b=>b.onclick=()=>{config.farbe=b.dataset.f;sync();draw()})
+ $('farbeEigen').oninput=e=>{config.farbe=e.target.value;sync();draw()}
  $('gday').querySelectorAll('button').forEach(b=>b.onclick=()=>{target=+b.dataset.d;config=load(target);sync();loadScene()})
  $('forget3').onclick=()=>{if(!confirm('Den Gruß für '+dayNames[target]+' löschen? Dann gilt wieder der Gruß für jeden Tag.'))return;try{localStorage.removeItem('schatz2-'+dayKey(target))}catch{}config=load(target);sync();loadScene();notify('Gruß für '+dayNames[target]+' gelöscht')}
  $('pet3').onclick=()=>{
@@ -937,14 +969,22 @@ function vote(){
  const w=$('work')
  let question='',labels=['Ja','Nein','Enthaltung'],counts=[]
  function setup(){
- w.innerHTML=`<form class="poll"><h2>Worüber stimmen wir ab?</h2><input aria-label="Frage" required maxlength="120" placeholder="Frage ohne Namen" value="${esc(question)}"><p>Eine Antwort pro Zeile, zwei bis sechs Möglichkeiten.</p><textarea aria-label="Antworten" rows="6" maxlength="300">${esc(labels.join('\n'))}</textarea><p>Nur Summen, keine Namen. Beim Verlassen werden alle Stimmen gelöscht.</p><button class="primary">Abstimmung starten</button></form>`
- w.firstChild.onsubmit=e=>{e.preventDefault();question=w.querySelector('input').value.trim();labels=w.querySelector('textarea').value.split('\n').map(s=>s.trim()).filter(Boolean)
- if(!question||labels.length<2||labels.length>6||new Set(labels).size!==labels.length)return notify('Bitte eine Frage und 2 bis 6 verschiedene Antworten eingeben.')
- counts=labels.map(()=>0);draw()}
+ const letzte=read('abstimmung-letzte',null)
+ const zeilen=()=>labels.map((t,k)=>`<div class="vz"><b>${k+1}</b><input maxlength="60" aria-label="Antwort ${k+1}" value="${esc(t)}" placeholder="Antwort ${k+1}"><button type="button" class="vx" data-x="${k}" aria-label="Antwort ${k+1} löschen"${labels.length<3?' disabled':''}>×</button></div>`).join('')
+ w.innerHTML=`<form class="poll"><h2>Worüber stimmen wir ab?</h2><input id="vq" aria-label="Frage" required maxlength="120" placeholder="Frage ohne Namen, z. B. Welchen Film wollt ihr schauen?" value="${esc(question)}"><div class="vvor"><span>Schnell:</span><button type="button" data-p="jn">Ja · Nein · Enthaltung</button>${letzte?`<button type="button" data-p="letzte">Letzte: ${esc(letzte.question)}</button>`:''}</div><p>Antworten (2 bis 12) – die Kinder tippen ihre Antwort an.</p><div class="vlist" id="vlist">${zeilen()}</div><button type="button" class="vadd" id="vadd"${labels.length>=12?' disabled':''}>+ Antwort hinzufügen</button><p>Nur Summen, keine Namen. Beim Verlassen werden alle Stimmen gelöscht.</p><button class="primary">Abstimmung starten</button></form>`
+ const lesen=()=>{question=$('vq').value;labels=[...w.querySelectorAll('.vz input')].map(x=>x.value)}
+ const neu=fokus=>{setup();if(fokus!=null){const el=w.querySelectorAll('.vz input')[fokus];if(el){el.focus();el.select()}}}
+ $('vadd').onclick=()=>{lesen();if(labels.length<12){labels.push('');neu(labels.length-1)}}
+ w.querySelectorAll('.vx').forEach(b=>b.onclick=()=>{lesen();if(labels.length>2){labels.splice(+b.dataset.x,1);neu()}})
+ w.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(b.dataset.p==='jn'){lesen();labels=['Ja','Nein','Enthaltung']}else{question=letzte.question;labels=[...letzte.labels]}neu()})
+ w.querySelectorAll('.vz input').forEach((x,k,alle)=>x.onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();if(k<alle.length-1)alle[k+1].focus();else $('vadd').click()})
+ w.firstChild.onsubmit=e=>{e.preventDefault();lesen();question=question.trim();labels=labels.map(s=>s.trim()).filter(Boolean)
+ if(!question||labels.length<2||labels.length>12||new Set(labels).size!==labels.length){if(labels.length<2)labels.push('');return notify('Bitte eine Frage und 2 bis 12 verschiedene Antworten eingeben.')}
+ write('abstimmung-letzte',{question,labels});counts=labels.map(()=>0);draw()}
  }
  function draw(results=false,gezaehlt=false){
  const total=counts.reduce((s,n)=>s+n,0)
- w.innerHTML=`<div class="poll"><h1>${esc(question)}</h1><p role="status"${gezaehlt?' style="color:#2f8a5f;font-weight:700"':''}>${gezaehlt?'✓ Stimme gezählt – das nächste Kind ist dran · ':''}Stimmen insgesamt · ${total}</p><div class="answers">${labels.map((t,i)=>results?`<div><b>${esc(t)} · ${counts[i]}</b><progress value="${counts[i]}" max="${total||1}"></progress></div>`:`<button data-vote="${i}">${esc(t)}</button>`).join('')}</div><div class="row"><button id="results">${results?'Weiter abstimmen':'Ergebnis anzeigen'}</button><button id="newvote">Neu beginnen</button></div></div>`
+ w.innerHTML=`<div class="poll${labels.length>6?' viele':''}"><h1>${esc(question)}</h1><p role="status"${gezaehlt?' style="color:#2f8a5f;font-weight:700"':''}>${gezaehlt?'✓ Stimme gezählt – das nächste Kind ist dran · ':''}Stimmen insgesamt · ${total}</p><div class="answers">${labels.map((t,i)=>results?`<div><b>${esc(t)} · ${counts[i]}</b><progress value="${counts[i]}" max="${total||1}"></progress></div>`:`<button data-vote="${i}">${esc(t)}</button>`).join('')}</div><div class="row"><button id="results">${results?'Weiter abstimmen':'Ergebnis anzeigen'}</button><button id="newvote">Neu beginnen</button></div></div>`
  const vb=[...w.querySelectorAll('[data-vote]')];vb.forEach(b=>b.onclick=()=>{counts[b.dataset.vote]++;draw(false,true)})
  if(gezaehlt){vb.forEach(b=>b.disabled=true);setTimeout(()=>vb.forEach(b=>b.disabled=false),600)}/* kurze Sperre gegen Doppeltippen, dann ist sofort das nächste Kind dran */
  $('results').onclick=()=>draw(!results);$('newvote').onclick=()=>{if(!total||confirm('Alle Stimmen löschen?')){question='';setup()}}
