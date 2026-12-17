@@ -66,6 +66,12 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .rb svg{width:54px;height:54px;flex:none}
 .rb.info{background:#e4eeff;color:#1d4e9e}
 .rb.mit{background:#ece3f8;color:#6a3aa8}
+.rb.vid{background:#fde4e1;color:#b42318}
+.duo.drei .rb{flex-direction:column;justify-content:center;gap:4px;padding:0 6px;font-size:23px}.duo.drei .rb svg{width:42px;height:42px}
+.vrahmen{height:500px;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 4px 16px rgba(0,0,0,.2)}.vrahmen iframe{width:100%;height:100%;border:0;display:block}
+.vkarte{width:720px;height:405px;border-radius:24px;background:linear-gradient(160deg,#2b2f3a,#11141b);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-decoration:none;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.vplay{width:150px;height:104px;border-radius:28px;background:#e02a1f;display:flex;align-items:center;justify-content:center;font-size:58px;color:#fff}.vsuch{font-size:30px;font-weight:700}
+.vzeile{display:flex;gap:22px;align-items:center;font-size:26px;color:var(--soft)}
 .rlbl{font-size:22px;font-weight:700;color:var(--soft);margin:4px 0 -4px 4px}
 .exs{display:flex;flex-direction:column;gap:12px;overflow:auto;flex:1;min-height:0;padding:2px}
 .xt{border:4px solid var(--c);border:4px solid color-mix(in srgb,var(--c) 35%,#fff);background:#fff;border-radius:20px;min-height:84px;display:flex;align-items:center;gap:16px;padding:8px 18px;text-align:left;cursor:pointer;touch-action:manipulation;position:relative}
@@ -568,12 +574,12 @@ const zeichenVon=s=>{const m=plain(s).match(/[.?!]$/);return m?m[0]:'';};
 const TM=new Set(),IV=new Set();
 const later=(f,ms)=>{const id=setTimeout(()=>{TM.delete(id);f();},ms);TM.add(id);return id;};
 const quiet=()=>{TM.forEach(clearTimeout);TM.clear();IV.forEach(clearInterval);IV.clear();};
-/* ===== Mein Körper – Sachunterricht Klasse 2 (Plan 16.12., bestätigt 20:22/20:34) =====
-   Körperteile · Skelett (wichtigste Knochen beschriften) · Wirbelsäule mit Aufgabe · 5 Gelenktypen + Muskeln ·
-   Herz und Blutkreislauf (Arterien vom Herzen weg, Venen zum Herzen hin, Puls-Versuch) · Atmung (Lunge beschriften) ·
-   Verdauung (Reihenfolge + beschriften) · Organe beschriften + Aufgaben. „Gesund bleiben“ steckt in Herz/Atmung/Verdauung.
-   Schwierigere Teile ⭐⭐. Keine Inhalte zur Sexualerziehung.
-   Bilder: bilder/koerper/<name>.webp (ChatGPT), bis dahin Emoji. Beschriften-Punkte nach den Bildern anpassen. */
+/* ===== Mein Körper – Sachunterricht Klasse 2 (Plan 16.12.; Überarbeitung 17.12. nach der Genially „Mein Körper“ der Lehrkraft) =====
+   Reihenfolge wie in ihrer Genially: Körperteile/Vorwissen · Skelett (Knochenforscher, Knochen, Funktion) · Röntgen · Wirbelsäule ·
+   Gelenke (mit Spielfigur) · Organe (Funktion, beschriften, in den Körper legen) · Atmung (Lungenmodell) · Verdauung (Modell im Beutel) ·
+   Herz und Blutkreislauf. „Gemeinsam“ = Bilder und Fragen zum Besprechen, Schritt für Schritt. ▶ Video in der Kachel, wo es eins gibt.
+   Arbeitsheft-unabhängig, damit es auch andere Lehrkräfte nutzen können. Schwierigere Teile ⭐⭐. Keine Inhalte zur Sexualerziehung.
+   Bilder: bilder/koerper/<name>.webp (ChatGPT). Röntgenbilder, Körperumriss, Organ-Karten, Wirbel und Lungenmodell vorerst als eigene SVG-Zeichnungen. */
 /* ===== Gemeinsame Bausteine der Deutsch-Präsentationen (FRESCH, Merkwörter, Nomen mit Endungen …) =====
    Wird von build.py an der Markierung „BASIS“ eingesetzt. */
 const SC={schw:'#7b4fc4',verl:'#b8730a',abl:'#18766d',kurz:'#2563a8',merk:'#c2407e',gross:'#3f7d20',mix:'#56657a'};
@@ -790,12 +796,27 @@ const bsPassen=()=>{const bx=main.querySelector('.bsbild'),w=main.querySelector(
   const probe=u=>{w.classList.toggle('unten',u);let f=1;setz(f);while(f>.4&&ragtRaus()){f=+(f-.04).toFixed(2);setz(f);}return ragtRaus()?0:f;};
   const fR=probe(false),fU=probe(true);if(fR>=fU)probe(false);};
 Object.assign(EXTRA_T,{
+ /* Einlegen (17.12.): Bildkarten an die richtige Stelle im Bild legen, z. B. Organe in den Körperumriss. ziele:[{n,fig,x,y}] */
+ einlegen:s=>{const P=s.ziele,n=P.length,platz=Array(n).fill(null);let wahl=null;const pool=shuffle(P.map((p,i)=>i));
+  const karte=(k,drin)=>`<span class="elf">${drin&&P[k].figDrin||P[k].fig}</span><b>${P[k].n}</b>`;
+  const draw=()=>{main.querySelectorAll('.els').forEach(z=>{const i=+z.dataset.i,k=platz[i];z.innerHTML=k==null?'':`<button class="elk drin" data-k="${k}" aria-label="${P[k].n}">${karte(k,1)}</button>`;z.classList.toggle('voll',k!=null);z.classList.remove('right','wrong');});
+    main.querySelectorAll('.elpool .elk').forEach(b=>{const k=+b.dataset.k;b.classList.toggle('weg',platz.includes(k));b.classList.toggle('sel',wahl===k);});const ew=main.querySelector('.elw');if(ew)ew.classList.toggle('wahl',wahl!=null);
+    main.querySelectorAll('.els .elk').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=+b.dataset.k;platz[platz.indexOf(k)]=null;wahl=null;draw();say();});};
+  return {html:`<div class="prompt">${s.q}</div><div class="elw"><div class="elbild" style="height:${s.h||600}px;aspect-ratio:${s.ar||'5/7'}">${s.bild}${P.map((p,i)=>`<div class="els${p.w?' flaeche':''}" data-i="${i}" style="left:${p.x}%;top:${p.y}%${p.w?`;width:${p.w}%;height:${p.h}%;z-index:${p.z||1}`:''}"></div>`).join('')}</div>
+     <div class="elpool">${pool.map(k=>`<button class="elk" data-k="${k}">${karte(k)}</button>`).join('')}</div></div>`,
+   mount(){main.querySelectorAll('.elpool .elk').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(platz.includes(k))return;wahl=wahl===k?null:k;draw();});
+     main.querySelectorAll('.els').forEach(z=>z.onclick=()=>{if(wahl==null)return;const i=+z.dataset.i;if(platz[i]!=null)return;platz[i]=wahl;wahl=null;draw();say();});draw();
+     const bx=main.querySelector('.elbild'),h0=parseFloat(bx.style.height);let f=1;while(f>.5&&ragtRaus()){f=+(f-.04).toFixed(2);bx.style.height=(h0*f).toFixed(1)+'px';}},
+   check(){if(platz.some(v=>v==null))return [false,'Lege zuerst alle Karten an einen Platz.'];let f=0;
+     main.querySelectorAll('.els').forEach(z=>{const i=+z.dataset.i,ok=platz[i]===i;z.classList.add(ok?'right':'wrong');if(!ok)f++;});
+     return f?[false,f===1?'Eine Karte liegt noch falsch.':`${f} Karten liegen noch falsch.`]:[true,s.lob||'Richtig – alles liegt am richtigen Platz!'];},
+   solve(){P.forEach((p,i)=>platz[i]=i);wahl=null;draw();main.querySelectorAll('.els').forEach(z=>z.classList.add('right'));}};},
  beschriften:s=>{const P=s.punkte,n=P.length,platz=Array(n).fill(null);let wahl=null;const pool=shuffle(P.map((p,i)=>i));
   const draw=()=>{main.querySelectorAll('.bsz').forEach(z=>{const i=+z.dataset.i,k=platz[i];z.querySelector('.bsl').innerHTML=k==null?'':`<button class="bsk drin" data-k="${k}">${P[k].n}</button>`;z.classList.remove('right','wrong');
       const kk=z.querySelector('.bsk.drin');if(kk){let fs=26;const zu=()=>kk.getBoundingClientRect().right>z.getBoundingClientRect().right-6;while(fs>22&&zu()){fs--;kk.style.fontSize=fs+'px';}if(zu()){kk.style.fontSize='24px';kk.style.whiteSpace='normal';kk.style.lineHeight='1.1';}}});
     main.querySelectorAll('.bspool .bsk').forEach(b=>{const k=+b.dataset.k;b.classList.toggle('weg',platz.includes(k));b.classList.toggle('sel',wahl===k);});
     main.querySelectorAll('.bsz .bsk').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=+b.dataset.k;platz[platz.indexOf(k)]=null;wahl=null;draw();say();});};
-  const key=((s.bild||'').match(/bilder\/(.+)\.webp$/)||[])[1];const [bw,bh]=BMASS[key]||[4,3];let t=0,r=0,b=0,l=0;
+  const key=((s.bild||'').match(/bilder\/(.+)\.webp$/)||[])[1];const [bw,bh]=BMASS[key]||s.mass||[4,3];let [t,r,b,l]=(s.aus||[0,0,0,0]).slice();/* aus = Ausschnitt [oben,rechts,unten,links] in % */
   /* Rand nur dort, wo Nummern über das Bild hinausragen (negativ = weißer Streifen neben dem Bild) */
   P.forEach(p=>[[p.x,p.y],[p.tx??p.x,p.ty??p.y]].forEach(([x,y])=>{l=Math.min(l,x-5);r=Math.min(r,100-x-5);t=Math.min(t,y-7);b=Math.min(b,100-y-7);}));
   const cw=100-l-r,ch=100-t-b,ar=(bw*cw)/(bh*ch),H=Math.min(600,(n>6?720:1060)/ar),W=H*ar;
@@ -813,12 +834,15 @@ Object.assign(EXTRA_T,{
    solve(){P.forEach((p,i)=>platz[i]=i);wahl=null;draw();main.querySelectorAll('.bsz').forEach(z=>z.classList.add('right'));}};}
 });
 /* Bilder wachsen in den freien Platz: Texte bleiben gleich groß, es ragt nichts über (16./17.12.). */
-const BW_NICHT='.memk,.bsbild,.vfig,.wkarte',BW_F=2.6,BW_MAX=600;
+const BW_NICHT='.memk,.bsbild,.vfig,.wkarte,.bbf,.elbild',BW_F=2.6,BW_MAX=600;
 const bildWachs=box=>{if(!box||!box.isConnected||!box.clientHeight)return;
   const L=[...box.querySelectorAll('img.sbild')].filter(i=>i.dataset.g&&!i.closest(BW_NICHT));if(!L.length)return;
   L.filter(i=>!i.complete).forEach(i=>{if(!i.dataset.bwl){i.dataset.bwl=1;i.addEventListener('load',()=>bwPlan(box),{once:true});}});
   const g=L.map(i=>+i.dataset.g),setz=f=>L.forEach((i,k)=>{i.style.height=Math.round(Math.min(g[k]*f,Math.max(g[k],BW_MAX)))+'px';});
-  const zuViel=()=>box.scrollHeight>box.clientHeight+1||box.scrollWidth>box.clientWidth+1;
+  /* zu viel = Box läuft über ODER ein Bild ragt aus einem seiner Rahmen (Flex-Kästen schrumpfen sonst unbemerkt, 17.12.) */
+  const ragt=()=>L.some(i=>{const r=i.getBoundingClientRect();if(!r.width)return false;let e=i.parentElement;
+    while(e&&e!==box.parentElement){const d=getComputedStyle(e).display;if(d!=='inline'&&d!=='contents'){const q=e.getBoundingClientRect();if(r.top<q.top-1||r.bottom>q.bottom+1||r.left<q.left-1||r.right>q.right+1)return true;}e=e.parentElement;}return false;});
+  const zuViel=()=>box.scrollHeight>box.clientHeight+1||box.scrollWidth>box.clientWidth+1||ragt();
   setz(1);if(zuViel()){let f=1;while(f>.4&&zuViel()){f=+(f-.05).toFixed(2);setz(f);}return;}let best=1;for(let f=1.08;f<=BW_F+.001;f=+(f+.08).toFixed(2)){setz(f);if(!zuViel())best=f;}setz(best);};
 const bwT=new Map(),bwPlan=box=>{clearTimeout(bwT.get(box));bwT.set(box,setTimeout(()=>requestAnimationFrame(()=>bildWachs(box)),40));};
 const bwStart=()=>{const m=document.getElementById('main'),pg=document.getElementById('page');
@@ -841,7 +865,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .bsw{display:grid;grid-template-columns:auto auto;gap:26px;align-items:center;justify-content:center;margin:6px auto}
 .bsbild{position:relative;height:430px;background:#fff;border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.08);overflow:hidden}
 .bsbild img{width:100%;height:100%;object-fit:contain;display:block}
-.bsp{position:absolute;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:var(--c,#2563a8);color:#fff;font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.bsbild>.bsp{position:absolute;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:var(--c,#2563a8);color:#fff;font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .bslin{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.bslin line{vector-effect:non-scaling-stroke;stroke-linecap:round}.bslin .au{stroke:#fff;stroke-width:6}.bslin .in{stroke:var(--c,#2563a8);stroke-width:3}
 .bsd{position:absolute;transform:translate(-50%,-50%);width:13px;height:13px;border-radius:50%;background:var(--c,#2563a8);border:2.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);pointer-events:none}
 .bsfolgt{display:none}
@@ -849,6 +873,22 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .bsbild.fehlt .bsfolgt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:100%;text-align:center;padding:20px}
 .bsfolgt .emo{font-size:150px}.bsfolgt b{font-size:34px}.bsfolgt small{font-size:24px;color:#56657a}
 .bsziele{display:flex;flex-direction:column;gap:10px}
+/* Einlegen */
+.elw{display:flex;gap:34px;align-items:center;justify-content:center}
+.elbild{position:relative;flex:none}.elbild>svg{width:100%;height:100%;display:block}
+.els{position:absolute;transform:translate(-50%,-50%);width:88px;height:88px;border-radius:50%;border:4px dashed var(--c,#56657a);background:rgba(255,255,255,.55);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.els.voll{border-style:solid;background:#fff}.els.right{border-color:#2f8a5f;box-shadow:0 0 0 4px #bfe6cd}.els.wrong{border-color:#c8362e;box-shadow:0 0 0 4px #f6c9c4}
+.els .elk{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;cursor:pointer;font:inherit}
+.els .elk .elf svg,.els .elk .elf img{width:62px;height:62px}.els .elk b{font-size:15px;line-height:1;margin-top:-2px}
+/* Flächen-Plätze: die Karte füllt die Fläche (z. B. Organ an seiner echten Stelle und in echter Größe) */
+.els.flaeche{transform:none;border:0;border-radius:12px;background:transparent}.els.flaeche.voll{background:transparent}
+.elw.wahl .els.flaeche:not(.voll){outline:3px dashed var(--c,#56657a);outline-offset:-3px;background:rgba(255,255,255,.3)}
+.els.flaeche .elk{width:100%;height:100%}.els.flaeche .elk .elf{display:block;width:100%;height:100%}.els.flaeche .elk .elf svg,.els.flaeche .elk .elf img{width:100%;height:100%;display:block}.els.flaeche .elk b{display:none}
+.els.flaeche.right,.els.flaeche.wrong{box-shadow:none}.els.flaeche.right .elf svg,.els.flaeche.right .elf img{filter:drop-shadow(0 0 2px #2f8a5f) drop-shadow(0 0 3px #2f8a5f)}.els.flaeche.wrong .elf svg,.els.flaeche.wrong .elf img{filter:drop-shadow(0 0 2px #c8362e) drop-shadow(0 0 4px #c8362e)}
+.elbild .schatten *{fill:#ead4c2!important;stroke:#b48d70!important;stroke-dasharray:5 4}
+.elpool{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:440px}
+.elpool .elk{display:flex;align-items:center;gap:10px;font:inherit;font-size:27px;font-weight:700;padding:6px 12px;border-radius:16px;border:3px solid #c9cfd8;background:#fff;cursor:pointer;text-align:left}
+.elpool .elk .elf svg,.elpool .elk .elf img{width:58px;height:58px;display:block}.elpool .elk.sel{border-color:var(--c,#2563a8);background:#eef4ff;box-shadow:0 0 0 3px transparent;box-shadow:0 0 0 3px color-mix(in srgb,var(--c,#2563a8) 30%,transparent)}.elpool .elk.weg{visibility:hidden}
 /* ab 7 Nummern: Felder in zwei Spalten, Wortkarten etwas kleiner – sonst passt die Seite nicht (17.12.) */
 /* Wortkarten stehen rechts unter den Feldern – so bleibt mehr Höhe fürs Bild (17.12.) */
 .bsr{display:flex;flex-direction:column;gap:16px;width:360px}.bsr:has(.viele){width:720px}
@@ -863,28 +903,70 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .bsk.sel{border-color:var(--c,#2563a8);background:#eef4ff}.bsk.weg{visibility:hidden}
 .bsk.drin{font-size:26px;padding:2px 10px;border-width:2px;white-space:nowrap}
 .zuziele{gap:16px}.zufig.txt .zuwort{font-size:36px}
+.zufig:has(>img.sbild){height:auto}/* Bild darf wachsen, der Rahmen wächst mit (17.12.) */
 </style>`);
 
-const AC=['#2f8a5f','#2563a8','#a35a1c','#0f7c8a','#c2407e','#7b4fc4','#b8730a','#56657a'];
+const AC=['#2f8a5f','#2563a8','#a35a1c','#0f7c8a','#c2407e','#7b4fc4','#b8730a','#56657a','#1e3a5f'];
 const kb=(name,emo,g=170)=>BILD('koerper',name,emo,g);
 const besch=(q,B)=>m=>[{type:'beschriften',q,...B,punkte:m?B.punkte:B.punkte.filter(p=>!p.s)}];
+const svgUri=x=>'data:image/svg+xml;utf8,'+encodeURIComponent(x);
 const B_KIND={bild:'bilder/koerper/kind-vorne.webp',emo:'🧍',punkte:[{n:'Kopf',x:49.9,y:10.6,tx:28,ty:5.1},{n:'Hals',x:49.9,y:21.7,tx:71.8,ty:16.2},{n:'Schulter',x:32.5,y:27.2,tx:15.2,ty:20.3},{n:'Hand',x:8.2,y:54.3,tx:2.4,ty:68.6},{n:'Knie',x:42.8,y:71.7,tx:24.3,ty:75.6},{n:'Fuß',x:56.9,y:94.3,tx:75.5,ty:100.4},{n:'Ellenbogen',x:26.7,y:40.7,tx:9.7,ty:36.9,s:1},{n:'Bauch',x:49.9,y:43.8,s:1}]};
-const B_SKELETT={bild:'bilder/koerper/skelett.webp',emo:'🦴',punkte:[{n:'Schädel',x:50,y:9.1,tx:29.5,ty:3.5},{n:'Rippen',x:58.4,y:31.6,tx:74.3,ty:33},{n:'Wirbelsäule',x:50,y:42.1},{n:'Becken',x:41.6,y:47.7,tx:27.6,ty:51.2},{n:'Oberschenkelknochen',x:56.2,y:62,tx:72.4,ty:65.2},{n:'Schlüsselbein',x:57.5,y:25,tx:74.3,ty:16.1,s:1},{n:'Oberarmknochen',x:30.4,y:33.9,tx:14.6,ty:28.8,s:1},{n:'Kniescheibe',x:43.7,y:71.5,tx:27.6,ty:73.6,s:1}]};
+/* Skelett in zwei Teilen (17.12.): Kopf und Rumpf als vergrößerter Ausschnitt, Arme und Beine am ganzen Bild */
+const B_RUMPF={bild:'bilder/koerper/skelett.webp',emo:'🦴',aus:[0,15,40,15],punkte:[{n:'Schädel',x:50,y:9.1,tx:29.5,ty:3.5},{n:'Rippen',x:58.4,y:31.6,tx:74.3,ty:33},{n:'Wirbelsäule',x:50,y:42.1},{n:'Becken',x:41.6,y:47.7,tx:27.6,ty:51.2},{n:'Unterkiefer',x:46.5,y:17.2,tx:29.5,ty:18,s:1},{n:'Schlüsselbein',x:57.5,y:25,tx:74.3,ty:16.1,s:1}]};
+const B_GLIEDER={bild:'bilder/koerper/skelett.webp',emo:'🦴',punkte:[{n:'Oberarmknochen',x:30.4,y:33.9,tx:14.6,ty:28.8},{n:'Handknochen',x:11,y:54.5,tx:4,ty:65},{n:'Oberschenkelknochen',x:56.2,y:62,tx:72.4,ty:62},{n:'Kniescheibe',x:43.7,y:71.5,tx:27.6,ty:72.5},{n:'Fußknochen',x:57,y:94,tx:72,ty:93.5},{n:'Speiche',x:17.5,y:49.4,tx:6,ty:42,s:1},{n:'Elle',x:23,y:47.6,tx:27,ty:58,s:1},{n:'Schienbein',x:55.6,y:81,tx:72,ty:79,s:1},{n:'Wadenbein',x:40.6,y:82,tx:27.6,ty:85,s:1}]};
 const B_KREIS={bild:'bilder/koerper/kreislauf.webp',emo:'❤️',punkte:[{n:'Herz',x:52.7,y:34.7,tx:71.8,ty:11.9},{n:'Arterie',x:43.3,y:67.2,tx:26.1,ty:67.2},{n:'Vene',x:58.1,y:67.2,tx:75.5,ty:67.2},{n:'Lunge',x:43.3,y:34.9,tx:28,ty:14.7,s:1}]};
 const B_LUNGE={bild:'bilder/koerper/lunge.webp',emo:'🫁',punkte:[{n:'Nase',x:49.9,y:19,tx:29.3,ty:13.7},{n:'Mund',x:49.9,y:25.2,tx:70.6,ty:23.6},{n:'Luftröhre',x:49.9,y:40.5},{n:'Lunge',x:70.6,y:50.4,tx:86.1,ty:46.1},{n:'Bronchien',x:41.3,y:56,tx:24.1,ty:60.2,s:1},{n:'Zwerchfell',x:63.7,y:84.2,s:1}]};
 const B_VERD={bild:'bilder/koerper/verdauung.webp',emo:'🍽️',punkte:[{n:'Mund',x:49.9,y:25.2,tx:70.6,ty:23},{n:'Speiseröhre',x:49.9,y:38.2,tx:32.7,ty:43.7},{n:'Magen',x:62,y:54.8},{n:'Dünndarm',x:51.6,y:75.4},{n:'Dickdarm',x:32.7,y:75.4}]};
 const B_ORGANE={bild:'bilder/koerper/organe.webp',emo:'🧠',punkte:[{n:'Gehirn',x:49.9,y:9.2},{n:'Herz',x:52.5,y:46.8,tx:77.5,ty:28.7},{n:'Lunge',x:37.9,y:37.7,tx:20.7,ty:34.3},{n:'Magen',x:63.7,y:57.9},{n:'Darm',x:49.9,y:78.8},{n:'Leber',x:36.1,y:59.3,s:1},{n:'Nieren',x:72.3,y:73.3,s:1}]};
+
+/* ---------- eigene Zeichnungen (bis ChatGPT-Bilder da sind) ---------- */
+/* Organ-Karten */
+const ORGI={
+ Gehirn:'<path d="M20 60C10 45 18 25 35 24C40 12 60 10 68 22C85 20 92 38 86 52C94 64 84 78 70 76C62 86 42 86 34 78C22 80 14 70 20 60Z" fill="#f2a7b5" stroke="#b35a6e" stroke-width="4"/><path d="M38 33C46 40 38 50 48 56M62 28C55 40 67 46 60 60M28 58C38 60 44 68 54 66M70 50C76 56 74 64 80 66" fill="none" stroke="#b35a6e" stroke-width="3" stroke-linecap="round"/>',
+ Herz:'<path d="M50 86C20 63 10 46 17 31C24 17 44 17 50 33C56 17 76 17 83 31C90 46 80 63 50 86Z" fill="#e0453c" stroke="#9b2420" stroke-width="4"/><path d="M40 14V30M58 12V30" stroke="#3d6fb5" stroke-width="6" stroke-linecap="round"/>',
+ Lunge:'<path d="M43 38C31 28 16 40 13 61C11 80 22 91 36 87C45 85 46 76 46 64V46Z" fill="#ef8e94" stroke="#b5545a" stroke-width="4"/><path d="M57 38C69 28 84 40 87 61C89 80 78 91 64 87C55 85 54 76 54 64V46Z" fill="#ef8e94" stroke="#b5545a" stroke-width="4"/><path d="M50 6V42M50 42L38 54M50 42L62 54" stroke="#7fb2c9" stroke-width="7" fill="none" stroke-linecap="round"/>',
+ Leber:'<path d="M8 46C18 27 60 20 92 29C94 40 82 56 61 67C45 75 24 77 15 69C8 63 6 53 8 46Z" fill="#9b3b35" stroke="#5e1f1b" stroke-width="4"/><path d="M58 30C60 45 56 58 50 70" stroke="#5e1f1b" stroke-width="3" fill="none"/>',
+ Magen:'<path d="M28 8C28 28 28 38 33 47C40 63 55 78 75 76C92 74 96 52 84 39C73 28 58 33 50 28C43 24 43 16 43 8Z" fill="#f08a6c" stroke="#b24e33" stroke-width="4"/><path d="M60 52C68 58 78 58 84 52" stroke="#fbd0c2" stroke-width="4" fill="none" stroke-linecap="round"/>',
+ Darm:'<path d="M20 84V26H80V84H62" fill="none" stroke="#b5654a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/><path d="M34 40H66C73 40 73 51 66 51H36C29 51 29 62 36 62H64C71 62 71 73 64 73H42" fill="none" stroke="#f0a77a" stroke-width="7" stroke-linecap="round"/>',
+ Nieren:'<path d="M30 18C11 20 9 48 15 63C21 81 42 83 44 67C45 58 36 54 38 44C40 34 46 30 42 24C39 19 34 17 30 18Z" fill="#a46bb8" stroke="#6b3a7d" stroke-width="4"/><path d="M70 18C89 20 91 48 85 63C79 81 58 83 56 67C55 58 64 54 62 44C60 34 54 30 58 24C61 19 66 17 70 18Z" fill="#a46bb8" stroke="#6b3a7d" stroke-width="4"/>',
+ Blase:'<path d="M32 30L22 8M68 30L78 8" stroke="#c99a7e" stroke-width="5" stroke-linecap="round"/><path d="M50 90C29 88 15 72 17 53C19 35 33 26 50 26C67 26 81 35 83 53C85 72 71 88 50 90Z" fill="#f4d27a" stroke="#b98d23" stroke-width="4"/><path d="M28 62C38 56 62 56 72 62" stroke="#e8b84a" stroke-width="4" fill="none"/>'};
+const ORG=(n,g=60)=>`<svg width="${g}" height="${g}" viewBox="0 0 100 100" aria-hidden="true">${ORGI[n]}</svg>`;
+/* Körperumriss zum Einlegen (300 × 420). Organe an ihrer echten Stelle und in echter Größe; graue Schattenrisse zeigen die Form. */
+const EINL=[{n:'Gehirn',r:[110,16,80,58]},{n:'Lunge',r:[82,146,136,98]},{n:'Herz',r:[144,182,46,46],z:3},{n:'Magen',r:[156,228,60,62],z:3},{n:'Darm',r:[104,286,92,88],z:2},
+ {n:'Leber',r:[80,226,92,50],z:2,s:1},{n:'Nieren',r:[86,264,128,44],z:1,s:1},{n:'Blase',r:[128,372,44,38],z:2,s:1}];
+const UMRISS=L=>`<svg viewBox="0 0 300 420" aria-hidden="true"><path d="M150 112C126 112 118 120 118 128C96 132 74 138 62 150C46 166 42 196 38 236L26 352C25 362 44 364 46 354L62 250L66 300C66 340 70 380 74 420H226C230 380 234 340 234 300L238 250L254 354C256 364 275 362 274 352L262 236C258 196 254 166 238 150C226 138 204 132 182 128C182 120 174 112 150 112Z" fill="#f3dcc8" stroke="#9a6b4f" stroke-width="5" stroke-linejoin="round"/><circle cx="150" cy="60" r="50" fill="#f3dcc8" stroke="#9a6b4f" stroke-width="5"/><rect x="132" y="104" width="36" height="28" fill="#f3dcc8"/>${L.slice().sort((a,b)=>(a.z||0)-(b.z||0)).map(o=>`<svg class="schatten" x="${o.r[0]}" y="${o.r[1]}" width="${o.r[2]}" height="${o.r[3]}" viewBox="0 0 100 100" preserveAspectRatio="none">${ORGI[o.n]}</svg>`).join('')}</svg>`;
+const ORGF=n=>`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${ORGI[n]}</svg>`;
+/* Röntgenbilder (gezeichnet) */
+const RB=(inner)=>`<rect width="200" height="200" rx="18" fill="#0e1826"/><g stroke="#e8f0f8" stroke-linecap="round" fill="none" opacity=".93">${inner}</g>`;
+const ROEI={
+ Hand:RB('<path d="M86 200L90 162M114 200L110 162" stroke-width="13"/><path d="M80 157H120" stroke-width="17"/><path d="M80 148L68 104M93 146L88 96M107 146L108 94M120 148L128 100" stroke-width="9"/><path d="M66 97L60 72M59 65L55 50M54 43L52 32M87 89L85 62M85 55L84 38M84 31L84 20M108 87L110 62M110 55L112 40M112 33L113 23M130 93L136 72M137 65L141 54M142 47L144 39" stroke-width="7"/><path d="M76 153L57 128M53 121L41 104M38 97L32 88" stroke-width="8"/>'),
+ Kopf:RB('<ellipse cx="100" cy="84" rx="58" ry="62" stroke-width="12"/><ellipse cx="78" cy="94" rx="13" ry="15" fill="#e8f0f8" opacity=".25" stroke-width="6"/><ellipse cx="122" cy="94" rx="13" ry="15" fill="#e8f0f8" opacity=".25" stroke-width="6"/><path d="M100 108L93 124H107Z" stroke-width="5"/><path d="M60 128C64 170 136 170 140 128" stroke-width="11"/><path d="M76 140H124" stroke-width="10" stroke-dasharray="5 3" stroke-linecap="butt"/><path d="M90 178V200M110 178V200" stroke-width="10" stroke-dasharray="8 4" stroke-linecap="butt"/>'),
+ Brustkorb:RB('<path d="M100 14V196" stroke-width="13" stroke-dasharray="12 4" stroke-linecap="butt"/><path d="M95 34C80 26 60 28 38 38M105 34C120 26 140 28 162 38" stroke-width="8"/>'+[54,74,94,114,134,152].map(y=>`<path d="M94 ${y}C72 ${y-8} 50 ${y} 44 ${y+22}M106 ${y}C128 ${y-8} 150 ${y} 156 ${y+22}" stroke-width="7"/>`).join('')),
+ Knie:RB('<path d="M92 0L97 86" stroke-width="28"/><ellipse cx="100" cy="96" rx="27" ry="13" fill="#e8f0f8" stroke-width="2"/><path d="M98 118L96 200" stroke-width="25"/><path d="M124 124L126 200" stroke-width="9"/><ellipse cx="70" cy="94" rx="10" ry="15" fill="#e8f0f8" stroke-width="2"/>')};
+const ROE=(n,g=240)=>`<svg width="${g}" height="${g}" viewBox="0 0 200 200" aria-hidden="true" style="border-radius:${g/11}px;box-shadow:0 3px 12px rgba(0,0,0,.25)">${ROEI[n]}</svg>`;
+/* Wirbel und Bandscheiben (Seitenansicht, 400 × 300) */
+const WIRBEL_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#fff"/><rect x="258" y="0" width="26" height="300" fill="#f6d36b" stroke="#c79a1c" stroke-width="3"/>${[18,106,194].map(y=>`<rect x="250" y="${y+6}" width="44" height="12" rx="4" fill="#efe3c8" stroke="#8a6d3b" stroke-width="4"/><rect x="250" y="${y+42}" width="44" height="12" rx="4" fill="#efe3c8" stroke="#8a6d3b" stroke-width="4"/><path d="M292 ${y+6}L372 ${y+24}Q380 ${y+30} 372 ${y+36}L292 ${y+54}Z" fill="#efe3c8" stroke="#8a6d3b" stroke-width="4" stroke-linejoin="round"/><rect x="118" y="${y}" width="134" height="60" rx="14" fill="#efe3c8" stroke="#8a6d3b" stroke-width="5"/>`).join('')}${[80,168].map(y=>`<rect x="124" y="${y}" width="122" height="24" rx="12" fill="#86b9de" stroke="#3d6f99" stroke-width="4"/>`).join('')}</svg>`;
+const B_WIRBEL={bild:svgUri(WIRBEL_SVG),mass:[400,300],emo:'🦴',punkte:[{n:'Wirbel',x:46,y:45.3,tx:10,ty:38},{n:'Bandscheibe',x:37.5,y:60,tx:10,ty:68},{n:'Rückenmark',x:67.7,y:32,tx:90,ty:12,s:1}]};
+/* Lungenmodell (Flasche, Ballon, Strohhalm) */
+const LUMO=`<svg width="120" height="190" viewBox="0 0 120 190" aria-hidden="true"><path d="M48 6H72V26C72 34 100 40 100 60V160H20V60C20 40 48 34 48 26Z" fill="#e7f3fb" stroke="#5b8db0" stroke-width="4" stroke-linejoin="round"/><path d="M60 0V92" stroke="#e2a13b" stroke-width="5"/><ellipse cx="60" cy="104" rx="16" ry="20" fill="#ef8e94" stroke="#b5545a" stroke-width="3"/><path d="M18 160H102V168C102 172 64 174 60 174C56 174 18 172 18 168Z" fill="#c2407e"/><path d="M60 174V186" stroke="#c2407e" stroke-width="6" stroke-linecap="round"/><rect x="44" y="4" width="32" height="10" rx="3" fill="#9a6b4f"/></svg>`;
+
 const TEILE=[['👃','Nase'],['👂','Ohr'],['🦶','Fuß'],['✋','Hand'],['🦵','Bein'],['💪','Arm'],['👁️','Auge'],['👄','Mund'],['🦷','Zahn'],['👅','Zunge']];
-const GELENK=[['kugel','Kugelgelenk','Schulter','in alle Richtungen – Arm kreisen',0,'Es bewegt sich in alle Richtungen.'],['scharnier','Scharniergelenk','Ellenbogen','auf und zu wie eine Tür – Arm beugen',0,'Es geht auf und zu wie eine Tür.'],['dreh','Drehgelenk','Kopf drehen','drehen – Kopf schütteln: „Nein!“',0,'Es dreht sich hin und her.'],['sattel','Sattelgelenk','Daumen','vor, zurück und zur Seite – Daumen bewegen',0,'Es bewegt sich vor, zurück und zur Seite.'],['ei','Eigelenk','Handgelenk','hoch, runter, zur Seite – winken',1,'Es bewegt sich hoch, runter und zur Seite, aber nicht ganz im Kreis.']];
+const GELENK=[['kugel','Kugelgelenk','Schulter','in alle Richtungen – Arm kreisen',0,'Es bewegt sich in alle Richtungen.'],['scharnier','Scharniergelenk','Ellenbogen und Finger','auf und zu wie eine Tür – Arm beugen',0,'Es geht auf und zu wie eine Tür.'],['dreh','Drehgelenk','Kopf drehen','drehen – Kopf schütteln: „Nein!“',0,'Es dreht sich hin und her.'],['sattel','Sattelgelenk','Daumen','vor, zurück und zur Seite – Daumen bewegen',0,'Es bewegt sich vor, zurück und zur Seite.'],['ei','Eigelenk','Handgelenk','hoch, runter, zur Seite – winken',1,'Es bewegt sich hoch, runter und zur Seite, aber nicht ganz im Kreis.']];
 const RUECKEN=[['🪑','Aufrecht sitzen','j'],['🎒','Den Ranzen mit beiden Trägern tragen','j'],['🏋️','Beim Heben in die Knie gehen','j'],['🤸','Sich viel bewegen','j'],['⚖️','Nur einpacken, was man braucht','j'],
  ['📦','Eine schwere Kiste mit krummem Rücken heben','n'],['👜','Den Ranzen nur über eine Schulter hängen','n'],['📱','Stundenlang krumm über dem Handy sitzen','n'],['🧱','Einen viel zu schweren Ranzen tragen','n']];
+const SKFUNK=[['Wir können aufrecht stehen.','st'],['Wir fallen nicht zusammen wie ein Pudding.','st'],['Die Wirbelsäule hält den Oberkörper.','st'],
+ ['Der Schädel um das Gehirn','sc'],['Die Rippen um Herz und Lunge','sc'],['Das Becken um Blase und Darm','sc'],
+ ['Wir können laufen und springen.','be'],['Wir können einen Ball werfen.','be'],['Wir können die Finger beugen.','be']];
 const ADER=[['Arterie im Arm','w'],['Arterie zum Kopf','w'],['Arterie ins Bein','w'],['Blut fließt vom Herzen in den Kopf.','w'],['Vene aus dem Bein','h'],['Vene aus der Hand','h'],['Vene vom Kopf','h'],['Blut fließt aus dem Fuß zurück.','h']];
 const HERZGUT=[['🏃','Viel bewegen und toben','j'],['🚲','Fahrrad fahren','j'],['🏊','Schwimmen','j'],['😴','Genug schlafen','j'],['🛋️','Den ganzen Tag nur sitzen','n'],['🚬','Zigarettenrauch einatmen','n'],['🍟','Jeden Tag Pommes und Süßes','n']];
 const VERDGUT=[['😋','Gut kauen','j'],['💧','Viel Wasser trinken','j'],['🥦','Obst und Gemüse essen','j'],['🍞','Vollkornbrot essen','j'],['🧼','Vor dem Essen Hände waschen','j'],['⚡','Das Essen schnell herunterschlingen','n'],['🍭','Nur Süßes essen','n'],['🥤','Fast nichts trinken','n']];
-const ORGAN=[['🧠','Gehirn','denkt und steuert den ganzen Körper'],['❤️','Herz','pumpt das Blut durch den Körper'],['🫁','Lunge','holt Sauerstoff aus der Luft'],['🍽️','Magen','knetet das Essen zu Brei'],['〰️','Darm','holt die guten Stoffe aus dem Essen'],['🧪','Leber','reinigt das Blut',1],['💧','Nieren','macht aus Abfall im Blut Urin',1]];
+const ORGAN=[['Gehirn','denkt und steuert den ganzen Körper'],['Herz','pumpt das Blut durch den Körper'],['Lunge','holt Sauerstoff aus der Luft'],['Magen','knetet das Essen zu Brei'],['Darm','holt die guten Stoffe aus dem Essen'],['Leber','reinigt das Blut',1],['Nieren','machen aus Abfall im Blut Urin',1],['Blase','sammelt den Urin',1]];
 const QUIZ=[['Ein Erwachsener hat etwa 200 Knochen.','j','Es sind ungefähr 206.'],['Das Herz ist ungefähr so groß wie eine Faust.','j','Deine eigene Faust zeigt, wie groß dein Herz ist.'],['Venen bringen das Blut vom Herzen weg.','n','Venen bringen das Blut zum Herzen hin. Arterien bringen es weg.'],
  ['Der Schädel schützt das Gehirn.','j','Er ist wie ein Helm aus Knochen.'],['Muskeln können ziehen und drücken.','n','Muskeln können nur ziehen. Darum arbeiten sie zu zweit.'],['Die Wirbelsäule ist ganz gerade.','n','Sie hat die Form eines doppelten S. So federt sie.'],
- ['Beim Einatmen kommt Luft in die Lunge.','j','Durch Nase oder Mund und die Luftröhre.'],['Der Magen macht das Essen zu Brei.','j','Mit Magensaft und Kneten.'],['Nach dem Rennen schlägt das Herz langsamer.','n','Es schlägt schneller, weil die Muskeln mehr Blut brauchen.'],['Das Ellenbogengelenk ist ein Scharniergelenk.','j','Es geht auf und zu wie eine Tür.']];
+ ['Beim Einatmen kommt Luft in die Lunge.','j','Durch Nase oder Mund und die Luftröhre.'],['Der Magen macht das Essen zu Brei.','j','Mit Magensaft und Kneten.'],['Nach dem Rennen schlägt das Herz langsamer.','n','Es schlägt schneller, weil die Muskeln mehr Blut brauchen.'],['Das Ellenbogengelenk ist ein Scharniergelenk.','j','Es geht auf und zu wie eine Tür.'],
+ ['Auf dem Röntgenbild sind die Knochen hell.','j','Knochen halten die Röntgenstrahlen auf.'],['Die Nieren sammeln den Urin.','n','Die Nieren machen den Urin. Die Blase sammelt ihn.']];
+const ROESTIMMT=[{satz:'Auf dem Röntgenbild sind die Knochen hell.',ok:true,warum:'Knochen halten die Röntgenstrahlen auf.'},{satz:'Röntgenstrahlen kann man sehen.',ok:false,warum:'Sie sind unsichtbar.'},{satz:'Beim Röntgen tut es weh.',ok:false,warum:'Man spürt gar nichts. Man muss nur ganz still halten.'},
+ {satz:'Mit dem Röntgenbild sieht man, ob ein Knochen gebrochen ist.',ok:true,warum:'Darum röntgt die Ärztin nach einem Unfall.'},{satz:'Eine Schutzschürze schützt den Körper.',ok:true,warum:'Sie hält die Strahlen von den anderen Körperteilen ab.'},{satz:'Man röntgt nur, wenn es wirklich nötig ist.',ok:true,warum:'Zu viele Röntgenstrahlen sind nicht gut für den Körper.'}];
 
 document.head.insertAdjacentHTML('beforeend',`<style>
 .kliste{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:1150px;margin:0 auto}
@@ -894,10 +976,20 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .kzahl{display:flex;gap:26px;justify-content:center}
 .kzahl div{background:#fff;border:4px solid var(--k);border-radius:20px;padding:10px 20px;text-align:center;min-width:230px}
 .kzahl b{display:block;font-size:56px;color:var(--k)}.kzahl span{font-size:26px}
+.orgkarten{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:1300px}
+.orgkarten div{background:#fff;border-radius:18px;padding:10px 12px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;box-shadow:0 2px 8px rgba(0,0,0,.08);font-size:23px;line-height:1.2}
+.orgkarten b{font-size:29px}
+/* Gemeinsam: Bild links, Schritte rechts – so bleibt das Bild groß (17.12.) */
+#main:has(>#stp:nth-child(3)){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"q q" "f s" "f b";column-gap:44px;row-gap:16px;align-content:center;justify-items:start}
+#main:has(>#stp:nth-child(3))>.prompt{grid-area:q;justify-self:center}#main:has(>#stp:nth-child(3))>:nth-child(2){grid-area:f;justify-self:end;align-self:center}
+#main:has(>#stp:nth-child(3))>#stp{grid-area:s;align-items:flex-start;align-self:end;max-width:860px}#main:has(>#stp:nth-child(3))>#bStp{grid-area:b;align-self:start}
+#main:has(>#stp:nth-child(3))>#stp .merk{font-size:32px!important;padding:12px 26px!important;text-align:left}
+.roereihe{display:flex;gap:22px;justify-content:center}.roereihe div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:28px;font-weight:700}
 </style>`);
 const liste=(L,eins)=>`<div class="kliste${eins?' eins':''}">${L.map(([e,t])=>`<div><span class="emo">${e}</span>${t}</div>`).join('')}</div>`;
 const mitBild=(fig,html)=>`<div style="display:flex;gap:28px;align-items:center;justify-content:center">${fig}${html}</div>`;
 const zahl=(L)=>`<div class="kzahl">${L.map(([z,t,c])=>`<div style="--k:${c}"><b>${z}</b><span>${t}</span></div>`).join('')}</div>`;
+const orgKarten=L=>`<div class="orgkarten" style="grid-template-columns:repeat(${Math.min(L.length,5)},minmax(0,1fr))">${L.map(([n,a])=>`<div>${ORG(n,84)}<b>${n}</b><span>${a}</span></div>`).join('')}</div>`;
 /* Wirbelsäulen-Formen (Seitenansicht, Kopf oben, Bauch rechts) */
 const WS={gerade:'M60 14 L60 196',s:'M58 14 C 70 34, 70 50, 58 66 C 40 92, 40 120, 58 146 C 72 164, 66 182, 54 196',c:'M58 14 Q 100 105 58 196'};
 const wsSvg=(k,g=170)=>`<span class="wsform"><svg width="${g*0.6}" height="${g}" viewBox="0 0 120 210" aria-hidden="true"><circle cx="58" cy="10" r="0" /><path d="${WS[k]}" fill="none" stroke="#8a6d3b" stroke-width="22" stroke-linecap="round"/><path d="${WS[k]}" fill="none" stroke="#f1e3c6" stroke-width="16" stroke-dasharray="11 5"/></svg></span>`;
@@ -905,107 +997,146 @@ const wsSvg=(k,g=170)=>`<span class="wsform"><svg width="${g*0.6}" height="${g}"
 /* ---------- Versuche ---------- */
 const V_WIRBEL={type:'versuch',frage:'Kann man die Wirbel fühlen?',material:['ein Partnerkind'],schritte:['Ein Kind beugt sich langsam nach vorne, wie ein Katzenbuckel.','Das Partnerkind fährt mit dem Finger vorsichtig den Rücken entlang – vom Nacken bis unten.','Was fühlt es?','Dann tauschen.'],beob:'Man fühlt viele kleine Hügel hintereinander. Das sind die Wirbel. Zusammen bilden sie die Wirbelsäule.'};
 const V_GROESSE={type:'versuch',frage:'Sind wir morgens größer als abends?',material:['ein Zollstock oder Maßband','ein Stift','eine Wand (zu Hause)'],schritte:['Morgens direkt nach dem Aufstehen: Stell dich ohne Schuhe an die Wand.','Jemand macht einen kleinen Strich über deinem Kopf.','Abends vor dem Schlafen misst du noch einmal.','Vergleiche die beiden Striche.'],beob:'Abends bist du ein kleines bisschen kleiner – oft etwa 1 Zentimeter. Tagsüber werden die Bandscheiben zwischen den Wirbeln zusammengedrückt. Nachts erholen sie sich wieder.',tipp:'Versuch für zu Hause – am nächsten Tag berichten.'};
+const V_KNOCHEN={type:'versuch',frage:'Wo kann ich meine Knochen fühlen?',material:['deine Hände','ein Partnerkind'],schritte:['Klopfe vorsichtig auf deinen Kopf und fühle dein Kinn.','Fühle deine Brust: Zähle die Rippen, die du spürst.','Fühle deinen Unterarm vom Ellenbogen bis zur Hand.','Fühle vorne an deinem Unterschenkel und an deinem Knie.'],beob:'Überall, wo es hart ist, liegt ein Knochen direkt unter der Haut: Schädel, Unterkiefer, Rippen, Elle und Speiche, Schienbein und Kniescheibe. Wo es weich ist, liegen Muskeln darüber.'};
+const V_FIGUR={type:'versuch',frage:'Welche Gelenke hat eine Spielfigur?',material:['eine kleine Spielfigur aus der Spielkiste','dein eigener Körper'],schritte:['Schau dir die Spielfigur genau an.','Welche Teile kannst du bewegen? Probiere es vorsichtig aus.','Kann die Figur den Arm beugen? Kann sie die Knie beugen?','Mach dasselbe mit deinem Körper. Was kannst du, was die Figur nicht kann?'],beob:'Viele Spielfiguren können Arme, Beine und Kopf nur drehen. Wir haben viel mehr Gelenke: Ellenbogen, Knie, Handgelenk, Finger … Darum können wir uns so vielseitig bewegen.'};
 const V_MUSKEL={type:'versuch',frage:'Was macht der Muskel, wenn ich den Arm beuge?',material:['dein Arm','die andere Hand zum Fühlen'],schritte:['Lege die Hand vorne auf deinen Oberarm.','Beuge den Arm langsam. Was fühlst du?','Lege die Hand jetzt hinten auf den Oberarm.','Strecke den Arm ganz durch. Was fühlst du jetzt?'],beob:'Beim Beugen wird der Muskel vorne dick und hart: Er zieht. Beim Strecken zieht der Muskel hinten. Muskeln können nur ziehen – darum arbeiten sie zu zweit.',fig:kb('muskel-arm','💪',120)};
 const V_PULS={type:'versuch',frage:'Schlägt das Herz nach dem Toben schneller?',material:['eine Uhr mit Sekundenzeiger oder eine Sanduhr (15 Sekunden)','Platz zum Hüpfen'],schritte:['Lege zwei Finger an die Seite deines Halses oder innen ans Handgelenk.','Zähle 15 Sekunden lang die Schläge.','Mache eine Minute lang Hampelmänner.','Zähle noch einmal 15 Sekunden lang.'],beob:'Nach dem Hüpfen schlägt das Herz viel schneller. Die Muskeln brauchen jetzt mehr Blut. Nach einer Pause wird es wieder langsamer.',tipp:'Den Puls nicht mit dem Daumen fühlen – der hat selbst einen Puls.'};
 const V_ATEM={type:'versuch',frage:'Was bewegt sich, wenn wir atmen?',material:['deine Hände'],schritte:['Lege eine Hand auf die Brust und eine Hand auf den Bauch.','Atme tief durch die Nase ein.','Atme langsam durch den Mund aus.','Was bewegt sich?'],beob:'Beim Einatmen heben sich Brust und Bauch. Die Lunge füllt sich mit Luft, und das Zwerchfell unter der Lunge zieht nach unten. Beim Ausatmen sinkt alles wieder.'};
+const V_LUMO={type:'versuch',frage:'Wie kommt die Luft in die Lunge?',fig:LUMO,material:['eine Flasche ohne Boden (schneidet die Lehrkraft)','zwei Luftballons, ein Strohhalm','Knete'],schritte:['Ein Ballon kommt an den Strohhalm: die Lunge.','Strohhalm oben in die Flasche, mit Knete abdichten.','Zweiten Ballon unten über die Flasche spannen: das Zwerchfell.','Den unteren Ballon nach unten ziehen. Was passiert?'],beob:'Der Ballon in der Flasche füllt sich mit Luft. So ist es auch bei uns: Das Zwerchfell zieht nach unten, die Lunge wird größer, Luft strömt hinein.'};
 const V_SPIEGEL={type:'versuch',frage:'Was ist in der Luft, die wir ausatmen?',material:['ein kleiner Spiegel'],schritte:['Halte den Spiegel nah vor den Mund.','Hauche ihn kräftig an.','Schau dir den Spiegel an.'],beob:'Der Spiegel beschlägt. In der Atemluft ist Wasser. Wenn es kalt ist, sieht man das auch draußen: Der Atem wird zu einem kleinen Wölkchen.'};
+const V_BEUTEL={type:'versuch',frage:'Was passiert mit dem Essen im Magen und im Darm?',material:['ein Stück Zwieback oder Banane','etwas Orangensaft – er spielt den Magensaft','ein Gefrierbeutel und ein Stück Strumpfhose','eine Schüssel'],schritte:['Das Essen kommt in den Beutel – wie in den Magen.','Gieß etwas Saft dazu und verschließe den Beutel gut.','Knete den Beutel kräftig. Was passiert?','Füll den Brei in die Strumpfhose (den Darm) und drücke ihn über der Schüssel langsam durch.'],beob:'Im Beutel wird das Essen zu Brei – so knetet auch der Magen. Aus der Strumpfhose tropft Flüssigkeit: So gehen im Darm die guten Stoffe ins Blut. Was übrig bleibt, kommt später auf der Toilette heraus.',tipp:'Danach Hände waschen. Das Essen aus dem Versuch nicht mehr essen.'};
 
 /* ---------- Kacheln ---------- */
 const THEMEN=[
 /* ===== 1 Körperteile ===== */
 {t:'Körperteile',kurz:'von Kopf bis Fuß',c:AC[0],sym:symTxt('🧍',70,30),
  ziel:['Ich kenne meine Körperteile.'],
- impuls:{q:'Wie heißen diese Körperteile?',fig:kb('kind-vorne','🧍',260),sub:'Zeigt mit: Kopf, Schulter, Knie und Fuß!'},
+ impuls:{q:'Was weißt du schon über deinen Körper?',fig:kb('kind-vorne','🧍',260),sub:'Was möchtest du noch wissen? Sammelt eure Fragen.'},
  info:[kasten(AC[0],symTxt('🧍',92,40),'Mein Körper','Von Kopf bis Fuß',mitBild(kb('kind-vorne','🧍',300),liste([['🙂','Kopf und Hals'],['💪','Schultern, Arme, Ellenbogen, Hände'],['👕','Brust, Bauch und Rücken'],['🦵','Beine, Knie und Füße']],true)))],
+ mit:[{q:'Was ist in unserem Körper?',fig:kb('kind-vorne','🧍',230),steps:['Von außen sehen wir Haut und Haare.','Innen gibt uns das Skelett Halt.','Muskeln bewegen die Knochen.','Organe arbeiten für uns – auch wenn wir schlafen.']}],
  ex:[
   {b:'Körper beschriften',type:'beschriften',icon:'sort',txt:'Wörter an die Nummern',gen:besch('Beschrifte das Kind.',B_KIND)},
   {b:'Wie heißt das?',type:'choose',icon:'choose',txt:'6 Aufgaben · immer neu',gen:m=>take(TEILE,6).map(([e,w])=>{const o=shuffle([w,...take(TEILE.filter(x=>x[1]!==w),2).map(x=>x[1])]);return {type:'choose',q:'Wie heißt dieses Körperteil?',fig:EMO(e,170),opts:o,ok:o.indexOf(w),lob:`Richtig: ${w}. Zeig auf dein eigenes!`};})}]},
 
 /* ===== 2 Das Skelett ===== */
-{t:'Das Skelett',kurz:'die wichtigsten Knochen',c:AC[1],sym:symTxt('🦴',70,30),
- ziel:['Ich kenne die wichtigsten Knochen.','Ich weiß, was die Knochen schützen.'],
- impuls:{q:'Was ist unter unserer Haut?',fig:kb('skelett','🦴',260),sub:'Fühlt eure Knochen!'},
+{t:'Das Skelett',kurz:'Knochen und ihre Aufgaben',c:AC[1],sym:symTxt('🦴',70,30),
+ ziel:['Ich kenne die wichtigsten Knochen.','Ich weiß, wofür wir das Skelett brauchen.'],
+ impuls:{q:'Was ist unter unserer Haut?',fig:kb('skelett','🦴',260),sub:'Knochenforscher: Fühlt eure Knochen!'},
  info:[kasten(AC[1],symTxt('🦴',92,40),'Das Skelett','Unser Gerüst aus Knochen',mitBild(kb('skelett','🦴',300),liste([['🏗️','Es stützt den Körper – ohne Skelett wären wir wackelig wie ein Pudding.'],['🛡️','Es schützt: Der Schädel schützt das Gehirn, die Rippen schützen Herz und Lunge.'],['🤸','Mit den Muskeln zusammen können wir uns bewegen.'],['🔢','Ein Erwachsener hat etwa 200 Knochen.']],true))),
+  kasten(AC[1],symTxt('🦴',92,40),'Wichtige Knochen','Von oben nach unten',liste([['💀','<b>Schädel</b> und <b>Unterkiefer</b>'],['🦴','<b>Schlüsselbein</b>, <b>Rippen</b> und <b>Wirbelsäule</b>'],['💪','Arm: <b>Oberarmknochen</b>, <b>Elle</b> und <b>Speiche</b>, <b>Handknochen</b>'],['🦵','Bein: <b>Becken</b>, <b>Oberschenkelknochen</b>, <b>Kniescheibe</b>, <b>Schienbein</b> und <b>Wadenbein</b>, <b>Fußknochen</b>']],true)),
   {mehr:true,html:kasten(AC[1],symTxt('🦴',92,40),'Knochen-Rekorde','Wusstest du das?',liste([['📏','Der längste Knochen ist der Oberschenkelknochen.'],['🔬','Der kleinste Knochen sitzt im Ohr: der Steigbügel. Er ist kleiner als ein Reiskorn.'],['👶','Babys haben noch mehr Knochen. Viele wachsen später zusammen.'],['🥛','Knochen wachsen. Bewegung und gutes Essen machen sie stark.']],true))}],
+ mit:[{q:'Knochenforscher: Wo spürst du Knochen?',fig:kb('skelett','🦴',250),steps:['Klopft vorsichtig auf euren Kopf. Er ist ganz hart – das ist der Schädel.','Fühlt eure Brust. Dort spürt ihr die Rippen.','Fühlt euren Unterarm. Dort liegen zwei Knochen: Elle und Speiche.','Fühlt vorne am Unterschenkel: Das ist das Schienbein.']},
+  {q:'Wofür brauchen wir das Skelett?',fig:kb('skelett','🦴',250),steps:['Es stützt uns – ohne Knochen wären wir wackelig wie ein Pudding.','Es schützt – der Schädel das Gehirn, die Rippen Herz und Lunge.','Es hilft beim Bewegen – Muskeln ziehen an den Knochen.']}],
  ex:[
-  {b:'Knochen beschriften',type:'beschriften',icon:'sort',txt:'Wörter an die Nummern',gen:besch('Beschrifte das Skelett.',B_SKELETT)},
-  {b:'Was schützt der Knochen?',type:'zuord',icon:'sort',txt:'Zuordnen',gen:m=>{const L=[['🧠 Gehirn','s','Schädel'],['❤️ Herz und Lunge','r','Rippen'],['〰️ Rückenmark – die Nerven im Rücken','w','Wirbelsäule']].concat(m?[['💧 Blase und Darm','b','Becken']]:[]);return [{q:'Was schützt dieser Knochen? Schiebe die Karten.',karten:L.map(([t,k])=>({t,k})),ziele:L.map(([,k,txt])=>({k,txt})),lob:'Richtig – die Knochen sind wie ein Schutzpanzer!'}];}}]},
+  {b:'Kopf und Rumpf beschriften',type:'beschriften',icon:'sort',txt:'Wörter an die Nummern',gen:besch('Beschrifte das Skelett.',B_RUMPF)},
+  {b:'Arme und Beine beschriften',type:'beschriften',icon:'sort',txt:'Wörter an die Nummern',gen:besch('Beschrifte die Knochen in Armen und Beinen.',B_GLIEDER)},
+  {b:'Wofür brauchen wir das Skelett?',type:'sort',icon:'sort',txt:'Sortieren · immer neu',gen:m=>[{q:'Stützen, schützen oder bewegen?',cats:[{k:'st',n:'🏗️ stützen',c:AC[1]},{k:'sc',n:'🛡️ schützen',c:AC[4]},{k:'be',n:'🤸 bewegen',c:AC[0]}],items:shuffle(['st','sc','be'].flatMap(k=>take(SKFUNK.filter(x=>x[1]===k),m?3:2))).map(([t,k])=>({t,k,h:'Hält es uns, schützt es etwas oder können wir uns damit bewegen?'}))}]},
+  {b:'Was schützt der Knochen?',type:'zuord',icon:'sort',txt:'Zuordnen',gen:m=>{const L=[['🧠 Gehirn','s','Schädel'],['❤️ Herz und Lunge','r','Rippen'],['〰️ Rückenmark – die Nerven im Rücken','w','Wirbelsäule']].concat(m?[['💧 Blase und Darm','b','Becken']]:[]);return [{q:'Was schützt dieser Knochen? Schiebe die Karten.',karten:L.map(([t,k])=>({t,k})),ziele:L.map(([,k,txt])=>({k,txt})),lob:'Richtig – die Knochen sind wie ein Schutzpanzer!'}];}},
+  {b:'Versuch: Knochenforscher',type:'versuch',icon:'lupe',txt:'am eigenen Körper',gen:m=>[V_KNOCHEN]}]},
 
-/* ===== 3 Die Wirbelsäule ===== */
+/* ===== 3 Das Röntgen ===== */
+{t:'Das Röntgen',kurz:'Knochen sichtbar machen',c:AC[8],sym:symTxt('🩻',70,30),
+ ziel:['Ich weiß, wie man Knochen sehen kann.'],
+ impuls:{q:'Wie können wir unsere Knochen sehen?',fig:ROE('Hand',250),sub:'Was ist das für ein Bild?'},
+ info:[kasten(AC[8],symTxt('🩻',92,40),'Das Röntgen','Ein Blick in den Körper',mitBild(ROE('Brustkorb',260),liste([['🩻','Das Röntgengerät schickt unsichtbare Strahlen durch den Körper.'],['🦴','Haut und Muskeln lassen sie durch. Knochen halten sie auf – darum sind Knochen auf dem Bild hell.'],['🩺','So sieht die Ärztin, ob ein Knochen gebrochen ist.'],['🦺','Eine Schutzschürze schützt den übrigen Körper.'],['🙂','Man spürt beim Röntgen nichts. Man muss nur still halten.']],true))),
+  {mehr:true,html:kasten(AC[8],symTxt('💡',92,40),'Wer hat es entdeckt?','Wilhelm Conrad Röntgen',liste([['🔬','Der Forscher Wilhelm Conrad Röntgen hat die Strahlen 1895 entdeckt.'],['🏷️','Nach ihm heißen sie Röntgenstrahlen.'],['🏅','Er bekam dafür einen der ersten Nobelpreise.']],true))}],
+ mit:[{q:'Was ist Röntgen und wie funktioniert das?',fig:`<div class="roereihe" style="flex-direction:column">${['Hand','Kopf'].map(n=>`<div>${ROE(n,240)}</div>`).join('')}</div>`,steps:['Von außen sehen wir nur Haut und Haare.','Ein Röntgengerät schickt unsichtbare Strahlen durch den Körper.','Die Knochen halten die Strahlen auf. Auf dem Bild sind sie hell.','So kann die Ärztin sehen, ob ein Knochen heil oder gebrochen ist.']}],
+ video:[{t:'Wie funktioniert Röntgen?',von:'Stiftung Gesundheitswissen',such:'Wie funktioniert Röntgen Stiftung Gesundheitswissen'}],
+ ex:[
+  {b:'Was zeigt das Röntgenbild?',type:'choose',icon:'choose',txt:'4 Aufgaben · immer neu',gen:m=>take(Object.keys(ROEI),4).map(n=>{const o=shuffle([n,...take(Object.keys(ROEI).filter(x=>x!==n),2)]);return {type:'choose',q:'Welcher Körperteil wurde hier geröntgt?',fig:ROE(n,250),opts:o,ok:o.indexOf(n),lob:`Richtig: ${n === 'Kopf' ? 'der Kopf' : n === 'Hand' ? 'die Hand' : n === 'Knie' ? 'das Knie' : 'der Brustkorb'}.`};})},
+  {b:'Stimmt das?',type:'stimmt',icon:'daumen',txt:'Röntgen-Wissen',gen:m=>shuffle(ROESTIMMT).map(x=>({type:'stimmt',...x}))}]},
+
+/* ===== 4 Die Wirbelsäule ===== */
 {t:'Die Wirbelsäule',kurz:'stützt und schützt',c:AC[2],sym:symTxt('🧘',70,30),
  ziel:['Ich weiß, was die Wirbelsäule macht.','Ich weiß, was meinem Rücken guttut.'],
- impuls:{q:'Warum können wir aufrecht stehen?',fig:kb('wirbelsaeule','🧍',260),sub:'Fühlt euren Rücken entlang.'},
+ impuls:{q:'Wofür brauchen wir unsere Wirbelsäule?',fig:kb('wirbelsaeule','🧍',260),sub:'Wo fängt sie an, wo hört sie auf? Fühlt nach!'},
  info:[kasten(AC[2],symTxt('🧘',92,40),'Die Wirbelsäule','Das wichtigste Stück vom Skelett',mitBild(kb('wirbelsaeule','🧍',300),liste([['🏗️','Sie hält uns aufrecht.'],['🔗','Sie besteht aus vielen Wirbeln – wie eine Kette.'],['🛟','Zwischen den Wirbeln liegen Bandscheiben. Sie sind wie kleine Kissen.'],['〰️','Sie hat die Form eines doppelten S. So federt sie beim Springen.'],['🛡️','Innen schützt sie das Rückenmark, die Nerven im Rücken.']],true)))],
+ mit:[{q:'Wo fängt deine Wirbelsäule an und wo hört sie auf?',fig:kb('wirbelsaeule','🧍',250),steps:['Fühlt oben im Nacken: Dort fängt sie an – direkt unter dem Kopf.','Fahrt mit dem Finger den Rücken hinunter: Ihr spürt viele kleine Hügel. Das sind die Wirbel.','Unten hört sie am Becken auf.']},
+  {q:'Wofür brauchen wir unsere Wirbelsäule?',fig:`<img src="${svgUri(WIRBEL_SVG)}" alt="" style="height:240px;border-radius:16px">`,steps:['Sie hält uns aufrecht.','Sie macht uns beweglich: Wir können uns bücken und drehen.','Die Bandscheiben federn – wie kleine Kissen zwischen den Wirbeln.','Innen schützt sie das Rückenmark.']}],
  ex:[
+  {b:'Wirbel und Bandscheiben',type:'beschriften',icon:'sort',txt:'Wörter an die Nummern',gen:besch('Beschrifte den Ausschnitt der Wirbelsäule.',B_WIRBEL)},
   {b:'Welche Form hat sie?',type:'choose',icon:'choose',txt:'1 Aufgabe',gen:m=>{const o=shuffle(['gerade','s','c']);return [{type:'choose',q:'So sieht die Wirbelsäule von der Seite aus. Welche Form stimmt?',opts:o.map(k=>wsSvg(k,240)),ok:o.indexOf('s'),lob:'Richtig: ein doppeltes S. So federt die Wirbelsäule wie eine Sprungfeder.'}];}},
   {b:'Rückenfreundlich?',type:'sort',icon:'sort',txt:'Sortieren · immer neu',gen:m=>[{q:'Tut das dem Rücken gut?',cats:[{k:'j',n:'💚 gut für den Rücken',c:AC[0]},{k:'n',n:'⚠️ schlecht für den Rücken',c:'#c8362e'}],items:shuffle(take(RUECKEN.filter(x=>x[2]==='j'),3).concat(take(RUECKEN.filter(x=>x[2]==='n'),3))).map(([e,t,k])=>({t:`${e} ${t}`,k,h:'Wird der Rücken krumm oder schwer belastet?'}))}]},
   {b:'Versuch: Wirbel fühlen',type:'versuch',icon:'lupe',txt:'mit Partnerkind',gen:m=>[V_WIRBEL]},
   {b:'Versuch: Morgens größer?',type:'versuch',icon:'lupe',txt:'für zu Hause',mehr:true,gen:m=>[V_GROESSE]}]},
 
-/* ===== 4 Gelenke und Muskeln ===== */
+/* ===== 5 Gelenke und Muskeln ===== */
 {t:'Gelenke und Muskeln',kurz:'fünf Gelenktypen',c:AC[3],sym:symTxt('💪',70,30),
  ziel:['Ich kenne verschiedene Gelenke.','Ich weiß, wie Muskeln arbeiten.'],
  impuls:{q:'Wie bewegt sich mein Arm?',fig:kb('gelenk-scharnier','🦾',230),sub:'Beugt, streckt, dreht!'},
  info:[kasten(AC[3],symTxt('🦴',92,40),'Gelenke','Hier sind Knochen beweglich verbunden',`<div class="bkarten">${GELENK.map(([k,n,s])=>bildKarte('koerper','gelenk-'+k,'🦴',`${n}<br><small>${s}</small>`,130)).join('')}</div>`),
   kasten(AC[3],symTxt('🔄',92,40),'So bewegen sie sich','Probiert es aus!',liste(GELENK.map(([k,n,s,b])=>[{kugel:'⚪',scharnier:'🚪',dreh:'🔄',sattel:'🐴',ei:'🥚'}[k],`<b>${n}</b> (${s}): ${b}`]),true)),
   kasten(AC[3],symTxt('💪',92,40),'Muskeln','Sie bewegen die Knochen',mitBild(kb('muskel-arm','💪',240),liste([['💪','Wir haben über 600 Muskeln.'],['➡️','Muskeln können nur ziehen, nicht drücken.'],['👯','Darum arbeiten sie zu zweit: Einer beugt, einer streckt.'],['❤️','Auch das Herz ist ein Muskel.']],true)))],
+ mit:[{q:'Spielfigur oder Mensch – wer kann mehr?',fig:kb('kind-vorne','🧍',300),steps:['Viele Spielfiguren können Arme, Beine und Kopf nur drehen.','Sie können ihre Arme und Knie nicht beugen.','Wir haben viel mehr Gelenke: Schulter, Ellenbogen, Handgelenk, Finger, Hüfte, Knie.','Darum können wir springen, malen und Schuhe binden.']}],
  ex:[
   {b:'Welches Gelenk?',type:'zuord',icon:'sort',txt:'Zuordnen',gen:m=>{const L=GELENK.filter(g=>m||!g[4]);return [{q:'Welches Gelenk sitzt hier? Bewegt es mit!',karten:L.map(([k,n])=>({t:n,k})),ziele:L.map(([k,,s])=>({k,txt:s})),lob:'Richtig – und jetzt alle Gelenke einmal bewegen!'}];}},
   {b:'Wie heißt das Gelenk?',type:'choose',icon:'choose',txt:'4 Aufgaben · immer neu',gen:m=>take(GELENK.filter(g=>m||!g[4]),4).map(([k,n,s,b,st,q])=>{const o=shuffle([n,...take(GELENK.filter(x=>x[1]!==n&&(m||!x[4])),2).map(x=>x[1])]);return {type:'choose',q:`Wie heißt das Gelenk? ${q}`,fig:kb('gelenk-'+k,'🦴',200),opts:o,ok:o.indexOf(n),lob:`Richtig: ${n}. Bewegt es mit!`};})},
+  {b:'Versuch: Spielfigur',type:'versuch',icon:'lupe',txt:'Welche Gelenke hat sie?',gen:m=>[V_FIGUR]},
   {b:'Versuch: Muskel fühlen',type:'versuch',icon:'lupe',txt:'am eigenen Arm',gen:m=>[V_MUSKEL]}]},
 
-/* ===== 5 Herz und Blutkreislauf ===== */
+/* ===== 6 Unsere Organe ===== */
+{t:'Unsere Organe',kurz:'Wo liegen sie, was tun sie?',c:AC[7],sym:symTxt('🧠',70,30),
+ ziel:['Ich weiß, wo wichtige Organe liegen.','Ich kenne ihre Aufgaben.'],
+ impuls:{q:'Was arbeitet in uns – ohne dass wir es merken?',fig:kb('organe','🧠',260),sub:'Gehirn, Herz, Lunge …'},
+ info:[kasten(AC[7],symTxt('🧠',92,40),'Die Organe','Jedes hat eine Aufgabe',orgKarten(ORGAN.filter(o=>!o[2]))),
+  {mehr:true,html:kasten(AC[7],symTxt('🧪',92,40),'Noch mehr Organe','Leber, Nieren, Blase und Haut',`${orgKarten(ORGAN.filter(o=>o[2]))}<div class="sub" style="margin:12px 0 0">✋ Auch die <b>Haut</b> ist ein Organ – sogar das größte.</div>`)}],
+ mit:[{q:'Wo liegen unsere Organe?',fig:kb('organe','🧠',260),steps:['Oben im Kopf: das Gehirn.','In der Brust: Herz und Lunge – die Rippen schützen sie.','Im Bauch: Magen, Leber und Darm.','Hinten am Rücken liegen die Nieren. Ganz unten ist die Blase.']}],
+ ex:[
+  {b:'Organe in den Körper legen',type:'einlegen',icon:'sort',txt:'Bildkarten legen',gen:m=>{const L=EINL.filter(o=>m||!o.s);return [{type:'einlegen',q:'Wo liegt welches Organ? Lege die Karten auf die grauen Formen.',bild:UMRISS(L),ar:'300/420',h:600,ziele:L.map(o=>({n:o.n,fig:ORG(o.n,58),figDrin:ORGF(o.n),x:+(o.r[0]/3).toFixed(2),y:+(o.r[1]/4.2).toFixed(2),w:+(o.r[2]/3).toFixed(2),h:+(o.r[3]/4.2).toFixed(2),z:o.z})),lob:'Richtig – jetzt weißt du, wo die Organe liegen!'}];}},
+  {b:'Organe beschriften',type:'beschriften',icon:'sort',txt:'Wörter an die Nummern',gen:besch('Beschrifte die Organe.',B_ORGANE)},
+  {b:'Welches Organ macht das?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:m=>{const P=ORGAN.filter(o=>m||!o[2]);return take(P,5).map(([n,a])=>{const o=shuffle([n,...take(P.filter(x=>x[0]!==n),2).map(x=>x[0])]);return {type:'choose',q:`Welches Organ ${a}?`,opts:o,ok:o.indexOf(n),lob:`Richtig: ${n}.`};});}},
+  {b:'Organ und Aufgabe',type:'zuord',icon:'sort',txt:'Zuordnen',gen:m=>{const L=take(ORGAN.filter(o=>m||!o[2]),m?5:4);return [{q:'Was macht dieses Organ? Schiebe die Karten.',karten:L.map(([n])=>({t:n,k:n})),ziele:L.map(([n,a])=>({k:n,txt:a})),lob:'Richtig – alle Organe arbeiten zusammen!'}];}}]},
+
+/* ===== 7 Die Atmung ===== */
+{t:'Die Atmung',kurz:'Lunge und Luft',c:AC[5],sym:symTxt('🫁',70,30),
+ ziel:['Ich weiß, wie wir atmen.','Ich kenne den Weg der Luft.'],
+ impuls:{q:'Wohin geht die Luft, wenn wir einatmen?',fig:kb('lunge','🫁',240),sub:'Legt die Hände auf den Bauch.'},
+ info:[kasten(AC[5],symTxt('🫁',92,40),'Die Atmung','Der Weg der Luft',mitBild(kb('lunge','🫁',280),liste([['👃','Die Luft kommt durch Nase oder Mund herein. Die Nase wärmt und reinigt sie.'],['⬇️','Sie strömt durch die Luftröhre in die Lunge.'],['🩸','In der Lunge kommt der Sauerstoff ins Blut.'],['💨','Beim Ausatmen geht verbrauchte Luft wieder hinaus.'],['🔢','Wir atmen etwa 20-mal in der Minute – auch im Schlaf.']],true)))],
+ mit:[{q:'Wie kommt die Luft in die Lunge?',fig:kb('lunge','🫁',240),steps:['Wir atmen durch Nase oder Mund ein.','Die Luft strömt durch die Luftröhre in die Lunge.','Das Zwerchfell unter der Lunge zieht nach unten. Die Lunge wird größer und füllt sich.','Beim Ausatmen wird die Lunge wieder kleiner.']}],
+ ex:[
+  {b:'Lunge beschriften',type:'beschriften',icon:'sort',txt:'Wörter an die Nummern',gen:besch('Beschrifte das Bild.',B_LUNGE)},
+  {b:'Der Weg der Luft',type:'reihe',icon:'build',txt:'Reihenfolge legen',gen:m=>[{type:'reihe',q:'Wohin strömt die Luft? Lege die Karten der Reihe nach.',cards:m?['Nase','Luftröhre','Bronchien','Lunge','Blut']:['Nase','Luftröhre','Lunge','Blut'],lob:'Richtig – so kommt der Sauerstoff in dein Blut!'}]},
+  {b:'Versuch: Lungenmodell',type:'versuch',icon:'lupe',txt:'Flasche und Luftballons',gen:m=>[V_LUMO]},
+  {b:'Versuch: Atmung beobachten',type:'versuch',icon:'lupe',txt:'Hände auf Brust und Bauch',gen:m=>[V_ATEM]},
+  {b:'Stimmt das?',type:'stimmt',icon:'daumen',txt:'Gesund bleiben',gen:m=>shuffle([{satz:'Frische Luft tut der Lunge gut.',ok:true,warum:'Darum lüften wir das Klassenzimmer.'},{satz:'Zigarettenrauch schadet der Lunge.',ok:true,warum:'Auch wenn andere rauchen und man den Rauch einatmet.'},{satz:'Beim Sport atmen wir schneller.',ok:true,warum:'Die Muskeln brauchen mehr Sauerstoff.'},{satz:'Die Nase reinigt die Luft.',ok:true,warum:'Kleine Haare in der Nase halten Staub fest.'},{satz:'Im Schlaf hören wir auf zu atmen.',ok:false,warum:'Wir atmen immer – ganz von allein.'}]).map(x=>({type:'stimmt',...x}))},
+  {b:'Versuch: Spiegel anhauchen',type:'versuch',icon:'lupe',txt:'Was ist in der Atemluft?',mehr:true,gen:m=>[V_SPIEGEL]}]},
+
+/* ===== 8 Die Verdauung ===== */
+{t:'Die Verdauung',kurz:'der Weg des Essens',c:AC[6],sym:symTxt('🍽️',70,30),
+ ziel:['Ich kenne den Weg des Essens.'],
+ impuls:{q:'Wohin wandert ein Bissen Apfel?',fig:kb('verdauung','🍎',260),sub:'Vom Mund bis zum Darm'},
+ info:[kasten(AC[6],symTxt('🍽️',92,40),'Die Verdauung','Der Weg des Essens',mitBild(kb('verdauung','🍎',290),liste([['😋','Mund: Die Zähne zerkleinern das Essen, Spucke macht es weich.'],['⬇️','Speiseröhre: Sie schiebt den Bissen nach unten.'],['🫙','Magen: Er knetet das Essen mit Magensaft zu Brei.'],['〰️','Dünndarm: Hier gehen die guten Stoffe ins Blut. Er ist mehrere Meter lang.'],['🚽','Dickdarm: Er holt das Wasser heraus. Der Rest kommt auf der Toilette heraus.']],true)))],
+ mit:[{q:'Was passiert mit einem Stück Brot?',fig:kb('verdauung','🍎',250),steps:['Im Mund zerkleinern die Zähne das Brot. Die Spucke macht es weich.','Die Speiseröhre schiebt den Bissen nach unten.','Der Magen knetet ihn zu Brei.','Im Darm gehen die guten Stoffe ins Blut. Der Rest kommt auf der Toilette heraus.']}],
+ ex:[
+  {b:'Der Weg des Essens',type:'reihe',icon:'build',txt:'Reihenfolge legen',gen:m=>[{type:'reihe',q:'Wohin wandert der Bissen? Lege die Karten der Reihe nach.',cards:['Mund','Speiseröhre','Magen','Dünndarm','Dickdarm'],lob:'Richtig – das ist der Weg des Essens!'}]},
+  {b:'Verdauung beschriften',type:'beschriften',icon:'sort',txt:'Wörter an die Nummern',gen:besch('Beschrifte das Bild.',B_VERD)},
+  {b:'Versuch: Verdauung im Beutel',type:'versuch',icon:'lupe',txt:'Modell für Magen und Darm',gen:m=>[V_BEUTEL]},
+  {b:'Gut für die Verdauung?',type:'sort',icon:'sort',txt:'Gesund bleiben',gen:m=>[{q:'Tut das dem Bauch gut?',cats:[{k:'j',n:'💚 gut für den Bauch',c:AC[0]},{k:'n',n:'⚠️ nicht gut',c:'#c8362e'}],items:shuffle(take(VERDGUT.filter(x=>x[2]==='j'),3).concat(take(VERDGUT.filter(x=>x[2]==='n'),3))).map(([e,t,k])=>({t:`${e} ${t}`,k,h:'Was hilft Magen und Darm bei der Arbeit?'}))}]}]},
+
+/* ===== 9 Herz und Blutkreislauf ===== */
 {t:'Herz und Blutkreislauf',kurz:'Arterien und Venen',c:AC[4],sym:symTxt('❤️',70,30),
  ziel:['Ich weiß, wie das Blut durch den Körper fließt.','Ich unterscheide Arterien und Venen.'],
  impuls:{q:'Was macht das Herz?',fig:kb('herz','❤️',230),sub:'Hört und fühlt euren Herzschlag.'},
  info:[kasten(AC[4],symTxt('❤️',92,40),'Das Herz','Eine starke Pumpe',mitBild(kb('herz','❤️',230),liste([['✊','Es ist ungefähr so groß wie deine Faust.'],['🔁','Es pumpt das Blut durch den ganzen Körper – Tag und Nacht.'],['💓','Bei Kindern schlägt es in Ruhe etwa 80- bis 100-mal in der Minute.'],['🏃','Beim Rennen schlägt es schneller.']],true))),
   kasten(AC[4],symTxt('🔁',92,40),'Der Blutkreislauf','Arterien und Venen',mitBild(kb('kreislauf','🫀',280),`<div>${zahl([['➡️','<b>Arterien</b><br>bringen das Blut<br>vom Herzen weg','#c8362e'],['⬅️','<b>Venen</b><br>bringen das Blut<br>zum Herzen hin','#2563a8']])}<div class="sub" style="margin:10px 0 0">Das Blut bringt Sauerstoff und Nahrung zu allen Körperteilen.</div></div>`)),
   {mehr:true,html:kasten(AC[4],symTxt('🩸',92,40),'Wusstest du das?','Rote und blaue Adern',liste([['🎨','In Bildern sind Arterien rot und Venen blau gemalt.'],['🩸','Echtes Blut ist aber immer rot – in den Venen nur etwas dunkler.'],['👀','Venen sieht man manchmal bläulich durch die Haut schimmern, zum Beispiel am Handgelenk.']],true))}],
+ mit:[{q:'Wie fließt das Blut durch den Körper?',fig:kb('kreislauf','🫀',260),steps:['Das Herz ist ein Muskel. Es pumpt das Blut.','Die Arterien bringen das Blut vom Herzen weg in den ganzen Körper.','Die Venen bringen das Blut zurück zum Herzen.','Das Blut bringt Sauerstoff und Nahrung überallhin.']}],
  ex:[
   {b:'Kreislauf beschriften',type:'beschriften',icon:'sort',txt:'Wörter an die Nummern',gen:besch('Beschrifte das Bild.',B_KREIS)},
   {b:'Weg vom Herzen oder hin?',type:'sort',icon:'sort',txt:'Sortieren · immer neu',gen:m=>[{q:'Fließt das Blut vom Herzen weg oder zum Herzen hin?',cats:[{k:'w',n:'➡️ vom Herzen weg',c:'#c8362e'},{k:'h',n:'⬅️ zum Herzen hin',c:'#2563a8'}],items:shuffle(take(ADER.filter(x=>x[1]==='w'),3).concat(take(ADER.filter(x=>x[1]==='h'),3))).map(([t,k])=>({t,k,h:'Arterien: weg vom Herzen. Venen: hin zum Herzen.'}))}]},
   {b:'Versuch: Puls fühlen',type:'versuch',icon:'lupe',txt:'vor und nach dem Hüpfen',gen:m=>[V_PULS]},
-  {b:'Gut für das Herz?',type:'sort',icon:'sort',txt:'Gesund bleiben',gen:m=>[{q:'Tut das dem Herzen gut?',cats:[{k:'j',n:'💚 gut fürs Herz',c:AC[0]},{k:'n',n:'⚠️ nicht gut',c:'#c8362e'}],items:shuffle(take(HERZGUT.filter(x=>x[2]==='j'),3).concat(take(HERZGUT.filter(x=>x[2]==='n'),3))).map(([e,t,k])=>({t:`${e} ${t}`,k,h:'Das Herz ist ein Muskel – er wird durch Bewegung stark.'}))}]}]},
-
-/* ===== 6 Die Atmung ===== */
-{t:'Die Atmung',kurz:'Lunge und Luft',c:AC[5],sym:symTxt('🫁',70,30),
- ziel:['Ich weiß, wie wir atmen.','Ich kenne den Weg der Luft.'],
- impuls:{q:'Wohin geht die Luft, wenn wir einatmen?',fig:kb('lunge','🫁',240),sub:'Legt die Hände auf den Bauch.'},
- info:[kasten(AC[5],symTxt('🫁',92,40),'Die Atmung','Der Weg der Luft',mitBild(kb('lunge','🫁',280),liste([['👃','Die Luft kommt durch Nase oder Mund herein. Die Nase wärmt und reinigt sie.'],['⬇️','Sie strömt durch die Luftröhre in die Lunge.'],['🩸','In der Lunge kommt der Sauerstoff ins Blut.'],['💨','Beim Ausatmen geht verbrauchte Luft wieder hinaus.'],['🔢','Wir atmen etwa 20-mal in der Minute – auch im Schlaf.']],true)))],
- ex:[
-  {b:'Lunge beschriften',type:'beschriften',icon:'sort',txt:'Wörter an die Nummern',gen:besch('Beschrifte das Bild.',B_LUNGE)},
-  {b:'Der Weg der Luft',type:'reihe',icon:'build',txt:'Reihenfolge legen',gen:m=>[{type:'reihe',q:'Wohin strömt die Luft? Lege die Karten der Reihe nach.',cards:m?['Nase','Luftröhre','Bronchien','Lunge','Blut']:['Nase','Luftröhre','Lunge','Blut'],lob:'Richtig – so kommt der Sauerstoff in dein Blut!'}]},
-  {b:'Versuch: Atmung beobachten',type:'versuch',icon:'lupe',txt:'Hände auf Brust und Bauch',gen:m=>[V_ATEM]},
-  {b:'Stimmt das?',type:'stimmt',icon:'daumen',txt:'Gesund bleiben',gen:m=>shuffle([{satz:'Frische Luft tut der Lunge gut.',ok:true,warum:'Darum lüften wir das Klassenzimmer.'},{satz:'Zigarettenrauch schadet der Lunge.',ok:true,warum:'Auch wenn andere rauchen und man den Rauch einatmet.'},{satz:'Beim Sport atmen wir schneller.',ok:true,warum:'Die Muskeln brauchen mehr Sauerstoff.'},{satz:'Die Nase reinigt die Luft.',ok:true,warum:'Kleine Haare in der Nase halten Staub fest.'},{satz:'Im Schlaf hören wir auf zu atmen.',ok:false,warum:'Wir atmen immer – ganz von allein.'}]).map(x=>({type:'stimmt',...x}))},
-  {b:'Versuch: Spiegel anhauchen',type:'versuch',icon:'lupe',txt:'Was ist in der Atemluft?',mehr:true,gen:m=>[V_SPIEGEL]}]},
-
-/* ===== 7 Die Verdauung ===== */
-{t:'Die Verdauung',kurz:'der Weg des Essens',c:AC[6],sym:symTxt('🍽️',70,30),
- ziel:['Ich kenne den Weg des Essens.'],
- impuls:{q:'Wohin wandert ein Bissen Apfel?',fig:kb('verdauung','🍎',260),sub:'Vom Mund bis zum Darm'},
- info:[kasten(AC[6],symTxt('🍽️',92,40),'Die Verdauung','Der Weg des Essens',mitBild(kb('verdauung','🍎',290),liste([['😋','Mund: Die Zähne zerkleinern das Essen, Spucke macht es weich.'],['⬇️','Speiseröhre: Sie schiebt den Bissen nach unten.'],['🫙','Magen: Er knetet das Essen mit Magensaft zu Brei.'],['〰️','Dünndarm: Hier gehen die guten Stoffe ins Blut. Er ist mehrere Meter lang.'],['🚽','Dickdarm: Er holt das Wasser heraus. Der Rest kommt auf der Toilette heraus.']],true)))],
- ex:[
-  {b:'Der Weg des Essens',type:'reihe',icon:'build',txt:'Reihenfolge legen',gen:m=>[{type:'reihe',q:'Wohin wandert der Bissen? Lege die Karten der Reihe nach.',cards:['Mund','Speiseröhre','Magen','Dünndarm','Dickdarm'],lob:'Richtig – das ist der Weg des Essens!'}]},
-  {b:'Verdauung beschriften',type:'beschriften',icon:'sort',txt:'Wörter an die Nummern',gen:besch('Beschrifte das Bild.',B_VERD)},
-  {b:'Gut für die Verdauung?',type:'sort',icon:'sort',txt:'Gesund bleiben',gen:m=>[{q:'Tut das dem Bauch gut?',cats:[{k:'j',n:'💚 gut für den Bauch',c:AC[0]},{k:'n',n:'⚠️ nicht gut',c:'#c8362e'}],items:shuffle(take(VERDGUT.filter(x=>x[2]==='j'),3).concat(take(VERDGUT.filter(x=>x[2]==='n'),3))).map(([e,t,k])=>({t:`${e} ${t}`,k,h:'Was hilft Magen und Darm bei der Arbeit?'}))}]}]},
-
-/* ===== 8 Unsere Organe ===== */
-{t:'Unsere Organe',kurz:'beschriften und Aufgaben',c:AC[7],sym:symTxt('🧠',70,30),
- ziel:['Ich kenne wichtige Organe und ihre Aufgaben.'],
- impuls:{q:'Was arbeitet in uns – ohne dass wir es merken?',fig:kb('organe','🧠',260),sub:'Gehirn, Herz, Lunge …'},
- info:[kasten(AC[7],symTxt('🧠',92,40),'Die Organe','Jedes hat eine Aufgabe',mitBild(kb('organe','🧠',290),liste(ORGAN.filter(o=>!o[3]).map(([e,n,a])=>[e,`<b>${n}:</b> ${a}`]),true))),
-  {mehr:true,html:kasten(AC[7],symTxt('🧪',92,40),'Noch mehr Organe','Leber, Nieren und Haut',liste([['🧪','<b>Leber:</b> reinigt das Blut und hilft bei der Verdauung.'],['💧','<b>Nieren:</b> Wir haben zwei. Sie machen aus Abfall im Blut Urin.'],['✋','<b>Haut:</b> Auch sie ist ein Organ – sogar das größte.']],true))}],
- ex:[
-  {b:'Organe beschriften',type:'beschriften',icon:'sort',txt:'Wörter an die Nummern',gen:besch('Beschrifte die Organe.',B_ORGANE)},
-  {b:'Welches Organ macht das?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:m=>{const P=ORGAN.filter(o=>m||!o[3]);return take(P,5).map(([e,n,a])=>{const o=shuffle([n,...take(P.filter(x=>x[1]!==n),2).map(x=>x[1])]);return {type:'choose',q:`Welches Organ ${a}?`,opts:o,ok:o.indexOf(n),lob:`Richtig: ${e} ${n}.`};});}},
+  {b:'Gut für das Herz?',type:'sort',icon:'sort',txt:'Gesund bleiben',gen:m=>[{q:'Tut das dem Herzen gut?',cats:[{k:'j',n:'💚 gut fürs Herz',c:AC[0]},{k:'n',n:'⚠️ nicht gut',c:'#c8362e'}],items:shuffle(take(HERZGUT.filter(x=>x[2]==='j'),3).concat(take(HERZGUT.filter(x=>x[2]==='n'),3))).map(([e,t,k])=>({t:`${e} ${t}`,k,h:'Das Herz ist ein Muskel – er wird durch Bewegung stark.'}))}]},
   {b:'Körper-Quiz',type:'teamquiz',icon:'stern',game:true,gen:m=>{const s={titel:'🏆 Körper-Profis',text:'Jedes Team ist abwechselnd dran: Stimmt das?',opts:[{k:'j',n:'Stimmt',emo:'👍'},{k:'n',n:'Stimmt nicht',emo:'👎'}]};
     s.neu=()=>{s.items=take(QUIZ,8).map(([t,ok,why])=>({fig:`<div class="satzk" style="font-size:46px;background:#fff;border-radius:18px;padding:16px 26px;max-width:1100px">${t}</div>`,ok,why}));};s.neu();return [s];}}]}];
 
 const PR={titel:'Mein Körper',untertitel:'Sachunterricht · Klasse 2',farbe:'#c2407e',key:'koerper',wahl:[],wahlText:'Zusatz:',mehrHinweis:'„Mehr wissen“ zeigt Zusatzseiten und -übungen.',themen:THEMEN};
-PR.stern={'1:Körper beschriften':'mit Ellenbogen und Bauch','2:Knochen beschriften':'mit Schlüsselbein, Oberarmknochen, Kniescheibe','2:Was schützt der Knochen?':'mit Becken','4:Welches Gelenk?':'mit Eigelenk','4:Wie heißt das Gelenk?':'mit Eigelenk','5:Kreislauf beschriften':'mit Lunge','6:Lunge beschriften':'mit Bronchien und Zwerchfell','6:Der Weg der Luft':'mit Bronchien','8:Organe beschriften':'mit Leber und Nieren','8:Welches Organ macht das?':'mit Leber und Nieren'};
+PR.stern={'1:Körper beschriften':'mit Ellenbogen und Bauch','2:Kopf und Rumpf beschriften':'mit Unterkiefer und Schlüsselbein','2:Arme und Beine beschriften':'mit Elle, Speiche, Schienbein, Wadenbein','2:Wofür brauchen wir das Skelett?':'mit mehr Karten','2:Was schützt der Knochen?':'mit Becken',
+ '4:Wirbel und Bandscheiben':'mit Rückenmark','5:Welches Gelenk?':'mit Eigelenk','5:Wie heißt das Gelenk?':'mit Eigelenk','6:Organe in den Körper legen':'mit Leber, Nieren und Blase','6:Organe beschriften':'mit Leber und Nieren','6:Welches Organ macht das?':'mit Leber, Nieren und Blase','6:Organ und Aufgabe':'mit mehr Organen',
+ '7:Lunge beschriften':'mit Bronchien und Zwerchfell','7:Der Weg der Luft':'mit Bronchien','9:Kreislauf beschriften':'mit Lunge'};
 
 const ICON={
   info:'<svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><circle cx="30" cy="30" r="25" stroke-width="4"/><path d="M30 27v16"/><circle cx="30" cy="18" r="1.5" fill="currentColor"/></svg>',
+  video:'<svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><rect x="5" y="12" width="50" height="36" rx="10"/><path d="M25 21l14 9-14 9z" fill="currentColor"/></svg>',
   mit:'<svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><circle cx="20" cy="20" r="8"/><circle cx="41" cy="20" r="8"/><path d="M6 50c1-10 7-15 14-15s13 5 14 15M27 50c1-10 7-15 14-15s13 5 14 15"/></svg>',
   choose:'<svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><rect x="6" y="8" width="48" height="14" rx="5"/><rect x="6" y="28" width="48" height="14" rx="5"/><path d="M14 51l6 5 10-10" stroke-linecap="round"/></svg>',
   tap:'<svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14h48M6 30h20"/><path d="M33 30v-6a4 4 0 0 1 8 0v12l3-2a4 4 0 0 1 5 6l-8 10H31l-6-10a4 4 0 0 1 6-5z"/></svg>',
@@ -1035,6 +1166,9 @@ function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'in
 /* ---------- Übungstypen ---------- */
 const T={};
 T.info=s=>({html:s.html});
+/* Video (17.12.): eingebettet über youtube-nocookie; darunter immer ein Link, falls das Einbetten gesperrt ist */
+T.video=s=>{const url=s.yt?`https://www.youtube.com/watch?v=${s.yt}`:`https://www.youtube.com/results?search_query=${encodeURIComponent(s.such||s.t)}`;
+  return {html:`<div class="prompt">${s.t}</div>${s.yt?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
 T.steps=s=>{let k=0;const r=()=>{$('stp').innerHTML=s.steps.slice(0,k).map(x=>`<div class="merk" style="font-size:38px;padding:14px 34px">${x}</div>`).join('');$('bStp').hidden=k>=s.steps.length;};
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="bsp" id="stp"></div><button class="btn prim" id="bStp">Nächster Schritt ▸</button>`,mount(){$('bStp').onclick=()=>{k++;r();};r();}};};
 T.choose=s=>{let sel=-1;const o=()=>[...main.querySelectorAll('.opt')];
@@ -1261,11 +1395,11 @@ function showThema(i){ci=i;wzAnsicht('thema-'+i);const th=PR.themen[i],im=th.imp
   const nb=d=>{let k=i+d;while(k>=0&&k<PR.themen.length&&PR.themen[k].bald)k+=d;return k>=0&&k<PR.themen.length?k:-1;};const vor=nb(-1),nach=nb(1);
   const ziele=(th.ziel||[]).concat(MEHR&&th.zielMehr?th.zielMehr:[]);
   page.innerHTML=`<section class="imp${ziele.length?' mitziel':''}"><span class="tagl">Impuls</span><div class="prompt">${im.q}</div>${im.fig||''}${im.sub?`<div class="sub">${im.sub}</div>`:''}${ziele.length?`<div class="ziel"><span class="emo">🎯</span><div>${ziele.map(z=>`<p>${z}</p>`).join('')}</div></div>`:''}</section>
-    <aside class="rail"><div class="duo">${(th.info||[]).some(x=>!(x&&x.mehr)||MEHR)?`<button class="rb info" id="oInfo">${ICON.info}<span>Erklärung</span></button>`:''}${th.mit?`<button class="rb mit" id="oMit">${ICON.mit}<span>Gemeinsam</span></button>`:''}</div>
+    <aside class="rail"><div class="duo${[(th.info||[]).some(x=>!(x&&x.mehr)||MEHR),!!th.mit,!!(th.video||[]).length].filter(Boolean).length>2?' drei':''}">${(th.info||[]).some(x=>!(x&&x.mehr)||MEHR)?`<button class="rb info" id="oInfo">${ICON.info}<span>Erklärung</span></button>`:''}${th.mit?`<button class="rb mit" id="oMit">${ICON.mit}<span>Gemeinsam</span></button>`:''}${(th.video||[]).length?`<button class="rb vid" id="oVid">${ICON.video}<span>Video</span></button>`:''}</div>
      ${(()=>{const leer=mwLeer(th),z=`${th.woerter?`<button class="tb" id="oW"><span class="emo">📖</span> Wörter</button>`:''}${th.versuch?`<button class="tb" id="oV"><span class="emo">🔬</span> Versuch</button>`:''}${(th.druck||[]).map((d,j)=>`<button class="tb" data-druck="${j}"><span class="emo">🖨️</span> ${d.name}</button>`).join('')}${leer?'':mwKnopf('mw2')}`;return (z.trim()?`<div class="tools">${z}</div>`:'')+(leer?'':`<small class="mwzeile">${PR.mehrText?'':'<b>Mehr wissen:</b> '}${mehrInfo(th)}</small>`);})()}
      <div class="rlbl">Üben und spielen</div><div class="exs">${th.ex.map((x,j)=>x.mehr&&!MEHR?'':tile(x,j)).join('')}</div>
      <div class="snav"><button class="btn small" id="sPrev" ${vor>=0?'':'style="visibility:hidden"'}>◀ ${vor+1}</button><button class="btn small" id="sNext" ${nach>=0?'':'style="visibility:hidden"'}>${nach+1} ▶</button></div></aside>`;
-  if($('oInfo'))$('oInfo').onclick=()=>openPop({kind:'info'});if($('oMit'))$('oMit').onclick=()=>openPop({kind:'mit'});
+  if($('oInfo'))$('oInfo').onclick=()=>openPop({kind:'info'});if($('oMit'))$('oMit').onclick=()=>openPop({kind:'mit'});if($('oVid'))$('oVid').onclick=()=>openPop({kind:'video'});
   if($('oW'))$('oW').onclick=()=>openPop({kind:'woerter'});if($('oV'))$('oV').onclick=()=>openPop({kind:'versuch'});
   page.querySelectorAll('[data-druck]').forEach(b=>b.onclick=()=>drucke(th.druck[+b.dataset.druck]));
   mwBind();
@@ -1275,6 +1409,7 @@ function baueSet(k){const th=PR.themen[ci];
   if(k.kind==='info'){const pg=th.info.map(h=>typeof h==='string'?{html:h}:h).filter(h=>!h.mehr||MEHR);
     return {title:'Erklärung',icon:'info',pages:pg.map(h=>({type:'info',html:(h.mehr?`<span class="mtag">${PR.mehrTag||'➕ Mehr wissen'}</span>`:'')+h.html}))};}
   if(k.kind==='mit')return {title:'Gemeinsam lösen',icon:'mit',pages:th.mit.filter(m=>!m.mehr||MEHR).map(m=>Object.assign({type:'steps'},m))};
+  if(k.kind==='video')return {title:'Video',icon:'video',pages:th.video.map(v=>Object.assign({type:'video'},v))};
   if(k.kind==='woerter')return {title:'Wortspeicher',icon:'buch',pages:[{type:'woerter',w:th.woerter.filter(w=>!w.mehr||MEHR)}]};
   if(k.kind==='versuch')return {title:'Versuch: '+th.versuch.titel,icon:'lupe',pages:[Object.assign({type:'versuch'},th.versuch)]};
   const x=th.ex[k.j];const pages=x.gen(genStufe(ci,x));pages.forEach(p=>{if(!p.type)p.type=x.type;});const st=sternTxt(ci,x);

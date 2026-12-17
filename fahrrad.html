@@ -66,6 +66,12 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .rb svg{width:54px;height:54px;flex:none}
 .rb.info{background:#e4eeff;color:#1d4e9e}
 .rb.mit{background:#ece3f8;color:#6a3aa8}
+.rb.vid{background:#fde4e1;color:#b42318}
+.duo.drei .rb{flex-direction:column;justify-content:center;gap:4px;padding:0 6px;font-size:23px}.duo.drei .rb svg{width:42px;height:42px}
+.vrahmen{height:500px;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 4px 16px rgba(0,0,0,.2)}.vrahmen iframe{width:100%;height:100%;border:0;display:block}
+.vkarte{width:720px;height:405px;border-radius:24px;background:linear-gradient(160deg,#2b2f3a,#11141b);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-decoration:none;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.vplay{width:150px;height:104px;border-radius:28px;background:#e02a1f;display:flex;align-items:center;justify-content:center;font-size:58px;color:#fff}.vsuch{font-size:30px;font-weight:700}
+.vzeile{display:flex;gap:22px;align-items:center;font-size:26px;color:var(--soft)}
 .rlbl{font-size:22px;font-weight:700;color:var(--soft);margin:4px 0 -4px 4px}
 .exs{display:flex;flex-direction:column;gap:12px;overflow:auto;flex:1;min-height:0;padding:2px}
 .xt{border:4px solid var(--c);border:4px solid color-mix(in srgb,var(--c) 35%,#fff);background:#fff;border-radius:20px;min-height:84px;display:flex;align-items:center;gap:16px;padding:8px 18px;text-align:left;cursor:pointer;touch-action:manipulation;position:relative}
@@ -793,12 +799,27 @@ const bsPassen=()=>{const bx=main.querySelector('.bsbild'),w=main.querySelector(
   const probe=u=>{w.classList.toggle('unten',u);let f=1;setz(f);while(f>.4&&ragtRaus()){f=+(f-.04).toFixed(2);setz(f);}return ragtRaus()?0:f;};
   const fR=probe(false),fU=probe(true);if(fR>=fU)probe(false);};
 Object.assign(EXTRA_T,{
+ /* Einlegen (17.12.): Bildkarten an die richtige Stelle im Bild legen, z. B. Organe in den Körperumriss. ziele:[{n,fig,x,y}] */
+ einlegen:s=>{const P=s.ziele,n=P.length,platz=Array(n).fill(null);let wahl=null;const pool=shuffle(P.map((p,i)=>i));
+  const karte=(k,drin)=>`<span class="elf">${drin&&P[k].figDrin||P[k].fig}</span><b>${P[k].n}</b>`;
+  const draw=()=>{main.querySelectorAll('.els').forEach(z=>{const i=+z.dataset.i,k=platz[i];z.innerHTML=k==null?'':`<button class="elk drin" data-k="${k}" aria-label="${P[k].n}">${karte(k,1)}</button>`;z.classList.toggle('voll',k!=null);z.classList.remove('right','wrong');});
+    main.querySelectorAll('.elpool .elk').forEach(b=>{const k=+b.dataset.k;b.classList.toggle('weg',platz.includes(k));b.classList.toggle('sel',wahl===k);});const ew=main.querySelector('.elw');if(ew)ew.classList.toggle('wahl',wahl!=null);
+    main.querySelectorAll('.els .elk').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=+b.dataset.k;platz[platz.indexOf(k)]=null;wahl=null;draw();say();});};
+  return {html:`<div class="prompt">${s.q}</div><div class="elw"><div class="elbild" style="height:${s.h||600}px;aspect-ratio:${s.ar||'5/7'}">${s.bild}${P.map((p,i)=>`<div class="els${p.w?' flaeche':''}" data-i="${i}" style="left:${p.x}%;top:${p.y}%${p.w?`;width:${p.w}%;height:${p.h}%;z-index:${p.z||1}`:''}"></div>`).join('')}</div>
+     <div class="elpool">${pool.map(k=>`<button class="elk" data-k="${k}">${karte(k)}</button>`).join('')}</div></div>`,
+   mount(){main.querySelectorAll('.elpool .elk').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(platz.includes(k))return;wahl=wahl===k?null:k;draw();});
+     main.querySelectorAll('.els').forEach(z=>z.onclick=()=>{if(wahl==null)return;const i=+z.dataset.i;if(platz[i]!=null)return;platz[i]=wahl;wahl=null;draw();say();});draw();
+     const bx=main.querySelector('.elbild'),h0=parseFloat(bx.style.height);let f=1;while(f>.5&&ragtRaus()){f=+(f-.04).toFixed(2);bx.style.height=(h0*f).toFixed(1)+'px';}},
+   check(){if(platz.some(v=>v==null))return [false,'Lege zuerst alle Karten an einen Platz.'];let f=0;
+     main.querySelectorAll('.els').forEach(z=>{const i=+z.dataset.i,ok=platz[i]===i;z.classList.add(ok?'right':'wrong');if(!ok)f++;});
+     return f?[false,f===1?'Eine Karte liegt noch falsch.':`${f} Karten liegen noch falsch.`]:[true,s.lob||'Richtig – alles liegt am richtigen Platz!'];},
+   solve(){P.forEach((p,i)=>platz[i]=i);wahl=null;draw();main.querySelectorAll('.els').forEach(z=>z.classList.add('right'));}};},
  beschriften:s=>{const P=s.punkte,n=P.length,platz=Array(n).fill(null);let wahl=null;const pool=shuffle(P.map((p,i)=>i));
   const draw=()=>{main.querySelectorAll('.bsz').forEach(z=>{const i=+z.dataset.i,k=platz[i];z.querySelector('.bsl').innerHTML=k==null?'':`<button class="bsk drin" data-k="${k}">${P[k].n}</button>`;z.classList.remove('right','wrong');
       const kk=z.querySelector('.bsk.drin');if(kk){let fs=26;const zu=()=>kk.getBoundingClientRect().right>z.getBoundingClientRect().right-6;while(fs>22&&zu()){fs--;kk.style.fontSize=fs+'px';}if(zu()){kk.style.fontSize='24px';kk.style.whiteSpace='normal';kk.style.lineHeight='1.1';}}});
     main.querySelectorAll('.bspool .bsk').forEach(b=>{const k=+b.dataset.k;b.classList.toggle('weg',platz.includes(k));b.classList.toggle('sel',wahl===k);});
     main.querySelectorAll('.bsz .bsk').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=+b.dataset.k;platz[platz.indexOf(k)]=null;wahl=null;draw();say();});};
-  const key=((s.bild||'').match(/bilder\/(.+)\.webp$/)||[])[1];const [bw,bh]=BMASS[key]||[4,3];let t=0,r=0,b=0,l=0;
+  const key=((s.bild||'').match(/bilder\/(.+)\.webp$/)||[])[1];const [bw,bh]=BMASS[key]||s.mass||[4,3];let [t,r,b,l]=(s.aus||[0,0,0,0]).slice();/* aus = Ausschnitt [oben,rechts,unten,links] in % */
   /* Rand nur dort, wo Nummern über das Bild hinausragen (negativ = weißer Streifen neben dem Bild) */
   P.forEach(p=>[[p.x,p.y],[p.tx??p.x,p.ty??p.y]].forEach(([x,y])=>{l=Math.min(l,x-5);r=Math.min(r,100-x-5);t=Math.min(t,y-7);b=Math.min(b,100-y-7);}));
   const cw=100-l-r,ch=100-t-b,ar=(bw*cw)/(bh*ch),H=Math.min(600,(n>6?720:1060)/ar),W=H*ar;
@@ -816,12 +837,15 @@ Object.assign(EXTRA_T,{
    solve(){P.forEach((p,i)=>platz[i]=i);wahl=null;draw();main.querySelectorAll('.bsz').forEach(z=>z.classList.add('right'));}};}
 });
 /* Bilder wachsen in den freien Platz: Texte bleiben gleich groß, es ragt nichts über (16./17.12.). */
-const BW_NICHT='.memk,.bsbild,.vfig,.wkarte',BW_F=2.6,BW_MAX=600;
+const BW_NICHT='.memk,.bsbild,.vfig,.wkarte,.bbf,.elbild',BW_F=2.6,BW_MAX=600;
 const bildWachs=box=>{if(!box||!box.isConnected||!box.clientHeight)return;
   const L=[...box.querySelectorAll('img.sbild')].filter(i=>i.dataset.g&&!i.closest(BW_NICHT));if(!L.length)return;
   L.filter(i=>!i.complete).forEach(i=>{if(!i.dataset.bwl){i.dataset.bwl=1;i.addEventListener('load',()=>bwPlan(box),{once:true});}});
   const g=L.map(i=>+i.dataset.g),setz=f=>L.forEach((i,k)=>{i.style.height=Math.round(Math.min(g[k]*f,Math.max(g[k],BW_MAX)))+'px';});
-  const zuViel=()=>box.scrollHeight>box.clientHeight+1||box.scrollWidth>box.clientWidth+1;
+  /* zu viel = Box läuft über ODER ein Bild ragt aus einem seiner Rahmen (Flex-Kästen schrumpfen sonst unbemerkt, 17.12.) */
+  const ragt=()=>L.some(i=>{const r=i.getBoundingClientRect();if(!r.width)return false;let e=i.parentElement;
+    while(e&&e!==box.parentElement){const d=getComputedStyle(e).display;if(d!=='inline'&&d!=='contents'){const q=e.getBoundingClientRect();if(r.top<q.top-1||r.bottom>q.bottom+1||r.left<q.left-1||r.right>q.right+1)return true;}e=e.parentElement;}return false;});
+  const zuViel=()=>box.scrollHeight>box.clientHeight+1||box.scrollWidth>box.clientWidth+1||ragt();
   setz(1);if(zuViel()){let f=1;while(f>.4&&zuViel()){f=+(f-.05).toFixed(2);setz(f);}return;}let best=1;for(let f=1.08;f<=BW_F+.001;f=+(f+.08).toFixed(2)){setz(f);if(!zuViel())best=f;}setz(best);};
 const bwT=new Map(),bwPlan=box=>{clearTimeout(bwT.get(box));bwT.set(box,setTimeout(()=>requestAnimationFrame(()=>bildWachs(box)),40));};
 const bwStart=()=>{const m=document.getElementById('main'),pg=document.getElementById('page');
@@ -844,7 +868,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .bsw{display:grid;grid-template-columns:auto auto;gap:26px;align-items:center;justify-content:center;margin:6px auto}
 .bsbild{position:relative;height:430px;background:#fff;border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.08);overflow:hidden}
 .bsbild img{width:100%;height:100%;object-fit:contain;display:block}
-.bsp{position:absolute;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:var(--c,#2563a8);color:#fff;font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.bsbild>.bsp{position:absolute;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:var(--c,#2563a8);color:#fff;font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .bslin{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.bslin line{vector-effect:non-scaling-stroke;stroke-linecap:round}.bslin .au{stroke:#fff;stroke-width:6}.bslin .in{stroke:var(--c,#2563a8);stroke-width:3}
 .bsd{position:absolute;transform:translate(-50%,-50%);width:13px;height:13px;border-radius:50%;background:var(--c,#2563a8);border:2.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);pointer-events:none}
 .bsfolgt{display:none}
@@ -852,6 +876,22 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .bsbild.fehlt .bsfolgt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:100%;text-align:center;padding:20px}
 .bsfolgt .emo{font-size:150px}.bsfolgt b{font-size:34px}.bsfolgt small{font-size:24px;color:#56657a}
 .bsziele{display:flex;flex-direction:column;gap:10px}
+/* Einlegen */
+.elw{display:flex;gap:34px;align-items:center;justify-content:center}
+.elbild{position:relative;flex:none}.elbild>svg{width:100%;height:100%;display:block}
+.els{position:absolute;transform:translate(-50%,-50%);width:88px;height:88px;border-radius:50%;border:4px dashed var(--c,#56657a);background:rgba(255,255,255,.55);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.els.voll{border-style:solid;background:#fff}.els.right{border-color:#2f8a5f;box-shadow:0 0 0 4px #bfe6cd}.els.wrong{border-color:#c8362e;box-shadow:0 0 0 4px #f6c9c4}
+.els .elk{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;cursor:pointer;font:inherit}
+.els .elk .elf svg,.els .elk .elf img{width:62px;height:62px}.els .elk b{font-size:15px;line-height:1;margin-top:-2px}
+/* Flächen-Plätze: die Karte füllt die Fläche (z. B. Organ an seiner echten Stelle und in echter Größe) */
+.els.flaeche{transform:none;border:0;border-radius:12px;background:transparent}.els.flaeche.voll{background:transparent}
+.elw.wahl .els.flaeche:not(.voll){outline:3px dashed var(--c,#56657a);outline-offset:-3px;background:rgba(255,255,255,.3)}
+.els.flaeche .elk{width:100%;height:100%}.els.flaeche .elk .elf{display:block;width:100%;height:100%}.els.flaeche .elk .elf svg,.els.flaeche .elk .elf img{width:100%;height:100%;display:block}.els.flaeche .elk b{display:none}
+.els.flaeche.right,.els.flaeche.wrong{box-shadow:none}.els.flaeche.right .elf svg,.els.flaeche.right .elf img{filter:drop-shadow(0 0 2px #2f8a5f) drop-shadow(0 0 3px #2f8a5f)}.els.flaeche.wrong .elf svg,.els.flaeche.wrong .elf img{filter:drop-shadow(0 0 2px #c8362e) drop-shadow(0 0 4px #c8362e)}
+.elbild .schatten *{fill:#ead4c2!important;stroke:#b48d70!important;stroke-dasharray:5 4}
+.elpool{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:440px}
+.elpool .elk{display:flex;align-items:center;gap:10px;font:inherit;font-size:27px;font-weight:700;padding:6px 12px;border-radius:16px;border:3px solid #c9cfd8;background:#fff;cursor:pointer;text-align:left}
+.elpool .elk .elf svg,.elpool .elk .elf img{width:58px;height:58px;display:block}.elpool .elk.sel{border-color:var(--c,#2563a8);background:#eef4ff;box-shadow:0 0 0 3px transparent;box-shadow:0 0 0 3px color-mix(in srgb,var(--c,#2563a8) 30%,transparent)}.elpool .elk.weg{visibility:hidden}
 /* ab 7 Nummern: Felder in zwei Spalten, Wortkarten etwas kleiner – sonst passt die Seite nicht (17.12.) */
 /* Wortkarten stehen rechts unter den Feldern – so bleibt mehr Höhe fürs Bild (17.12.) */
 .bsr{display:flex;flex-direction:column;gap:16px;width:360px}.bsr:has(.viele){width:720px}
@@ -866,6 +906,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .bsk.sel{border-color:var(--c,#2563a8);background:#eef4ff}.bsk.weg{visibility:hidden}
 .bsk.drin{font-size:26px;padding:2px 10px;border-width:2px;white-space:nowrap}
 .zuziele{gap:16px}.zufig.txt .zuwort{font-size:36px}
+.zufig:has(>img.sbild){height:auto}/* Bild darf wachsen, der Rahmen wächst mit (17.12.) */
 </style>`);
 
 const AC=['#2f8a5f','#2563a8','#a35a1c','#0f7c8a','#c2407e','#7b4fc4','#56657a'];
@@ -1158,6 +1199,7 @@ PR.stern={'1:Fahrrad beschriften':'mit beiden Rückstrahlern','5:Kreuzung: Wer f
 
 const ICON={
   info:'<svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><circle cx="30" cy="30" r="25" stroke-width="4"/><path d="M30 27v16"/><circle cx="30" cy="18" r="1.5" fill="currentColor"/></svg>',
+  video:'<svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><rect x="5" y="12" width="50" height="36" rx="10"/><path d="M25 21l14 9-14 9z" fill="currentColor"/></svg>',
   mit:'<svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><circle cx="20" cy="20" r="8"/><circle cx="41" cy="20" r="8"/><path d="M6 50c1-10 7-15 14-15s13 5 14 15M27 50c1-10 7-15 14-15s13 5 14 15"/></svg>',
   choose:'<svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><rect x="6" y="8" width="48" height="14" rx="5"/><rect x="6" y="28" width="48" height="14" rx="5"/><path d="M14 51l6 5 10-10" stroke-linecap="round"/></svg>',
   tap:'<svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14h48M6 30h20"/><path d="M33 30v-6a4 4 0 0 1 8 0v12l3-2a4 4 0 0 1 5 6l-8 10H31l-6-10a4 4 0 0 1 6-5z"/></svg>',
@@ -1187,6 +1229,9 @@ function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'in
 /* ---------- Übungstypen ---------- */
 const T={};
 T.info=s=>({html:s.html});
+/* Video (17.12.): eingebettet über youtube-nocookie; darunter immer ein Link, falls das Einbetten gesperrt ist */
+T.video=s=>{const url=s.yt?`https://www.youtube.com/watch?v=${s.yt}`:`https://www.youtube.com/results?search_query=${encodeURIComponent(s.such||s.t)}`;
+  return {html:`<div class="prompt">${s.t}</div>${s.yt?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
 T.steps=s=>{let k=0;const r=()=>{$('stp').innerHTML=s.steps.slice(0,k).map(x=>`<div class="merk" style="font-size:38px;padding:14px 34px">${x}</div>`).join('');$('bStp').hidden=k>=s.steps.length;};
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="bsp" id="stp"></div><button class="btn prim" id="bStp">Nächster Schritt ▸</button>`,mount(){$('bStp').onclick=()=>{k++;r();};r();}};};
 T.choose=s=>{let sel=-1;const o=()=>[...main.querySelectorAll('.opt')];
@@ -1413,11 +1458,11 @@ function showThema(i){ci=i;wzAnsicht('thema-'+i);const th=PR.themen[i],im=th.imp
   const nb=d=>{let k=i+d;while(k>=0&&k<PR.themen.length&&PR.themen[k].bald)k+=d;return k>=0&&k<PR.themen.length?k:-1;};const vor=nb(-1),nach=nb(1);
   const ziele=(th.ziel||[]).concat(MEHR&&th.zielMehr?th.zielMehr:[]);
   page.innerHTML=`<section class="imp${ziele.length?' mitziel':''}"><span class="tagl">Impuls</span><div class="prompt">${im.q}</div>${im.fig||''}${im.sub?`<div class="sub">${im.sub}</div>`:''}${ziele.length?`<div class="ziel"><span class="emo">🎯</span><div>${ziele.map(z=>`<p>${z}</p>`).join('')}</div></div>`:''}</section>
-    <aside class="rail"><div class="duo">${(th.info||[]).some(x=>!(x&&x.mehr)||MEHR)?`<button class="rb info" id="oInfo">${ICON.info}<span>Erklärung</span></button>`:''}${th.mit?`<button class="rb mit" id="oMit">${ICON.mit}<span>Gemeinsam</span></button>`:''}</div>
+    <aside class="rail"><div class="duo${[(th.info||[]).some(x=>!(x&&x.mehr)||MEHR),!!th.mit,!!(th.video||[]).length].filter(Boolean).length>2?' drei':''}">${(th.info||[]).some(x=>!(x&&x.mehr)||MEHR)?`<button class="rb info" id="oInfo">${ICON.info}<span>Erklärung</span></button>`:''}${th.mit?`<button class="rb mit" id="oMit">${ICON.mit}<span>Gemeinsam</span></button>`:''}${(th.video||[]).length?`<button class="rb vid" id="oVid">${ICON.video}<span>Video</span></button>`:''}</div>
      ${(()=>{const leer=mwLeer(th),z=`${th.woerter?`<button class="tb" id="oW"><span class="emo">📖</span> Wörter</button>`:''}${th.versuch?`<button class="tb" id="oV"><span class="emo">🔬</span> Versuch</button>`:''}${(th.druck||[]).map((d,j)=>`<button class="tb" data-druck="${j}"><span class="emo">🖨️</span> ${d.name}</button>`).join('')}${leer?'':mwKnopf('mw2')}`;return (z.trim()?`<div class="tools">${z}</div>`:'')+(leer?'':`<small class="mwzeile">${PR.mehrText?'':'<b>Mehr wissen:</b> '}${mehrInfo(th)}</small>`);})()}
      <div class="rlbl">Üben und spielen</div><div class="exs">${th.ex.map((x,j)=>x.mehr&&!MEHR?'':tile(x,j)).join('')}</div>
      <div class="snav"><button class="btn small" id="sPrev" ${vor>=0?'':'style="visibility:hidden"'}>◀ ${vor+1}</button><button class="btn small" id="sNext" ${nach>=0?'':'style="visibility:hidden"'}>${nach+1} ▶</button></div></aside>`;
-  if($('oInfo'))$('oInfo').onclick=()=>openPop({kind:'info'});if($('oMit'))$('oMit').onclick=()=>openPop({kind:'mit'});
+  if($('oInfo'))$('oInfo').onclick=()=>openPop({kind:'info'});if($('oMit'))$('oMit').onclick=()=>openPop({kind:'mit'});if($('oVid'))$('oVid').onclick=()=>openPop({kind:'video'});
   if($('oW'))$('oW').onclick=()=>openPop({kind:'woerter'});if($('oV'))$('oV').onclick=()=>openPop({kind:'versuch'});
   page.querySelectorAll('[data-druck]').forEach(b=>b.onclick=()=>drucke(th.druck[+b.dataset.druck]));
   mwBind();
@@ -1427,6 +1472,7 @@ function baueSet(k){const th=PR.themen[ci];
   if(k.kind==='info'){const pg=th.info.map(h=>typeof h==='string'?{html:h}:h).filter(h=>!h.mehr||MEHR);
     return {title:'Erklärung',icon:'info',pages:pg.map(h=>({type:'info',html:(h.mehr?`<span class="mtag">${PR.mehrTag||'➕ Mehr wissen'}</span>`:'')+h.html}))};}
   if(k.kind==='mit')return {title:'Gemeinsam lösen',icon:'mit',pages:th.mit.filter(m=>!m.mehr||MEHR).map(m=>Object.assign({type:'steps'},m))};
+  if(k.kind==='video')return {title:'Video',icon:'video',pages:th.video.map(v=>Object.assign({type:'video'},v))};
   if(k.kind==='woerter')return {title:'Wortspeicher',icon:'buch',pages:[{type:'woerter',w:th.woerter.filter(w=>!w.mehr||MEHR)}]};
   if(k.kind==='versuch')return {title:'Versuch: '+th.versuch.titel,icon:'lupe',pages:[Object.assign({type:'versuch'},th.versuch)]};
   const x=th.ex[k.j];const pages=x.gen(genStufe(ci,x));pages.forEach(p=>{if(!p.type)p.type=x.type;});const st=sternTxt(ci,x);
