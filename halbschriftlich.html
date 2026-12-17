@@ -66,6 +66,12 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .rb svg{width:54px;height:54px;flex:none}
 .rb.info{background:#e4eeff;color:#1d4e9e}
 .rb.mit{background:#ece3f8;color:#6a3aa8}
+.rb.vid{background:#fde4e1;color:#b42318}
+.duo.drei .rb{flex-direction:column;justify-content:center;gap:4px;padding:0 6px;font-size:23px}.duo.drei .rb svg{width:42px;height:42px}
+.vrahmen{height:500px;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 4px 16px rgba(0,0,0,.2)}.vrahmen iframe{width:100%;height:100%;border:0;display:block}
+.vkarte{width:720px;height:405px;border-radius:24px;background:linear-gradient(160deg,#2b2f3a,#11141b);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-decoration:none;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.vplay{width:150px;height:104px;border-radius:28px;background:#e02a1f;display:flex;align-items:center;justify-content:center;font-size:58px;color:#fff}.vsuch{font-size:30px;font-weight:700}
+.vzeile{display:flex;gap:22px;align-items:center;font-size:26px;color:var(--soft)}
 .rlbl{font-size:22px;font-weight:700;color:var(--soft);margin:4px 0 -4px 4px}
 .exs{display:flex;flex-direction:column;gap:12px;overflow:auto;flex:1;min-height:0;padding:2px}
 .xt{border:4px solid var(--c);border:4px solid color-mix(in srgb,var(--c) 35%,#fff);background:#fff;border-radius:20px;min-height:84px;display:flex;align-items:center;gap:16px;padding:8px 18px;text-align:left;cursor:pointer;touch-action:manipulation;position:relative}
@@ -238,6 +244,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .rb{height:92px}
 .tools{display:flex;gap:12px}
 .tb{flex:1;height:62px;border:0;border-radius:18px;background:var(--paper);font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+.tb{min-width:0;min-height:62px;height:auto;padding:4px 12px;white-space:normal;line-height:1.08;text-align:center}.tb>.emo{flex:none}
 .tools .mw{height:62px;font-size:23px;padding:0 14px;flex:none}
 .xt{min-height:74px}
 .mtag{position:absolute;left:0;top:-14px;background:#f1eafb;color:#5b2f9e;border-radius:12px;padding:4px 14px;font-size:22px;font-weight:700}
@@ -283,6 +290,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .rk.bad{border-color:var(--orange);background:var(--orangebg)}
 .rpool{background:var(--paper);border-radius:24px;padding:16px}
 .rwrap.lang{gap:30px}.rwrap.lang h3{margin-bottom:6px}.rwrap.lang .rslots,.rwrap.lang .rpool{gap:8px}.rwrap.lang .rpool{padding:10px}.rwrap.lang .rk{font-size:26px;min-height:56px;padding:4px 14px;line-height:1.18}.rwrap.lang .rslot{min-height:60px}.rwrap.lang .rslot .rleer{height:56px}.rwrap.lang .rslot>b{width:46px;height:46px;font-size:26px}
+.rwrap.viele{gap:30px}.rwrap.viele h3{margin-bottom:6px;font-size:23px}.rwrap.viele .rslots,.rwrap.viele .rpool{gap:6px}.rwrap.viele .rpool{padding:8px}.rwrap.viele .rk{font-size:25px;min-height:48px;padding:2px 12px;line-height:1.12;border-width:3px}.rwrap.viele .rslot{min-height:50px}.rwrap.viele .rslot .rleer{height:46px;border-width:3px}.rwrap.viele .rslot>b{width:40px;height:40px;font-size:23px}
 /* Versuch */
 .vs{display:flex;flex-direction:column;gap:18px;width:100%;max-width:1420px}
 .vfrage .vfig{margin-left:auto;flex:none}.vfrage .vfig img,.vfrage .vfig .emo{height:120px;font-size:96px!important}
@@ -961,6 +969,7 @@ PR.stern={'2:Zehnerstopp plus':'bis 1000','2:Zehnerstopp minus':'bis 1000','3:Sc
 
 const ICON={
   info:'<svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><circle cx="30" cy="30" r="25" stroke-width="4"/><path d="M30 27v16"/><circle cx="30" cy="18" r="1.5" fill="currentColor"/></svg>',
+  video:'<svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><rect x="5" y="12" width="50" height="36" rx="10"/><path d="M25 21l14 9-14 9z" fill="currentColor"/></svg>',
   mit:'<svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><circle cx="20" cy="20" r="8"/><circle cx="41" cy="20" r="8"/><path d="M6 50c1-10 7-15 14-15s13 5 14 15M27 50c1-10 7-15 14-15s13 5 14 15"/></svg>',
   choose:'<svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><rect x="6" y="8" width="48" height="14" rx="5"/><rect x="6" y="28" width="48" height="14" rx="5"/><path d="M14 51l6 5 10-10" stroke-linecap="round"/></svg>',
   tap:'<svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14h48M6 30h20"/><path d="M33 30v-6a4 4 0 0 1 8 0v12l3-2a4 4 0 0 1 5 6l-8 10H31l-6-10a4 4 0 0 1 6-5z"/></svg>',
@@ -990,6 +999,9 @@ function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'in
 /* ---------- Übungstypen ---------- */
 const T={};
 T.info=s=>({html:s.html});
+/* Video (17.12.): eingebettet über youtube-nocookie; darunter immer ein Link, falls das Einbetten gesperrt ist */
+T.video=s=>{const url=s.yt?`https://www.youtube.com/watch?v=${s.yt}`:`https://www.youtube.com/results?search_query=${encodeURIComponent(s.such||s.t)}`;
+  return {html:`<div class="prompt">${s.t}</div>${s.yt?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
 T.steps=s=>{let k=0;const r=()=>{$('stp').innerHTML=s.steps.slice(0,k).map(x=>`<div class="merk" style="font-size:38px;padding:14px 34px">${x}</div>`).join('');$('bStp').hidden=k>=s.steps.length;};
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="bsp" id="stp"></div><button class="btn prim" id="bStp">Nächster Schritt ▸</button>`,mount(){$('bStp').onclick=()=>{k++;r();};r();}};};
 T.choose=s=>{let sel=-1;const o=()=>[...main.querySelectorAll('.opt')];
@@ -1117,10 +1129,10 @@ T.reihe=s=>{const n=s.cards.length;let line=[];const order=shuffle(s.cards.map((
   const draw=()=>{$('rS').innerHTML=s.cards.map((c,j)=>{const i=line[j];return `<div class="rslot"><b>${j+1}</b>${i!==undefined?`<button class="rk" data-i="${i}">${s.cards[i]}</button>`:'<span class="rleer"></span>'}</div>`;}).join('');
     $('rP').querySelectorAll('.rk').forEach(b=>b.classList.toggle('weg',line.includes(+b.dataset.i)));
     $('rS').querySelectorAll('.rk').forEach(b=>b.onclick=()=>{line=line.filter(x=>x!==+b.dataset.i);draw();say();});};
-  const lang=s.cards.some(c=>String(c).replace(/<[^>]+>/g,"").length>24);
-  return {html:`<div class="prompt">${s.q}</div><div class="rwrap${lang?' lang':''}"><div><h3>Reihenfolge</h3><div class="rslots" id="rS"></div></div><div><h3>Karten – tippe der Reihe nach an</h3><div class="rpool" id="rP">${order.map(i=>`<button class="rk" data-i="${i}">${s.cards[i]}</button>`).join('')}</div></div></div>`,
+  const lang=s.cards.some(c=>String(c).replace(/<[^>]+>/g,"").length>24),viele=n>6;
+  return {html:`<div class="prompt">${s.q}</div><div class="rwrap${lang?' lang':''}${viele?' viele':''}"><div><h3>Reihenfolge</h3><div class="rslots" id="rS"></div></div><div><h3>Karten – tippe der Reihe nach an</h3><div class="rpool" id="rP">${order.map(i=>`<button class="rk" data-i="${i}">${s.cards[i]}</button>`).join('')}</div></div></div>`,
     mount(){$('rP').querySelectorAll('.rk').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(!line.includes(i)&&line.length<n){line.push(i);draw();say();}});draw();},
-    check(){if(line.length<n)return [false,'Lege zuerst alle Karten.'];const falsch=line.map((i,j)=>i!==j?j:-1).filter(j=>j>=0);
+    check(){if(line.length<n)return [false,'Lege zuerst alle Karten.'];const falsch=line.map((i,j)=>String(s.cards[i])!==String(s.cards[j])?j:-1).filter(j=>j>=0);
       if(!falsch.length)return [true,s.lob||'Richtig!'];
       $('rS').querySelectorAll('.rslot').forEach((r,j)=>{if(falsch.includes(j))r.querySelector('.rk').classList.add('bad');});
       return [false,falsch.length===n?'Überlegt noch einmal: Was kommt zuerst?':`${falsch.length} Karten stehen noch nicht richtig.`];},
@@ -1154,8 +1166,8 @@ T.bblitz=s=>{let k=0,lauf=false,tempo=1;const ZEIT=[4500,3000,2000];
 T.zuord=s=>{const K=shuffle(s.karten.map((x,i)=>({...x,i})));let wahl=null;
   const alle=()=>[...main.querySelectorAll('.zuk')],zonen=()=>[...main.querySelectorAll('.zudrop'),$('zuP')];
   const lege=(c,z)=>{z.appendChild(c);c.classList.remove('ok','bad','wahl');wahl=null;say();};
-  return {html:`<div class="prompt">${s.q}</div><div class="zupool zudrop" id="zuP" data-k="">${K.map(c=>`<button class="zuk" data-i="${c.i}">${c.t}</button>`).join('')}</div>
-     <div class="zuziele">${s.ziele.map(z=>`<div class="zuziel"><div class="zufig${z.txt?' txt':''}">${z.txt?`<span class="zuwort">${z.txt}</span>`:z.fig}</div><div class="zudrop" data-k="${z.k}"></div></div>`).join('')}</div>`,
+  return {html:`<div class="prompt">${s.q}</div><div class="zupool zudrop" id="zuP" data-k=""${s.unten?' style="order:3"':''}>${K.map(c=>`<button class="zuk" data-i="${c.i}">${c.t}</button>`).join('')}</div>
+     <div class="zuziele"${s.unten?' style="order:2"':''}>${s.ziele.map(z=>`<div class="zuziel"><div class="zufig${z.txt?' txt':''}">${z.txt?`<span class="zuwort">${z.txt}</span>`:z.fig}</div><div class="zudrop" data-k="${z.k}"></div></div>`).join('')}</div>`,
    mount(){const stage=main.closest('#stage')||document.body;
     alle().forEach(c=>{c.onpointerdown=e=>{e.preventDefault();const sc=stage.getBoundingClientRect().width/1600||1,x0=e.clientX,y0=e.clientY;let zieh=false;c.setPointerCapture(e.pointerId);
       c.onpointermove=ev=>{const dx=(ev.clientX-x0)/sc,dy=(ev.clientY-y0)/sc;if(!zieh&&Math.hypot(dx,dy)>8){zieh=true;c.classList.add('zieht');}if(zieh)c.style.transform=`translate(${dx}px,${dy}px)`;};
@@ -1216,11 +1228,11 @@ function showThema(i){ci=i;wzAnsicht('thema-'+i);const th=PR.themen[i],im=th.imp
   const nb=d=>{let k=i+d;while(k>=0&&k<PR.themen.length&&PR.themen[k].bald)k+=d;return k>=0&&k<PR.themen.length?k:-1;};const vor=nb(-1),nach=nb(1);
   const ziele=(th.ziel||[]).concat(MEHR&&th.zielMehr?th.zielMehr:[]);
   page.innerHTML=`<section class="imp${ziele.length?' mitziel':''}"><span class="tagl">Impuls</span><div class="prompt">${im.q}</div>${im.fig||''}${im.sub?`<div class="sub">${im.sub}</div>`:''}${ziele.length?`<div class="ziel"><span class="emo">🎯</span><div>${ziele.map(z=>`<p>${z}</p>`).join('')}</div></div>`:''}</section>
-    <aside class="rail"><div class="duo">${(th.info||[]).some(x=>!(x&&x.mehr)||MEHR)?`<button class="rb info" id="oInfo">${ICON.info}<span>Erklärung</span></button>`:''}${th.mit?`<button class="rb mit" id="oMit">${ICON.mit}<span>Gemeinsam</span></button>`:''}</div>
+    <aside class="rail"><div class="duo${[(th.info||[]).some(x=>!(x&&x.mehr)||MEHR),!!th.mit,!!(th.video||[]).length].filter(Boolean).length>2?' drei':''}">${(th.info||[]).some(x=>!(x&&x.mehr)||MEHR)?`<button class="rb info" id="oInfo">${ICON.info}<span>Erklärung</span></button>`:''}${th.mit?`<button class="rb mit" id="oMit">${ICON.mit}<span>Gemeinsam</span></button>`:''}${(th.video||[]).length?`<button class="rb vid" id="oVid">${ICON.video}<span>Video</span></button>`:''}</div>
      ${(()=>{const leer=mwLeer(th),z=`${th.woerter?`<button class="tb" id="oW"><span class="emo">📖</span> Wörter</button>`:''}${th.versuch?`<button class="tb" id="oV"><span class="emo">🔬</span> Versuch</button>`:''}${(th.druck||[]).map((d,j)=>`<button class="tb" data-druck="${j}"><span class="emo">🖨️</span> ${d.name}</button>`).join('')}${leer?'':mwKnopf('mw2')}`;return (z.trim()?`<div class="tools">${z}</div>`:'')+(leer?'':`<small class="mwzeile">${PR.mehrText?'':'<b>Mehr wissen:</b> '}${mehrInfo(th)}</small>`);})()}
      <div class="rlbl">Üben und spielen</div><div class="exs">${th.ex.map((x,j)=>x.mehr&&!MEHR?'':tile(x,j)).join('')}</div>
      <div class="snav"><button class="btn small" id="sPrev" ${vor>=0?'':'style="visibility:hidden"'}>◀ ${vor+1}</button><button class="btn small" id="sNext" ${nach>=0?'':'style="visibility:hidden"'}>${nach+1} ▶</button></div></aside>`;
-  if($('oInfo'))$('oInfo').onclick=()=>openPop({kind:'info'});if($('oMit'))$('oMit').onclick=()=>openPop({kind:'mit'});
+  if($('oInfo'))$('oInfo').onclick=()=>openPop({kind:'info'});if($('oMit'))$('oMit').onclick=()=>openPop({kind:'mit'});if($('oVid'))$('oVid').onclick=()=>openPop({kind:'video'});
   if($('oW'))$('oW').onclick=()=>openPop({kind:'woerter'});if($('oV'))$('oV').onclick=()=>openPop({kind:'versuch'});
   page.querySelectorAll('[data-druck]').forEach(b=>b.onclick=()=>drucke(th.druck[+b.dataset.druck]));
   mwBind();
@@ -1230,6 +1242,7 @@ function baueSet(k){const th=PR.themen[ci];
   if(k.kind==='info'){const pg=th.info.map(h=>typeof h==='string'?{html:h}:h).filter(h=>!h.mehr||MEHR);
     return {title:'Erklärung',icon:'info',pages:pg.map(h=>({type:'info',html:(h.mehr?`<span class="mtag">${PR.mehrTag||'➕ Mehr wissen'}</span>`:'')+h.html}))};}
   if(k.kind==='mit')return {title:'Gemeinsam lösen',icon:'mit',pages:th.mit.filter(m=>!m.mehr||MEHR).map(m=>Object.assign({type:'steps'},m))};
+  if(k.kind==='video')return {title:'Video',icon:'video',pages:th.video.map(v=>Object.assign({type:'video'},v))};
   if(k.kind==='woerter')return {title:'Wortspeicher',icon:'buch',pages:[{type:'woerter',w:th.woerter.filter(w=>!w.mehr||MEHR)}]};
   if(k.kind==='versuch')return {title:'Versuch: '+th.versuch.titel,icon:'lupe',pages:[Object.assign({type:'versuch'},th.versuch)]};
   const x=th.ex[k.j];const pages=x.gen(genStufe(ci,x));pages.forEach(p=>{if(!p.type)p.type=x.type;});const st=sternTxt(ci,x);

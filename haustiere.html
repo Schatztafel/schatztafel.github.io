@@ -244,6 +244,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .rb{height:92px}
 .tools{display:flex;gap:12px}
 .tb{flex:1;height:62px;border:0;border-radius:18px;background:var(--paper);font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+.tb{min-width:0;min-height:62px;height:auto;padding:4px 12px;white-space:normal;line-height:1.08;text-align:center}.tb>.emo{flex:none}
 .tools .mw{height:62px;font-size:23px;padding:0 14px;flex:none}
 .xt{min-height:74px}
 .mtag{position:absolute;left:0;top:-14px;background:#f1eafb;color:#5b2f9e;border-radius:12px;padding:4px 14px;font-size:22px;font-weight:700}
@@ -289,6 +290,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .rk.bad{border-color:var(--orange);background:var(--orangebg)}
 .rpool{background:var(--paper);border-radius:24px;padding:16px}
 .rwrap.lang{gap:30px}.rwrap.lang h3{margin-bottom:6px}.rwrap.lang .rslots,.rwrap.lang .rpool{gap:8px}.rwrap.lang .rpool{padding:10px}.rwrap.lang .rk{font-size:26px;min-height:56px;padding:4px 14px;line-height:1.18}.rwrap.lang .rslot{min-height:60px}.rwrap.lang .rslot .rleer{height:56px}.rwrap.lang .rslot>b{width:46px;height:46px;font-size:26px}
+.rwrap.viele{gap:30px}.rwrap.viele h3{margin-bottom:6px;font-size:23px}.rwrap.viele .rslots,.rwrap.viele .rpool{gap:6px}.rwrap.viele .rpool{padding:8px}.rwrap.viele .rk{font-size:25px;min-height:48px;padding:2px 12px;line-height:1.12;border-width:3px}.rwrap.viele .rslot{min-height:50px}.rwrap.viele .rslot .rleer{height:46px;border-width:3px}.rwrap.viele .rslot>b{width:40px;height:40px;font-size:23px}
 /* Versuch */
 .vs{display:flex;flex-direction:column;gap:18px;width:100%;max-width:1420px}
 .vfrage .vfig{margin-left:auto;flex:none}.vfrage .vfig img,.vfrage .vfig .emo{height:120px;font-size:96px!important}
@@ -783,6 +785,11 @@ window.bildFehlt=img=>{const e=img.dataset.emo||'🖼️',g=+img.dataset.g||100;
 /* Weiße Ränder sind seit 17.12. fest aus den Bilddateien geschnitten (geht in jedem Browser). BMASS = Pixelgröße der zugeschnittenen Bilder, fürs Beschriften. */
 const BMASS={"sinne/auge":[873,546],"sinne/haut":[838,646],"sinne/nase":[643,646],"sinne/ohr":[874,563],"sinne/sinn-blume":[563,551],"sinne/sinn-buch":[471,564],"sinne/sinn-eis":[434,573],"sinne/sinn-musik":[395,555],"koerper/gelenk-dreh":[599,415],"koerper/gelenk-ei":[599,415],"koerper/gelenk-kugel":[599,415],"koerper/gelenk-sattel":[599,415],"koerper/gelenk-scharnier":[599,415],"koerper/herz":[364,558],"koerper/kind-vorne":[657,651],"koerper/kreislauf":[657,650],"koerper/lunge":[697,638],"koerper/muskel-arm":[535,397],"koerper/organe":[697,646],"koerper/skelett":[644,641],"koerper/verdauung":[697,652],"koerper/wirbelsaeule":[280,660],"otter/otter-pfote":[456,449],"otter/otter":[888,352],"apfel/apfel-aussen":[584,644],"apfel/apfel-braun":[1200,832],"apfel/apfel-laengs":[592,643],"apfel/apfel-quer":[651,637],"apfel/apfel-unten":[653,606],"apfel/apfelchips":[555,514],"apfel/apfelkuchen":[540,474],"apfel/apfelmus":[543,520],"apfel/apfelsaft":[344,541],"apfel/baum-bluete":[962,900],"apfel/baum-ernte":[962,900],"apfel/baum-klein":[962,900],"apfel/baum-knospen":[962,900],"apfel/baum-reif":[962,900],"apfel/baum-winter":[960,900],"haustiere/aquarium":[578,434],"haustiere/gehege":[596,395],"haustiere/goldfisch":[570,464],"haustiere/hamster":[392,495],"haustiere/heu":[582,363],"haustiere/hund-angst":[542,336],"haustiere/hund-freundlich":[557,493],"haustiere/hund-warnt":[551,519],"haustiere/hund":[485,555],"haustiere/kaninchen-zu-zweit":[583,472],"haustiere/kaninchen":[383,554],"haustiere/katze-entspannt":[573,387],"haustiere/katze-faucht":[583,493],"haustiere/katze":[394,553],"haustiere/katzenklo":[572,445],"haustiere/kratzbaum":[455,557],"haustiere/leine":[548,493],"haustiere/meerschweinchen":[521,417],"haustiere/pflege-buerste":[536,557],"haustiere/pflege-fuettern":[500,577],"haustiere/pflege-wasser":[454,579],"haustiere/vogelkaefig":[567,456],"haustiere/wellensittich":[493,550],"steckbrief/biene":[568,488],"steckbrief/eichhoernchen":[533,527],"steckbrief/eule":[407,570],"steckbrief/frosch":[567,447],"steckbrief/fuchs":[375,569],"steckbrief/igel":[547,444],"steckbrief/maulwurf":[572,389],"steckbrief/schnecke":[555,358],"fahrrad/fahrrad-ohne-klingel":[876,635],"fahrrad/fahrrad-ohne-licht":[876,635],"fahrrad/fahrrad":[876,635],"fahrrad/sichtbar-dunkel":[658,900],"fahrrad/sichtbar-hell":[658,900]};
 const BILD=(ordner,name,emo,g=160,extra='')=>`<img class="sbild" src="bilder/${ordner}/${name}.webp" alt="" data-emo="${emo}" data-g="${g}" style="height:${g}px" onerror="bildFehlt(this)"${extra}>`;
+/* Bildchen für Listenzeilen auf Erklärseiten (17.12.): feste Größe, wächst nicht mit. Fehlt das Bild noch, steht das Zeichen.
+   LB = eigenes kleines Bild · AUS = Ausschnitt aus einem großen Bild, r=[x0,y0,x1,y1] in %, mass=[Breite,Höhe] in Pixeln, längere Seite = g */
+const LB=(ordner,name,emo,g=64)=>`<img class="licon" src="bilder/${ordner}/${name}.webp" alt="" data-emo="${emo}" data-g="${g}" style="width:${g}px;height:${g}px" onerror="bildFehlt(this)">`;
+const AUS=(ordner,name,mass,r,emo,g=72)=>{const [W,H]=mass,[x0,y0,x1,y1]=r,w=x1-x0,h=y1-y0,pw=w*W,ph=h*H,bw=Math.round(pw>=ph?g:g*pw/ph),bh=Math.round(pw>=ph?g*ph/pw:g);
+  return `<span class="licon aus" style="width:${bw}px;height:${bh}px"><img src="bilder/${ordner}/${name}.webp" alt="" data-emo="${emo}" data-g="${Math.min(bw,bh)}" onerror="bildFehlt(this)" style="left:${(-x0/w*100).toFixed(1)}%;top:${(-y0/h*100).toFixed(1)}%;width:${(100/w*100).toFixed(1)}%;height:${(100/h*100).toFixed(1)}%"></span>`;};
 const bildKarte=(ordner,name,emo,wort,g=150)=>`<div class="bkarte">${BILD(ordner,name,emo,g)}${wort?`<b>${wort}</b>`:''}</div>`;
 
 /* ragt etwas aus #main heraus (oben oder unten)? */
@@ -870,6 +877,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .bsbild.fehlt .bsfolgt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:100%;text-align:center;padding:20px}
 .bsfolgt .emo{font-size:150px}.bsfolgt b{font-size:34px}.bsfolgt small{font-size:24px;color:#56657a}
 .bsziele{display:flex;flex-direction:column;gap:10px}
+/* Listen-Bildchen */
+.emo:has(>.licon){font-size:0!important;line-height:0;flex:none;display:inline-flex}.licon{display:inline-block;flex:none;vertical-align:middle;object-fit:contain;border-radius:10px}.licon.aus{position:relative;overflow:hidden;background:#fff;box-shadow:0 0 0 2px #e6e1d8}.licon.aus>img{position:absolute;max-width:none}.licon.aus>.bildersatz{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 /* Einlegen */
 .elw{display:flex;gap:34px;align-items:center;justify-content:center}
 .elbild{position:relative;flex:none}.elbild>svg{width:100%;height:100%;display:block}
@@ -1163,10 +1172,10 @@ T.reihe=s=>{const n=s.cards.length;let line=[];const order=shuffle(s.cards.map((
   const draw=()=>{$('rS').innerHTML=s.cards.map((c,j)=>{const i=line[j];return `<div class="rslot"><b>${j+1}</b>${i!==undefined?`<button class="rk" data-i="${i}">${s.cards[i]}</button>`:'<span class="rleer"></span>'}</div>`;}).join('');
     $('rP').querySelectorAll('.rk').forEach(b=>b.classList.toggle('weg',line.includes(+b.dataset.i)));
     $('rS').querySelectorAll('.rk').forEach(b=>b.onclick=()=>{line=line.filter(x=>x!==+b.dataset.i);draw();say();});};
-  const lang=s.cards.some(c=>String(c).replace(/<[^>]+>/g,"").length>24);
-  return {html:`<div class="prompt">${s.q}</div><div class="rwrap${lang?' lang':''}"><div><h3>Reihenfolge</h3><div class="rslots" id="rS"></div></div><div><h3>Karten – tippe der Reihe nach an</h3><div class="rpool" id="rP">${order.map(i=>`<button class="rk" data-i="${i}">${s.cards[i]}</button>`).join('')}</div></div></div>`,
+  const lang=s.cards.some(c=>String(c).replace(/<[^>]+>/g,"").length>24),viele=n>6;
+  return {html:`<div class="prompt">${s.q}</div><div class="rwrap${lang?' lang':''}${viele?' viele':''}"><div><h3>Reihenfolge</h3><div class="rslots" id="rS"></div></div><div><h3>Karten – tippe der Reihe nach an</h3><div class="rpool" id="rP">${order.map(i=>`<button class="rk" data-i="${i}">${s.cards[i]}</button>`).join('')}</div></div></div>`,
     mount(){$('rP').querySelectorAll('.rk').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(!line.includes(i)&&line.length<n){line.push(i);draw();say();}});draw();},
-    check(){if(line.length<n)return [false,'Lege zuerst alle Karten.'];const falsch=line.map((i,j)=>i!==j?j:-1).filter(j=>j>=0);
+    check(){if(line.length<n)return [false,'Lege zuerst alle Karten.'];const falsch=line.map((i,j)=>String(s.cards[i])!==String(s.cards[j])?j:-1).filter(j=>j>=0);
       if(!falsch.length)return [true,s.lob||'Richtig!'];
       $('rS').querySelectorAll('.rslot').forEach((r,j)=>{if(falsch.includes(j))r.querySelector('.rk').classList.add('bad');});
       return [false,falsch.length===n?'Überlegt noch einmal: Was kommt zuerst?':`${falsch.length} Karten stehen noch nicht richtig.`];},
