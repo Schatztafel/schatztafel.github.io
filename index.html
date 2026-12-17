@@ -941,10 +941,11 @@ function vote(){
  if(!question||labels.length<2||labels.length>6||new Set(labels).size!==labels.length)return notify('Bitte eine Frage und 2 bis 6 verschiedene Antworten eingeben.')
  counts=labels.map(()=>0);draw()}
  }
- function draw(results=false){
+ function draw(results=false,gezaehlt=false){
  const total=counts.reduce((s,n)=>s+n,0)
- w.innerHTML=`<div class="poll"><h1>${esc(question)}</h1><p>Stimmen insgesamt · ${total}</p><div class="answers">${labels.map((t,i)=>results?`<div><b>${esc(t)} · ${counts[i]}</b><progress value="${counts[i]}" max="${total||1}"></progress></div>`:`<button data-vote="${i}">${esc(t)}</button>`).join('')}</div><div class="row"><button id="results">${results?'Weiter abstimmen':'Ergebnis zeigen'}</button><button id="newvote">Neu beginnen</button></div></div>`
- w.querySelectorAll('[data-vote]').forEach(b=>b.onclick=()=>{counts[b.dataset.vote]++;w.innerHTML='<div class="poll"><h1>Stimme gezählt</h1><button class="primary">Nächstes Kind</button> <button>Ergebnis zeigen</button></div>';let [next,show]=w.querySelectorAll('button');next.onclick=()=>draw();show.onclick=()=>draw(true)})
+ w.innerHTML=`<div class="poll"><h1>${esc(question)}</h1><p role="status"${gezaehlt?' style="color:#2f8a5f;font-weight:700"':''}>${gezaehlt?'✓ Stimme gezählt – das nächste Kind ist dran · ':''}Stimmen insgesamt · ${total}</p><div class="answers">${labels.map((t,i)=>results?`<div><b>${esc(t)} · ${counts[i]}</b><progress value="${counts[i]}" max="${total||1}"></progress></div>`:`<button data-vote="${i}">${esc(t)}</button>`).join('')}</div><div class="row"><button id="results">${results?'Weiter abstimmen':'Ergebnis anzeigen'}</button><button id="newvote">Neu beginnen</button></div></div>`
+ const vb=[...w.querySelectorAll('[data-vote]')];vb.forEach(b=>b.onclick=()=>{counts[b.dataset.vote]++;draw(false,true)})
+ if(gezaehlt){vb.forEach(b=>b.disabled=true);setTimeout(()=>vb.forEach(b=>b.disabled=false),600)}/* kurze Sperre gegen Doppeltippen, dann ist sofort das nächste Kind dran */
  $('results').onclick=()=>draw(!results);$('newvote').onclick=()=>{if(!total||confirm('Alle Stimmen löschen?')){question='';setup()}}
  }
  setup()

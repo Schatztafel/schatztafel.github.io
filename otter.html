@@ -801,7 +801,7 @@ Object.assign(EXTRA_T,{
   const draw=()=>{main.querySelectorAll('.els').forEach(z=>{const i=+z.dataset.i,k=platz[i];z.innerHTML=k==null?'':`<button class="elk drin" data-k="${k}" aria-label="${P[k].n}">${karte(k,1)}</button>`;z.classList.toggle('voll',k!=null);z.classList.remove('right','wrong');});
     main.querySelectorAll('.elpool .elk').forEach(b=>{const k=+b.dataset.k;b.classList.toggle('weg',platz.includes(k));b.classList.toggle('sel',wahl===k);});const ew=main.querySelector('.elw');if(ew)ew.classList.toggle('wahl',wahl!=null);
     main.querySelectorAll('.els .elk').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=+b.dataset.k;platz[platz.indexOf(k)]=null;wahl=null;draw();say();});};
-  return {html:`<div class="prompt">${s.q}</div><div class="elw"><div class="elbild" style="height:${s.h||600}px;aspect-ratio:${s.ar||'5/7'}">${s.bild}${P.map((p,i)=>`<div class="els${p.w?' flaeche':''}" data-i="${i}" style="left:${p.x}%;top:${p.y}%${p.w?`;width:${p.w}%;height:${p.h}%;z-index:${p.z||1}`:''}"></div>`).join('')}</div>
+  return {html:`<div class="prompt">${s.q}</div><div class="elw"><div class="elbild" style="height:${s.h||600}px;aspect-ratio:${s.ar||'5/7'}">${s.bild}${P.map(p=>p.sch&&p.w?`<div class="elsch" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%;z-index:${p.z||1}">${p.sch}</div>`:'').join('')}${P.map((p,i)=>`<div class="els${p.w?' flaeche':''}" data-i="${i}" style="left:${p.x}%;top:${p.y}%${p.w?`;width:${p.w}%;height:${p.h}%;z-index:${p.z||1}`:''}"></div>`).join('')}</div>
      <div class="elpool">${pool.map(k=>`<button class="elk" data-k="${k}">${karte(k)}</button>`).join('')}</div></div>`,
    mount(){main.querySelectorAll('.elpool .elk').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(platz.includes(k))return;wahl=wahl===k?null:k;draw();});
      main.querySelectorAll('.els').forEach(z=>z.onclick=()=>{if(wahl==null)return;const i=+z.dataset.i;if(platz[i]!=null)return;platz[i]=wahl;wahl=null;draw();say();});draw();
@@ -885,6 +885,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .els.flaeche .elk{width:100%;height:100%}.els.flaeche .elk .elf{display:block;width:100%;height:100%}.els.flaeche .elk .elf svg,.els.flaeche .elk .elf img{width:100%;height:100%;display:block}.els.flaeche .elk b{display:none}
 .els.flaeche.right,.els.flaeche.wrong{box-shadow:none}.els.flaeche.right .elf svg,.els.flaeche.right .elf img{filter:drop-shadow(0 0 2px #2f8a5f) drop-shadow(0 0 3px #2f8a5f)}.els.flaeche.wrong .elf svg,.els.flaeche.wrong .elf img{filter:drop-shadow(0 0 2px #c8362e) drop-shadow(0 0 4px #c8362e)}
 .elbild .schatten *{fill:#ead4c2!important;stroke:#b48d70!important;stroke-dasharray:5 4}
+.elsch{position:absolute;pointer-events:none}.elsch>*{filter:brightness(0);opacity:.17}
 .elpool{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:440px}
 .elpool .elk{display:flex;align-items:center;gap:10px;font:inherit;font-size:27px;font-weight:700;padding:6px 12px;border-radius:16px;border:3px solid #c9cfd8;background:#fff;cursor:pointer;text-align:left}
 .elpool .elk .elf svg,.elpool .elk .elf img{width:58px;height:58px;display:block}.elpool .elk.sel{border-color:var(--c,#2563a8);background:#eef4ff;box-shadow:0 0 0 3px transparent;box-shadow:0 0 0 3px color-mix(in srgb,var(--c,#2563a8) 30%,transparent)}.elpool .elk.weg{visibility:hidden}
@@ -943,7 +944,7 @@ const THEMEN=[
  ziel:['Ich weiß, warum der Otter so gut schwimmen kann.'],
  impuls:{q:'Warum friert der Otter im kalten Wasser nicht?',fig:ob('otter-schwimmt',240),sub:'Schaut auf sein Fell und seine Pfoten.'},
  info:[kasten(AC[1],symTxt('💧',92,40),'Das Fell','Das dichteste Fell aller Tiere bei uns',`<div class="zahlk"><div style="--k:${AC[1]}"><b>50.000</b><span>Haare hat der Otter<br>auf so einer kleinen Fläche</span></div><div style="--k:#56657a"><b>120</b><span>Haare hat ein Mensch<br>auf dem Kopf</span></div></div><div class="sub" style="margin:0">Die Fläche ist so groß wie dein Daumennagel. Im Fell bleiben kleine Luftbläschen hängen. Sie halten den Otter warm und trocken.</div>`),
-  kasten(AC[1],symTxt('💧',92,40),'Körper','So ist der Otter gebaut',liste([[ob('otter-pfote',110,'🖐️'),'Schwimmhäute zwischen den Zehen'],[ob('otter-tasthaare',110,'〰️'),'Tasthaare an der Schnauze'],[ob('otter-schwanz',110,'➰'),'langer, kräftiger Schwanz zum Steuern'],[ob('otter-ohr',110,'👂'),'Ohren und Nase kann er beim Tauchen verschließen'],[ob('otter-auge',110,'👁️'),'Augen, die über und unter Wasser gut sehen']]))],
+  kasten(AC[1],symTxt('💧',92,40),'Körper','So ist der Otter gebaut',`<div class="bkarten b5">${[['otter-pfote','🖐️','Schwimmhäute zwischen den Zehen'],['otter-tasthaare','〰️','Tasthaare an der Schnauze'],['otter-schwanz','➰','langer, kräftiger Schwanz zum Steuern'],['otter-ohr','👂','Ohren und Nase verschließt er beim Tauchen'],['otter-auge','👁️','Augen sehen über und unter Wasser']].map(([n,e,t])=>bildKarte('otter',n,e,t,170)).join('')}</div>`)],
  ex:[
   {b:'Otter beschriften',type:'beschriften',icon:'sort',txt:'Wörter an die Nummern',gen:m=>[{type:'beschriften',q:'Beschrifte den Otter.',...B_OTTER}]},
   {b:'Wozu braucht er das?',type:'zuord',icon:'sort',txt:'Zuordnen',gen:m=>[{q:'Wozu braucht der Otter das? Schiebe die Karten.',karten:[['schnell schwimmen','s'],['Fische im Dunkeln spüren','t'],['warm und trocken bleiben','f'],['im Wasser steuern','w']].map(([t,k])=>({t,k})),
@@ -1195,8 +1196,8 @@ T.bblitz=s=>{let k=0,lauf=false,tempo=1;const ZEIT=[4500,3000,2000];
 T.zuord=s=>{const K=shuffle(s.karten.map((x,i)=>({...x,i})));let wahl=null;
   const alle=()=>[...main.querySelectorAll('.zuk')],zonen=()=>[...main.querySelectorAll('.zudrop'),$('zuP')];
   const lege=(c,z)=>{z.appendChild(c);c.classList.remove('ok','bad','wahl');wahl=null;say();};
-  return {html:`<div class="prompt">${s.q}</div><div class="zupool zudrop" id="zuP" data-k="">${K.map(c=>`<button class="zuk" data-i="${c.i}">${c.t}</button>`).join('')}</div>
-     <div class="zuziele">${s.ziele.map(z=>`<div class="zuziel"><div class="zufig${z.txt?' txt':''}">${z.txt?`<span class="zuwort">${z.txt}</span>`:z.fig}</div><div class="zudrop" data-k="${z.k}"></div></div>`).join('')}</div>`,
+  return {html:`<div class="prompt">${s.q}</div><div class="zupool zudrop" id="zuP" data-k=""${s.unten?' style="order:3"':''}>${K.map(c=>`<button class="zuk" data-i="${c.i}">${c.t}</button>`).join('')}</div>
+     <div class="zuziele"${s.unten?' style="order:2"':''}>${s.ziele.map(z=>`<div class="zuziel"><div class="zufig${z.txt?' txt':''}">${z.txt?`<span class="zuwort">${z.txt}</span>`:z.fig}</div><div class="zudrop" data-k="${z.k}"></div></div>`).join('')}</div>`,
    mount(){const stage=main.closest('#stage')||document.body;
     alle().forEach(c=>{c.onpointerdown=e=>{e.preventDefault();const sc=stage.getBoundingClientRect().width/1600||1,x0=e.clientX,y0=e.clientY;let zieh=false;c.setPointerCapture(e.pointerId);
       c.onpointermove=ev=>{const dx=(ev.clientX-x0)/sc,dy=(ev.clientY-y0)/sc;if(!zieh&&Math.hypot(dx,dy)>8){zieh=true;c.classList.add('zieht');}if(zieh)c.style.transform=`translate(${dx}px,${dy}px)`;};
