@@ -1455,7 +1455,7 @@ T.zuord=s=>{const K=shuffle(s.karten.map((x,i)=>({...x,i})));let wahl=null;
       c.onpointerup=ev=>{c.onpointermove=c.onpointerup=null;c.style.transform='';c.classList.remove('zieht');
         if(zieh){c.style.visibility='hidden';const el=document.elementFromPoint(ev.clientX,ev.clientY);c.style.visibility='';const z=el&&el.closest('.zudrop,.zuziel');if(z)lege(c,z.classList.contains('zuziel')?z.querySelector('.zudrop'):z);return;}
         if(wahl===c){c.classList.remove('wahl');wahl=null;return;}if(wahl&&c.parentElement!==wahl.parentElement){lege(wahl,c.parentElement);return;}alle().forEach(x=>x.classList.remove('wahl'));wahl=c;c.classList.add('wahl');};};});
-    main.querySelectorAll('.zuziel,#zuP').forEach(z=>z.addEventListener('click',e=>{if(!wahl||e.target.closest('.zuk'))return;lege(wahl,z.id==='zuP'?z:z.querySelector('.zudrop'));}));},
+    main.querySelectorAll('.zuziel,#zuP').forEach(z=>z.addEventListener('click',e=>{if(!wahl||e.target.closest('.zuk'))return;const ziel=z.id==='zuP'?z:z.querySelector('.zudrop');if(ziel===wahl.parentElement)return;/* Touch: der Klick nach dem Antippen landet manchmal im eigenen Stapel – dann nichts tun (17.12.) */lege(wahl,ziel);}));},
    check(){const frei=$('zuP').querySelectorAll('.zuk').length;let falsch=0;
      main.querySelectorAll('.zuziele .zudrop').forEach(z=>z.querySelectorAll('.zuk').forEach(c=>{const ok=s.karten[+c.dataset.i].k===z.dataset.k;c.classList.toggle('ok',ok);c.classList.toggle('bad',!ok);if(!ok)falsch++;}));
      if(falsch)return [false,`${falsch===1?'Eine Karte passt':falsch+' Karten passen'} noch nicht.`];
