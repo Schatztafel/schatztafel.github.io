@@ -775,9 +775,12 @@ Object.assign(EXTRA_T,{
 /* ===== Bausteine für Sachunterricht-Präsentationen mit Bildern (16.12.) =====
    BILD(): gemaltes Bild aus bilder/<ordner>/<name>.webp – fehlt es noch, erscheint das Emoji.
    EXTRA_T.beschriften: Wortkarten den Nummern im Bild zuordnen. Fehlt das Bild noch: Hinweis „Das Bild folgt noch“.
-   Punkte (x, y in Prozent) werden gesetzt, sobald die Bilder von ChatGPT da sind. */
+   Punkte: x, y = Stelle im Bild (Prozent); tx, ty = versetzte Nummer mit Verbindungslinie (optional). */
 window.bildFehlt=img=>{const e=img.dataset.emo||'🖼️',g=+img.dataset.g||100;const s=document.createElement('span');s.className='emo bildersatz';s.style.fontSize=Math.round(g*.8)+'px';s.style.lineHeight='1';s.textContent=e;img.replaceWith(s);};
-const BILD=(ordner,name,emo,g=160,extra='')=>`<img class="sbild" src="bilder/${ordner}/${name}.webp" alt="" data-emo="${emo}" data-g="${g}" style="height:${g}px" onerror="bildFehlt(this)"${extra}>`;
+/* Weißer Rand der Bilder (gemessen 17.12.): wird beim Anzeigen weggeschnitten, damit das Motiv größer wirkt. Nicht beim Beschriften. */
+const RAND={"sinne/auge":[14.4,14.8,24.9,12.4],"sinne/haut":[13.3,14.8,14.9,15.3],"sinne/nase":[13.8,21.1,14.4,25.3],"sinne/ohr":[19.6,13.5,17.9,13.7],"sinne/sinn-blume":[2.2,2.5,6.0,3.7],"sinne/sinn-buch":[2.3,11.0,3.7,10.5],"sinne/sinn-eis":[2.2,16.7,2.3,11.0],"sinne/sinn-musik":[2.2,16.5,5.3,17.7],"koerper/gelenk-dreh":[14.8,0.2,16.0,0],"koerper/gelenk-ei":[14.8,0.2,16.0,0],"koerper/gelenk-kugel":[14.8,0.2,16.0,0],"koerper/gelenk-sattel":[14.8,0.2,16.0,0],"koerper/gelenk-scharnier":[14.8,0.2,16.0,0],"koerper/herz":[2.0,20.7,5.0,18.7],"koerper/kind-vorne":[13.3,22.6,14.3,22.7],"koerper/kreislauf":[13.4,22.6,14.3,22.7],"koerper/lunge":[14.3,20.9,14.8,21.0],"koerper/muskel-arm":[10.3,6.8,23.5,4.0],"koerper/organe":[13.4,20.9,14.8,21.0],"koerper/skelett":[13.5,23.2,15.2,23.2],"koerper/verdauung":[14.3,20.9,13.2,21.0],"koerper/wirbelsaeule":[13.1,39.2,13.6,37.5],"otter/otter-pfote":[12.7,11.3,12.5,12.7],"otter/otter":[30.8,12.8,30.1,13.2],"apfel/apfel-aussen":[14.1,25.7,14.3,25.7],"apfel/apfel-braun":[7.5,0,0,0],"apfel/apfel-laengs":[14.8,25.3,13.8,25.3],"apfel/apfel-quer":[14.7,22.9,14.6,22.8],"apfel/apfel-unten":[16.4,23.2,16.2,22.4],"apfel/apfelchips":[5.8,4.5,8.5,3.0],"apfel/apfelkuchen":[12.2,4.7,8.8,5.3],"apfel/apfelmus":[6.2,4.0,7.2,5.5],"apfel/apfelsaft":[5.2,21.5,4.7,21.2],"apfel/baum-bluete":[0,9.9,0,9.9],"apfel/baum-ernte":[0,9.9,0,9.9],"apfel/baum-klein":[0,9.9,0,9.9],"apfel/baum-knospen":[0,9.9,0,9.9],"apfel/baum-reif":[0,9.9,0,9.9],"apfel/baum-winter":[0,10.0,0,10.0],"haustiere/aquarium":[13.2,1.5,14.5,2.2],"haustiere/gehege":[20.7,0.3,13.5,0.3],"haustiere/goldfisch":[12.0,2.5,10.7,2.5],"haustiere/hamster":[8.7,17.7,8.8,17.0],"haustiere/heu":[25.2,1.0,14.3,2.0],"haustiere/hund-angst":[26.0,5.2,18.0,4.5],"haustiere/hund-freundlich":[5.7,3.7,12.2,3.5],"haustiere/hund-warnt":[3.8,4.2,9.7,4.0],"haustiere/hund":[2.7,14.5,4.8,4.7],"haustiere/kaninchen-zu-zweit":[9.8,1.8,11.5,1.0],"haustiere/kaninchen":[1.8,16.3,5.8,19.8],"haustiere/katze-entspannt":[18.5,2.5,17.0,2.0],"haustiere/katze-faucht":[7.0,0.5,10.8,2.3],"haustiere/katze":[2.3,16.8,5.5,17.5],"haustiere/katzenklo":[17.2,2.3,8.7,2.3],"haustiere/kratzbaum":[2.8,12.3,4.3,11.8],"haustiere/leine":[9.3,5.8,8.5,2.8],"haustiere/meerschweinchen":[17.8,6.8,12.7,6.3],"haustiere/pflege-buerste":[3.0,6.8,4.2,3.8],"haustiere/pflege-fuettern":[1.7,13.2,2.2,3.5],"haustiere/pflege-wasser":[1.7,18.2,1.8,6.2],"haustiere/vogelkaefig":[12.8,2.7,11.2,2.8],"haustiere/wellensittich":[5.8,4.8,2.5,13.0],"steckbrief/biene":[9.5,2.3,9.2,3.0],"steckbrief/eichhoernchen":[6.8,7.2,5.3,4.0],"steckbrief/eule":[3.5,19.2,1.5,13.0],"steckbrief/frosch":[14.3,2.3,11.2,3.2],"steckbrief/fuchs":[1.2,23.3,4.0,14.2],"steckbrief/igel":[15.5,3.8,10.5,5.0],"steckbrief/maulwurf":[20.8,2.3,14.3,2.3],"steckbrief/schnecke":[19.8,4.5,20.5,3.0],"fahrrad/fahrrad-ohne-klingel":[13.9,13.5,15.6,13.5],"fahrrad/fahrrad-ohne-licht":[13.9,13.5,15.6,13.5],"fahrrad/fahrrad":[13.9,13.5,15.6,13.5],"fahrrad/sichtbar-dunkel":[0,22.7,0,22.5],"fahrrad/sichtbar-hell":[0,22.7,0,22.5]};
+const randInset=k=>RAND[k]?`inset(${RAND[k].map(v=>v+'%').join(' ')})`:'';
+const BILD=(ordner,name,emo,g=160,extra='')=>`<img class="sbild" src="bilder/${ordner}/${name}.webp" alt="" data-emo="${emo}" data-g="${g}" style="height:${g}px${RAND[ordner+'/'+name]?';object-view-box:'+randInset(ordner+'/'+name):''}" onerror="bildFehlt(this)"${extra}>`;
 const bildKarte=(ordner,name,emo,wort,g=150)=>`<div class="bkarte">${BILD(ordner,name,emo,g)}${wort?`<b>${wort}</b>`:''}</div>`;
 
 Object.assign(EXTRA_T,{
@@ -785,8 +788,13 @@ Object.assign(EXTRA_T,{
   const draw=()=>{main.querySelectorAll('.bsz').forEach(z=>{const i=+z.dataset.i,k=platz[i];z.querySelector('.bsl').innerHTML=k==null?'':`<button class="bsk drin" data-k="${k}">${P[k].n}</button>`;z.classList.remove('right','wrong');});
     main.querySelectorAll('.bspool .bsk').forEach(b=>{const k=+b.dataset.k;b.classList.toggle('weg',platz.includes(k));b.classList.toggle('sel',wahl===k);});
     main.querySelectorAll('.bsz .bsk').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=+b.dataset.k;platz[platz.indexOf(k)]=null;wahl=null;draw();say();});};
-  return {html:`<div class="prompt">${s.q||'Beschrifte das Bild.'}</div><div class="bsw"><div class="bsbild"><img src="${s.bild}" alt="" onerror="this.closest('.bsbild').classList.add('fehlt')">
-     ${P.map((p,i)=>`<span class="bsp" style="left:${p.x}%;top:${p.y}%">${i+1}</span>`).join('')}<div class="bsfolgt"><span class="emo">${s.emo||'🖼️'}</span><b>Das Bild folgt noch.</b><small>Bis dahin: Begriffe vorlesen und zeigen.</small></div></div>
+  const key=((s.bild||'').match(/bilder\/(.+)\.webp$/)||[])[1];let [t,r,b,l]=(RAND[key]||[0,0,0,0]).slice();
+  P.forEach(p=>[[p.x,p.y],[p.tx??p.x,p.ty??p.y]].forEach(([x,y])=>{l=Math.min(l,x-5);r=Math.min(r,100-x-5);t=Math.min(t,y-7);b=Math.min(b,100-y-7);}));
+  [t,r,b,l]=[t,r,b,l].map(v=>Math.max(0,v));const cw=100-l-r,ch=100-t-b,ar=(12*cw)/(9*ch),H=Math.min(430,980/ar),W=H*ar;
+  const X=v=>+((v-l)/cw*100).toFixed(2),Y=v=>+((v-t)/ch*100).toFixed(2);
+  const Q=P.map(p=>({...p,x:X(p.x),y:Y(p.y),tx:p.tx!=null?X(p.tx):null,ty:p.ty!=null?Y(p.ty):null}));
+  return {html:`<div class="prompt">${s.q||'Beschrifte das Bild.'}</div><div class="bsw"><div class="bsbild" style="height:${H.toFixed(1)}px;width:${W.toFixed(1)}px"><img src="${s.bild}" alt="" style="object-view-box:inset(${t}% ${r}% ${b}% ${l}%);object-fit:fill" onerror="this.closest('.bsbild').classList.add('fehlt')">
+     ${Q.some(p=>p.tx!=null)?`<svg class="bslin" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${Q.filter(p=>p.tx!=null).map(p=>`<line x1="${p.x}" y1="${p.y}" x2="${p.tx}" y2="${p.ty}" class="au"/><line x1="${p.x}" y1="${p.y}" x2="${p.tx}" y2="${p.ty}" class="in"/>`).join('')}</svg>`:''}${Q.filter(p=>p.tx!=null).map(p=>`<span class="bsd" style="left:${p.x}%;top:${p.y}%"></span>`).join('')}${Q.map((p,i)=>`<span class="bsp" style="left:${p.tx??p.x}%;top:${p.ty??p.y}%">${i+1}</span>`).join('')}<div class="bsfolgt"><span class="emo">${s.emo||'🖼️'}</span><b>Das Bild folgt noch.</b><small>Bis dahin: Begriffe vorlesen und zeigen.</small></div></div>
      <div class="bsziele">${P.map((p,i)=>`<div class="bsz" data-i="${i}"><b>${i+1}</b><span class="bsl"></span></div>`).join('')}</div></div>
      <div class="bspool">${pool.map(k=>`<button class="bsk" data-k="${k}">${P[k].n}</button>`).join('')}</div>`,
    mount(){main.querySelectorAll('.bspool .bsk').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(platz.includes(k))return;wahl=wahl===k?null:k;draw();});
@@ -796,18 +804,40 @@ Object.assign(EXTRA_T,{
      return f?[false,f===1?'Eine Karte liegt noch falsch.':`${f} Karten liegen noch falsch.`]:[true,s.lob||'Richtig – alles beschriftet!'];},
    solve(){P.forEach((p,i)=>platz[i]=i);wahl=null;draw();main.querySelectorAll('.bsz').forEach(z=>z.classList.add('right'));}};}
 });
+/* Bilder wachsen in den freien Platz: Texte bleiben gleich groß, es ragt nichts über (16./17.12.). */
+const BW_NICHT='.memk,.bsbild,.vfig,.wkarte',BW_F=2.6,BW_MAX=600;
+const bildWachs=box=>{if(!box||!box.isConnected||!box.clientHeight)return;
+  const L=[...box.querySelectorAll('img.sbild')].filter(i=>i.dataset.g&&!i.closest(BW_NICHT));if(!L.length)return;
+  L.filter(i=>!i.complete).forEach(i=>{if(!i.dataset.bwl){i.dataset.bwl=1;i.addEventListener('load',()=>bwPlan(box),{once:true});}});
+  const g=L.map(i=>+i.dataset.g),setz=f=>L.forEach((i,k)=>{i.style.height=Math.round(Math.min(g[k]*f,Math.max(g[k],BW_MAX)))+'px';});
+  const zuViel=()=>box.scrollHeight>box.clientHeight+1||box.scrollWidth>box.clientWidth+1;
+  setz(1);if(zuViel()){let f=1;while(f>.4&&zuViel()){f=+(f-.05).toFixed(2);setz(f);}return;}let best=1;for(let f=1.08;f<=BW_F+.001;f=+(f+.08).toFixed(2)){setz(f);if(!zuViel())best=f;}setz(best);};
+const bwT=new Map(),bwPlan=box=>{clearTimeout(bwT.get(box));bwT.set(box,setTimeout(()=>requestAnimationFrame(()=>bildWachs(box)),40));};
+const bwStart=()=>{const m=document.getElementById('main'),pg=document.getElementById('page');
+  if(m)new MutationObserver(()=>bwPlan(m)).observe(m,{childList:true,subtree:true});
+  if(pg)new MutationObserver(()=>{const imp=pg.querySelector('section.imp');if(imp)bwPlan(imp);}).observe(pg,{childList:true});};
+if(document.readyState==='loading')addEventListener('DOMContentLoaded',bwStart);else setTimeout(bwStart,0);
 document.head.insertAdjacentHTML('beforeend',`<style>
-.sbild{display:block;object-fit:contain;max-width:100%;border-radius:14px}
+.sbild{display:block;object-fit:contain;max-width:100%;border-radius:14px;flex:none}
+.bkarten.b5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;width:100%}.bkarten.b5 .bkarte{padding:8px 8px 10px;text-align:center}
+#main:has(>img.sbild+.opts):not(:has(>.opts>.opt:nth-child(6))){display:grid;grid-template-columns:auto auto;grid-template-areas:"q q" "b o";align-content:center;justify-content:center;align-items:center;column-gap:50px;row-gap:24px}
+#main:has(>img.sbild+.opts):not(:has(>.opts>.opt:nth-child(6)))>.prompt{grid-area:q}
+#main:has(>img.sbild+.opts):not(:has(>.opts>.opt:nth-child(6)))>img.sbild{grid-area:b;max-width:none}
+#main:has(>img.sbild+.opts):not(:has(>.opts>.opt:nth-child(6)))>.opts{grid-area:o;flex-direction:column;align-items:stretch;flex-wrap:nowrap;max-width:600px;gap:16px}
+#main:has(>img.sbild+.opts>.opt:nth-child(5)):not(:has(>.opts>.opt:nth-child(6)))>.opts{gap:12px}#main:has(>img.sbild+.opts>.opt:nth-child(5)):not(:has(>.opts>.opt:nth-child(6)))>.opts>.opt{padding-top:8px;padding-bottom:8px;min-height:0}
+
 .bildersatz{display:inline-block}
 .bkarte{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border-radius:18px;padding:10px 16px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .bkarte b{font-size:34px}
 .bkarten{display:flex;flex-wrap:wrap;gap:18px;justify-content:center}
 .bsw{display:grid;grid-template-columns:auto 330px;gap:26px;align-items:center;justify-content:center;margin:6px auto}
-.bsbild{position:relative;height:430px;aspect-ratio:4/3;background:#fff;border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.08);overflow:hidden}
+.bsbild{position:relative;height:430px;background:#fff;border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.08);overflow:hidden}
 .bsbild img{width:100%;height:100%;object-fit:contain;display:block}
 .bsp{position:absolute;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:var(--c,#2563a8);color:#fff;font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.bslin{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.bslin line{vector-effect:non-scaling-stroke;stroke-linecap:round}.bslin .au{stroke:#fff;stroke-width:6}.bslin .in{stroke:var(--c,#2563a8);stroke-width:3}
+.bsd{position:absolute;transform:translate(-50%,-50%);width:13px;height:13px;border-radius:50%;background:var(--c,#2563a8);border:2.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);pointer-events:none}
 .bsfolgt{display:none}
-.bsbild.fehlt img,.bsbild.fehlt .bsp{display:none}
+.bsbild.fehlt img,.bsbild.fehlt .bsp,.bsbild.fehlt .bsd,.bsbild.fehlt .bslin{display:none}
 .bsbild.fehlt .bsfolgt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:100%;text-align:center;padding:20px}
 .bsfolgt .emo{font-size:150px}.bsfolgt b{font-size:34px}.bsfolgt small{font-size:24px;color:#56657a}
 .bsziele{display:flex;flex-direction:column;gap:10px}
@@ -824,12 +854,12 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 const AC=['#2f8a5f','#2563a8','#a35a1c','#0f7c8a','#c2407e','#7b4fc4','#b8730a','#56657a'];
 const kb=(name,emo,g=170)=>BILD('koerper',name,emo,g);
 const besch=(q,B)=>m=>[{type:'beschriften',q,...B,punkte:m?B.punkte:B.punkte.filter(p=>!p.s)}];
-const B_KIND={bild:'bilder/koerper/kind-vorne.webp',emo:'🧍',punkte:[{n:'Kopf',x:50,y:8},{n:'Hals',x:50,y:17},{n:'Schulter',x:34,y:22},{n:'Hand',x:18,y:50},{n:'Knie',x:42,y:74},{n:'Fuß',x:58,y:95},{n:'Ellenbogen',x:24,y:36,s:1},{n:'Bauch',x:52,y:42,s:1}]};
-const B_SKELETT={bild:'bilder/koerper/skelett.webp',emo:'🦴',punkte:[{n:'Schädel',x:50,y:7},{n:'Rippen',x:42,y:28},{n:'Wirbelsäule',x:50,y:40},{n:'Becken',x:50,y:50},{n:'Oberschenkelknochen',x:42,y:64},{n:'Schlüsselbein',x:40,y:17,s:1},{n:'Oberarmknochen',x:28,y:30,s:1},{n:'Kniescheibe',x:42,y:75,s:1}]};
-const B_KREIS={bild:'bilder/koerper/kreislauf.webp',emo:'❤️',punkte:[{n:'Herz',x:54,y:32},{n:'Arterie',x:30,y:40},{n:'Vene',x:70,y:40},{n:'Lunge',x:42,y:28,s:1}]};
-const B_LUNGE={bild:'bilder/koerper/lunge.webp',emo:'🫁',punkte:[{n:'Nase',x:50,y:8},{n:'Mund',x:50,y:16},{n:'Luftröhre',x:50,y:32},{n:'Lunge',x:30,y:58},{n:'Bronchien',x:58,y:48,s:1},{n:'Zwerchfell',x:50,y:84,s:1}]};
-const B_VERD={bild:'bilder/koerper/verdauung.webp',emo:'🍽️',punkte:[{n:'Mund',x:50,y:8},{n:'Speiseröhre',x:50,y:28},{n:'Magen',x:60,y:50},{n:'Dünndarm',x:48,y:70},{n:'Dickdarm',x:30,y:66}]};
-const B_ORGANE={bild:'bilder/koerper/organe.webp',emo:'🧠',punkte:[{n:'Gehirn',x:50,y:7},{n:'Herz',x:55,y:32},{n:'Lunge',x:38,y:30},{n:'Magen',x:60,y:46},{n:'Darm',x:50,y:64},{n:'Leber',x:38,y:44,s:1},{n:'Nieren',x:64,y:56,s:1}]};
+const B_KIND={bild:'bilder/koerper/kind-vorne.webp',emo:'🧍',punkte:[{n:'Kopf',x:50,y:21,tx:38,ty:17},{n:'Hals',x:50,y:29,tx:62,ty:25},{n:'Schulter',x:40.5,y:33,tx:31,ty:28},{n:'Hand',x:27.2,y:52.6,tx:24,ty:63},{n:'Knie',x:46.1,y:65.2,tx:36,ty:68},{n:'Fuß',x:53.8,y:81.6,tx:64,ty:86},{n:'Ellenbogen',x:37.3,y:42.8,tx:28,ty:40,s:1},{n:'Bauch',x:50,y:45,s:1}]};
+const B_SKELETT={bild:'bilder/koerper/skelett.webp',emo:'🦴',punkte:[{n:'Schädel',x:50,y:20,tx:39,ty:16},{n:'Rippen',x:54.5,y:36,tx:63,ty:37},{n:'Wirbelsäule',x:50,y:43.5},{n:'Becken',x:45.5,y:47.5,tx:38,ty:50},{n:'Oberschenkelknochen',x:53.3,y:57.7,tx:62,ty:60},{n:'Schlüsselbein',x:54,y:31.3,tx:63,ty:25,s:1},{n:'Oberarmknochen',x:39.5,y:37.7,tx:31,ty:34,s:1},{n:'Kniescheibe',x:46.6,y:64.5,tx:38,ty:66,s:1}]};
+const B_KREIS={bild:'bilder/koerper/kreislauf.webp',emo:'❤️',punkte:[{n:'Herz',x:51.5,y:38.5,tx:62,ty:22},{n:'Arterie',x:46.4,y:62,tx:37,ty:62},{n:'Vene',x:54.5,y:62,tx:64,ty:62},{n:'Lunge',x:46.4,y:38.6,tx:38,ty:24,s:1}]};
+const B_LUNGE={bild:'bilder/koerper/lunge.webp',emo:'🫁',punkte:[{n:'Nase',x:50,y:27.8,tx:38,ty:24},{n:'Mund',x:50,y:32.2,tx:62,ty:31},{n:'Luftröhre',x:50,y:43},{n:'Lunge',x:62,y:50,tx:71,ty:47},{n:'Bronchien',x:45,y:54,tx:35,ty:57,s:1},{n:'Zwerchfell',x:58,y:74,s:1}]};
+const B_VERD={bild:'bilder/koerper/verdauung.webp',emo:'🍽️',punkte:[{n:'Mund',x:50,y:32.6,tx:62,ty:31},{n:'Speiseröhre',x:50,y:42,tx:40,ty:46},{n:'Magen',x:57,y:54},{n:'Dünndarm',x:51,y:69},{n:'Dickdarm',x:40,y:69}]};
+const B_ORGANE={bild:'bilder/koerper/organe.webp',emo:'🧠',punkte:[{n:'Gehirn',x:50,y:20},{n:'Herz',x:51.5,y:47,tx:66,ty:34},{n:'Lunge',x:43,y:40.5,tx:33,ty:38},{n:'Magen',x:58,y:55},{n:'Darm',x:50,y:70},{n:'Leber',x:42,y:56,s:1},{n:'Nieren',x:63,y:66,s:1}]};
 const TEILE=[['👃','Nase'],['👂','Ohr'],['🦶','Fuß'],['✋','Hand'],['🦵','Bein'],['💪','Arm'],['👁️','Auge'],['👄','Mund'],['🦷','Zahn'],['👅','Zunge']];
 const GELENK=[['kugel','Kugelgelenk','Schulter','in alle Richtungen – Arm kreisen',0,'Es bewegt sich in alle Richtungen.'],['scharnier','Scharniergelenk','Ellenbogen','auf und zu wie eine Tür – Arm beugen',0,'Es geht auf und zu wie eine Tür.'],['dreh','Drehgelenk','Kopf drehen','drehen – Kopf schütteln: „Nein!“',0,'Es dreht sich hin und her.'],['sattel','Sattelgelenk','Daumen','vor, zurück und zur Seite – Daumen bewegen',0,'Es bewegt sich vor, zurück und zur Seite.'],['ei','Eigelenk','Handgelenk','hoch, runter, zur Seite – winken',1,'Es bewegt sich hoch, runter und zur Seite, aber nicht ganz im Kreis.']];
 const RUECKEN=[['🪑','Aufrecht sitzen','j'],['🎒','Den Ranzen mit beiden Trägern tragen','j'],['🏋️','Beim Heben in die Knie gehen','j'],['🤸','Sich viel bewegen','j'],['⚖️','Nur einpacken, was man braucht','j'],
@@ -845,7 +875,7 @@ const QUIZ=[['Ein Erwachsener hat etwa 200 Knochen.','j','Es sind ungefähr 206.
 document.head.insertAdjacentHTML('beforeend',`<style>
 .kliste{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:1150px;margin:0 auto}
 .kliste div{background:#fff;border-radius:18px;padding:9px 16px;font-size:29px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-.kliste .emo{font-size:46px}.kliste.eins{grid-template-columns:1fr}
+.kliste .emo{font-size:46px}.kliste.eins{grid-template-columns:1fr}.kliste.eins{gap:7px}.kliste.eins div{padding-top:5px;padding-bottom:5px}
 .wsform{display:inline-flex;flex-direction:column;align-items:center}
 .kzahl{display:flex;gap:26px;justify-content:center}
 .kzahl div{background:#fff;border:4px solid var(--k);border-radius:20px;padding:10px 20px;text-align:center;min-width:230px}
@@ -1217,7 +1247,7 @@ function showThema(i){ci=i;wzAnsicht('thema-'+i);const th=PR.themen[i],im=th.imp
   const nb=d=>{let k=i+d;while(k>=0&&k<PR.themen.length&&PR.themen[k].bald)k+=d;return k>=0&&k<PR.themen.length?k:-1;};const vor=nb(-1),nach=nb(1);
   const ziele=(th.ziel||[]).concat(MEHR&&th.zielMehr?th.zielMehr:[]);
   page.innerHTML=`<section class="imp${ziele.length?' mitziel':''}"><span class="tagl">Impuls</span><div class="prompt">${im.q}</div>${im.fig||''}${im.sub?`<div class="sub">${im.sub}</div>`:''}${ziele.length?`<div class="ziel"><span class="emo">🎯</span><div>${ziele.map(z=>`<p>${z}</p>`).join('')}</div></div>`:''}</section>
-    <aside class="rail"><div class="duo">${th.info?`<button class="rb info" id="oInfo">${ICON.info}<span>Erklärung</span></button>`:''}${th.mit?`<button class="rb mit" id="oMit">${ICON.mit}<span>Gemeinsam</span></button>`:''}</div>
+    <aside class="rail"><div class="duo">${(th.info||[]).some(x=>!(x&&x.mehr)||MEHR)?`<button class="rb info" id="oInfo">${ICON.info}<span>Erklärung</span></button>`:''}${th.mit?`<button class="rb mit" id="oMit">${ICON.mit}<span>Gemeinsam</span></button>`:''}</div>
      ${(()=>{const leer=mwLeer(th),z=`${th.woerter?`<button class="tb" id="oW"><span class="emo">📖</span> Wörter</button>`:''}${th.versuch?`<button class="tb" id="oV"><span class="emo">🔬</span> Versuch</button>`:''}${(th.druck||[]).map((d,j)=>`<button class="tb" data-druck="${j}"><span class="emo">🖨️</span> ${d.name}</button>`).join('')}${leer?'':mwKnopf('mw2')}`;return (z.trim()?`<div class="tools">${z}</div>`:'')+(leer?'':`<small class="mwzeile">${PR.mehrText?'':'<b>Mehr wissen:</b> '}${mehrInfo(th)}</small>`);})()}
      <div class="rlbl">Üben und spielen</div><div class="exs">${th.ex.map((x,j)=>x.mehr&&!MEHR?'':tile(x,j)).join('')}</div>
      <div class="snav"><button class="btn small" id="sPrev" ${vor>=0?'':'style="visibility:hidden"'}>◀ ${vor+1}</button><button class="btn small" id="sNext" ${nach>=0?'':'style="visibility:hidden"'}>${nach+1} ▶</button></div></aside>`;
