@@ -785,6 +785,11 @@ window.bildFehlt=img=>{const e=img.dataset.emo||'🖼️',g=+img.dataset.g||100;
 /* Weiße Ränder sind seit 17.12. fest aus den Bilddateien geschnitten (geht in jedem Browser). BMASS = Pixelgröße der zugeschnittenen Bilder, fürs Beschriften. */
 const BMASS={"sinne/auge":[873,546],"sinne/haut":[838,646],"sinne/nase":[643,646],"sinne/ohr":[874,563],"sinne/sinn-blume":[563,551],"sinne/sinn-buch":[471,564],"sinne/sinn-eis":[434,573],"sinne/sinn-musik":[395,555],"koerper/gelenk-dreh":[599,415],"koerper/gelenk-ei":[599,415],"koerper/gelenk-kugel":[599,415],"koerper/gelenk-sattel":[599,415],"koerper/gelenk-scharnier":[599,415],"koerper/herz":[364,558],"koerper/kind-vorne":[657,651],"koerper/kreislauf":[657,650],"koerper/lunge":[697,638],"koerper/muskel-arm":[535,397],"koerper/organe":[697,646],"koerper/skelett":[644,641],"koerper/verdauung":[697,652],"koerper/wirbelsaeule":[280,660],"otter/otter-pfote":[456,449],"otter/otter":[888,352],"apfel/apfel-aussen":[584,644],"apfel/apfel-braun":[1200,832],"apfel/apfel-laengs":[592,643],"apfel/apfel-quer":[651,637],"apfel/apfel-unten":[653,606],"apfel/apfelchips":[555,514],"apfel/apfelkuchen":[540,474],"apfel/apfelmus":[543,520],"apfel/apfelsaft":[344,541],"apfel/baum-bluete":[962,900],"apfel/baum-ernte":[962,900],"apfel/baum-klein":[962,900],"apfel/baum-knospen":[962,900],"apfel/baum-reif":[962,900],"apfel/baum-winter":[960,900],"haustiere/aquarium":[578,434],"haustiere/gehege":[596,395],"haustiere/goldfisch":[570,464],"haustiere/hamster":[392,495],"haustiere/heu":[582,363],"haustiere/hund-angst":[542,336],"haustiere/hund-freundlich":[557,493],"haustiere/hund-warnt":[551,519],"haustiere/hund":[485,555],"haustiere/kaninchen-zu-zweit":[583,472],"haustiere/kaninchen":[383,554],"haustiere/katze-entspannt":[573,387],"haustiere/katze-faucht":[583,493],"haustiere/katze":[394,553],"haustiere/katzenklo":[572,445],"haustiere/kratzbaum":[455,557],"haustiere/leine":[548,493],"haustiere/meerschweinchen":[521,417],"haustiere/pflege-buerste":[536,557],"haustiere/pflege-fuettern":[500,577],"haustiere/pflege-wasser":[454,579],"haustiere/vogelkaefig":[567,456],"haustiere/wellensittich":[493,550],"steckbrief/biene":[568,488],"steckbrief/eichhoernchen":[533,527],"steckbrief/eule":[407,570],"steckbrief/frosch":[567,447],"steckbrief/fuchs":[375,569],"steckbrief/igel":[547,444],"steckbrief/maulwurf":[572,389],"steckbrief/schnecke":[555,358],"fahrrad/fahrrad-ohne-klingel":[876,635],"fahrrad/fahrrad-ohne-licht":[876,635],"fahrrad/fahrrad":[876,635],"fahrrad/sichtbar-dunkel":[658,900],"fahrrad/sichtbar-hell":[658,900]};
 const BILD=(ordner,name,emo,g=160,extra='')=>`<img class="sbild" src="bilder/${ordner}/${name}.webp" alt="" data-emo="${emo}" data-g="${g}" style="height:${g}px" onerror="bildFehlt(this)"${extra}>`;
+/* Bildchen für Listenzeilen auf Erklärseiten (17.12.): feste Größe, wächst nicht mit. Fehlt das Bild noch, steht das Zeichen.
+   LB = eigenes kleines Bild · AUS = Ausschnitt aus einem großen Bild, r=[x0,y0,x1,y1] in %, mass=[Breite,Höhe] in Pixeln, längere Seite = g */
+const LB=(ordner,name,emo,g=64)=>`<img class="licon" src="bilder/${ordner}/${name}.webp" alt="" data-emo="${emo}" data-g="${g}" style="width:${g}px;height:${g}px" onerror="bildFehlt(this)">`;
+const AUS=(ordner,name,mass,r,emo,g=72)=>{const [W,H]=mass,[x0,y0,x1,y1]=r,w=x1-x0,h=y1-y0,pw=w*W,ph=h*H,bw=Math.round(pw>=ph?g:g*pw/ph),bh=Math.round(pw>=ph?g*ph/pw:g);
+  return `<span class="licon aus" style="width:${bw}px;height:${bh}px"><img src="bilder/${ordner}/${name}.webp" alt="" data-emo="${emo}" data-g="${Math.min(bw,bh)}" onerror="bildFehlt(this)" style="left:${(-x0/w*100).toFixed(1)}%;top:${(-y0/h*100).toFixed(1)}%;width:${(100/w*100).toFixed(1)}%;height:${(100/h*100).toFixed(1)}%"></span>`;};
 const bildKarte=(ordner,name,emo,wort,g=150)=>`<div class="bkarte">${BILD(ordner,name,emo,g)}${wort?`<b>${wort}</b>`:''}</div>`;
 
 /* ragt etwas aus #main heraus (oben oder unten)? */
@@ -872,6 +877,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .bsbild.fehlt .bsfolgt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:100%;text-align:center;padding:20px}
 .bsfolgt .emo{font-size:150px}.bsfolgt b{font-size:34px}.bsfolgt small{font-size:24px;color:#56657a}
 .bsziele{display:flex;flex-direction:column;gap:10px}
+/* Listen-Bildchen */
+.emo:has(>.licon){font-size:0!important;line-height:0;flex:none;display:inline-flex}.licon{display:inline-block;flex:none;vertical-align:middle;object-fit:contain;border-radius:10px}.licon.aus{position:relative;overflow:hidden;background:#fff;box-shadow:0 0 0 2px #e6e1d8}.licon.aus>img{position:absolute;max-width:none}.licon.aus>.bildersatz{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 /* Einlegen */
 .elw{display:flex;gap:34px;align-items:center;justify-content:center}
 .elbild{position:relative;flex:none}.elbild>svg{width:100%;height:100%;display:block}
@@ -932,7 +939,7 @@ const THEMEN=[
 {t:'Wer ist das?',kurz:'den Fischotter kennenlernen',c:AC[0],sym:symTxt('🦦',70,32),
  ziel:['Ich erkenne einen Fischotter.','Ich weiß, wo der Fischotter lebt.'],
  impuls:{q:'Warum heißen wir Otterklasse?',fig:ob('otter',240),sub:'Was wisst ihr schon über Otter?'},
- info:[kasten(AC[0],symTxt('🦦',92,40),'Der Fischotter','Ein Marder, der im Wasser zu Hause ist',`<div style="display:flex;gap:30px;align-items:center;justify-content:center">${ob('otter',230)}${liste([['🏞️','lebt an Flüssen, Bächen und Seen'],['📏','mit Schwanz gut 1 Meter lang'],['🌙','vor allem nachts unterwegs'],['🏊','schwimmt und taucht sehr gut']]).replace('regelk"','regelk" style="grid-template-columns:1fr"')}</div>`)],
+ info:[kasten(AC[0],symTxt('🦦',92,40),'Der Fischotter','Ein Marder, der im Wasser zu Hause ist',`<div style="display:flex;gap:30px;align-items:center;justify-content:center">${ob('otter',230)}${liste([[LB('otter','fluss','🏞️'),'lebt an Flüssen, Bächen und Seen'],['📏','mit Schwanz gut 1 Meter lang'],['🌙','vor allem nachts unterwegs'],[LB('otter','otter-schwimmt','🏊'),'schwimmt und taucht sehr gut']]).replace('regelk"','regelk" style="grid-template-columns:1fr"')}</div>`)],
  ex:[
   {b:'Otter oder nicht?',type:'bblitz',icon:'stern',game:true,gen:m=>{const L={j:{n:'Otter',c:AC[0],emo:'🦦',bew:'Schwimmbewegung'},n:{n:'kein Otter',c:'#56657a',emo:'🙅',bew:'Arme verschränken'}};
     const J=['otter','otter-schwimmt','otter-frisst','otter-familie','otter-spielen'],N=[['biber','🦫'],[null,'🦭'],[null,'🦆'],[null,'🐟'],[null,'🦔'],[null,'🐿️']];
@@ -954,7 +961,7 @@ const THEMEN=[
 {t:'Was frisst der Otter?',kurz:'Fische, Frösche, Krebse',c:AC[2],sym:symTxt('🐟',70,32),
  ziel:['Ich weiß, was der Otter frisst.'],
  impuls:{q:'Was steht auf dem Speiseplan?',fig:ob('otter-frisst',240),sub:'Fische – und was noch?'},
- info:[kasten(AC[2],symTxt('🐟',92,40),'Nahrung','Der Otter ist ein Jäger',`${liste([['🐟','vor allem Fische'],['🐸','Frösche'],['🦀','Krebse'],['🦆','Wasservögel und kleine Tiere']])}<div class="sub" style="margin:0">Ein Otter frisst etwa ein halbes bis ein Kilo am Tag. Oft fängt er alte und schwache Fische.</div>`)],
+ info:[kasten(AC[2],symTxt('🐟',92,40),'Nahrung','Der Otter ist ein Jäger',`${liste([[LB('otter','futter-fisch','🐟'),'vor allem Fische'],[LB('otter','futter-frosch','🐸'),'Frösche'],[LB('otter','futter-krebs','🦀'),'Krebse'],[LB('otter','futter-ente','🦆'),'Wasservögel und kleine Tiere']])}<div class="sub" style="margin:0">Ein Otter frisst etwa ein halbes bis ein Kilo am Tag. Oft fängt er alte und schwache Fische.</div>`)],
  ex:[
   {b:'Frisst er das?',type:'sort',icon:'sort',txt:'Sortieren · immer neu',gen:m=>[{q:'Frisst der Otter das?',cats:[{k:'j',n:'🦦 frisst er',c:AC[2]},{k:'n',n:'frisst er nicht',c:'#56657a'}],items:shuffle([...take(FRISST.filter(x=>x[2]==='j'),4),...take(FRISST.filter(x=>x[2]==='n'),4)]).map(([e,w,k])=>({t:`${e} ${w}`,k,h:'Der Otter ist ein Jäger im Wasser.'}))}]},
   {b:'Wie viel frisst er?',type:'choose',icon:'choose',txt:'1 Aufgabe',gen:m=>{const o=shuffle(['etwa 1 Kilo – so viel wie 4 Päckchen Butter','nur einen Löffel voll','einen ganzen Eimer voll']);return [{type:'choose',q:'Wie viel frisst ein Otter ungefähr am Tag?',opts:o,ok:o.indexOf('etwa 1 Kilo – so viel wie 4 Päckchen Butter'),col:true,lob:'Richtig: ein halbes bis ein Kilo am Tag.'}];}}]},
@@ -963,7 +970,7 @@ const THEMEN=[
 {t:'Wo lebt der Otter?',kurz:'Fluss, Bach und See',c:AC[3],sym:symTxt('🏞️',70,32),
  ziel:['Ich weiß, wo und wie der Otter lebt.'],
  impuls:{q:'Wo würdet ihr einen Otter suchen?',fig:ob('otter-bau',240,'🏞️'),sub:'Am Tag oder in der Nacht?'},
- info:[kasten(AC[3],symTxt('🏞️',92,40),'Lebensraum','Hier fühlt sich der Otter wohl',liste([['💧','saubere Flüsse, Bäche und Seen'],['🌳','Büsche und Bäume am Ufer als Versteck'],['🕳️','ein Bau am Ufer – der Eingang liegt oft unter Wasser'],['🌙','nachts jagen, am Tag schlafen'],['❄️','kein Winterschlaf – auch im Winter unterwegs']]))],
+ info:[kasten(AC[3],symTxt('🏞️',92,40),'Lebensraum','Hier fühlt sich der Otter wohl',liste([[LB('otter','fluss','💧'),'saubere Flüsse, Bäche und Seen'],[LB('otter','ufer-buesche','🌳'),'Büsche und Bäume am Ufer als Versteck'],[LB('otter','otter-bau','🕳️'),'ein Bau am Ufer – der Eingang liegt oft unter Wasser'],['🌙','nachts jagen, am Tag schlafen'],[LB('otter','winter','❄️'),'kein Winterschlaf – auch im Winter unterwegs']]))],
  ex:[
   {b:'Stimmt das?',type:'stimmt',icon:'daumen',txt:'mit Bewegung',gen:m=>shuffle([{satz:'Otter halten Winterschlaf.',ok:false,warum:'Otter sind das ganze Jahr unterwegs.'},{satz:'Otter sind vor allem nachts unterwegs.',ok:true,warum:'Am Tag schlafen sie im Versteck.'},{satz:'Otter brauchen sauberes Wasser.',ok:true,warum:'Nur dort gibt es genug Fische.'},{satz:'Der Eingang zum Otterbau kann unter Wasser liegen.',ok:true,warum:'So ist der Bau gut geschützt.'},{satz:'Otter leben in der Wüste.',ok:false,warum:'Otter brauchen Wasser.'}]).map(x=>({type:'stimmt',...x}))}]},
 
@@ -971,7 +978,7 @@ const THEMEN=[
 {t:'Die Otter-Familie',kurz:'Junge, spielen, lernen',c:AC[4],sym:symTxt('👪',70,32),
  ziel:['Ich weiß, wie Otter-Junge aufwachsen.'],
  impuls:{q:'Was lernen kleine Otter?',fig:ob('otter-familie',240),sub:'Schwimmen, tauchen, jagen …'},
- info:[kasten(AC[4],symTxt('👪',92,40),'Otter-Kinder','Aufwachsen im Bau',liste([['🍼','meist 2 bis 4 Junge'],['👩','Die Mutter kümmert sich allein um sie.'],['🛝','Junge Otter spielen viel – so lernen sie.'],['🏊','Sie lernen schwimmen, tauchen und Fische fangen.']]))],
+ info:[kasten(AC[4],symTxt('👪',92,40),'Otter-Kinder','Aufwachsen im Bau',liste([[LB('otter','otter-familie','🍼'),'meist 2 bis 4 Junge'],['👩','Die Mutter kümmert sich allein um sie.'],[LB('otter','otter-spielen','🛝'),'Junge Otter spielen viel – so lernen sie.'],[LB('otter','otter-frisst','🏊'),'Sie lernen schwimmen, tauchen und Fische fangen.']]))],
  ex:[
   {b:'Ein Otterleben',type:'reihe',icon:'build',txt:'Reihenfolge legen',gen:m=>[{type:'reihe',q:'Was passiert zuerst? Lege die Karten der Reihe nach.',cards:m?LEBEN:LEBEN.slice(0,5),lob:'Richtig – so wird aus einem Otter-Baby ein großer Otter!'}]}]},
 
@@ -979,8 +986,8 @@ const THEMEN=[
 {t:'Otter in Gefahr',kurz:'Straßen, Schmutz, Schutz',c:AC[5],sym:symTxt('⚠️',70,32),
  ziel:['Ich weiß, was dem Otter schadet und was ihm hilft.'],
  impuls:{q:'Was macht dem Otter Probleme?',fig:ob('otter-strasse',240,'🚗'),sub:'Wie können wir helfen?'},
- info:[kasten(AC[5],symTxt('⚠️',92,40),'Gefahren','Das macht dem Otter das Leben schwer',liste([['🚗','Straßen an Flüssen – viele Otter werden überfahren'],['🧴','schmutzige Flüsse ohne Fische'],['🧱','Ufer aus Beton ohne Verstecke'],['🎣','Netze und Reusen im Wasser']])),
-  kasten(AC[5],symTxt('💚',92,40),'Schutz','So helfen wir dem Otter',`<div style="display:flex;gap:26px;align-items:center;justify-content:center">${ob('otter-durchlass',200,'🌉')}${liste([['🌉','Laufstege unter Brücken'],['🌳','Büsche am Ufer pflanzen'],['💧','Flüsse sauber halten']]).replace('regelk"','regelk" style="grid-template-columns:1fr"')}</div><div class="sub" style="margin:0">Der Fischotter ist geschützt. In vielen Gegenden kommt er langsam zurück.</div>`)],
+ info:[kasten(AC[5],symTxt('⚠️',92,40),'Gefahren','Das macht dem Otter das Leben schwer',liste([[LB('otter','otter-strasse','🚗'),'Straßen an Flüssen – viele Otter werden überfahren'],[LB('otter','fluss-schmutzig','🧴'),'schmutzige Flüsse ohne Fische'],[LB('otter','ufer-beton','🧱'),'Ufer aus Beton ohne Verstecke'],[LB('otter','reuse','🎣'),'Netze und Reusen im Wasser']])),
+  kasten(AC[5],symTxt('💚',92,40),'Schutz','So helfen wir dem Otter',`<div style="display:flex;gap:26px;align-items:center;justify-content:center">${ob('otter-durchlass',200,'🌉')}${liste([[LB('otter','otter-durchlass','🌉'),'Laufstege unter Brücken'],[LB('otter','ufer-pflanzen','🌳'),'Büsche am Ufer pflanzen'],[LB('otter','fluss','💧'),'Flüsse sauber halten']]).replace('regelk"','regelk" style="grid-template-columns:1fr"')}</div><div class="sub" style="margin:0">Der Fischotter ist geschützt. In vielen Gegenden kommt er langsam zurück.</div>`)],
  ex:[
   {b:'Hilft das dem Otter?',type:'sort',icon:'sort',txt:'Sortieren · immer neu',gen:m=>[{q:'Hilft das dem Otter – oder schadet es?',cats:[{k:'j',n:'💚 hilft',c:AC[2]},{k:'n',n:'⚠️ schadet',c:AC[5]}],items:shuffle(take(HILFT.filter(x=>x[1]==='j'),3).concat(take(HILFT.filter(x=>x[1]==='n'),3))).map(([t,k])=>({t,k,h:'Braucht der Otter das zum Leben?'}))}]}]},
 
@@ -988,7 +995,7 @@ const THEMEN=[
 {t:'Otter-Quiz',kurz:'alles über Otter',c:AC[6],sym:symTxt('🏆',70,32),
  ziel:['Ich zeige, was ich über Otter weiß.'],
  impuls:{q:'Wer weiß am meisten über Otter?',fig:ob('otter-spielen',230),sub:'Team gegen Team'},
- info:[{mehr:true,html:kasten(AC[6],symTxt('🌊',92,40),'Fischotter oder Seeotter?','Zwei verschiedene Otter',`<div style="display:flex;gap:26px;justify-content:center">${bildKarte('otter','otter','🦦','Fischotter',160)}${bildKarte('otter','seeotter','🦦','Seeotter',160)}</div>${liste([['🏞️','Fischotter: lebt bei uns an Flüssen und Seen'],['🌊','Seeotter: lebt im Meer, weit weg im Pazifik'],['🛌','Der Seeotter schläft auf dem Rücken im Wasser.'],['🪨','Der Seeotter knackt Muscheln mit einem Stein.']])}`)}],
+ info:[{mehr:true,html:kasten(AC[6],symTxt('🌊',92,40),'Fischotter oder Seeotter?','Zwei verschiedene Otter',`<div style="display:flex;gap:26px;justify-content:center">${bildKarte('otter','otter','🦦','Fischotter',160)}${bildKarte('otter','seeotter','🦦','Seeotter',160)}</div>${liste([[LB('otter','otter','🏞️'),'Fischotter: lebt bei uns an Flüssen und Seen'],[LB('otter','seeotter','🌊'),'Seeotter: lebt im Meer, weit weg im Pazifik'],[LB('otter','seeotter-schlaeft','🛌'),'Der Seeotter schläft auf dem Rücken im Wasser.'],[LB('otter','seeotter-stein','🪨'),'Der Seeotter knackt Muscheln mit einem Stein.']])}`)}],
  ex:[
   {b:'Otter-Team-Quiz',type:'teamquiz',icon:'stern',game:true,gen:m=>{const s={titel:'🏆 Otter-Profis',text:'Jedes Team ist abwechselnd dran: Stimmt das?',opts:[{k:'j',n:'Stimmt',emo:'👍'},{k:'n',n:'Stimmt nicht',emo:'👎'}]};
     s.neu=()=>{s.items=take(QUIZ,8).map(([t,ok,why])=>({fig:`<div class="satzk" style="font-size:46px;background:#fff;border-radius:18px;padding:16px 26px;max-width:1100px">${t}</div>`,ok,why}));};s.neu();return [s];}},
