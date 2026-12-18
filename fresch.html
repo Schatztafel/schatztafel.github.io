@@ -1276,7 +1276,7 @@ const css=`
 .wz-tab,.wz-bar,.wz-w,.wz-fly{font-family:${FONT};color:#22252a;box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .wz-w *,.wz-bar *,.wz-fly *{box-sizing:border-box}
 .wz-tab{position:fixed;left:0;z-index:${Z+5};width:44px;height:64px;margin-top:-32px;border:0;border-radius:0 16px 16px 0;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.28);cursor:pointer;display:grid;place-items:center;padding:0;opacity:.78;touch-action:none}
-.wz-tab:hover,.wz-tab.on{opacity:1}.wz-tab svg{width:30px;height:30px;pointer-events:none}
+.wz-tab:hover,.wz-tab.on{opacity:1}.wz-tab.wz-an{opacity:1;box-shadow:inset -5px 0 0 var(--wzf),0 2px 10px rgba(0,0,0,.28)}.wz-tab svg{width:30px;height:30px;pointer-events:none}
 .wz-tab .wz-punkt{position:absolute;right:4px;top:5px;width:11px;height:11px;border-radius:50%;background:#d93a2f}
 .wz-bar{position:fixed;left:8px;top:50%;transform:translateY(-50%);z-index:${Z+4};background:#fff;border-radius:18px;box-shadow:0 6px 24px rgba(0,0,0,.3);padding:6px;display:flex;flex-direction:column;gap:3px;max-height:calc(100vh - 12px);overflow-y:auto;scrollbar-width:none}
 .wz-bar::-webkit-scrollbar{display:none}
@@ -1359,7 +1359,9 @@ function malStrich(c,s){if(!s.pts.length)return;c.save();c.lineJoin='round';c.li
 function groesse(){dpr=window.devicePixelRatio||1;for(const c of [base,live]){c.width=Math.round(innerWidth*dpr);c.height=Math.round(innerHeight*dpr);c.style.width=innerWidth+'px';c.style.height=innerHeight+'px';}
   bx.setTransform(dpr,0,0,dpr,0,0);lx.setTransform(dpr,0,0,dpr,0,0);neuMalen();}
 function neuMalen(){bx.clearRect(0,0,innerWidth,innerHeight);S.forEach(s=>malStrich(bx,s));punkt();}
-const punkt=()=>{let p=tab.querySelector('.wz-punkt');if(S.length&&bar.hidden){if(!p)tab.appendChild(h('span','wz-punkt'));}else if(p)p.remove();};
+const punkt=()=>{const m=bar.hidden?modus:null;if((tab.dataset.m||'')!==(m||'')){tab.dataset.m=m||'';tab.innerHTML=m?I[m]:I.tab;tab.classList.toggle('wz-an',!!m);
+   tab.title=m?({stift:'Stift',marker:'Textmarker',radierer:'Radierer'}[m])+' ist an – antippen öffnet die Werkzeuge (Mauszeiger = wieder bedienen)':'Werkzeuge: Stift, Lineal, Timer …';}
+  tab.style.setProperty('--wzf',m&&P[m].f?P[m].f:'#9aa0a6');let p=tab.querySelector('.wz-punkt');if(S.length&&bar.hidden&&!m){if(!p)tab.appendChild(h('span','wz-punkt'));}else if(p)p.remove();};
 /* Ansichten: Seiten mit mehreren Bildschirmen (z. B. Escape-Room-Räume) melden den Wechsel mit dem Ereignis 'wz-ansicht'; jede Ansicht behält ihre eigenen Striche */
 const ANS=new Map();let ansicht='';
 /* detail: Name der Ansicht oder {k:Name, neu:true (diese Ansicht leeren) | 'präfix' (alle Ansichten mit diesem Anfang leeren)} */
@@ -1381,7 +1383,7 @@ live.addEventListener('pointermove',e=>{if(!cur||e.pointerId!==cur.id)return;con
   else{lx.clearRect(0,0,innerWidth,innerHeight);malStrich(lx,cur);}});
 const ende=e=>{if(!cur||e.pointerId!==cur.id)return;const c=cur;cur=null;delete c.id;delete c.kante;if(c.m!=='radierer'){S.push(c);malStrich(bx,c);lx.clearRect(0,0,innerWidth,innerHeight);}};
 live.addEventListener('pointerup',ende);live.addEventListener('pointercancel',ende);live.addEventListener('lostpointercapture',ende);
-function setzeModus(m){modus=m;live.classList.toggle('an',!!m);for(const k of ['zeiger','stift','marker','radierer'])B[k].setAttribute('aria-pressed',String(k==='zeiger'?!m:k===m));
+function setzeModus(m){modus=m;live.classList.toggle('an',!!m);if(typeof punkt==='function')punkt();for(const k of ['zeiger','stift','marker','radierer'])B[k].setAttribute('aria-pressed',String(k==='zeiger'?!m:k===m));
   for(const k of ['stift','marker'])B[k].querySelector('.wz-dot').style.background=P[k].f;}
 function farbwahl(m){const b=B[m],r=b.getBoundingClientRect();fly.innerHTML='';
   if(m!=='radierer'){const row=h('div','wz-row');FARBEN[m].forEach(f=>{const x=h('button','wz-farbe');x.type='button';x.style.background=f;x.setAttribute('aria-label','Farbe');x.setAttribute('aria-pressed',String(P[m].f===f));
@@ -1395,7 +1397,9 @@ B.zeiger.onclick=()=>{fly.hidden=true;setzeModus(null);};
 B.zurueck.onclick=()=>{S.pop();neuMalen();};
 let wegT=0;B.weg.onclick=()=>{if(!S.length)return;if(Date.now()-wegT<3000){S=[];neuMalen();wegT=0;B.weg.style.background='';return;}wegT=Date.now();B.weg.style.background='#f6d5d1';B.weg.title='Nochmal tippen = alles löschen';setTimeout(()=>{B.weg.style.background='';B.weg.title='Alles Gemalte löschen';},3000);};
 function auf(){bar.hidden=false;tab.classList.add('on');tab.style.display='none';punkt();}
-function zu(){bar.hidden=true;fly.hidden=true;setzeModus(null);tab.classList.remove('on');tab.style.display='';punkt();}
+/* 18.12.: Das gewählte Werkzeug (Stift, Marker, Radierer) bleibt auch bei geschlossener Leiste an – Karos, Formen und Seite
+   lassen sich erst wieder bedienen, wenn der Mauszeiger gewählt ist. zu(true) setzt zusätzlich auf Mauszeiger zurück. */
+function zu(r){bar.hidden=true;fly.hidden=true;if(r===true)setzeModus(null);tab.classList.remove('on');tab.style.display='';punkt();}
 B.zu.onclick=zu;
 /* Lasche: antippen = öffnen, senkrecht ziehen = verschieben */
 tab.addEventListener('pointerdown',e=>{const y0=e.clientY;let bewegt=false;try{tab.setPointerCapture(e.pointerId);}catch(x){}

@@ -241,6 +241,23 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .zus .tile .sym,.zus .tile .sym .emo{font-size:42px}
 .tile.bald{filter:saturate(.35);opacity:.62}
 /* Abschluss einer Übung */
+/* Direkt-Links und „Bunt gemischt“ (18.12. abends) */
+.hbar .btn.small.hk{min-width:0;padding:0 14px;flex:none}
+.plk{width:60px;height:72px;border:0;border-radius:20px;background:#efece6;font-size:30px;cursor:pointer;flex:none}
+#linkbox{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:80;width:900px;background:#fff;border-radius:24px;box-shadow:0 12px 40px #0004;padding:20px 24px;display:flex;flex-direction:column;gap:12px;font-size:26px}
+#linkbox b{color:var(--theme)}#linkbox .lz{display:flex;gap:12px;align-items:center}
+#linkbox input{flex:1;font-size:20px;padding:10px 14px;border:3px solid #dfe5ea;border-radius:14px;font-family:inherit;min-width:0}
+#linkbox small{font-size:20px;color:var(--soft)}
+#mixwahl{position:absolute;inset:0;z-index:70;background:#1f2a2e66;display:grid;place-items:center}
+#mixwahl .mxb{background:#fff;border-radius:34px;box-shadow:0 20px 60px #0004;padding:30px 40px;width:1180px;max-height:840px;display:flex;flex-direction:column;gap:16px}
+#mixwahl h2{margin:0;font-size:44px}#mixwahl p{margin:0;font-size:27px;color:var(--soft)}
+.mxchips{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;overflow:auto;padding:4px}
+.mxc{display:flex;align-items:center;gap:12px;text-align:left;min-height:76px;border:4px solid #e3e7ea;border-radius:18px;background:#fff;font-size:24px;font-weight:700;padding:6px 14px;cursor:pointer;font-family:inherit;color:#22252a;touch-action:manipulation}
+.mxc b{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#eef0f2;color:#22252a;font-size:24px}
+.mxc[aria-pressed=true]{border-color:var(--c);background:#fff;background:color-mix(in srgb,var(--c) 12%,#fff)}.mxc[aria-pressed=true] b{background:var(--c);color:#fff}
+.mxc[aria-pressed=false]{opacity:.55}
+.mxfuss{display:flex;gap:14px;align-items:center}.mxfuss .sp{flex:1}.mxfuss .btn{height:72px;min-width:0;font-size:28px}
+.mxfuss small{font-size:21px;color:var(--soft)}
 #feier{position:fixed;inset:0;z-index:60;background:#1f2a2e66;display:grid;place-items:center;animation:fein .25s}
 #feier canvas{position:fixed;inset:0;pointer-events:none}
 #feier .fbox{position:relative;background:#fff;border-radius:34px;padding:34px 70px 30px;text-align:center;box-shadow:0 20px 60px #0004;min-width:560px;animation:fpop .45s cubic-bezier(.2,1.6,.4,1)}
@@ -568,11 +585,13 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
     <h1 id="titel"></h1>
     <div class="chap" id="chap"></div>
     <button class="btn small" id="bMenu">Übersicht</button>
+    <button class="btn small hk" id="bMix" title="Aufgaben aus mehreren Kacheln gemischt">🎲 Bunt gemischt</button>
+    <button class="btn small hk" id="bLink" title="Link zu dieser Seite kopieren – zum Beispiel für die Canva-Präsentation" aria-label="Link kopieren">🔗</button>
     <button class="btn small" id="bFull" title="Vollbild" aria-label="Vollbild">⛶</button>
   </div></header>
   <section id="page"></section>
   <div id="pop" aria-hidden="true"><div class="pbox" role="dialog" aria-modal="true" aria-labelledby="ptitle">
-    <div class="phead"><span class="pic" id="pic"></span><h2 id="ptitle"></h2><span class="pstern" id="pstern" hidden></span><span class="pcnt" id="pcnt"></span><button class="px" id="bClose" aria-label="Schließen">✕</button></div>
+    <div class="phead"><span class="pic" id="pic"></span><h2 id="ptitle"></h2><span class="pstern" id="pstern" hidden></span><span class="pcnt" id="pcnt"></span><button class="plk" id="bPLink" title="Link zu dieser Übung kopieren – zum Beispiel für die Canva-Präsentation" aria-label="Link kopieren">🔗</button><button class="px" id="bClose" aria-label="Schließen">✕</button></div>
     <div id="main"></div>
     <div id="pfoot">
       <button class="btn nav" id="bPrev" aria-label="Zurück">◀</button>
@@ -1405,7 +1424,7 @@ const mwBind=()=>{page.querySelectorAll('.mw').forEach(b=>b.onclick=()=>setMehr(
 /* Übersicht: großes Bild (t.bild) oder großes Symbol in der Mitte, wie beim Einmaleins. Fehlt das Bild, erscheint das Symbol. */
 const tileHtml=(t,i)=>`<button class="tile gross${t.bild?' mitbild':''}${t.bald?' bald':''}" data-c="${i}" style="--lesson:${t.c};background:${t.c}"><b>${i+1}</b>${t.bild?`<span class="tbild"><img src="${t.bild}" alt="" onerror="const k=this.closest('.tile');k.classList.remove('mitbild');this.parentNode.remove()"></span>`:''}${t.sym?`<span class="sym">${t.sym}</span>`:''}<span class="ttit">${t.t}<small>${t.bald?'kommt bald':t.kurz||''}</small></span></button>`;
 const wzAnsicht=d=>{try{dispatchEvent(new CustomEvent('wz-ansicht',{detail:d}));}catch(e){}};/* Werkzeugleiste: eigene Malebene je Seite, Übungsfenster startet leer */
-function showMenu(){ci=-1;closePop(true);wzAnsicht('menu');$('chap').textContent=PR.untertitel;$('bMenu').hidden=true;page.className='pmenu';page.style.removeProperty('--c');
+function showMenu(){lbWeg();ci=-1;closePop(true);wzAnsicht('menu');$('chap').textContent=PR.untertitel;$('bMenu').hidden=true;page.className='pmenu';page.style.removeProperty('--c');
   const alle=PR.themen.map((t,i)=>[t,i]);
   const zus=alle.filter(([t])=>t.zusatz);
   page.innerHTML=`<div class="mehrz"${(!PR.wahl||!PR.wahl.length)&&mwAlleLeer()?' hidden':''}><span>${PR.wahlText}</span>${mwAlleLeer()?'':`${mwHtml('mw1')}<small>${mehrMenu()||PR.mehrHinweis}</small>`}</div>
@@ -1415,7 +1434,7 @@ function showMenu(){ci=-1;closePop(true);wzAnsicht('menu');$('chap').textContent
   mwBind();}
 /* Druckvorlagen (z. B. Schreibplan): eigener Bereich, nur beim Drucken sichtbar */
 function drucke(d){let box=document.getElementById('druckbox');if(!box){box=document.createElement('div');box.id='druckbox';document.body.appendChild(box);}box.innerHTML=d.html;setTimeout(()=>window.print(),60);}
-function showThema(i){ci=i;wzAnsicht('thema-'+i);const th=PR.themen[i],im=th.impuls;
+function showThema(i){lbWeg();ci=i;wzAnsicht('thema-'+i);const th=PR.themen[i],im=th.impuls;
   $('chap').textContent=`${i+1} · ${th.t}`;$('bMenu').hidden=false;page.className='pthema';page.style.setProperty('--c',th.c);
   const tile=(x,j)=>{const d=done[i+'-'+j];return `<button class="xt${x.game?' game':''}" data-j="${j}">${ICON[x.icon||x.type]||ICON.choose}<span><b>${x.b}</b><small>${x.mehr?'➕ Mehr · ':''}${x.game?'Spiel':nTxt(x)}${sternTxt(i,x)?`<i class="xst"> · ${sternAn(i,x)?'⭐⭐':'⭐'}</i>`:''}</small></span>${d?`<i class="done">✓</i>`:''}</button>`;};
   const nb=d=>{let k=i+d;while(k>=0&&k<PR.themen.length&&PR.themen[k].bald)k+=d;return k>=0&&k<PR.themen.length?k:-1;};const vor=nb(-1),nach=nb(1);
@@ -1440,17 +1459,19 @@ function baueSet(k){const th=PR.themen[ci];
   if(k.kind==='versuch')return {title:'Versuch: '+th.versuch.titel,icon:'lupe',pages:[Object.assign({type:'versuch'},th.versuch)]};
   const x=th.ex[k.j];const pages=x.gen(genStufe(ci,x));pages.forEach(p=>{if(!p.type)p.type=x.type;});const st=sternTxt(ci,x);
   return {title:x.b,icon:x.icon||x.type,pages,key:ci+'-'+k.j,game:x.game,stern:st?{txt:st,an:sternAn(ci,x),c:ci,x}:null};}
-function openPop(k){S=k;vi=0;SET=baueSet(k);wzAnsicht({k:'pop-0',neu:'pop-'});pop.classList.add('on');pop.setAttribute('aria-hidden','false');pop.style.setProperty('--c',PR.themen[ci].c);renderPop();$('bClose').focus();}
+function openPop(k){lbWeg();S=k;vi=0;SET=baueSet(k);wzAnsicht({k:'pop-0',neu:'pop-'});pop.classList.add('on');pop.setAttribute('aria-hidden','false');pop.style.setProperty('--c',PR.themen[ci].c);renderPop();$('bClose').focus();}
 function sternZeigen(){const ps=$('pstern');if(!ps)return;const st=SET&&SET.stern;ps.hidden=!st;if(!st){ps.innerHTML='';return;}
   ps.innerHTML=`<button class="psb" data-v="1" aria-pressed="${!st.an}" title="leichter">⭐</button><button class="psb" data-v="2" aria-pressed="${st.an}" title="schwerer">⭐⭐</button><small>⭐⭐ = ${st.txt}</small>`;
   ps.querySelectorAll('.psb').forEach(b=>b.onclick=()=>{const v=+b.dataset.v;if((v===2)===st.an)return;setStern(st.c,st.x,v);SET=baueSet(S);vi=0;renderPop();});}
-function renderPop(){quiet();sternZeigen();wzAnsicht('pop-'+vi);const n=SET.pages.length,s=SET.pages[vi];say();later(()=>{if(SET&&SET.key&&!SET.game&&cur&&cur.check&&!$('fb').className)say('info','🤫 Erst mit dem Partner flüstern – dann tippt ein Kind.');},0);
-  $('ptitle').textContent=SET.title;$('pic').innerHTML=ICON[SET.icon]||'';
-  $('pcnt').textContent=n>1?`${SET.key?'Aufgabe':'Seite'} ${vi+1} von ${n}`:'';$('pcnt').hidden=n<2;
+function renderPop(){quiet();const n=SET.pages.length,s=SET.pages[vi];if(SET.mix&&s.__c!=null){ci=s.__c;pop.style.setProperty('--c',PR.themen[ci].c);}sternZeigen();wzAnsicht('pop-'+vi);say();later(()=>{if(SET&&SET.key&&!SET.game&&cur&&cur.check&&!$('fb').className)say('info','🤫 Erst mit dem Partner flüstern – dann tippt ein Kind.');},0);
+  $('ptitle').textContent=SET.mix?`${SET.title} · ${s.__c+1}. ${PR.themen[s.__c].t}`:SET.title;$('pic').innerHTML=ICON[SET.icon]||'';
+  $('pcnt').textContent=n>1?`${SET.key?'Aufgabe':'Seite'} ${vi+1} von ${n}`:'';$('pcnt').hidden=n<2;ptFit();
   cur=T[s.type](s);main.innerHTML=cur.html;cur.mount&&cur.mount();
   const inter=!!cur.check;if(!SET.erg){SET.erg=[];SET.inter=[];}SET.inter[vi]=inter;$('bCheck').hidden=!inter;$('bSolve').hidden=!(cur.solve);
   $('bPrev').style.visibility=vi>0?'visible':'hidden';$('bNext').textContent=vi<n-1?'▶':'✓';$('bNext').title=vi<n-1?'Weiter':'Fertig';}
-function closePop(silent){quiet();if(!pop.classList.contains('on'))return;pop.classList.remove('on');pop.setAttribute('aria-hidden','true');main.innerHTML='';cur=null;S=null;if(!silent&&ci>=0)showThema(ci);}
+function closePop(silent){quiet();if(!pop.classList.contains('on'))return;const warMix=SET&&SET.mix;pop.classList.remove('on');pop.setAttribute('aria-hidden','true');main.innerHTML='';cur=null;S=null;
+  if(warMix){SET=null;ci=mixVon;if(silent)return;if(HASH.w){location.href='tagesstart.html';return;}if(ci>=0)showThema(ci);else showMenu();return;}
+  if(!silent&&ci>=0)showThema(ci);}
 $('bClose').onclick=()=>closePop();
 $('bCheck').onclick=()=>{if(!cur||!cur.check)return;const [ok,msg]=cur.check();const n=SET.pages.length;if(SET.erg&&SET.erg[vi]===undefined)SET.erg[vi]=ok?'ok':'fehler';
   if(ok){if(SET.key&&vi===n-1)done[SET.key]=true;say(true,(msg||'Super!')+(vi<n-1?' Weiter mit ▶':''));}else say(false,msg);};
@@ -1470,10 +1491,65 @@ function konfetti(cv){const W=cv.width=innerWidth,H=cv.height=innerHeight,c=cv.g
   const t0=performance.now();const step=t=>{if(!cv.isConnected)return;c.clearRect(0,0,W,H);const alt=t-t0;
     for(const p of P){p.x+=p.vx+Math.sin((t/400)+p.r)*.6;p.y+=p.vy;p.r+=p.vr;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.globalAlpha=alt>3800?Math.max(0,1-(alt-3800)/900):1;c.fillStyle=p.f;c.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*1.3))+2);c.restore();}
     if(alt<4700)requestAnimationFrame(step);else c.clearRect(0,0,W,H);};requestAnimationFrame(step);}
+/* ---------- Direkt-Links (18.12. abends) ----------
+   Jede Kachel und jede Übung hat eine feste Adresse, z. B. schriftlich.html#k=schriftlich-addieren&u=rechenraster-plus.
+   Die Namen statt Nummern sorgen dafür, dass Links auch dann noch stimmen, wenn neue Kacheln dazukommen. */
+const slug=x=>String(x).replace(/<[^>]*>/g,'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+const basisUrl=()=>location.href.split('#')[0];
+function lbWeg(){const b=document.getElementById('linkbox');if(b)b.remove();}
+/* zu lange Übungstitel werden kleiner statt abgeschnitten (seit der Link-Knopf im Kopf sitzt) */
+function ptFit(){const t=$('ptitle');t.style.fontSize='';let f=parseFloat(getComputedStyle(t).fontSize);for(let i=0;i<9&&t.scrollWidth>t.clientWidth+1;i++){f*=.93;t.style.fontSize=f+'px';}}
+const linkThema=i=>basisUrl()+'#k='+slug(PR.themen[i].t);
+const linkEx=(i,j)=>linkThema(i)+'&u='+slug(PR.themen[i].ex[j].b);
+const linkMix=()=>basisUrl()+'#u=gemischt';
+function zeigeLink(url,was){let box=$('linkbox');if(box)box.remove();box=document.createElement('div');box.id='linkbox';box.setAttribute('role','status');
+  box.innerHTML=`<div>🔗 Link zu <b>${esc(was)}</b></div><div class="lz"><input id="lkIn" readonly value="${esc(url)}" aria-label="Link"><button class="btn prim" id="lkOk">OK</button></div><small id="lkTx">Wird kopiert …</small>`;
+  stage.appendChild(box);const inp=$('lkIn');inp.onfocus=()=>inp.select();$('lkOk').onclick=()=>box.remove();
+  const gut=()=>{$('lkTx').textContent='✓ Kopiert. In Canva: Text oder Bild markieren → Link-Symbol → einfügen.';later(()=>box.isConnected&&box.remove(),9000);};
+  const schlecht=()=>{inp.focus();inp.select();$('lkTx').textContent='Bitte selbst kopieren: Der Link ist markiert – Strg + C drücken.';};
+  try{navigator.clipboard.writeText(url).then(gut,()=>{try{inp.focus();inp.select();if(document.execCommand('copy'))gut();else schlecht();}catch(e){schlecht();}});}catch(e){schlecht();}}
+$('bLink').onclick=()=>{if(ci>=0)zeigeLink(linkThema(ci),`${ci+1}. ${PR.themen[ci].t}`);else zeigeLink(basisUrl(),PR.titel);};
+$('bPLink').onclick=()=>{if(!SET)return;if(SET.mix)zeigeLink(linkMix(),'Bunt gemischt');else if(S&&S.kind==='ex')zeigeLink(linkEx(ci,S.j),`${PR.themen[ci].t} – ${SET.title}`);else zeigeLink(linkThema(ci),`${ci+1}. ${PR.themen[ci].t}`);};
+
+/* ---------- Bunt gemischt (18.12. abends) ----------
+   Aufgaben aus allen Kacheln, die die Klasse schon hatte, durcheinander. Die Auswahl bleibt gespeichert (PR.key-mix)
+   und wird zusätzlich als „wdh:PR.key“ für die Wiederholung im Tagesstart abgelegt. */
+const MIXOHNE=['info','steps','video','woerter','versuch'];
+const mixEx=th=>(th.ex||[]).filter(x=>x.gen&&!x.game&&!x.auf&&!x.keinMix&&(!x.mehr||MEHR));
+const mixKacheln=()=>PR.themen.map((t,i)=>[t,i]).filter(([t])=>!t.bald&&mixEx(t).length);
+let MIX=null;try{MIX=JSON.parse(localStorage.getItem(PR.key+'-mix')||'null');}catch(e){}
+let mixVon=-1;
+const mixMerken=(neu)=>{try{localStorage.setItem(PR.key+'-mix',JSON.stringify(MIX));const k='wdh:'+PR.key,alt=JSON.parse(localStorage.getItem(k)||'null')||{};
+  localStorage.setItem(k,JSON.stringify({titel:PR.titel,untertitel:PR.untertitel,datei:(location.pathname.split('/').pop()||PR.key+'.html'),farbe:PR.farbe,dran:MIX,namen:mixKacheln().filter(([t])=>MIX.includes(slug(t.t))).map(([t,i])=>(i+1)+'. '+t.t),zuletzt:neu?Date.now():(alt.zuletzt||0)}));}catch(e){}};
+function baueMix(n){const alt=ci;let pool=mixKacheln().filter(([t])=>!MIX||MIX.includes(slug(t.t)));if(!pool.length)pool=mixKacheln();const pages=[];if(!pool.length)return null;
+  let reihe=[];for(let r=0;r<60&&pages.length<n;r++){if(!reihe.length)reihe=shuffle(pool);const [t,c]=reihe.pop();const x=pick(mixEx(t));ci=c;let ps=[];
+    try{ps=(x.gen(genStufe(c,x))||[]).filter(p=>p&&!MIXOHNE.includes(p.type||x.type));}catch(e){ps=[];}
+    if(!ps.length)continue;const p=pick(ps);if(!p.type)p.type=x.type;p.__c=c;pages.push(p);}
+  ci=alt;return pages.length?{title:HASH.w?'🔁 Wiederholung':'🎲 Bunt gemischt',icon:'stern',pages,key:'mix',mix:true}:null;}
+function openMix(n){const m=baueMix(n||8);if(!m)return;mixVon=ci;mixMerken(true);S={kind:'mix'};vi=0;SET=m;wzAnsicht({k:'pop-0',neu:'pop-'});
+  pop.classList.add('on');pop.setAttribute('aria-hidden','false');renderPop();$('bClose').focus();}
+function mixWahl(){lbWeg();const alle=mixKacheln();if(!alle.length)return;let an=new Set(MIX||alle.map(([t])=>slug(t.t)));let box=$('mixwahl');if(box)box.remove();box=document.createElement('div');box.id='mixwahl';
+  const male=()=>{box.innerHTML=`<div class="mxb" role="dialog" aria-label="Bunt gemischt"><h2>🎲 Bunt gemischt</h2><p>Welche Kacheln hattet ihr schon? Nur daraus kommen die Aufgaben – und daraus wiederholt später der Tagesstart.</p>
+   <div class="mxchips">${alle.map(([t,i])=>`<button class="mxc" data-k="${slug(t.t)}" aria-pressed="${an.has(slug(t.t))}" style="--c:${t.c}"><b>${i+1}</b>${t.t}</button>`).join('')}</div>
+   <div class="mxfuss"><button class="btn" id="mxAlle">Alle</button><button class="btn" id="mxKeine">Keine</button><small>${an.size} von ${alle.length} gewählt</small><span class="sp"></span><button class="btn" id="mxAb">Abbrechen</button><button class="btn prim" id="mxLos" ${an.size?'':'disabled'}>Los ▶ 8 Aufgaben</button></div></div>`;
+   box.querySelectorAll('.mxc').forEach(b=>b.onclick=()=>{const k=b.dataset.k;an.has(k)?an.delete(k):an.add(k);male();});
+   const q=id=>box.querySelector('#'+id);q('mxAlle').onclick=()=>{an=new Set(alle.map(([t])=>slug(t.t)));male();};q('mxKeine').onclick=()=>{an=new Set();male();};
+   q('mxAb').onclick=()=>box.remove();q('mxLos').onclick=()=>{if(!an.size)return;MIX=[...an];box.remove();openMix(8);};};
+  male();stage.appendChild(box);box.onclick=e=>{if(e.target===box)box.remove();};}
+$('bMix').onclick=()=>{closePop(true);mixWahl();};
+/* Adresse auswerten: #k=…&u=… öffnet Kachel/Übung, #u=gemischt startet Bunt gemischt (&n=Anzahl, &w=1 aus dem Tagesstart) */
+let HASH={};
+function oeffneHash(){const h=new URLSearchParams(location.hash.slice(1));HASH={k:h.get('k'),u:h.get('u'),n:+h.get('n')||0,w:h.get('w')==='1'};
+  if(!HASH.k&&!HASH.u)return;const f=$('feier');if(f)f.remove();const mw=$('mixwahl');if(mw)mw.remove();
+  if(HASH.u==='gemischt'&&!HASH.k){closePop(true);showMenu();if(!MIX)MIX=mixKacheln().map(([t])=>slug(t.t));openMix(HASH.n||8);return;}
+  const i=PR.themen.findIndex(t=>slug(t.t)===HASH.k);if(i<0||PR.themen[i].bald)return;closePop(true);showThema(i);
+  if(HASH.u){const j=PR.themen[i].ex.findIndex(x=>slug(x.b)===HASH.u);if(j<0)return;const x=PR.themen[i].ex[j];if(x.auf)x.auf();else openPop({kind:'ex',j});}}
+addEventListener('hashchange',oeffneHash);
 $('bMenu').onclick=showMenu;
 $('bFull').onclick=()=>{try{const d=document;if(!d.fullscreenElement)d.documentElement.requestFullscreen().catch(()=>{});else d.exitFullscreen().catch(()=>{});}catch(e){}};
 addEventListener('keydown',e=>{if($('feier')){if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();$('fOk').click();}return;}if(!S)return;if(e.key==='Escape')closePop();if(e.key==='ArrowRight')$('bNext').click();if(e.key==='ArrowLeft'&&vi>0)$('bPrev').click();});
 document.fonts&&document.fonts.ready.then(fit);
+document.readyState==='loading'?addEventListener('DOMContentLoaded',oeffneHash):setTimeout(oeffneHash,0);
 showMenu();
 
 }
@@ -1508,7 +1584,7 @@ const css=`
 .wz-tab,.wz-bar,.wz-w,.wz-fly{font-family:${FONT};color:#22252a;box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .wz-w *,.wz-bar *,.wz-fly *{box-sizing:border-box}
 .wz-tab{position:fixed;left:0;z-index:${Z+5};width:44px;height:64px;margin-top:-32px;border:0;border-radius:0 16px 16px 0;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.28);cursor:pointer;display:grid;place-items:center;padding:0;opacity:.78;touch-action:none}
-.wz-tab:hover,.wz-tab.on{opacity:1}.wz-tab svg{width:30px;height:30px;pointer-events:none}
+.wz-tab:hover,.wz-tab.on{opacity:1}.wz-tab.wz-an{opacity:1;box-shadow:inset -5px 0 0 var(--wzf),0 2px 10px rgba(0,0,0,.28)}.wz-tab svg{width:30px;height:30px;pointer-events:none}
 .wz-tab .wz-punkt{position:absolute;right:4px;top:5px;width:11px;height:11px;border-radius:50%;background:#d93a2f}
 .wz-bar{position:fixed;left:8px;top:50%;transform:translateY(-50%);z-index:${Z+4};background:#fff;border-radius:18px;box-shadow:0 6px 24px rgba(0,0,0,.3);padding:6px;display:flex;flex-direction:column;gap:3px;max-height:calc(100vh - 12px);overflow-y:auto;scrollbar-width:none}
 .wz-bar::-webkit-scrollbar{display:none}
@@ -1591,7 +1667,9 @@ function malStrich(c,s){if(!s.pts.length)return;c.save();c.lineJoin='round';c.li
 function groesse(){dpr=window.devicePixelRatio||1;for(const c of [base,live]){c.width=Math.round(innerWidth*dpr);c.height=Math.round(innerHeight*dpr);c.style.width=innerWidth+'px';c.style.height=innerHeight+'px';}
   bx.setTransform(dpr,0,0,dpr,0,0);lx.setTransform(dpr,0,0,dpr,0,0);neuMalen();}
 function neuMalen(){bx.clearRect(0,0,innerWidth,innerHeight);S.forEach(s=>malStrich(bx,s));punkt();}
-const punkt=()=>{let p=tab.querySelector('.wz-punkt');if(S.length&&bar.hidden){if(!p)tab.appendChild(h('span','wz-punkt'));}else if(p)p.remove();};
+const punkt=()=>{const m=bar.hidden?modus:null;if((tab.dataset.m||'')!==(m||'')){tab.dataset.m=m||'';tab.innerHTML=m?I[m]:I.tab;tab.classList.toggle('wz-an',!!m);
+   tab.title=m?({stift:'Stift',marker:'Textmarker',radierer:'Radierer'}[m])+' ist an – antippen öffnet die Werkzeuge (Mauszeiger = wieder bedienen)':'Werkzeuge: Stift, Lineal, Timer …';}
+  tab.style.setProperty('--wzf',m&&P[m].f?P[m].f:'#9aa0a6');let p=tab.querySelector('.wz-punkt');if(S.length&&bar.hidden&&!m){if(!p)tab.appendChild(h('span','wz-punkt'));}else if(p)p.remove();};
 /* Ansichten: Seiten mit mehreren Bildschirmen (z. B. Escape-Room-Räume) melden den Wechsel mit dem Ereignis 'wz-ansicht'; jede Ansicht behält ihre eigenen Striche */
 const ANS=new Map();let ansicht='';
 /* detail: Name der Ansicht oder {k:Name, neu:true (diese Ansicht leeren) | 'präfix' (alle Ansichten mit diesem Anfang leeren)} */
@@ -1613,7 +1691,7 @@ live.addEventListener('pointermove',e=>{if(!cur||e.pointerId!==cur.id)return;con
   else{lx.clearRect(0,0,innerWidth,innerHeight);malStrich(lx,cur);}});
 const ende=e=>{if(!cur||e.pointerId!==cur.id)return;const c=cur;cur=null;delete c.id;delete c.kante;if(c.m!=='radierer'){S.push(c);malStrich(bx,c);lx.clearRect(0,0,innerWidth,innerHeight);}};
 live.addEventListener('pointerup',ende);live.addEventListener('pointercancel',ende);live.addEventListener('lostpointercapture',ende);
-function setzeModus(m){modus=m;live.classList.toggle('an',!!m);for(const k of ['zeiger','stift','marker','radierer'])B[k].setAttribute('aria-pressed',String(k==='zeiger'?!m:k===m));
+function setzeModus(m){modus=m;live.classList.toggle('an',!!m);if(typeof punkt==='function')punkt();for(const k of ['zeiger','stift','marker','radierer'])B[k].setAttribute('aria-pressed',String(k==='zeiger'?!m:k===m));
   for(const k of ['stift','marker'])B[k].querySelector('.wz-dot').style.background=P[k].f;}
 function farbwahl(m){const b=B[m],r=b.getBoundingClientRect();fly.innerHTML='';
   if(m!=='radierer'){const row=h('div','wz-row');FARBEN[m].forEach(f=>{const x=h('button','wz-farbe');x.type='button';x.style.background=f;x.setAttribute('aria-label','Farbe');x.setAttribute('aria-pressed',String(P[m].f===f));
@@ -1627,7 +1705,9 @@ B.zeiger.onclick=()=>{fly.hidden=true;setzeModus(null);};
 B.zurueck.onclick=()=>{S.pop();neuMalen();};
 let wegT=0;B.weg.onclick=()=>{if(!S.length)return;if(Date.now()-wegT<3000){S=[];neuMalen();wegT=0;B.weg.style.background='';return;}wegT=Date.now();B.weg.style.background='#f6d5d1';B.weg.title='Nochmal tippen = alles löschen';setTimeout(()=>{B.weg.style.background='';B.weg.title='Alles Gemalte löschen';},3000);};
 function auf(){bar.hidden=false;tab.classList.add('on');tab.style.display='none';punkt();}
-function zu(){bar.hidden=true;fly.hidden=true;setzeModus(null);tab.classList.remove('on');tab.style.display='';punkt();}
+/* 18.12.: Das gewählte Werkzeug (Stift, Marker, Radierer) bleibt auch bei geschlossener Leiste an – Karos, Formen und Seite
+   lassen sich erst wieder bedienen, wenn der Mauszeiger gewählt ist. zu(true) setzt zusätzlich auf Mauszeiger zurück. */
+function zu(r){bar.hidden=true;fly.hidden=true;if(r===true)setzeModus(null);tab.classList.remove('on');tab.style.display='';punkt();}
 B.zu.onclick=zu;
 /* Lasche: antippen = öffnen, senkrecht ziehen = verschieben */
 tab.addEventListener('pointerdown',e=>{const y0=e.clientY;let bewegt=false;try{tab.setPointerCapture(e.pointerId);}catch(x){}

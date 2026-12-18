@@ -126,7 +126,7 @@ Jede Präsentation startet mit **nummerierten Kacheln** – man wählt, was heut
 | Material | Kurz gesagt |
 |---|---|
 | Schreibtafel | Die digitale Tafel zum Schreiben – [mehr dazu unten](#die-schreibtafel) |
-| Tagesstart | Datum (auch als Rätsel), Wetter, Jahreszeit, Countdown bis zu den Ferien, Tagesablauf mit Symbolen |
+| Tagesstart | Datum (auch als Rätsel), Wetter, Jahreszeit, Countdown bis zu den Ferien, Tagesablauf mit Symbolen, 🔁 Wiederholung älterer Themen (Adresse tagesstart.html#wiederholung) |
 | Timer und Arbeitsphasen | Große Zeitscheibe, Einzel-, Partner-, Gruppenarbeit, Aufräumen, Abläufe mit mehreren Phasen |
 
 ### Spiele
@@ -210,3 +210,10 @@ Bestehende Beiträge kann man kommentieren oder mit 👍 unterstützen. Zum Schr
 - Alle Bilder und Figuren (Wichtel, Zähne, Würfel …) sind selbst gezeichnet; Emojis stammen aus der Schrift des jeweiligen Geräts.
 
 **© 2026 Schatztafel.** Die Nutzung im Unterricht ist frei. Kopieren, Verändern oder Veröffentlichen – ganz oder in Teilen – nur mit Erlaubnis (Anfrage gern über das Formular [❓ Frage](https://github.com/Schatztafel/schatztafel.github.io/issues/new?template=frage.yml)). Ausgenommen sind die oben genannten Bestandteile anderer (Schriften, pdf.js, KI-Modell, Kartendaten); für sie gelten ihre eigenen Lizenzen.
+
+## Direkt-Links und „Bunt gemischt“ (Präsentationen)
+
+- Jede Kachel und jede Übung einer Präsentation hat eine feste Adresse, z. B. `schriftlich.html#k=schriftlich-addieren&u=rechenraster-plus`. Der Knopf 🔗 (oben bzw. im Übungsfenster) kopiert sie – zum Einfügen in eine Canva-Präsentation.
+- 🎲 Bunt gemischt: 8 Aufgaben aus den Kacheln, die die Klasse schon hatte (Auswahl wird gespeichert). Direkt starten: `…html#u=gemischt`.
+- Die Auswahl landet auch im Tagesstart unter 🔁 Wiederholen: täglich höchstens zwei Themen, die am längsten nicht wiederholt wurden, je 4 Aufgaben.
+- Werkzeugleiste: Stift, Marker und Radierer bleiben an, auch wenn die Leiste zu ist (die Lasche zeigt das Werkzeug). Karos, Formen und Knöpfe lassen sich erst wieder bedienen, wenn der Mauszeiger gewählt ist.

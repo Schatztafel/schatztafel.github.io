@@ -257,7 +257,7 @@ const MATERIAL = [
   {klasse:1, fach:'deutsch', titel:'Buchstaben lernen', info:'Reihenfolge wie in der Niko-Fibel · Schreibweg im Häuschen · Anlaut hören · Buchstaben finden · Silben und Wörter lesen', icon:'buchst', url:'buchstaben.html'},
   {klasse:2, fach:'sachunterricht', titel:'Zähne', info:'Präsentation · 13 Themen zum Auswählen, vom Milchgebiss bis zum Zahnarzt · „Mehr wissen“ per Knopf · Versuche · Wortspeicher · Spiele mit Bewegung · Abschlussquiz', icon:'zahn', url:'zaehne.html'},
   {klasse:4, fach:'sachunterricht', titel:'Karten', info:'Präsentation · Von oben gesehen · Himmelsrichtungen · Kartenzeichen und Farben · Hessen · Deutschland mit Landeshauptstädten · Europa und die Welt · Karten-Werkstatt zum Erkunden · stumme Karten zum Drucken', icon:'karte', url:'karten.html'},
-  {klasse:'alle', stufe:'Klasse 1–4', fach:'allgemein', titel:'Tagesstart', info:'Datum und Wochentag (auch als Rätsel) · Wetter, Jahreszeit und Monat wählen · Countdown bis zu den Ferien · Tagesablauf mit Symbolen · für mehrere Klassen', icon:'tstart', url:'tagesstart.html'},
+  {klasse:'alle', stufe:'Klasse 1–4', fach:'allgemein', titel:'Tagesstart', info:'Datum und Wochentag (auch als Rätsel) · Wetter, Jahreszeit und Monat wählen · Countdown bis zu den Ferien · Tagesablauf mit Symbolen · Wiederholung von früher (aus „Bunt gemischt“ der Präsentationen) · für mehrere Klassen', icon:'tstart', url:'tagesstart.html'},
   {klasse:'alle', stufe:'Klasse 1–4', fach:'allgemein', titel:'Schreibtafel', info:'Karos oder Lineatur Klasse 1–4 · Arbeitsblatt (PDF oder Bild) laden, auch in 2 oder 4 Teilen und mit Platz zum Schreiben daneben · Formen werden gerade und rund · Text tippen in Druck- oder Schreibschrift · Handschrift umwandeln · Auswählen und verschieben · Tafelbild zu Hause vorbereiten und als Datei mitnehmen', icon:'tafel', url:'tafel.html'},
   {klasse:'alle', stufe:'Klasse 1–4', fach:'allgemein', titel:'Timer und Arbeitsphasen', info:'Große Zeit-Scheibe · Einzel-, Partner-, Gruppenarbeit, Sitzkreis, Aufräumen … · Lautstärke · Ablauf mit mehreren Phasen', icon:'timer', url:'timer.html'},
   {klasse:'alle', stufe:'Klasse 1–4', fach:'spiele', saison:'advent', titel:'Adventskalender', info:'24 Türchen im Wichtelhaus mit Zoom und Türanimation · Rechengeschichten, Rätsel, Witze, Bewegung und Spiele · Aufgaben je Klasse 1–4 · Türchen gehen jederzeit auf', icon:'advent', url:'adventskalender.html'},
@@ -1153,7 +1153,7 @@ function camera(){
  addEventListener('pagehide',aus);document.addEventListener('visibilitychange',hidden)
  clean=()=>{aus();removeEventListener('pagehide',aus);document.removeEventListener('visibilitychange',hidden);document.removeEventListener('fullscreenchange',fsc);removeEventListener('resize',groe);if(ro)ro.disconnect()
   if(vollVonUns&&document.fullscreenElement){vollVonUns=false;document.exitFullscreen().catch(()=>{})}w.classList.remove('expanded')
-  if(window.Werkzeuge){const b=document.querySelector('.wz-bar [title="Alles Gemalte löschen"]');if(b&&Werkzeuge.striche){b.click();b.click()}Werkzeuge.zu()}document.body.classList.remove('wz-raum')}
+  if(window.Werkzeuge){const b=document.querySelector('.wz-bar [title="Alles Gemalte löschen"]');if(b&&Werkzeuge.striche){b.click();b.click()}Werkzeuge.zu(true)}document.body.classList.remove('wz-raum')}
 }
 
 function goal(){
