@@ -1083,7 +1083,7 @@ function camera(){
  /* Platz für das Bild: Tafelansicht = Rest des Bildschirms unter der Leiste, sonst Bildschirmhöhe minus Rand */
  function messen(){const ex=w.classList.contains('expanded'),bw=Math.max(200,stage.clientWidth),bh=Math.max(220,ex?Math.floor(innerHeight-stage.getBoundingClientRect().top-8):innerHeight-120);PL=[bw,bh];stage.style.setProperty('--sh',bh+'px')}
  function passen(){if(vgl){canvas.style.width='';canvas.style.height='';return}if(!canvas.width)return;const k=Math.min(PL[0]/canvas.width,PL[1]/canvas.height);canvas.style.width=Math.floor(canvas.width*k)+'px';canvas.style.height=Math.floor(canvas.height*k)+'px'}
- const src=()=>stream&&video.videoWidth?video:photo.width?photo:null
+ const src=()=>photo.width?photo:stream&&video.videoWidth?video:null
  const srcW=()=>{const s=src();return s===video?video.videoWidth:photo.width},srcH=()=>{const s=src();return s===video?video.videoHeight:photo.height}
  const matrix=()=>{const W=srcW(),H=srcH();return new DOMMatrix().translate(canvas.width/2+px,canvas.height/2+py).scale(zoom).rotate(rot).translate(-W/2,-H/2)}
  /* Verschieben nur so weit, dass kein weißer Rand ins Bild kommt */
@@ -1096,10 +1096,10 @@ function camera(){
   ctx.filter=`brightness(${hell}%) contrast(${kontr}%)${sw?' grayscale(1)':''}`;ctx.drawImage(s,0,0);ctx.filter='none'
   const lw=Math.max(srcW(),srcH())/300;for(let t of strokes){ctx.strokeStyle=t.color;ctx.lineWidth=lw;ctx.lineJoin=ctx.lineCap='round';ctx.beginPath();for(let [x,y] of t.points)ctx.lineTo(x,y);ctx.stroke()}
   ctx.setTransform(1,0,0,1,0,0)}
- function loop(){draw();if(stream)raf=requestAnimationFrame(loop)}
- function knoepfe(){const da=!!src();$('rot').disabled=$('merk').disabled=!da;$('vergl').disabled=!merk.length;$('zoomVal').textContent=Math.round(zoom*100)+' %';$('pan').setAttribute('aria-pressed',String(pan));$('fuell').setAttribute('aria-pressed',String(fuell));$('sw').setAttribute('aria-pressed',String(sw));canvas.classList.toggle('pan',pan)
+ function loop(){if(!photo.width)draw();if(stream)raf=requestAnimationFrame(loop)}
+ function knoepfe(){const da=!!src(),fr=!!photo.width;$('freeze').textContent=fr?'▶ Livebild':'Bild einfrieren';$('freeze').classList.toggle('active',fr);$('freeze').disabled=!(stream||fr);$('rot').disabled=$('merk').disabled=!da;$('vergl').disabled=!merk.length;$('zoomVal').textContent=Math.round(zoom*100)+' %';$('pan').setAttribute('aria-pressed',String(pan));$('fuell').setAttribute('aria-pressed',String(fuell));$('sw').setAttribute('aria-pressed',String(sw));canvas.classList.toggle('pan',pan)
   $('merkListe').innerHTML=merk.map((m,k)=>`<span class="merkb"><img src="${m}" alt="Gemerktes Bild ${k+1}"><button data-mx="${k}" aria-label="Gemerktes Bild ${k+1} löschen">×</button></span>`).join('');$('merkListe').querySelectorAll('[data-mx]').forEach(b=>b.onclick=()=>{merk.splice(+b.dataset.mx,1);if(!merk.length)setVgl(false);else zeigeVgl();knoepfe()})}
- function stop(){id++;cancelAnimationFrame(raf);stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;$('freeze').disabled=true;if(!photo.width){canvas.hidden=true}else draw();knoepfe()}
+ function stop(){id++;cancelAnimationFrame(raf);stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;if(!photo.width){canvas.hidden=true}else draw();knoepfe()}
  function aus(){stop();photo.width=0;canvas.hidden=true;strokes=[];merk=[];setVgl(false);knoepfe();msg.textContent='Kamera aus.'}
  async function start(device){
   stop();photo.width=0;strokes=[];const current=id;msg.textContent='Bitte Kamerazugriff erlauben.'
@@ -1124,7 +1124,10 @@ function camera(){
  document.addEventListener('fullscreenchange',fsc);addEventListener('resize',groe)
  /* Leiste ändert ihre Höhe (Umbruch, gemerkte Bilder) → Bildfläche neu messen */
  const ro=window.ResizeObserver?new ResizeObserver(()=>{if(src())groe()}):null;if(ro)ro.observe(w.querySelector('.camBar'))
- $('freeze').onclick=()=>{if(!video.videoWidth)return;photo.width=video.videoWidth;photo.height=video.videoHeight;photo.getContext('2d').drawImage(video,0,0);stop();msg.textContent='Standbild · Kamera aus. Schreibe direkt auf das Bild. „Kamera starten“ beginnt neu.';draw()}
+ /* Einfrieren ↔ Livebild (18.12. abends): Die Kamera läuft weiter, damit man nach dem Merken sofort das nächste Bild zeigen kann */
+ $('freeze').onclick=()=>{
+  if(photo.width){photo.width=0;strokes=[];if(stream){msg.textContent='Livebild · Ihr könnt direkt darauf schreiben. „Bild einfrieren“ hält es fest.';draw();knoepfe()}else start(select.value);return}
+  if(!video.videoWidth)return;photo.width=video.videoWidth;photo.height=video.videoHeight;photo.getContext('2d').drawImage(video,0,0);msg.textContent='Standbild · Schreibt direkt auf das Bild. „Bild merken“ hebt es auf, „▶ Livebild“ zeigt wieder die Kamera.';draw();knoepfe()}
  $('rot').onclick=()=>{rot=(rot+90)%360;px=py=0;draw()}
  const setZoom=z=>{zoom=Math.max(1,Math.min(5,+z.toFixed(2)));if(zoom===1)px=py=0;draw();knoepfe()}
  $('zoomIn').onclick=()=>setZoom(zoom*1.25);$('zoomOut').onclick=()=>setZoom(zoom/1.25)
@@ -1136,17 +1139,17 @@ function camera(){
  $('undo').onclick=()=>{strokes.pop();draw()}
  function setVgl(an){vgl=an&&merk.length>0;$('vergl').setAttribute('aria-pressed',String(vgl));$('camStage').classList.toggle('vgl',vgl);$('camVgl').hidden=!vgl;if(vgl)zeigeVgl();messen();draw();passen()}
  function zeigeVgl(){const a=merk[0],b=merk[1];$('camVgl').innerHTML=`<img src="${a}" alt="Gemerktes Bild 1">${b?`<img src="${b}" alt="Gemerktes Bild 2">`:''}`;$('camStage').classList.toggle('zwei',!!b)}
- $('merk').onclick=()=>{if(!src())return;draw();const c=document.createElement('canvas'),f=Math.min(1,1600/Math.max(canvas.width,canvas.height));c.width=canvas.width*f;c.height=canvas.height*f;c.getContext('2d').drawImage(canvas,0,0,c.width,c.height);if(merk.length>=2)merk.shift();merk.push(c.toDataURL('image/jpeg',.88));msg.textContent=merk.length===1?'Bild gemerkt. Merkt euch noch ein zweites Bild oder vergleicht es mit dem aktuellen.':'Zwei Bilder gemerkt – „Vergleichen“ zeigt sie nebeneinander.';if(vgl)zeigeVgl();knoepfe()}
+ $('merk').onclick=()=>{if(!src())return;draw();const c=document.createElement('canvas'),f=Math.min(1,1600/Math.max(canvas.width,canvas.height));c.width=canvas.width*f;c.height=canvas.height*f;c.getContext('2d').drawImage(canvas,0,0,c.width,c.height);if(merk.length>=2)merk.shift();merk.push(c.toDataURL('image/jpeg',.88));msg.textContent=merk.length===1?(photo.width?'Bild gemerkt. „▶ Livebild“ zeigt wieder die Kamera – dann das nächste Bild einfrieren und merken.':'Bild gemerkt. Merkt euch noch ein zweites Bild oder vergleicht es mit dem aktuellen.'):'Zwei Bilder gemerkt – „Vergleichen“ zeigt sie nebeneinander.';if(vgl)zeigeVgl();knoepfe()}
  $('vergl').onclick=()=>setVgl(!vgl)
  /* Werkzeugleiste der Schatztafel: nur hier auf der Startseite nachladen */
  $('wzOpen').onclick=()=>{document.body.classList.add('wz-raum');if(window.Werkzeuge){Werkzeuge.auf();return}const sc=document.createElement('script');sc.src='werkzeug.js';sc.onload=()=>{window.stSetup&&stSetup();window.Werkzeuge&&Werkzeuge.auf()};document.body.append(sc)}
  function point(e){let r=canvas.getBoundingClientRect();const x=(e.clientX-r.left)*canvas.width/r.width,y=(e.clientY-r.top)*canvas.height/r.height;const p=matrix().inverse().transformPoint(new DOMPoint(x,y));return [p.x,p.y]}
  let ziehe=null
  canvas.onpointerdown=e=>{if(!src())return;canvas.setPointerCapture(e.pointerId);if(pan){ziehe=[e.clientX,e.clientY,px,py];return}strokes.push({color:$('pen').value,points:[point(e)]});drawing=true}
- canvas.onpointermove=e=>{if(!canvas.hasPointerCapture(e.pointerId))return;if(ziehe){const r=canvas.getBoundingClientRect(),k=canvas.width/r.width;px=ziehe[2]+(e.clientX-ziehe[0])*k;py=ziehe[3]+(e.clientY-ziehe[1])*k;draw();return}if(drawing&&strokes.length){strokes.at(-1).points.push(point(e));if(!stream)draw()}}
+ canvas.onpointermove=e=>{if(!canvas.hasPointerCapture(e.pointerId))return;if(ziehe){const r=canvas.getBoundingClientRect(),k=canvas.width/r.width;px=ziehe[2]+(e.clientX-ziehe[0])*k;py=ziehe[3]+(e.clientY-ziehe[1])*k;draw();return}if(drawing&&strokes.length){strokes.at(-1).points.push(point(e));if(!stream||photo.width)draw()}}
  canvas.onpointercancel=canvas.onpointerup=()=>{drawing=false;ziehe=null}
  knoepfe()
- const hidden=()=>{if(document.hidden&&!photo.width)stop()}
+ const hidden=()=>{if(document.hidden&&stream)stop()}
  addEventListener('pagehide',aus);document.addEventListener('visibilitychange',hidden)
  clean=()=>{aus();removeEventListener('pagehide',aus);document.removeEventListener('visibilitychange',hidden);document.removeEventListener('fullscreenchange',fsc);removeEventListener('resize',groe);if(ro)ro.disconnect()
   if(vollVonUns&&document.fullscreenElement){vollVonUns=false;document.exitFullscreen().catch(()=>{})}w.classList.remove('expanded')
