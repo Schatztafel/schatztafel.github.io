@@ -862,7 +862,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .rechnung small{display:block;font-size:30px;font-weight:400;opacity:.8}
 </style>`);
 
-const AC=['#a35a1c','#2563a8','#c2407e','#2f8a5f','#7b4fc4','#0f7c8a','#56657a'];
+const AC=['#a35a1c','#2563a8','#c2407e','#2f8a5f','#7b4fc4','#0f7c8a','#56657a','#9c3fb0','#1d6f9e'];
 const ST=['E','Z','H','T','ZT'];
 const dg=n=>String(n).split('').map(Number);
 const zahlMit=(st,ohne0Ende=true)=>{let x;do{x=zz(10**(st-1),10**st-1);}while(ohne0Ende&&x%10===0);return x;};
@@ -912,19 +912,63 @@ const divRaster=(a,d,nurAufgabe=false)=>{const A=dg(a),n=A.length,D=dg(d),q=Math
   const zeile=()=>Array(W).fill(''),rows=[];const ul=new Set();
   const k=zeile();ST.slice(0,n).reverse().forEach((x,i)=>k[1+i]=x);ST.slice(0,Q.length).reverse().forEach((x,i)=>k[W-Q.length+i]=x);rows.push({k:'kopf',z:k});
   const t=zeile();A.forEach((x,i)=>t[1+i]=x);t[1+n]=':';D.forEach((x,i)=>t[2+n+i]=x);t[2+n+D.length]='=';Q.forEach((x,i)=>t[W-Q.length+i]=nurAufgabe?'?':x);rows.push({z:t});
-  if(!nurAufgabe){let pos=0,cur=A[0];if(cur<d&&n>1){pos=1;cur=cur*10+A[1];}
+  if(!nurAufgabe){let pos=0,cur=A[0];while(cur<d&&pos<n-1){pos++;cur=cur*10+A[pos];}
     while(true){const qi=Math.floor(cur/d),pr=qi*d,r=cur-pr,P=dg(pr),ende=1+pos;
       const z=zeile(),ri=rows.length;P.forEach((x,i)=>z[ende-P.length+1+i]=x);z[ende-P.length]='−';rows.push({z});for(let c=ende-P.length;c<=ende;c++)ul.add(ri+':'+c);
       pos++;const rz=zeile();
       if(pos<n){const R=(r?String(r):'')+A[pos],RD=R.split('');RD.forEach((x,i)=>rz[1+pos-RD.length+1+i]=x);rows.push({z:rz});cur=r*10+A[pos];}
       else{const RD=String(r).split('');RD.forEach((x,i)=>rz[ende-RD.length+1+i]=x);rows.push({z:rz});break;}}}
   return `<table class="rr drr">${rows.map((r,ri)=>`<tr class="${r.k||'zahl'}">${r.z.map((c,ci)=>`<td${ul.has(ri+':'+ci)?' class="ul"':''}>${c}</td>`).join('')}</tr>`).join('')}</table>`;};
-const geteiltAufg=m=>{const d=zz(2,9);let q,rest=0;do{q=zz(m?120:101,m?999:249);rest=m?zz(0,d-1):0;}while(String(q*d+rest).length>3||String(q).includes('0'));const a=q*d+rest,Ad=dg(a);
+const geteiltAufg=m=>{let d,q,rest=0;do{d=zz(2,9);q=zz(m?120:101,m?999:249);rest=m?zz(0,d-1):0;}while(String(q*d+rest).length>3||String(q).includes('0'));/* Teiler in der Schleife wählen – sonst hängt ⭐⭐ bei Teiler 9 */const a=q*d+rest,Ad=dg(a);
   let k=1,cur=Ad[0];if(cur<d){cur=cur*10+Ad[1];k=2;}const zeilen=[],loes=[];
   while(true){const qi=Math.floor(cur/d),r=cur-qi*d;zeilen.push(`${cur} : ${d} = ${L(loes.length)} <small class="rest">Rest</small> ${L(loes.length+1)}`);loes.push(qi,r);
     if(k>=Ad.length)break;cur=r*10+Ad[k];zeilen.push(`<small class="hol">Hole die ${Ad[k]} herunter.</small>`);k++;}
   zeilen.push(`${a} : ${d} = ${L(loes.length)}${m?` <small class="rest">Rest</small> ${L(loes.length+1)}`:''}`);loes.push(q);if(m)loes.push(rest);
   return {type:'eintippen',seite:true,q:`${a} : ${d}`,zeilen,loes,lob:`Richtig: ${a} : ${d} = ${q}${rest?` Rest ${rest}`:''}.`,tipp:'Wie oft passt die Zahl hinein? Was bleibt übrig? Dann die nächste Ziffer herunterholen.'};};
+
+/* ----- Multiplikation mit mehrstelliger Zahl (Wunsch 18.12., Aufbau wie Flex und Flo) -----
+   Aufgabe in einer Zeile, darunter die Teilprodukte rechtsbündig: zuerst mal die Hunderter, dann die Zehner, dann die Einer.
+   Zum Schluss werden die Teilprodukte addiert (Übertrag klein über dem Strich, wie beim schriftlichen Addieren). */
+const teilP=(a,b)=>{const B=dg(b),lb=B.length;return B.map((z,i)=>({f:z*10**(lb-1-i),p:a*z*10**(lb-1-i)}));};
+const malMehrRaster=(a,b,art)=>{/* art: 'voll' | 'leer' (Fragezeichen) | 'aufg' (Eintippfelder) */
+  const A=dg(a),B=dg(b),T=teilP(a,b),p=a*b,P=dg(p),n=P.length,C=Math.max(A.length+1+B.length,n+1),loes=[];
+  const zelle=v=>art==='voll'?v:art==='leer'?'':(()=>{const k=L(loes.length);loes.push(v);return k;})();
+  const tz=T.map(t=>{const D=dg(t.p);const z=Array(D.length);for(let i=D.length-1;i>=0;i--)z[i]=zelle(D[i]);return rechts(z,C);});
+  /* Übertrag beim Addieren der Teilprodukte */
+  const c=Array(n+1).fill(0);for(let j=0;j<n;j++){const sum=T.reduce((s,t)=>s+(Math.floor(t.p/10**j)%10),0)+c[j];c[j+1]=Math.floor(sum/10);}
+  const ue=Array(n).fill(''),erg=Array(n).fill('');
+  for(let j=0;j<n;j++){erg[n-1-j]=art==='leer'?'?':zelle(P[n-1-j]);if(j<n-1){const v=c[j+1]||'';ue[n-2-j]=art==='voll'?v:art==='leer'?'':zelle(v);}}
+  const rows=[{z:rechts([...A,'·',...B],C)},...tz.map((z,i)=>({k:i?'zahl':'zahl tp',linie:i===0,z})),{k:'ue',z:rechts(ue,C)},{k:'erg',linie:true,z:rechts(erg,C)}];
+  return {html:raster(rows).replace('<table class="rr">',`<table class="rr mm${B.length>2?' mm3':''}">`),loes};};
+const malMehrAufg=m=>{let a,b;do{a=zahlMit(3);b=m?zahlMit(3):zahlMit(2);}while(String(b).includes('0')||String(a).includes('0'));
+  const r=malMehrRaster(a,b,'aufg'),T=teilP(a,b);
+  return {type:'eintippen',raster:true,ziffer:true,q:`${a} · ${b}`,zeilen:[r.html],loes:r.loes,lob:`Richtig: ${a} · ${b} = ${a*b}.`,
+   tipp:`Zuerst ${T.map(t=>a+' · '+t.f).join(', dann ')}. Zum Schluss die Teilprodukte addieren.`};};
+const rundVorn=x=>{const k=10**(String(x).length-1);return Math.max(k,Math.round(x/k)*k);};
+const malUeberAufg=m=>{let a,b;do{a=zahlMit(3);b=m?zahlMit(3):zahlMit(2);}while(String(b).includes('0'));const p=a*b,ra=rundVorn(a),rb=rundVorn(b);
+  const o=shuffle([p,Math.round(p/10),p*10]);
+  return {type:'choose',q:`Überschlage: ${a} · ${b}. Welches Ergebnis kann stimmen?`,opts:o.map(String),ok:o.indexOf(p),lob:`Richtig: ${a} · ${b} = ${p}. Überschlag: ${ra} · ${rb} = ${ra*rb}.`,
+   tipp:`Runde: ${a} ≈ ${ra} und ${b} ≈ ${rb}. Rechne ${ra} · ${rb}.`};};
+
+/* ----- Division durch zweistellige Zahlen (Wunsch 18.12., Aufbau wie Flex und Flo: Ü., Rechenweg, P.) ----- */
+const ohne0=x=>!String(x).includes('0');
+const divUeber=(a,d)=>{const A=dg(a);let k=1,cur=A[0];while(cur<d&&k<A.length){cur=cur*10+A[k];k++;}const u=Math.floor(cur/d)*10**(A.length-k);return {u,a:u*d};};
+const divZahlen=(m,mitRest)=>{let d,q,r,a;do{d=m?take([11,12,13,14,15,16,17,18,19,21,22,23,24,25],1)[0]:zz(2,9)*10;const qmax=Math.min(999,Math.floor(9999/d));
+  q=zz(qmax>=180?101:21,qmax);r=mitRest?zz(1,d-1):0;a=q*d+r;}while(!ohne0(q)||a>9999);return {a,d,q,r};};
+/* Schritt-Zeilen zum Eintippen: „48 : 20 = _ Rest _“, „Hole die 2 herunter.“ … */
+const divSchritte=(a,d,loes)=>{const Ad=dg(a),zeilen=[];let k=1,cur=Ad[0];while(cur<d&&k<Ad.length){cur=cur*10+Ad[k];k++;}
+  if(k>1)zeilen.push(`<small class="hol">${String(cur).slice(0,-1)} ist kleiner als ${d}. Nimm die nächste Ziffer dazu.</small>`);
+  while(true){const qi=Math.floor(cur/d),r=cur-qi*d;zeilen.push(`${cur} : ${d} = ${L(loes.length)} <small class="rest">Rest</small> ${L(loes.length+1)}`);loes.push(qi,r);
+    if(k>=Ad.length)break;cur=r*10+Ad[k];zeilen.push(`<small class="hol">Hole die ${Ad[k]} herunter.</small>`);k++;}
+  return zeilen;};
+const geteilt2Aufg=m=>{const {a,d,q}=divZahlen(m,false),loes=[],zeilen=divSchritte(a,d,loes);zeilen.push(`${a} : ${d} = ${L(loes.length)}`);loes.push(q);
+  return {type:'eintippen',seite:true,q:`${a} : ${d}`,zeilen,loes,lob:`Richtig: ${a} : ${d} = ${q}. Probe: ${q} · ${d} = ${a}.`,tipp:`Wie oft passt die ${d} hinein? Tipp: Rechne mit der Malaufgabe nach.`};};
+const geteiltRestAufg=m=>{const {a,d,q,r}=divZahlen(m,true),loes=[],zeilen=divSchritte(a,d,loes);
+  zeilen.push(`${a} : ${d} = ${L(loes.length)} <small class="rest">Rest</small> ${L(loes.length+1)}`);loes.push(q,r);
+  zeilen.push(`<span class="probez"><small class="rest">Probe:</small> ${L(loes.length)} · ${d} + ${L(loes.length+1)} = ${L(loes.length+2)}</span>`);loes.push(q,r,a);
+  return {type:'eintippen',seite:true,q:`${a} : ${d}`,zeilen,loes,lob:`Richtig: ${a} : ${d} = ${q} Rest ${r}. Probe: ${q} · ${d} + ${r} = ${a}.`,tipp:'Beim letzten Schritt bleibt etwas übrig – das ist der Rest. Bei der Probe zählst du den Rest dazu.'};};
+const divUeberAufg=m=>{const {a,d,q}=divZahlen(m,false),U=divUeber(a,d),o=shuffle([U.u,U.u/10,U.u*10].filter((x,i,l)=>x>=1&&Number.isInteger(x)&&l.indexOf(x)===i)),ok=o.indexOf(U.u);
+  return {type:'choose',q:`Überschlage: ${a} : ${d}. Das Ergebnis ist ungefähr …`,opts:o.map(String),ok,lob:`Richtig: Ü.: ${U.a} : ${d} = ${U.u}. Genau: ${q}.`,tipp:`Wie oft passt die ${d} in ${U.a}?`};};
 
 /* ----- Fehler finden ----- */
 const fehlerAufg=()=>{const art=take(['ue','falsch','richtig','ue','falsch'],1)[0];let a,b,s;do{a=zahlMit(3);b=zahlMit(3);s=a+b;}while(s>999||(a%10+b%10<10&&art==='ue'));
@@ -958,10 +1002,12 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .rfig .rr{font-size:58px}.rmini .rr{font-size:40px}.rmini .rr tr.erg td{height:.8em}
 .rest,.hol{font-size:30px;font-weight:400;color:#56657a}
 .hol{display:block}
-.ezeile:has(.hol){margin:-6px 0}
+.ezeile:has(.hol){margin:-9px 0}
 .sprech{font-size:40px;line-height:1.45;max-width:1200px;margin:0 auto}
 .sprech b{color:var(--k)}
 .malerk{display:flex;align-items:center;justify-content:center;gap:44px}.malerk .rr{font-size:50px}.malerk .rr tr.kopf td{font-size:24px}.malerk .rr tr.ue td{font-size:30px}.malerk .sprech{font-size:33px;margin:0;max-width:none}
+.rr.mm{font-size:54px}.rr.mm3{font-size:44px}.rr.mm tr.ue .elz,.rr.mm tr.ue .elz.ez1{font-size:30px;min-width:1.2em;height:1.15em;border-width:2px;border-radius:8px}.rr.mm3 tr.ue .elz,.rr.mm3 tr.ue .elz.ez1{font-size:25px}.rr.mm tr.ue td{padding-bottom:4px}.rr.mm tr.ue td{font-size:30px}.rr.mm tr.zahl td{height:1.08em}.malerk .rr.mm{font-size:40px}.malerk .rr.mm tr.ue td{font-size:26px}
+.uep{font-size:30px;font-weight:700;color:#56657a;text-align:left;margin:2px 0}.diverk .uep{font-size:24px;margin:0}.probez{font-size:.8em}.ezeile:has(.probez){margin-top:-4px}.div2 .rr{font-size:31px}.div2 .sprech{font-size:29px}
 .drr td.ul{border-bottom:4px solid #1f2328}.drr tr.zahl td{height:1.02em}.diverk .rr{font-size:34px;line-height:1.3}.diverk .rr td{height:auto;padding:1px 0}.diverk .rr tr.kopf td{font-size:19px;height:auto;line-height:1.3}.diverk .drr td.ul{border-bottom-width:3px}.diverk .sprech{font-size:31px;line-height:1.38}.diverk .sprech br+b{}
 #druckbox .daufg{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm;margin-top:4mm}
 #druckbox .dauf b{font-size:16pt}#druckbox .dras{border-collapse:collapse;margin-top:2mm}#druckbox .dras td{width:8mm;height:8mm;border:.2mm solid #aaa}
@@ -1028,7 +1074,17 @@ const THEMEN=[
  ex:[
   {b:'Rechenraster mal',type:'eintippen',icon:'choose',txt:'4 Aufgaben · immer neu',gen:m=>[0,1,2,3].map(()=>malAufg(m))}]},
 
-/* ===== 6 Schriftlich dividieren ===== */
+/* ===== 6 Mehrstellig multiplizieren (Wunsch 18.12.) ===== */
+{t:'Mehrstellig multiplizieren',kurz:'mit Teilprodukten',c:AC[7],sym:symTxt('·24',70,26),
+ ziel:['Ich multipliziere schriftlich mit einer zweistelligen Zahl.'],zielMehr:['Ich multipliziere auch mit dreistelligen Zahlen.'],
+ impuls:{q:'127 · 243 = ?',fig:`<div class="ezeile rfig">${malMehrRaster(127,243,'leer').html}</div>`,sub:'Wie können wir das rechnen?'},
+ info:[kasten(AC[7],symTxt('·24',92,32),'Mehrstellig multiplizieren','Erst die Teilprodukte, dann addieren',`<div class="malerk"><div class="ezeile rfig">${malMehrRaster(127,243,'voll').html}</div><div class="sprech" style="--k:${AC[7]}">Zuerst <b>mal 200</b>: 127 · 200 = 25400<br>Dann <b>mal 40</b>: 127 · 40 = 5080<br>Dann <b>mal 3</b>: 127 · 3 = 381<br>Zum Schluss die drei Teilprodukte <b>addieren</b>.<br>Ergebnis: <b>30861</b></div></div>`),
+  kasten(AC[7],symTxt('≈',92,40),'Überschlag','Kann das Ergebnis stimmen?',`<div class="rechnung">127 · 243 = 30861<br>Ü.: 100 · 200 = 20000<br><small>Das Ergebnis liegt in der Nähe und hat 5 Stellen ✓</small></div>`)],
+ ex:[
+  {b:'Rechenraster mal',type:'eintippen',icon:'choose',txt:'2–3 Aufgaben · immer neu',gen:m=>(m?[0,1]:[0,1,2]).map(()=>malMehrAufg(m))},
+  {b:'Überschlag',type:'choose',icon:'choose',txt:'4 Aufgaben · Welches Ergebnis stimmt?',gen:m=>[0,1,2,3].map(()=>malUeberAufg(m))}]},
+
+/* ===== 7 Schriftlich dividieren ===== */
 {t:'Schriftlich dividieren',kurz:'durch eine einstellige Zahl',c:AC[5],sym:symTxt(':',70,48),
  ziel:['Ich dividiere schriftlich durch eine einstellige Zahl.'],zielMehr:['Ich dividiere auch mit Rest.'],
  impuls:{q:'936 : 4 = ?',fig:`<div class="ezeile rfig">${divRaster(936,4,true)}</div>`,sub:'Wo fangen wir an?'},
@@ -1037,7 +1093,18 @@ const THEMEN=[
  ex:[
   {b:'Schritt für Schritt',type:'eintippen',icon:'choose',txt:'3 Aufgaben · immer neu',gen:m=>[0,1,2].map(()=>geteiltAufg(m))}]},
 
-/* ===== 7 Fehler finden ===== */
+/* ===== 8 Durch zweistellige Zahlen dividieren (Wunsch 18.12.) ===== */
+{t:'Zweistellig dividieren',kurz:'durch eine zweistellige Zahl',c:AC[8],sym:symTxt(':20',70,26),
+ ziel:['Ich dividiere schriftlich durch eine zweistellige Zahl.','Ich mache vorher einen Überschlag und danach die Probe.'],zielMehr:['Ich dividiere auch durch Zahlen wie 12, 18 oder 23.'],
+ impuls:{q:'4820 : 20 = ?',fig:`<div class="ezeile rfig">${divRaster(4820,20,true)}</div>`,sub:'4 : 20 – geht das?'},
+ info:[kasten(AC[8],symTxt(':20',92,32),'Durch zweistellige Zahlen','Überschlag – Rechenweg – Probe',`<div class="malerk diverk div2"><div class="ezeile rfig"><div><div class="uep">Ü.: 4000 : 20 = 200</div>${divRaster(4820,20)}<div class="uep">P.: 241 · 20 = 4820 ✓</div></div></div><div class="sprech" style="--k:${AC[8]}">4 ist kleiner als 20. Nimm die 8 Hunderter dazu:<br><b>48 H : 20 = 2 H</b>, 2 · 20 = 40, Rest 8 H<br>Hole die 2 herunter:<br><b>82 Z : 20 = 4 Z</b>, 4 · 20 = 80, Rest 2 Z<br>Hole die 0 herunter:<br><b>20 E : 20 = 1 E</b>, 1 · 20 = 20, Rest 0<br>Ergebnis: <b>241</b></div></div>`),
+  kasten(AC[8],symTxt('R',92,44),'Division mit Rest','Was übrig bleibt, ist der Rest',`<div class="malerk diverk div2"><div class="ezeile rfig"><div><div class="uep">Ü.: 2500 : 25 = 100</div>${divRaster(3180,25)}<div class="uep">3180 : 25 = 127 Rest 5</div></div></div><div class="sprech" style="--k:${AC[8]}"><b>31 : 25 = 1</b>, 1 · 25 = 25, Rest 6<br>Hole die 8 herunter:<br><b>68 : 25 = 2</b>, 2 · 25 = 50, Rest 18<br>Hole die 0 herunter:<br><b>180 : 25 = 7</b>, 7 · 25 = 175, Rest 5<br>Ergebnis: <b>127 Rest 5</b><br>P.: 127 · 25 + 5 = 3180 ✓</div></div>`)],
+ ex:[
+  {b:'Schritt für Schritt',type:'eintippen',icon:'choose',txt:'3 Aufgaben · immer neu',gen:m=>[0,1,2].map(()=>geteilt2Aufg(m))},
+  {b:'Mit Rest und Probe',type:'eintippen',icon:'choose',txt:'3 Aufgaben · immer neu',gen:m=>[0,1,2].map(()=>geteiltRestAufg(m))},
+  {b:'Überschlag',type:'choose',icon:'choose',txt:'4 Aufgaben · ungefähr wie viel?',gen:m=>[0,1,2,3].map(()=>divUeberAufg(m))}]},
+
+/* ===== 9 Fehler finden ===== */
 {t:'Fehler finden',kurz:'Rechendetektive',c:AC[6],sym:symTxt('🔎',70,30),
  ziel:['Ich finde Fehler in schriftlichen Rechnungen.'],
  impuls:{q:'Wo steckt der Fehler?',fig:`<div class="ezeile rfig">${raster([{z:['',3,5,8]},{z:['+',4,6,7]},{k:'ue',z:['','','','']},{k:'erg',linie:true,z:['',7,1,5]}])}</div>`,sub:'Rechnet nach!'},
@@ -1046,7 +1113,7 @@ const THEMEN=[
   {b:'Fehler finden',type:'choose',icon:'lupe',txt:'6 Aufgaben · immer neu',gen:m=>[0,1,2,3,4,5].map(fehlerAufg)}]}];
 
 const PR={titel:'Schriftlich rechnen',untertitel:'Mathe · Klasse 3–4',farbe:'#a35a1c',key:'schriftlich',wahl:[],wahlText:'Zusatz:',mehrHinweis:'„Mehr wissen“ zeigt Zusatzseiten und -übungen.',themen:THEMEN};
-PR.stern={'2:Rechenraster plus':'vierstellige Zahlen','3:Rechenraster minus':'vierstellig, auch mit Null','5:Rechenraster mal':'vierstellige Zahlen','6:Schritt für Schritt':'mit Rest'};
+PR.stern={'2:Rechenraster plus':'vierstellige Zahlen','3:Rechenraster minus':'vierstellig, auch mit Null','5:Rechenraster mal':'vierstellige Zahlen','6:Rechenraster mal':'dreistellig · dreistellig','6:Überschlag':'dreistellig · dreistellig','7:Schritt für Schritt':'mit Rest','8:Schritt für Schritt':'Teiler wie 12, 18, 23','8:Mit Rest und Probe':'Teiler wie 12, 18, 23','8:Überschlag':'Teiler wie 12, 18, 23'};
 
 const ICON={
   info:'<svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><circle cx="30" cy="30" r="25" stroke-width="4"/><path d="M30 27v16"/><circle cx="30" cy="18" r="1.5" fill="currentColor"/></svg>',
