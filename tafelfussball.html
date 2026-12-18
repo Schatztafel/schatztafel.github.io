@@ -12,7 +12,10 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#e7f1e9;font-family:GrundL,AndikaL,Andika,"Trebuchet MS",Arial,sans-serif;color:var(--ink)}
 #tf button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:0;-webkit-tap-highlight-color:transparent}
-#tf{position:fixed;inset:0;display:grid;grid-template-rows:68px 1fr;padding:8px 10px 10px 56px;gap:8px}
+/* Feste Bühne 1280×720, wird als Ganzes auf jede Bildschirmgröße eingepasst (Handy, PC, Tafel) */
+#tf{position:fixed;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;display:grid;grid-template-rows:68px 1fr;padding:8px 10px 10px 14px;gap:8px}
+#quer{display:none;position:fixed;left:0;right:0;bottom:14px;text-align:center;font-size:17px;color:#356a52}
+@media (orientation:portrait) and (max-width:760px){#quer{display:block}}
 /* Kopfzeile */
 #tf .kopf{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
 #tf .titel{font-size:28px;font-weight:700;white-space:nowrap;padding-left:6px}
@@ -31,7 +34,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e7f1e9;font-family:Gr
 #tf .team.gesperrt .tasten{opacity:.4;pointer-events:none}
 #tf .tasten{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;flex:1;min-height:0;touch-action:none}
 #tf .tasten button{border-radius:14px;background:#eef3ef;font-size:34px;font-weight:700;min-height:48px;box-shadow:0 2px 0 #c9d6cc;user-select:none;-webkit-user-select:none}
-#tf .tasten button.ok{background:var(--tc);color:#fff;box-shadow:0 2px 0 #0003}
+#tf .tasten button.ok{background:#2c8a5a;color:#fff;box-shadow:0 2px 0 #0003}
 #tf .tasten button.dr{transform:translateY(2px);box-shadow:none;filter:brightness(.92)}
 #tf .mitte{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
 #tf .feldbox{flex:1;min-height:0;display:grid;place-items:center}
@@ -40,7 +43,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e7f1e9;font-family:Gr
 #tf .ball{position:absolute;top:50%;width:9%;aspect-ratio:1;transform:translate(-50%,-50%);transition:left .65s cubic-bezier(.3,1.4,.5,1);font-size:0}
 #tf .ball svg{position:static;filter:drop-shadow(0 4px 3px #0005)}
 #tf .ball.schuss{animation:dreh .65s linear}
-#tf .keeper{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:clamp(30px,5.5vw,70px);line-height:1;filter:drop-shadow(0 3px 2px #0004)}
+#tf .keeper{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:60px;line-height:1;filter:drop-shadow(0 3px 2px #0004)}
 #tf .aufgabe{background:var(--papier);border-radius:22px;box-shadow:0 3px 12px #0002;padding:8px 16px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:104px}
 #tf .aufgabe .q{font-size:64px;font-weight:700;white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums}
 #tf .aufgabe .skip{justify-self:end;height:46px;padding:0 14px;border-radius:12px;background:#eef3ef;font-size:18px}
@@ -48,7 +51,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e7f1e9;font-family:Gr
 @keyframes wackel{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 @keyframes dreh{to{transform:translate(-50%,-50%) rotate(360deg)}}
 /* Fenster */
-#tf .fenster{position:fixed;inset:0;z-index:50;background:#0f2a2066;display:grid;place-items:center;padding:10px 12px 10px 60px}
+#tf .fenster{position:absolute;inset:0;z-index:50;border-radius:12px;background:#0f2a2066;display:grid;place-items:center;padding:10px 12px}
 #tf .fenster[hidden]{display:none}
 #tf .karte{background:var(--papier);border-radius:26px;box-shadow:0 18px 50px #0005;padding:12px 20px 14px;max-width:1180px;width:100%;max-height:100%;overflow:auto;position:relative}
 #tf .karte h2{margin:0 0 6px;font-size:27px}#tf .karte h3{margin:4px 0 4px;font-size:20px;color:#356a52}
@@ -92,6 +95,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e7f1e9;font-family:Gr
  <div class="fenster" id="einst" role="dialog" aria-label="Einstellungen"><div class="karte" id="einstKarte"></div></div>
  <div class="fenster" id="info" hidden role="dialog"><div class="karte jubel" id="infoKarte"></div></div>
 </div>
+<p id="quer">📱 Tipp: Handy quer halten – dann wird das Spielfeld größer.</p>
 <canvas id="konfetti"></canvas>
 <script>
 (()=>{
@@ -206,6 +210,8 @@ function konfetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
  const t0=performance.now();const step=t=>{c.clearRect(0,0,W,H);const alt=t-t0;for(const p of P){p.x+=p.vx+Math.sin(t/400+p.r)*.6;p.y+=p.vy;p.r+=p.vr;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.globalAlpha=alt>3800?Math.max(0,1-(alt-3800)/900):1;c.fillStyle=p.f;c.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*1.3))+2);c.restore()}
   if(alt<4700)requestAnimationFrame(step);else c.clearRect(0,0,W,H)};requestAnimationFrame(step)}
 
+/* links 50 px frei für den Stift-Knopf der Werkzeugleiste, Rest: Bühne so groß wie möglich, mittig */
+const tf=$('tf'),RAND=50,passe=()=>{const k=Math.min((innerWidth-RAND)/1280,innerHeight/720),x=RAND+(innerWidth-RAND-1280*k)/2,y=(innerHeight-720*k)/2;tf.style.transform=`translate(${x}px,${y}px) scale(${k})`};addEventListener('resize',passe);addEventListener('orientationchange',()=>setTimeout(passe,200));passe()
 feldMalen();teamsMalen();standZeigen();uhrZeig();einstellungen()
 window.__tf={get S(){return S},get auf(){return auf},get pos(){return pos},get tore(){return tore},taste,anpfiff}
 })()
