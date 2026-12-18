@@ -823,8 +823,9 @@ const ragtRaus=()=>{const m=main.getBoundingClientRect();return [...main.childre
 /* Beschriften: Wortkarten rechts oder unten – je nachdem, wo das Bild größer bleiben kann; dann Bild so groß wie möglich */
 const bsPassen=()=>{const bx=main.querySelector('.bsbild'),w=main.querySelector('.bsw');if(!bx||!w)return;const h0=parseFloat(bx.style.height),w0=parseFloat(bx.style.width);
   const setz=f=>{bx.style.height=(h0*f).toFixed(1)+'px';bx.style.width=(w0*f).toFixed(1)+'px';};
-  const probe=u=>{w.classList.toggle('unten',u);let f=1;setz(f);while(f>.4&&ragtRaus()){f=+(f-.04).toFixed(2);setz(f);}return ragtRaus()?0:f;};
-  const fR=probe(false),fU=probe(true);if(fR>=fU)probe(false);};
+  /* drei Anordnungen: Wörter rechts unter den Nummern, Wörter unten, oder (bei hohen Bildern) Nummern und Wörter nebeneinander rechts */
+  const probe=u=>{w.classList.toggle('unten',u==='unten');w.classList.toggle('neben',u==='neben');let f=1;setz(f);while(f>.4&&ragtRaus()){f=+(f-.04).toFixed(2);setz(f);}return ragtRaus()?0:f;};
+  const fR=probe('rechts'),fU=probe('unten'),fN=probe('neben'),best=fN>Math.max(fR,fU)+.05?'neben':fR>=fU?'rechts':'unten';probe(best);};
 Object.assign(EXTRA_T,{
  /* Einlegen (17.12.): Bildkarten an die richtige Stelle im Bild legen, z. B. Organe in den Körperumriss. ziele:[{n,fig,x,y}] */
  einlegen:s=>{const P=s.ziele,n=P.length,platz=Array(n).fill(null);let wahl=null;const pool=shuffle(P.map((p,i)=>i));
@@ -925,7 +926,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 /* ab 7 Nummern: Felder in zwei Spalten, Wortkarten etwas kleiner – sonst passt die Seite nicht (17.12.) */
 /* Wortkarten stehen rechts unter den Feldern – so bleibt mehr Höhe fürs Bild (17.12.) */
 .bsr{display:flex;flex-direction:column;gap:16px;width:360px}.bsr:has(.viele){width:720px}
-.bsw.unten .bsr{display:contents}.bsw.unten .bspool{grid-column:1/-1;width:auto;max-width:1460px;margin-top:4px}.bsr .bspool{margin-top:0;width:100%}.bsziele{width:360px}
+.bsw.unten .bsr{display:contents}
+.bsw.neben .bsr{display:flex;flex-direction:row;align-items:flex-start;gap:22px;width:auto}.bsw.neben .bspool{margin-top:0;width:max-content;flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:10px}.bsw.neben .bsziele{width:330px;flex:none}.bsw.unten .bspool{grid-column:1/-1;width:auto;max-width:1460px;margin-top:4px}.bsr .bspool{margin-top:0;width:100%}.bsziele{width:360px}
 .bsziele.viele{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 12px;width:720px}
 .bspool.viele{gap:8px}.bspool.viele .bsk{font-size:25px;padding:5px 12px}
 .bsz{display:flex;align-items:center;gap:10px;min-height:56px;border:3px dashed #9aa4b2;border-radius:14px;padding:4px 8px;background:#fff;cursor:pointer}

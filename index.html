@@ -42,6 +42,17 @@ dialog #sicherung{display:block;width:auto;max-width:none;margin:18px 0 0;paddin
 #work .stepper{display:inline-flex;align-items:center;gap:6px;font-weight:bold}
 #work .stepper button{min-width:50px;min-height:50px;padding:0;font-size:26px;background:#ecf4ef;border-radius:12px}
 #work .stepper output{min-width:42px;text-align:center;font-size:23px}
+/* Dokumentenkamera */
+#work .cam2,#work .cam3{gap:6px;align-items:center}#work .camgr{font-weight:bold;color:#487967;margin-left:6px}
+#work #zoomVal{min-width:62px;text-align:center;font-weight:bold}#work .camsl{display:inline-flex;align-items:center;gap:4px;font-size:22px}#work .camsl input{width:110px}
+#work #merkListe{display:inline-flex;gap:8px}#work .merkb{position:relative;display:inline-block}#work .merkb img{height:52px;border-radius:8px;border:2px solid #a1c9b8;display:block}
+#work .merkb button{position:absolute;right:-8px;top:-8px;width:26px;height:26px;min-height:26px;padding:0;border-radius:50%;font-size:16px;line-height:1}
+#work #camStage{display:block}#work #camStage.vgl{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center}#work #camStage.vgl.zwei #snap{display:none}
+#work .camVgl{display:contents}#work .camVgl img{width:100%;max-height:calc(100vh - 230px);object-fit:contain;border-radius:10px;background:#fff}
+#work #camStage.vgl #snap{max-width:100%;max-height:calc(100vh - 230px)}#work #snap.pan{cursor:grab}
+#work.expanded #snap{max-height:calc(100vh - 150px)}#work.expanded .camVgl img,#work.expanded #camStage.vgl #snap{max-height:calc(100vh - 150px)}
+canvas.wz-ink{background:none!important;height:auto;width:auto;border:0;border-radius:0}
+body:not(.wz-raum) .wz-tab,body:not(.wz-raum) .wz-bar,body:not(.wz-raum) .wz-fly,body:not(.wz-raum) .wz-w,body:not(.wz-raum) .wz-ink{display:none!important}
 /* Abstimmung: eigene Antworten */
 .poll .vvor{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:4px 0 2px}.poll .vvor span{font-weight:bold;color:#487967}
 .poll .vvor button{padding:8px 14px;margin:0;font:700 18px GrundL,sans-serif;border-radius:12px;max-width:100%}
@@ -214,6 +225,7 @@ const MATERIAL = [
   {klasse:2, fach:'deutsch', titel:'Wortarten', info:'Präsentation · Nomen, Verben, Adjektive zum Auswählen · Proben · Wörter sortieren · der, die, das · Einzahl und Mehrzahl · ich, du, er · Wortarten-Blitz mit Bewegung · Quatschsätze würfeln', icon:'wortarten', url:'wortarten.html'},
   {klasse:2, fach:'deutsch', titel:'Schreibschrift (SAS)', info:'Schulausgangsschrift auf Lineatur · Schreibweg zum Vorschreiben · Buchstaben, Verbindungen, Wörter, eigener Text · nachspuren und schreiben · Schreibschrift lesen', icon:'sas', url:'schreibschrift.html'},
   {klasse:'alle', stufe:'Klasse 1–3', fach:'mathe', titel:'Blitzrechnen', info:'Plus, Minus, Mal, Geteilt bis 1000 · Verliebte Zahlen · Hunderter- und Tausenderfreunde · Verdoppeln · Nachbarzahlen · Stellenwerte · Blitzblick', icon:'blitz', url:'blitzrechnen.html'},
+  {klasse:'alle', stufe:'Klasse 1–4', fach:'mathe', titel:'Tafelfußball', info:'Spiel für zwei Teams an der Tafel · Wer zuerst richtig rechnet, schießt den Ball weiter · plus, minus, mal, geteilt · bis 10, 20, 100, 1000', icon:'fussball', url:'tafelfussball.html'},
   {klasse:'alle', stufe:'Klasse 1–4', fach:'mathe', titel:'Uhr', info:'Tafeluhr mit Zeigern zum Ziehen · Uhr lesen · Uhr stellen', icon:'uhr', url:'uhr.html'},
   {klasse:'alle', stufe:'Klasse 1–4', fach:'mathe', titel:'Zahl des Tages', info:'Tafelbild zu einer Zahl · Zahlenraum 10 bis 1 Million · Zahl schreiben, Stellenwerte, Material, Nachbarzahlen und -zehner, Zahlenstrahl, Zerlegen, Verliebte Zahlen … · Felder je Zahlenraum wählbar · Kreide, Lösungen, Rätsel, Arbeitsblatt drucken', icon:'zdt', url:'zahl-des-tages.html'},
   {klasse:'alle', stufe:'Klasse 1–4', fach:'mathe', titel:'Zahlenstrahl', info:'bis 10, 20, 100, 1000 und 1 000 000 · Pfeile setzen · Welche Zahl? · Wo liegt die Zahl?', icon:'strahl', url:'zahlenstrahl.html'},
@@ -306,6 +318,7 @@ const ICON = {malreihe:'<svg viewBox="0 0 96 96">'+Array.from({length:12},(_,i)=
   escape:'<svg viewBox="0 0 80 80" aria-hidden="true"><rect x="10" y="30" width="60" height="44" fill="#33467a"/><path d="M6 32 L40 6 L74 32Z" fill="#8e2b3b"/><path d="M30 74 V56 a10 10 0 0 1 20 0 V74Z" fill="#6b4220"/><rect x="44" y="40" width="16" height="14" rx="3" fill="#f5c542"/><path d="M47 40 v-4 a5 5 0 0 1 10 0 v4" stroke="#c88a12" stroke-width="3" fill="none"/><circle cx="20" cy="44" r="4" fill="#ffd56a"/></svg>',
   tstart:'<svg viewBox="0 0 80 80" aria-hidden="true"><rect x="8" y="14" width="64" height="58" rx="8" fill="#fff" stroke="currentColor" stroke-width="5"/><rect x="8" y="14" width="64" height="16" rx="6" fill="#e07b00"/><path d="M24 8v12M56 8v12" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="30" cy="50" r="10" fill="#f5c542"/><path d="M44 58h18a8 8 0 0 0-2-16 10 10 0 0 0-18 4 6 6 0 0 0 2 12z" fill="#b9cde6"/></svg>',
   timer:'<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="44" r="30" fill="#fff" stroke="currentColor" stroke-width="5"/><path d="M40 44V20A24 24 0 0 1 61 56Z" fill="#2f6fd0"/><path d="M32 8h16" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>',
+  fussball:'<svg viewBox="0 0 80 80" aria-hidden="true"><rect x="6" y="16" width="68" height="48" rx="7" fill="#4aa85a"/><g fill="none" stroke="#fff" stroke-width="3"><path d="M40 16v48M6 29h11v22H6M74 29H63v22h11"/><circle cx="40" cy="40" r="9"/></g><circle cx="53" cy="47" r="9" fill="#fff" stroke="#1f2328" stroke-width="2.5"/><path d="M53 41.5l4.5 3.3-1.7 5.2h-5.6l-1.7-5.2Z" fill="#1f2328"/></svg>',
   schr:'<svg viewBox="0 0 80 80" aria-hidden="true"><g font-family="inherit" font-weight="700" style="font-variant-numeric:tabular-nums"><g text-anchor="end" font-size="19" letter-spacing="2"><text x="71" y="19" fill="currentColor">358</text><text x="71" y="39" fill="currentColor">467</text><text x="71" y="77" fill="#1f5fbf">825</text></g><text x="15" y="39" font-size="20" text-anchor="middle" fill="currentColor">+</text><g font-size="11" text-anchor="middle" fill="#c8362e"><text x="38.5" y="52">1</text><text x="51" y="52">1</text></g></g><path d="M9 57h64" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>',
   stw:'<svg viewBox="0 0 80 80" aria-hidden="true"><rect x="6" y="12" width="68" height="56" rx="8" fill="#fff" stroke="currentColor" stroke-width="4"/><path d="M29 12v56M51 12v56M6 28h68" stroke="currentColor" stroke-width="4"/><circle cx="17.5" cy="40" r="5" fill="#1f2a44"/><circle cx="40" cy="40" r="5" fill="#1f2a44"/><circle cx="40" cy="54" r="5" fill="#1f2a44"/><circle cx="62.5" cy="40" r="5" fill="#1f2a44"/><circle cx="62.5" cy="54" r="5" fill="#1f2a44"/></svg>',
   box:'<svg viewBox="0 0 80 80" aria-hidden="true"><rect x="6" y="16" width="68" height="48" rx="10" fill="#e9cf9f" stroke="#8a6433" stroke-width="4"/><path d="M40 16v48" stroke="#8a6433" stroke-width="4"/><circle cx="19" cy="32" r="6" fill="#d64535"/><circle cx="28" cy="48" r="6" fill="#d64535"/><circle cx="16" cy="52" r="6" fill="#d64535"/><circle cx="55" cy="36" r="6" fill="#1f5fbf"/><circle cx="62" cy="52" r="6" fill="#1f5fbf"/></svg>',
@@ -1049,35 +1062,69 @@ function growing(n,m,kind){
  return `<svg viewBox="0 0 480 290" style="width:100%;height:44vh">${img}<path d="M129 267Q151 241 188 247Q221 222 260 242Q319 236 352 267Z" fill="#aa714c"/><path d="M147 265Q191 242 228 253T329 261" fill="none" stroke="#805438" stroke-width="6" stroke-linecap="round"/>${!n?'<ellipse cx="237" cy="236" rx="12" ry="7" fill="#f3c282" transform="rotate(-25 237 236)"/>':''}</svg>`
 }
 function camera(){
+ /* Dokumentenkamera (18.12.): Livebild und Standbild auf einer Zeichenfläche – drehen, Lupe, Helligkeit/Kontrast, Schwarz-weiß,
+    Stift (dreht und vergrößert sich mit), Bilder merken und vergleichen, Schatztafel-Werkzeugleiste. Nichts wird gespeichert. */
  const w=$('work')
- w.innerHTML=`<div class="row"><button id="live" class="active">Kamera testen</button><select id="device" aria-label="Kamera" hidden></select><button id="freeze" disabled>Bild einfrieren</button><input id="pen" type="color" value="#bc3d29" aria-label="Stiftfarbe"><button id="undo">Rückgängig</button><button id="camBig">Tafelansicht</button><button id="off">Ausschalten</button></div><p id="cameraInfo" role="status">Die Kamera muss am PC als Videoquelle verfügbar sein. Keine Tonaufnahme. Beim Verlassen wird das Bild verworfen.</p><video id="feed" autoplay playsinline muted hidden></video><canvas id="snap" hidden></canvas>`
+ w.innerHTML=`<div class="row cam1"><button id="live" class="active">Kamera starten</button><select id="device" aria-label="Kamera" hidden></select><button id="freeze" disabled>Bild einfrieren</button><button id="rot" disabled aria-label="Bild drehen">↻ Drehen</button><button id="camBig">Tafelansicht</button><button id="wzOpen">✏️ Werkzeugleiste</button><button id="off">Ausschalten</button></div>
+ <div class="row cam2"><span class="camgr">Stift</span><input id="pen" type="color" value="#bc3d29" aria-label="Stiftfarbe"><button id="undo">Rückgängig</button>
+ <span class="camgr">Lupe</span><button id="zoomOut" aria-label="Verkleinern">−</button><output id="zoomVal">100 %</output><button id="zoomIn" aria-label="Vergrößern">+</button><button id="pan" aria-pressed="false">✋ Verschieben</button>
+ <label class="camsl">☀<input id="hell" type="range" min="60" max="190" value="100" aria-label="Helligkeit"></label><label class="camsl">◐<input id="kontr" type="range" min="60" max="240" value="100" aria-label="Kontrast"></label><button id="sw" aria-pressed="false">Schwarz-weiß</button><button id="reset">Zurücksetzen</button></div>
+ <div class="row cam3"><button id="merk" disabled>📌 Bild merken</button><span id="merkListe"></span><button id="vergl" disabled aria-pressed="false">Vergleichen</button></div>
+ <p id="cameraInfo" role="status">Die Kamera muss am PC als Videoquelle verfügbar sein. Keine Tonaufnahme. Beim Verlassen werden alle Bilder verworfen.</p>
+ <div id="camStage"><div class="camVgl" id="camVgl" hidden></div><canvas id="snap" hidden></canvas></div><video id="feed" autoplay playsinline muted hidden></video>`
  const video=$('feed'),canvas=$('snap'),ctx=canvas.getContext('2d'),msg=$('cameraInfo'),select=$('device'),photo=document.createElement('canvas')
- let stream,id=0,strokes=[],drawing=false
- function stop(){id++;stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;video.hidden=canvas.hidden=true;canvas.width=photo.width=0;strokes=[];$('freeze').disabled=true;msg.textContent='Kamera aus.'}
+ let stream,id=0,strokes=[],drawing=false,raf=0,rot=0,zoom=1,px=0,py=0,pan=false,hell=100,kontr=100,sw=false,merk=[],vgl=false
+ const src=()=>stream&&video.videoWidth?video:photo.width?photo:null
+ const srcW=()=>{const s=src();return s===video?video.videoWidth:photo.width},srcH=()=>{const s=src();return s===video?video.videoHeight:photo.height}
+ const matrix=()=>{const W=srcW(),H=srcH();return new DOMMatrix().translate(canvas.width/2+px,canvas.height/2+py).scale(zoom).rotate(rot).translate(-W/2,-H/2)}
+ function groesse(){const W=srcW(),H=srcH();if(!W)return;const q=rot%180?[H,W]:[W,H];if(canvas.width!==q[0]||canvas.height!==q[1]){canvas.width=q[0];canvas.height=q[1]}}
+ function draw(){const s=src();if(!s)return;groesse();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.setTransform(matrix())
+  ctx.filter=`brightness(${hell}%) contrast(${kontr}%)${sw?' grayscale(1)':''}`;ctx.drawImage(s,0,0);ctx.filter='none'
+  const lw=Math.max(srcW(),srcH())/300;for(let t of strokes){ctx.strokeStyle=t.color;ctx.lineWidth=lw;ctx.lineJoin=ctx.lineCap='round';ctx.beginPath();for(let [x,y] of t.points)ctx.lineTo(x,y);ctx.stroke()}
+  ctx.setTransform(1,0,0,1,0,0)}
+ function loop(){draw();if(stream)raf=requestAnimationFrame(loop)}
+ function knoepfe(){const da=!!src();$('rot').disabled=$('merk').disabled=!da;$('vergl').disabled=!merk.length;$('zoomVal').textContent=Math.round(zoom*100)+' %';$('pan').setAttribute('aria-pressed',String(pan));$('sw').setAttribute('aria-pressed',String(sw));canvas.classList.toggle('pan',pan)
+  $('merkListe').innerHTML=merk.map((m,k)=>`<span class="merkb"><img src="${m}" alt="Gemerktes Bild ${k+1}"><button data-mx="${k}" aria-label="Gemerktes Bild ${k+1} löschen">×</button></span>`).join('');$('merkListe').querySelectorAll('[data-mx]').forEach(b=>b.onclick=()=>{merk.splice(+b.dataset.mx,1);if(!merk.length)setVgl(false);else zeigeVgl();knoepfe()})}
+ function stop(){id++;cancelAnimationFrame(raf);stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;$('freeze').disabled=true;if(!photo.width){canvas.hidden=true}else draw();knoepfe()}
+ function aus(){stop();photo.width=0;canvas.hidden=true;strokes=[];merk=[];setVgl(false);knoepfe();msg.textContent='Kamera aus.'}
  async function start(device){
- stop();const current=id;msg.textContent='Bitte Kamerazugriff erlauben.'
- try{
- let input=await navigator.mediaDevices.getUserMedia({video:device?{deviceId:{exact:device}}:{width:{ideal:1920}},audio:false})
- if(id!==current){input.getTracks().forEach(t=>t.stop());return}
- stream=input;video.srcObject=input;video.hidden=false;await video.play();if(current!==id)return
- $('freeze').disabled=false;msg.textContent='Livebild · Zum Beschriften zuerst einfrieren.'
- let devices=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==='videoinput');if(current!==id)return
- select.replaceChildren(...devices.map((d,i)=>new Option(d.label||'Kamera '+(i+1),d.deviceId)));select.hidden=false;select.value=input.getVideoTracks()[0].getSettings().deviceId
- }catch(e){if(current!==id)return;stop();msg.textContent=e.name==='NotAllowedError'?'Kamerazugriff nicht erlaubt.':'Keine Kamera verfügbar. Ein HDMI-Eingang am Display allein reicht nicht aus.'}
+  stop();photo.width=0;strokes=[];const current=id;msg.textContent='Bitte Kamerazugriff erlauben.'
+  try{
+  let input=await navigator.mediaDevices.getUserMedia({video:device?{deviceId:{exact:device}}:{width:{ideal:1920}},audio:false})
+  if(id!==current){input.getTracks().forEach(t=>t.stop());return}
+  stream=input;video.srcObject=input;await video.play();if(current!==id)return
+  canvas.hidden=false;$('freeze').disabled=false;msg.textContent='Livebild · Ihr könnt direkt darauf schreiben. „Bild einfrieren“ hält es fest.';loop();knoepfe()
+  let devices=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==='videoinput');if(current!==id)return
+  select.replaceChildren(...devices.map((d,i)=>new Option(d.label||'Kamera '+(i+1),d.deviceId)));select.hidden=false;select.value=input.getVideoTracks()[0].getSettings().deviceId
+  }catch(e){if(current!==id)return;stop();msg.textContent=e.name==='NotAllowedError'?'Kamerazugriff nicht erlaubt.':'Keine Kamera verfügbar. Ein HDMI-Eingang am Display allein reicht nicht aus.'}
  }
- $('live').onclick=()=>start(select.value);select.onchange=()=>start(select.value);$('off').onclick=stop
+ $('live').onclick=()=>start(select.value);select.onchange=()=>start(select.value);$('off').onclick=aus
  $('camBig').onclick=e=>e.target.textContent=w.classList.toggle('expanded')?'Verkleinern':'Tafelansicht'
- $('freeze').onclick=()=>{if(!video.videoWidth)return
- canvas.width=photo.width=video.videoWidth;canvas.height=photo.height=video.videoHeight;photo.getContext('2d').drawImage(video,0,0)
- stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;video.hidden=true;canvas.hidden=false;$('freeze').disabled=true;msg.textContent='Standbild · Kamera aus. Schreibe direkt auf das Bild. „Kamera testen“ startet neu.';draw()}
- function draw(){if(!photo.width)return;ctx.drawImage(photo,0,0);for(let s of strokes){ctx.strokeStyle=s.color;ctx.lineWidth=canvas.width/300;ctx.lineJoin=ctx.lineCap='round';ctx.beginPath();for(let [x,y] of s.points)ctx.lineTo(x,y);ctx.stroke()}}
- function point(e){let r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height]}
- canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);strokes.push({color:$('pen').value,points:[point(e)]});drawing=true}
- canvas.onpointermove=e=>{if(drawing&&canvas.hasPointerCapture(e.pointerId)&&strokes.length){strokes.at(-1).points.push(point(e));draw()}}
- canvas.onpointercancel=canvas.onpointerup=()=>drawing=false
+ $('freeze').onclick=()=>{if(!video.videoWidth)return;photo.width=video.videoWidth;photo.height=video.videoHeight;photo.getContext('2d').drawImage(video,0,0);stop();msg.textContent='Standbild · Kamera aus. Schreibe direkt auf das Bild. „Kamera starten“ beginnt neu.';draw()}
+ $('rot').onclick=()=>{rot=(rot+90)%360;px=py=0;draw()}
+ const setZoom=z=>{zoom=Math.max(1,Math.min(5,+z.toFixed(2)));if(zoom===1)px=py=0;draw();knoepfe()}
+ $('zoomIn').onclick=()=>setZoom(zoom*1.25);$('zoomOut').onclick=()=>setZoom(zoom/1.25)
+ $('pan').onclick=()=>{pan=!pan;knoepfe()}
+ $('hell').oninput=e=>{hell=+e.target.value;draw()};$('kontr').oninput=e=>{kontr=+e.target.value;draw()}
+ $('sw').onclick=()=>{sw=!sw;draw();knoepfe()}
+ $('reset').onclick=()=>{rot=0;zoom=1;px=py=0;hell=kontr=100;sw=false;$('hell').value=$('kontr').value=100;pan=false;draw();knoepfe()}
  $('undo').onclick=()=>{strokes.pop();draw()}
+ function setVgl(an){vgl=an&&merk.length>0;$('vergl').setAttribute('aria-pressed',String(vgl));$('camStage').classList.toggle('vgl',vgl);$('camVgl').hidden=!vgl;if(vgl)zeigeVgl()}
+ function zeigeVgl(){const a=merk[0],b=merk[1];$('camVgl').innerHTML=`<img src="${a}" alt="Gemerktes Bild 1">${b?`<img src="${b}" alt="Gemerktes Bild 2">`:''}`;$('camStage').classList.toggle('zwei',!!b)}
+ $('merk').onclick=()=>{if(!src())return;draw();const c=document.createElement('canvas'),f=Math.min(1,1600/Math.max(canvas.width,canvas.height));c.width=canvas.width*f;c.height=canvas.height*f;c.getContext('2d').drawImage(canvas,0,0,c.width,c.height);if(merk.length>=2)merk.shift();merk.push(c.toDataURL('image/jpeg',.88));msg.textContent=merk.length===1?'Bild gemerkt. Merkt euch noch ein zweites Bild oder vergleicht es mit dem aktuellen.':'Zwei Bilder gemerkt – „Vergleichen“ zeigt sie nebeneinander.';if(vgl)zeigeVgl();knoepfe()}
+ $('vergl').onclick=()=>setVgl(!vgl)
+ /* Werkzeugleiste der Schatztafel: nur hier auf der Startseite nachladen */
+ $('wzOpen').onclick=()=>{document.body.classList.add('wz-raum');if(window.Werkzeuge){Werkzeuge.auf();return}const sc=document.createElement('script');sc.src='werkzeug.js';sc.onload=()=>{window.stSetup&&stSetup();window.Werkzeuge&&Werkzeuge.auf()};document.body.append(sc)}
+ function point(e){let r=canvas.getBoundingClientRect();const x=(e.clientX-r.left)*canvas.width/r.width,y=(e.clientY-r.top)*canvas.height/r.height;const p=matrix().inverse().transformPoint(new DOMPoint(x,y));return [p.x,p.y]}
+ let ziehe=null
+ canvas.onpointerdown=e=>{if(!src())return;canvas.setPointerCapture(e.pointerId);if(pan){ziehe=[e.clientX,e.clientY,px,py];return}strokes.push({color:$('pen').value,points:[point(e)]});drawing=true}
+ canvas.onpointermove=e=>{if(!canvas.hasPointerCapture(e.pointerId))return;if(ziehe){const r=canvas.getBoundingClientRect(),k=canvas.width/r.width;px=ziehe[2]+(e.clientX-ziehe[0])*k;py=ziehe[3]+(e.clientY-ziehe[1])*k;draw();return}if(drawing&&strokes.length){strokes.at(-1).points.push(point(e));if(!stream)draw()}}
+ canvas.onpointercancel=canvas.onpointerup=()=>{drawing=false;ziehe=null}
+ knoepfe()
  const hidden=()=>{if(document.hidden&&!photo.width)stop()}
- addEventListener('pagehide',stop);document.addEventListener('visibilitychange',hidden);clean=()=>{stop();removeEventListener('pagehide',stop);document.removeEventListener('visibilitychange',hidden)}
+ addEventListener('pagehide',aus);document.addEventListener('visibilitychange',hidden)
+ clean=()=>{aus();removeEventListener('pagehide',aus);document.removeEventListener('visibilitychange',hidden)
+  if(window.Werkzeuge){const b=document.querySelector('.wz-bar [title="Alles Gemalte löschen"]');if(b&&Werkzeuge.striche){b.click();b.click()}Werkzeuge.zu()}document.body.classList.remove('wz-raum')}
 }
 
 function goal(){

@@ -79,6 +79,7 @@ Jede Präsentation startet mit **nummerierten Kacheln** – man wählt, was heut
 | Ziffern schreiben | 1 | Schreibweg 0–9 im Kästchen, Merksätze, Nachspuren |
 | Verliebte Zahlen | 1 | Herzhälften zur Zielzahl ziehen – Partner bis 10, 20 und 100 |
 | Blitzrechnen | 1–3 | Plus, Minus, Mal, Geteilt, Verdoppeln, Nachbarzahlen, Stellenwerte, Blitzblick |
+| Tafelfußball | 1–4 | Zwei Teams rechnen um die Wette an der Tafel: richtige Antwort schiebt den Ball ein Feld weiter; plus, minus, mal, geteilt bis 10/20/100/1000, Spielende nach Zeit oder Toren |
 | Zahl des Tages | 1–4 | Tafelbild zu einer Zahl im Zahlenraum 10 bis 1 Million: Zahl schreiben, Stellenwerte, Material, Nachbarzahlen und -zehner, Zahlenstrahl, Zerlegen, Verliebte Zahlen … – Felder je Zahlenraum wählbar, Kreide, Lösungen, Rätsel, Arbeitsblatt drucken |
 | Uhr | 1–4 | Tafeluhr mit Zeigern zum Ziehen, Uhr lesen und stellen |
 | Zahlenstrahl | 1–4 | bis 10, 20, 100, 1000 und 1 Million, Pfeile setzen, Zahlen finden |

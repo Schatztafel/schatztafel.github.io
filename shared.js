@@ -344,6 +344,8 @@ function names(area,bar){
 #st-font.st-font2 .st-done{min-height:52px;font-size:19px;font-weight:bold;color:#fff;background:#2f6f5c;border:none;border-radius:12px;cursor:pointer}
 `;document.head.append(css)}
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',setup);else setup()
+/* Startseite (Dokumentenkamera) lädt die Werkzeugleiste erst später nach – dann hier noch einmal einrichten */
+window.stSetup=()=>{if(!document.querySelector('.st-tools'))setup()}
 window.magnetize=function(row,pool,drop){
  let active=null
  function mark(e){
@@ -404,6 +406,9 @@ const FORMEN={
    +L('M8 84A42 12 0 0 1 92 84',true)+L('M8 16V84A42 12 0 0 0 92 84V16')+L(ELL(50,16,42,12))},
  Kegel:{w:210,h:250,koerper:1,svg:()=>F('M50 5L8 84A42 12 0 0 0 92 84Z',.38)
    +L('M8 84A42 12 0 0 1 92 84',true)+L('M8 84L50 5 92 84A42 12 0 0 1 8 84')},
+ /* Heft (18.12.): Karofeld und Grundschul-Lineatur – beim Ziehen kommen Kästchen/Zeilen dazu, sie werden nicht verzerrt */
+ Karofeld:{w:576,h:384,heft:'karo',svg:()=>`<rect x="4" y="4" width="92" height="92" fill="#fff" stroke="#9cb9d3" stroke-width="2"/>`+[20,36,52,68,84].map(v=>`<path d="M${v} 4V96M4 ${v}H96" stroke="#9cb9d3" stroke-width="1.6"/>`).join('')},
+ Lineatur:{w:640,h:330,heft:'linie',svg:()=>`<rect x="4" y="4" width="92" height="92" fill="#fff" stroke="#c9d6e2" stroke-width="1.5"/>`+[10,58].map(y=>`<rect x="4" y="${y+10}" width="92" height="10" fill="#e3f1e7"/><path d="M4 ${y}H96M4 ${y+10}H96M4 ${y+30}H96" stroke="#7fa7c9" stroke-width="1.6"/><path d="M4 ${y+20}H96" stroke="#3f6f99" stroke-width="2.6"/>`).join('')},
  Pyramide:{w:240,h:240,koerper:1,svg:()=>F('M50 6L6 92H66Z',.4)+F('M50 6L66 92 94 66Z',.28)
    +L('M50 6L34 66M34 66L6 92M34 66H94',true)+L('M6 92H66L94 66M50 6L6 92M50 6L66 92M50 6L94 66')}
 }
@@ -412,6 +417,9 @@ const css=`
 .stf{position:fixed;left:0;top:0;z-index:${Z};touch-action:none;cursor:grab;transform-origin:50% 50%}
 .stf svg{width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
 .stf.umriss .stf-fill{display:none}
+.stf.heft{cursor:grab}.stf .stf-heft{position:absolute;inset:0;border:2px solid #8fb0cd;border-radius:4px;box-shadow:0 2px 10px #0001}
+.stf .stf-heft.rand::after{content:'';position:absolute;top:0;bottom:0;right:calc(var(--rg) * 2);width:2.5px;background:#d9534a}
+.stf-bar button.an{background:#ffe7a3}
 .stf.sel{outline:3px dashed #4b8fd6;outline-offset:8px}
 .stf i{position:absolute;width:34px;height:34px;border-radius:50%;background:#fff;border:3px solid #4b8fd6;display:none;touch-action:none}
 .stf.sel i{display:block}
@@ -434,6 +442,12 @@ const css=`
 .stf-wahl .stf-zu{margin-left:auto}`
 const st=document.createElement('style');st.textContent=css;document.head.append(st)
 const kleinSvg=(k,c)=>`<svg viewBox="-4 -4 108 108" preserveAspectRatio="xMidYMid meet" style="--fc:${c}">${FORMEN[k].svg('stfk'+k.replace(/\W/g,''))}</svg>`
+/* Heft-Felder: Muster als Hintergrund in echter Pixelgröße (data-s = Kästchen-/Bandgröße, data-p = w weiß / t durchsichtig, data-r = roter Rand) */
+function heftStil(el){const k=FORMEN[el.dataset.k];if(!k||!k.heft)return;const d=el.querySelector('.stf-heft'),g=+el.dataset.s||48,weiss=el.dataset.p!=='t',L1='#8fb0cd',L2='#3f6f99'
+ let bg
+ if(k.heft==='karo')bg=`linear-gradient(${L1} 1.5px,transparent 1.5px) 0 0/${g}px ${g}px,linear-gradient(90deg,${L1} 1.5px,transparent 1.5px) 0 0/${g}px ${g}px`
+ else{const b=Math.round(g*.62),r=3*b+Math.round(b*.8);bg=`repeating-linear-gradient(to bottom,${L1} 0 2px,transparent 2px ${b}px,${L1} ${b}px ${b+2}px,#e3f1e7 ${b+2}px ${2*b}px,${L2} ${2*b}px ${2*b+3}px,transparent ${2*b+3}px ${3*b}px,${L1} ${3*b}px ${3*b+2}px,transparent ${3*b+2}px ${r}px) 0 ${Math.round(b*.5)}px/100% ${r}px`}
+ d.style.background=bg+(weiss?',#fff':'');d.classList.toggle('rand',el.dataset.r==='1');d.style.setProperty('--rg',g+'px')}
 function bedienen(){const b=document.querySelector('.wz-bar [title="Bedienen (nicht malen)"]');if(b&&b.getAttribute('aria-pressed')!=='true')b.click()}
 function lage(el){return {x:+el.dataset.x,y:+el.dataset.y,w:+el.dataset.w,h:+el.dataset.h,a:+el.dataset.a}}
 function setz(el,o){Object.assign(el.dataset,{x:o.x,y:o.y,w:o.w,h:o.h,a:o.a});el.style.width=o.w+'px';el.style.height=o.h+'px';el.style.transform=`translate(${o.x}px,${o.y}px) rotate(${o.a}deg)`;if(el===sel)leiste()}
@@ -441,6 +455,16 @@ let bar=null
 function leiste(){
  if(!sel){bar&&bar.remove();bar=null;return}
  if(!bar){bar=document.createElement('div');bar.className='stf-bar';document.body.append(bar)}
+ if(sel.classList.contains('heft')){const kar=FORMEN[sel.dataset.k].heft==='karo'
+  bar.innerHTML=`<button data-h="-" title="Kästchen kleiner">${kar?'▦':'☰'} −</button><button data-h="+" title="Kästchen größer">${kar?'▦':'☰'} +</button><button data-h="p" title="Papier weiß oder durchsichtig">${sel.dataset.p==='t'?'◻︎ durchsichtig':'⬜ weiß'}</button>${kar?`<button data-h="r" title="Roter Rand" class="${sel.dataset.r==='1'?'an':''}">▕ Rand</button>`:''}<button data-t="kopie" title="Kopieren">⧉</button><button data-t="weg" title="Löschen">🗑</button>`
+  bar.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();if(!sel)return;const h=b.dataset.h
+   if(h==='-'||h==='+'){const z=[32,40,48,56,64,80],i=z.indexOf(+sel.dataset.s);sel.dataset.s=z[Math.max(0,Math.min(z.length-1,(i<0?2:i)+(h==='+'?1:-1)))]}
+   else if(h==='p')sel.dataset.p=sel.dataset.p==='t'?'w':'t'
+   else if(h==='r')sel.dataset.r=sel.dataset.r==='1'?'0':'1'
+   else if(b.dataset.t==='kopie'){const o=lage(sel),alt=sel;const n=neu(alt.dataset.k,{...o,x:o.x+30,y:o.y+30},'',true);Object.assign(n.dataset,{s:alt.dataset.s,p:alt.dataset.p,r:alt.dataset.r||'0'});heftStil(n)}
+   else if(b.dataset.t==='weg'){const x=sel;waehle(null);x.remove()}
+   if(sel)heftStil(sel);leiste()})
+ }else{
  bar.innerHTML=FARBEN.map(([n,c])=>`<button class="fb${sel.style.getPropertyValue('--fc')===c?' an':''}" style="background:${c}" title="${n}" data-c="${c}"></button>`).join('')
   +`<button data-t="voll" title="gefüllt oder nur Umriss">${sel.classList.contains('umriss')?'◻︎':'◼︎'}</button><button data-t="kopie" title="Kopieren">⧉</button><button data-t="weg" title="Löschen">🗑</button>`
  bar.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();if(!sel)return
@@ -449,6 +473,8 @@ function leiste(){
   else if(b.dataset.t==='kopie'){const o=lage(sel);neu(sel.dataset.k,{...o,x:o.x+30,y:o.y+30},sel.style.getPropertyValue('--fc'),!sel.classList.contains('umriss'))}
   else if(b.dataset.t==='weg'){const s=sel;waehle(null);s.remove()}
   leiste()})
+ }
+ if(!sel)return
  const r=sel.getBoundingClientRect(),bw=bar.offsetWidth,bh=bar.offsetHeight
  let x=Math.max(6,Math.min(innerWidth-bw-6,r.left+r.width/2-bw/2)),y=r.top-bh-76;if(y<6)y=Math.min(innerHeight-bh-6,r.bottom+20)
  bar.style.left=x+'px';bar.style.top=y+'px'
@@ -457,10 +483,11 @@ function waehle(el){if(sel)sel.classList.remove('sel');sel=el;if(el)el.classList
 function neu(k,o,c,v){
  const f=FORMEN[k];if(!f)return
  const el=document.createElement('div');el.className='stf'+(v?'':' umriss');el.dataset.k=k;el.title=k;el.style.setProperty('--fc',c)
- el.innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none">${f.svg('stfg'+(++nr))}</svg><i class="stf-gr" title="Größe ändern"></i><i class="stf-dr" title="Drehen"></i>`
+ el.innerHTML=(f.heft?`<div class="stf-heft"></div>`:`<svg viewBox="0 0 100 100" preserveAspectRatio="none">${f.svg('stfg'+(++nr))}</svg>`)+`<i class="stf-gr" title="Größe ändern"></i><i class="stf-dr" title="Drehen"></i>`
+ if(f.heft){el.classList.add('heft');el.classList.remove('umriss');if(!el.dataset.s)el.dataset.s=48;if(!el.dataset.p)el.dataset.p='w'}
  document.body.append(el)
  if(!o){const n=document.querySelectorAll('.stf').length%6;o={w:f.w,h:f.h,x:Math.round(innerWidth/2-f.w/2+n*28),y:Math.round(innerHeight/2-f.h/2+n*28-40),a:0}}
- setz(el,o);greif(el);waehle(el);return el
+ setz(el,o);heftStil(el);greif(el);waehle(el);return el
 }
 function greif(el){
  el.addEventListener('pointerdown',e=>{
@@ -490,8 +517,9 @@ function offen(anker){
  if(wahl){wahl.remove();wahl=null;return}
  wahl=document.createElement('div');wahl.className='stf-wahl';wahl.setAttribute('role','dialog');wahl.setAttribute('aria-label','Formen einfügen')
  const knopf=k=>`<button data-k="${k}" title="${k}">${kleinSvg(k,farbe)}<span>${k}</span></button>`
- const malen=()=>{wahl.innerHTML=`<h3>Flächen</h3><div class="stf-rei">${Object.keys(FORMEN).filter(k=>!FORMEN[k].koerper).map(knopf).join('')}</div>
+ const malen=()=>{wahl.innerHTML=`<h3>Flächen</h3><div class="stf-rei">${Object.keys(FORMEN).filter(k=>!FORMEN[k].koerper&&!FORMEN[k].heft).map(knopf).join('')}</div>
   <h3 style="margin-top:12px">Körper</h3><div class="stf-rei">${Object.keys(FORMEN).filter(k=>FORMEN[k].koerper).map(knopf).join('')}</div>
+  <h3 style="margin-top:12px">Heft: Karos und Linien</h3><div class="stf-rei">${Object.keys(FORMEN).filter(k=>FORMEN[k].heft).map(knopf).join('')}</div>
   <div class="stf-zeile">${FARBEN.map(([n,c])=>`<button class="fb${c===farbe?' an':''}" style="background:${c}" title="${n}" data-c="${c}"></button>`).join('')}
    <button data-v="1" class="${voll?'an':''}">◼︎ gefüllt</button><button data-v="0" class="${voll?'':'an'}">◻︎ Umriss</button></div>
   <div class="stf-zeile"><button data-t="alle">Alle Formen entfernen</button><button class="stf-zu" data-t="zu">Fertig</button></div>`
