@@ -64,6 +64,8 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
 #flaeche{position:absolute;left:0;top:0;width:1600px;height:816px;background:#fff;overflow:hidden}
 #flaeche svg,#flaeche canvas,#blatt{position:absolute;left:0;top:0;width:1600px;height:816px}
 #blatt{object-fit:contain;background:#fff}
+#blatt.platz{box-shadow:0 0 0 2px #c9d4e2,4px 4px 14px rgba(0,0,0,.12)}
+#bpPlatz{margin:0 0 16px;display:flex;flex-direction:column;gap:8px}.bpz{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bpz b{font-size:20px;min-width:190px}.bpz .wz{height:50px;font-size:20px}.bpz .wz:disabled{opacity:.4}.bpk2{font-size:17px;color:var(--soft)}
 #fang{position:absolute;inset:0;touch-action:none;cursor:crosshair}
 #fang.radier{cursor:cell}#fang.wahl{cursor:default}#fang.text{cursor:text}
 .klapp{display:flex;align-items:center;gap:8px;padding:0 12px 0 10px}
@@ -177,7 +179,7 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
   <button class="wz" id="bVor" aria-label="Vorige Seite">◀</button><span id="seite">1/1</span><button class="wz" id="bNach" aria-label="Nächste Seite">▶</button><button class="wz" id="bNeu" title="Neue Seite">＋</button><button class="wz" id="bWeg" title="Diese Seite löschen">✕ Seite</button>
   <button class="wz" id="bFull" aria-label="Vollbild">⛶</button>
 </div>
-<div id="bpop" hidden><h2 id="bpTitel">Arbeitsblatt einfügen</h2><p id="bpText"></p><div class="bpk"><button class="wz" id="bpGanz">Ganze Seite</button><button class="wz" id="bpHalb">Groß – 2 Teile</button><button class="wz" id="bpViertel">Sehr groß – 4 Teile</button><button class="wz" id="bpAbbr">Abbrechen</button></div></div>
+<div id="bpop" hidden><h2 id="bpTitel">Arbeitsblatt einfügen</h2><p id="bpText"></p><div id="bpPlatz"><div class="bpz"><b>Platz zum Schreiben:</b><button class="wz" data-o="ohne">ohne</button><button class="wz" data-o="rechts">📄│✏️ Platz rechts</button><button class="wz" data-o="links">✏️│📄 Platz links</button><button class="wz" data-o="unten">Platz unten</button></div><div class="bpz"><b>Blatt nimmt ein:</b><button class="wz" data-g="0.5">die Hälfte</button><button class="wz" data-g="0.62">zwei Drittel</button><span class="bpk2">Im freien Teil: Karos oder Lineatur dieser Seite.</span></div></div><div class="bpk"><button class="wz" id="bpGanz">Ganze Seite</button><button class="wz" id="bpHalb">Groß – 2 Teile</button><button class="wz" id="bpViertel">Sehr groß – 4 Teile</button><button class="wz" id="bpAbbr">Abbrechen</button></div></div>
 <div id="meldung" hidden></div>
 <div id="kpop" hidden><div class="tk"><span>Erkannt:</span><span id="kWort"></span><span style="flex:1"></span><button class="wz" id="kHand">✎ Handschrift zurück</button><button class="wz" id="kZu" aria-label="Schließen">✕</button></div><div class="tk" id="kAlt"></div></div>
 <div id="lpop" hidden><div class="lk"><b>✍ Handschrift beibringen</b><span id="lStand"></span><span style="flex:1"></span><button class="wz" id="lLeer">↺ Nochmal</button><button class="wz" id="lSkip">Überspringen</button><button class="wz" id="lWeiter">Weiter ▶</button><button class="wz" id="lZu" aria-label="Schließen">✕</button></div>
@@ -472,13 +474,14 @@ function geglaettet(s){if(s.f)return s.p;const stufe=s.g==null?0:s.g;if(!stufe||
   GCACHE.set(s,{n:P.length,q:Q});return Q;}
 function strich(x,s,modus,farbe,breite){if(s.voll&&modus!=='weg'){const p=s.p;x.save();x.fillStyle=farbe||s.c;x.beginPath();x.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)x.lineTo(p[i][0],p[i][1]);x.closePath();x.fill();x.restore();return;}x.save();x.lineCap='round';x.lineJoin='round';x.lineWidth=breite||s.w;x.strokeStyle=modus==='weg'?'#000':farbe||s.c;x.globalCompositeOperation=modus==='weg'?'destination-out':'source-over';
   const p=modus==='weg'?s.p:geglaettet(s);x.beginPath();x.moveTo(p[0][0],p[0][1]);if(p.length<3){const q=p[p.length-1];x.lineTo(q[0]+0.1,q[1]+0.1);}else if(s.f){for(let i=1;i<p.length;i++)x.lineTo(p[i][0],p[i][1]);}else{for(let i=1;i<p.length-1;i++){x.quadraticCurveTo(p[i][0],p[i][1],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2);}const q=p[p.length-1];x.lineTo(q[0],q[1]);}x.stroke();x.restore();}
-function zeigeHintergrund(){const sp=seite();$('bg').innerHTML=wiHg(hintergrund(sp.hg,sp.st),sp);$('hgName').textContent=sp.bild?'Linien':HG[sp.hg].n;zeigeBlatt();}
+function zeigeHintergrund(){const sp=seite();$('bg').innerHTML=wiHg(hintergrund(sp.hg,sp.st),sp);$('hgName').textContent=sp.bild&&!sp.bx?'Linien':HG[sp.hg].n;zeigeBlatt();}
 /* Arbeitsblätter: Bilder liegen in IndexedDB (zu groß für localStorage) */
 const IDB=(()=>{let db=null;const auf=()=>db?Promise.resolve(db):new Promise((ok,nein)=>{try{const r=indexedDB.open('schreibtafel',1);r.onupgradeneeded=()=>r.result.createObjectStore('bilder');r.onsuccess=()=>{db=r.result;ok(db);};r.onerror=()=>nein(r.error);}catch(e){nein(e);}});
   const tx=(m,f)=>auf().then(d=>new Promise((ok,nein)=>{const t=d.transaction('bilder',m),st=t.objectStore('bilder');const r=f(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>nein(t.error);}));
   return {get:k=>tx('readonly',st=>st.get(k)),put:(k,v)=>tx('readwrite',st=>st.put(v,k)),del:k=>tx('readwrite',st=>st.delete(k))};})();
 const CACHE={};let blattNr=0;
 function zeigeBlatt(){const sp=seite(),img=$('blatt'),nr=++blattNr;if(!sp.bild){img.hidden=true;img.removeAttribute('src');return;}
+  const b=sp.bx;img.classList.toggle('platz',!!b);img.style.left=b?b[0]+'px':'';img.style.top=b?b[1]+'px':'';img.style.width=b?b[2]+'px':'';img.style.height=b?b[3]+'px':'';
   const setze=u=>{if(nr!==blattNr)return;img.src=u;img.hidden=false;};
   if(CACHE[sp.bild])setze(CACHE[sp.bild]);else IDB.get(sp.bild).then(u=>{if(u){CACHE[sp.bild]=u;setze(u);}else{img.hidden=true;}}).catch(()=>{img.hidden=true;});}
 function zeigeSeite(){typeof wegReset==='function'&&wegReset();wiRingWeg();if(ANIM)ANIM.fertig();if(HW.liste.length)hwUmwandeln();korrZu();SEL=null;auswahlKasten();textZu();altesRadieren(seite());zeigeHintergrund();alleZeichnen();$('seite').textContent=`${S.i+1}/${S.seiten.length}`;$('bVor').disabled=S.i===0;$('bNach').disabled=S.i>=S.seiten.length-1;leerReset();}
@@ -577,7 +580,7 @@ function wortGlyphen(wort,schrift,xh){const key=schrift+'|'+xh+'|'+wort;if(WCACH
     r={zuege:z,breite:Math.max(0,x-lu)};}
   WCACHE.set(key,r);return r;}
 /* Wo steht die Schrift? Passt sich der Lineatur der Seite an */
-function schreibOrt([tx,ty]){const sp=seite(),hg=sp.bild?'leer':sp.hg,st=sp.st,m=HG[hg].m[st];
+function schreibOrt([tx,ty]){const sp=seite(),hg=sp.bild&&!sp.bx?'leer':sp.hg,st=sp.st,m=HG[hg].m[st];
   if(hg==='k1'||hg==='k2'||hg==='k3'){const zh=3*m,g=hg==='k3'?m*0.8:m*1.2,n=Math.max(1,Math.floor((H-g)/(zh+g))),lu=(H-n*zh)/(n+1);let best=0,bd=1e9;
     for(let i=0;i<n;i++){const d=Math.abs(ty-(lu+i*(zh+lu)+1.5*m));if(d<bd){bd=d;best=i;}}
     const x0=hg==='k1'?Math.round(m*1.5)+40:14;return {x:Math.max(x0,tx),base:lu+best*(zh+lu)+2*m,xh:m,abstand:zh+lu};}
@@ -774,7 +777,7 @@ function hwSpeichern(neu){let L=hwGelernt();for(const v of neu){if(!v)continue;L
   try{localStorage.setItem('tafel-hw-lern',JSON.stringify(L));}catch(e){melde('Der Speicher ist voll – nicht alles konnte gemerkt werden.',4000);}HWV=null;}
 function hwLerne(ch,S,o){hwSpeichern([hwProbe(ch,S,o,'korr')]);}
 /* Zeile (Lineatur) zu einem Punkt: Grundlinie, x-Höhe, bei Karos das Kästchenraster */
-function hwZeile(sp,[x,y]){const hg=sp.bild?'leer':sp.hg,m=HG[hg].m[sp.st];
+function hwZeile(sp,[x,y]){const hg=sp.bild&&!sp.bx?'leer':sp.hg,m=HG[hg].m[sp.st];
   if(hg==='k1'||hg==='k2'||hg==='k3'){const zh=3*m,g=hg==='k3'?m*0.8:m*1.2,n=Math.max(1,Math.floor((H-g)/(zh+g))),lu=(H-n*zh)/(n+1);let best=0,bd=1e9;
     for(let i=0;i<n;i++){const d=Math.abs(y-(lu+i*(zh+lu)+1.5*m));if(d<bd){bd=d;best=i;}}return {key:'r'+best,base:lu+best*(zh+lu)+2*m,xh:m};}
   if(hg==='k4'){const n=Math.floor((H-0.4*m)/m),y0=(H-(n-1)*m)/2,i=Math.max(0,Math.min(n-1,Math.round((y+0.15*m-y0)/m)));return {key:'l'+i,base:y0+i*m,xh:0.32*m};}
@@ -1177,7 +1180,7 @@ async function pdfSeiten(datei){if(!window.pdfjsLib){let ort=null;for(const o of
   if(doc.numPages>12)melde('Es wurden die ersten 12 Seiten geladen.');else $('meldung').hidden=true;return out;}
 function bildSeite(datei){return new Promise((ok,nein)=>{const u=URL.createObjectURL(datei),im=new Image();im.onload=()=>{const sc=Math.min(1,2400/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok([c]);};im.onerror=()=>{URL.revokeObjectURL(u);nein(new Error('Bild'));};im.src=u;});}
 /* Ausschnitt auf Tafelgröße bringen (weiß aufgefüllt, mittig) */
-function aufTafel(src,sx,sy,sw,sh){const c=document.createElement('canvas');const k=Math.min(2,(devicePixelRatio||1)*1.25);c.width=Math.round(W*k);c.height=Math.round(H*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+function aufTafel(src,sx,sy,sw,sh,zw=W,zh=H){const c=document.createElement('canvas');const k=Math.min(2,(devicePixelRatio||1)*1.25);c.width=Math.round(zw*k);c.height=Math.round(zh*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
   const f=Math.min(c.width/sw,c.height/sh),w=sw*f,h=sh*f;x.drawImage(src,sx,sy,sw,sh,(c.width-w)/2,(c.height-h)/2,w,h);return c.toDataURL('image/jpeg',0.85);}
 let WARTE=null;
 async function blattLaden(datei){if(!datei)return;const pdf=/pdf/i.test(datei.type)||/\.pdf$/i.test(datei.name||'');
@@ -1186,21 +1189,27 @@ async function blattLaden(datei){if(!datei)return;const pdf=/pdf/i.test(datei.ty
   const quer=WARTE.every(c=>c.width>=c.height*0.9),n=WARTE.length;$('bpTitel').textContent=n>1?`Arbeitsblatt einfügen (${n} Seiten)`:'Arbeitsblatt einfügen';
   $('bpText').textContent=(quer?'„Ganze Seite“ zeigt jede Seite vollständig. „Groß“ teilt jede Seite in linke und rechte Hälfte (z. B. zwei Blätter nebeneinander), „Sehr groß“ zusätzlich oben/unten – 4 Teile, alles doppelt so groß.'
     :'„Ganze Seite“ zeigt jede Seite vollständig. „Groß“ teilt jede Seite in obere und untere Hälfte – alles doppelt so groß. „Sehr groß“ teilt in 4 Streifen von oben nach unten.')+(n>1?` Aus ${n} Seiten werden ${n}, ${2*n} oder ${4*n} Tafelseiten.`:'');
-  $('bpop').hidden=false;}
+  platzZeig();$('bpop').hidden=false;}
 /* Teile einer Seite: Hochformat in Streifen von oben nach unten, Querformat erst links/rechts (zwei Blätter nebeneinander), dann oben/unten */
-function seitenTeile(c,teile){const w=c.width,h=c.height,quer=w>=h*0.9,ue=0.03,out=[];
-  const streifen=(x0,x1,n)=>{for(let i=0;i<n;i++){const a=Math.max(0,i/n-(i?ue:0)),b=Math.min(1,(i+1)/n+(i<n-1?ue:0));out.push(aufTafel(c,Math.round(x0*w),Math.round(a*h),Math.round((x1-x0)*w),Math.round((b-a)*h)));}};
-  if(teile===1)out.push(aufTafel(c,0,0,w,h));else if(!quer)streifen(0,1,teile);
+function seitenTeile(c,teile,zw=W,zh=H){const w=c.width,h=c.height,quer=w>=h*0.9,ue=0.03,out=[];
+  const streifen=(x0,x1,n)=>{for(let i=0;i<n;i++){const a=Math.max(0,i/n-(i?ue:0)),b=Math.min(1,(i+1)/n+(i<n-1?ue:0));out.push(aufTafel(c,Math.round(x0*w),Math.round(a*h),Math.round((x1-x0)*w),Math.round((b-a)*h),zw,zh));}};
+  if(teile===1)out.push(aufTafel(c,0,0,w,h,zw,zh));else if(!quer)streifen(0,1,teile);
   else if(teile===2){streifen(0,0.5+ue/2,1);streifen(0.5-ue/2,1,1);}else{streifen(0,0.5+ue/2,2);streifen(0.5-ue/2,1,2);}
   return out;}
+/* Platz zum Schreiben (18.12.): Blatt links, rechts oder oben – im freien Teil Karos oder Lineatur. sp.bx = [x,y,b,h] des Blattes */
+const PLATZ=Object.assign({o:'ohne',g:0.5},store('tafel-platz')||{});
+function platzBox(){const g=PLATZ.g;return PLATZ.o==='rechts'?[0,0,Math.round(W*g),H]:PLATZ.o==='links'?[Math.round(W*(1-g)),0,Math.round(W*g),H]:PLATZ.o==='unten'?[0,0,W,Math.round(H*g)]:null;}
+function platzZeig(){document.querySelectorAll('#bpPlatz [data-o]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.o===PLATZ.o)));document.querySelectorAll('#bpPlatz [data-g]').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.g===PLATZ.g));b.disabled=PLATZ.o==='ohne';});}
 async function blattEinfuegen(teile){const quellen=WARTE;WARTE=null;$('bpop').hidden=true;if(!quellen)return;const bilder=[];
-  for(const c of quellen)bilder.push(...seitenTeile(c,teile));
+  const bx=platzBox(),hgFrei=seite().hg!=='leer'?seite().hg:((store('tafel-hg')||{}).hg||'k2');
+  for(const c of quellen)bilder.push(...(bx?seitenTeile(c,teile,bx[2],bx[3]):seitenTeile(c,teile)));
   const leer=!seite().z.length&&!seite().bild;let pos=leer?S.i:S.i+1;const neu=[];
-  try{for(const u of bilder){const id='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);await IDB.put(id,u);CACHE[id]=u;neu.push({hg:'leer',st:seite().st,z:[],bild:id});}}
-  catch(e){melde('Das Blatt konnte nicht gespeichert werden – es ist nur bis zum Schließen sichtbar.',6000);bilder.forEach((u,i)=>{const id='tmp'+i+Date.now();CACHE[id]=u;neu.push({hg:'leer',st:seite().st,z:[],bild:id});});}
+  try{for(const u of bilder){const id='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);await IDB.put(id,u);CACHE[id]=u;neu.push(bx?{hg:hgFrei,st:seite().st,z:[],bild:id,bx}:{hg:'leer',st:seite().st,z:[],bild:id});}}
+  catch(e){melde('Das Blatt konnte nicht gespeichert werden – es ist nur bis zum Schließen sichtbar.',6000);bilder.forEach((u,i)=>{const id='tmp'+i+Date.now();CACHE[id]=u;neu.push(bx?{hg:hgFrei,st:seite().st,z:[],bild:id,bx}:{hg:'leer',st:seite().st,z:[],bild:id});});}
   if(leer)S.seiten.splice(pos,1,...neu);else S.seiten.splice(pos,0,...neu);S.i=pos;zeigeSeite();speichern();if(neu.length>1)melde(`${neu.length} Seiten eingefügt – mit ◀ ▶ blättern.`);}
 $('bBlatt').onclick=()=>{$('pop').hidden=true;$('dBlatt').value='';$('dBlatt').click();};
 $('dBlatt').onchange=e=>blattLaden(e.target.files[0]);
+document.querySelectorAll('#bpPlatz [data-o]').forEach(b=>b.onclick=()=>{PLATZ.o=b.dataset.o;store('tafel-platz',PLATZ);platzZeig();});document.querySelectorAll('#bpPlatz [data-g]').forEach(b=>b.onclick=()=>{PLATZ.g=+b.dataset.g;store('tafel-platz',PLATZ);platzZeig();});
 $('bpGanz').onclick=()=>blattEinfuegen(1);$('bpHalb').onclick=()=>blattEinfuegen(2);$('bpViertel').onclick=()=>blattEinfuegen(4);$('bpAbbr').onclick=()=>{WARTE=null;$('bpop').hidden=true;};
 /* Ziehen und Ablegen, Einfügen aus der Zwischenablage */
 ['dragenter','dragover'].forEach(t=>$('flaeche').addEventListener(t,e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();$('flaeche').classList.add('drop');}}));
@@ -1284,7 +1293,7 @@ function popAufbau(){const sp=seite();$('hgw').innerHTML=Object.entries(HG).map(
   kiStatus();$('bBlattWeg').hidden=!sp.bild;const nl=hwGelernt().length;$('hwLernN').textContent=nl?`${nl} Proben`:'';$('hwExport').hidden=!nl;$('hwVergiss').hidden=!nl;
   $('gPk').innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<=sp.st?'an':''}"></i>`).join('');$('gMinus').disabled=sp.st<=0||sp.hg==='leer';$('gPlus').disabled=sp.st>=4||sp.hg==='leer';}
 const groesse=d=>{const sp=seite();hgWechsel(sp.hg,Math.max(0,Math.min(4,sp.st+d)));};
-$('bBlattWeg').onclick=()=>{const sp=seite();if(!sp.bild)return;const id=sp.bild;delete sp.bild;delete CACHE[id];IDB.del(id).catch(()=>{});if(sp.hg==='leer')sp.hg=(store('tafel-hg')||{}).hg||'k2';zeigeHintergrund();popAufbau();speichern();};
+$('bBlattWeg').onclick=()=>{const sp=seite();if(!sp.bild)return;const id=sp.bild;delete sp.bild;delete sp.bx;delete CACHE[id];IDB.del(id).catch(()=>{});if(sp.hg==='leer')sp.hg=(store('tafel-hg')||{}).hg||'k2';zeigeHintergrund();popAufbau();speichern();};
 $('hwVergiss').onclick=()=>{try{localStorage.removeItem('tafel-hw-lern');}catch(e){}HWV=null;popAufbau();melde('Die gelernten Buchstaben sind vergessen.',2500);};
 $('gMinus').onclick=()=>groesse(-1);$('gPlus').onclick=()=>groesse(1);
 const glattZeigen=()=>document.querySelectorAll('#pop .gl').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.g===GLATT)));
@@ -1314,7 +1323,7 @@ function wiBox(st){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const s of st)for(const [x,
 function wiRingWeg(){document.querySelectorAll('#wiLayer .wiRing').forEach(d=>d.remove());}
 
 /* Hintergrund: weggezauberte Linienstücke (sp.wl) und bunte Karos/Bänder (sp.wk) */
-function wiHg(svg,sp){if(sp.bild)return svg;const L=sp.wl||[],K=sp.wk||[];
+function wiHg(svg,sp){if(sp.bild&&!sp.bx)return svg;const L=sp.wl||[],K=sp.wk||[];
   if(L.length)svg=svg.replace(/<line x1="([\d.]+)" x2="([\d.]+)" y1="([\d.]+)" y2="\3"([^>]*)\/>/g,(m,a,b,y,rest)=>{const g=L.filter(q=>Math.abs(q.y-y)<0.6).sort((p,q)=>p.x0-q.x0);if(!g.length)return m;
     let x=+a,o='';for(const q of g){if(q.x0>x)o+=`<line x1="${x}" x2="${q.x0}" y1="${y}" y2="${y}"${rest}/>`;x=Math.max(x,q.x1);}if(x<+b)o+=`<line x1="${x}" x2="${b}" y1="${y}" y2="${y}"${rest}/>`;return o;});
   if(K.length)svg+=`<g style="mix-blend-mode:multiply">${K.map(k=>`<rect x="${k.x}" y="${k.y}" width="${k.w}" height="${k.h}" fill="${k.c}"/>`).join('')}</g>`;
