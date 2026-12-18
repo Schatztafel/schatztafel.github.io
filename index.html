@@ -47,10 +47,15 @@ dialog #sicherung{display:block;width:auto;max-width:none;margin:18px 0 0;paddin
 #work #zoomVal{min-width:62px;text-align:center;font-weight:bold}#work .camsl{display:inline-flex;align-items:center;gap:4px;font-size:22px}#work .camsl input{width:110px}
 #work #merkListe{display:inline-flex;gap:8px}#work .merkb{position:relative;display:inline-block}#work .merkb img{height:52px;border-radius:8px;border:2px solid #a1c9b8;display:block}
 #work .merkb button{position:absolute;right:-8px;top:-8px;width:26px;height:26px;min-height:26px;padding:0;border-radius:50%;font-size:16px;line-height:1}
-#work #camStage{display:block}#work #camStage.vgl{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center}#work #camStage.vgl.zwei #snap{display:none}
-#work .camVgl{display:contents}#work .camVgl img{width:100%;max-height:calc(100vh - 230px);object-fit:contain;border-radius:10px;background:#fff}
-#work #camStage.vgl #snap{max-width:100%;max-height:calc(100vh - 230px)}#work #snap.pan{cursor:grab}
-#work.expanded #snap{max-height:calc(100vh - 150px)}#work.expanded .camVgl img,#work.expanded #camStage.vgl #snap{max-height:calc(100vh - 150px)}
+#work #camStage{display:flex;justify-content:center;align-items:center}#work #camStage.vgl{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center}#work #camStage.vgl.zwei #snap{display:none}
+#work #snap{max-width:none;max-height:none;flex:none}
+/* Tafelansicht (18.12. abends): alle Knöpfe in einer schmalen Leiste, Bild füllt den Rest */
+#work.expanded .camBar{display:flex;flex-wrap:wrap;gap:4px 3px;align-items:center;margin-bottom:4px}#work.expanded .camBar .row{display:contents}
+#work.expanded .camBar button,#work.expanded .camBar select{padding:6px 7px;font-size:14px;border-radius:9px;min-height:0;margin:0}#work.expanded .camBar select{max-width:120px}#work.expanded .camBar input[type=color]{width:38px;height:34px;padding:2px}
+#work.expanded #cameraInfo{display:none}#work.expanded .merkb img{height:32px}#work.expanded .camsl{font-size:17px}#work.expanded .camsl input{width:58px;padding:0}#work.expanded #zoomIn,#work.expanded #zoomOut{min-width:36px;width:36px;padding:6px 0}#work.expanded .camgr{display:none}#work.expanded #zoomVal{min-width:48px;font-size:14px}
+#work .camVgl{display:contents}#work .camVgl img{width:100%;max-height:var(--sh,calc(100vh - 230px));object-fit:contain;border-radius:10px;background:#fff}
+#work #camStage.vgl #snap{width:100%;height:auto;max-width:100%;max-height:var(--sh,calc(100vh - 230px));object-fit:contain}#work #snap.pan{cursor:grab}
+
 canvas.wz-ink{background:none!important;height:auto;width:auto;border:0;border-radius:0}
 body:not(.wz-raum) .wz-tab,body:not(.wz-raum) .wz-bar,body:not(.wz-raum) .wz-fly,body:not(.wz-raum) .wz-w,body:not(.wz-raum) .wz-ink{display:none!important}
 /* Abstimmung: eigene Antworten */
@@ -1065,25 +1070,34 @@ function camera(){
  /* Dokumentenkamera (18.12.): Livebild und Standbild auf einer Zeichenfläche – drehen, Lupe, Helligkeit/Kontrast, Schwarz-weiß,
     Stift (dreht und vergrößert sich mit), Bilder merken und vergleichen, Schatztafel-Werkzeugleiste. Nichts wird gespeichert. */
  const w=$('work')
- w.innerHTML=`<div class="row cam1"><button id="live" class="active">Kamera starten</button><select id="device" aria-label="Kamera" hidden></select><button id="freeze" disabled>Bild einfrieren</button><button id="rot" disabled aria-label="Bild drehen">↻ Drehen</button><button id="camBig">Tafelansicht</button><button id="wzOpen">✏️ Werkzeugleiste</button><button id="off">Ausschalten</button></div>
+ w.innerHTML=`<div class="camBar"><div class="row cam1"><button id="live" class="active">Kamera starten</button><select id="device" aria-label="Kamera" hidden></select><button id="freeze" disabled>Bild einfrieren</button><button id="rot" disabled aria-label="Bild drehen">↻ Drehen</button><button id="camBig">Tafelansicht</button><button id="wzOpen">✏️ Werkzeugleiste</button><button id="off">Ausschalten</button></div>
  <div class="row cam2"><span class="camgr">Stift</span><input id="pen" type="color" value="#bc3d29" aria-label="Stiftfarbe"><button id="undo">Rückgängig</button>
- <span class="camgr">Lupe</span><button id="zoomOut" aria-label="Verkleinern">−</button><output id="zoomVal">100 %</output><button id="zoomIn" aria-label="Vergrößern">+</button><button id="pan" aria-pressed="false">✋ Verschieben</button>
+ <span class="camgr">Lupe</span><button id="zoomOut" aria-label="Verkleinern">−</button><output id="zoomVal">100 %</output><button id="zoomIn" aria-label="Vergrößern">+</button><button id="pan" aria-pressed="false">✋ Verschieben</button><button id="fuell" aria-pressed="false" title="Das Bild füllt die ganze Fläche, die Ränder werden abgeschnitten. Mit „Verschieben“ den Ausschnitt wählen.">⤢ Fläche füllen</button>
  <label class="camsl">☀<input id="hell" type="range" min="60" max="190" value="100" aria-label="Helligkeit"></label><label class="camsl">◐<input id="kontr" type="range" min="60" max="240" value="100" aria-label="Kontrast"></label><button id="sw" aria-pressed="false">Schwarz-weiß</button><button id="reset">Zurücksetzen</button></div>
- <div class="row cam3"><button id="merk" disabled>📌 Bild merken</button><span id="merkListe"></span><button id="vergl" disabled aria-pressed="false">Vergleichen</button></div>
+ <div class="row cam3"><button id="merk" disabled>📌 Bild merken</button><span id="merkListe"></span><button id="vergl" disabled aria-pressed="false">Vergleichen</button></div></div>
  <p id="cameraInfo" role="status">Die Kamera muss am PC als Videoquelle verfügbar sein. Keine Tonaufnahme. Beim Verlassen werden alle Bilder verworfen.</p>
  <div id="camStage"><div class="camVgl" id="camVgl" hidden></div><canvas id="snap" hidden></canvas></div><video id="feed" autoplay playsinline muted hidden></video>`
  const video=$('feed'),canvas=$('snap'),ctx=canvas.getContext('2d'),msg=$('cameraInfo'),select=$('device'),photo=document.createElement('canvas')
- let stream,id=0,strokes=[],drawing=false,raf=0,rot=0,zoom=1,px=0,py=0,pan=false,hell=100,kontr=100,sw=false,merk=[],vgl=false
+ let stream,id=0,strokes=[],drawing=false,raf=0,rot=0,zoom=1,px=0,py=0,pan=false,hell=100,kontr=100,sw=false,merk=[],vgl=false,fuell=false,PL=[1,1],vollVonUns=false
+ const stage=$('camStage')
+ /* Platz für das Bild: Tafelansicht = Rest des Bildschirms unter der Leiste, sonst Bildschirmhöhe minus Rand */
+ function messen(){const ex=w.classList.contains('expanded'),bw=Math.max(200,stage.clientWidth),bh=Math.max(220,ex?Math.floor(innerHeight-stage.getBoundingClientRect().top-8):innerHeight-120);PL=[bw,bh];stage.style.setProperty('--sh',bh+'px')}
+ function passen(){if(vgl){canvas.style.width='';canvas.style.height='';return}if(!canvas.width)return;const k=Math.min(PL[0]/canvas.width,PL[1]/canvas.height);canvas.style.width=Math.floor(canvas.width*k)+'px';canvas.style.height=Math.floor(canvas.height*k)+'px'}
  const src=()=>stream&&video.videoWidth?video:photo.width?photo:null
  const srcW=()=>{const s=src();return s===video?video.videoWidth:photo.width},srcH=()=>{const s=src();return s===video?video.videoHeight:photo.height}
  const matrix=()=>{const W=srcW(),H=srcH();return new DOMMatrix().translate(canvas.width/2+px,canvas.height/2+py).scale(zoom).rotate(rot).translate(-W/2,-H/2)}
- function groesse(){const W=srcW(),H=srcH();if(!W)return;const q=rot%180?[H,W]:[W,H];if(canvas.width!==q[0]||canvas.height!==q[1]){canvas.width=q[0];canvas.height=q[1]}}
- function draw(){const s=src();if(!s)return;groesse();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.setTransform(matrix())
+ /* Verschieben nur so weit, dass kein weißer Rand ins Bild kommt */
+ function klemm(){const W=rot%180?srcH():srcW(),H=rot%180?srcW():srcH(),mx=Math.max(0,(W*zoom-canvas.width)/2),my=Math.max(0,(H*zoom-canvas.height)/2);px=Math.max(-mx,Math.min(mx,px));py=Math.max(-my,Math.min(my,py))}
+ /* Zeichenfläche = Bild (ganz zu sehen) oder bei „Fläche füllen“ = Seitenverhältnis der Fläche (Bild wird beschnitten) */
+ function groesse(){const W=srcW(),H=srcH();if(!W)return;let q=rot%180?[H,W]:[W,H];
+  if(fuell&&!vgl){const a=PL[0]/PL[1];q=q[0]/q[1]>a?[Math.round(q[1]*a),q[1]]:[q[0],Math.round(q[0]/a)]}
+  if(canvas.width!==q[0]||canvas.height!==q[1]){canvas.width=q[0];canvas.height=q[1];passen()}}
+ function draw(){const s=src();if(!s)return;groesse();klemm();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.setTransform(matrix())
   ctx.filter=`brightness(${hell}%) contrast(${kontr}%)${sw?' grayscale(1)':''}`;ctx.drawImage(s,0,0);ctx.filter='none'
   const lw=Math.max(srcW(),srcH())/300;for(let t of strokes){ctx.strokeStyle=t.color;ctx.lineWidth=lw;ctx.lineJoin=ctx.lineCap='round';ctx.beginPath();for(let [x,y] of t.points)ctx.lineTo(x,y);ctx.stroke()}
   ctx.setTransform(1,0,0,1,0,0)}
  function loop(){draw();if(stream)raf=requestAnimationFrame(loop)}
- function knoepfe(){const da=!!src();$('rot').disabled=$('merk').disabled=!da;$('vergl').disabled=!merk.length;$('zoomVal').textContent=Math.round(zoom*100)+' %';$('pan').setAttribute('aria-pressed',String(pan));$('sw').setAttribute('aria-pressed',String(sw));canvas.classList.toggle('pan',pan)
+ function knoepfe(){const da=!!src();$('rot').disabled=$('merk').disabled=!da;$('vergl').disabled=!merk.length;$('zoomVal').textContent=Math.round(zoom*100)+' %';$('pan').setAttribute('aria-pressed',String(pan));$('fuell').setAttribute('aria-pressed',String(fuell));$('sw').setAttribute('aria-pressed',String(sw));canvas.classList.toggle('pan',pan)
   $('merkListe').innerHTML=merk.map((m,k)=>`<span class="merkb"><img src="${m}" alt="Gemerktes Bild ${k+1}"><button data-mx="${k}" aria-label="Gemerktes Bild ${k+1} löschen">×</button></span>`).join('');$('merkListe').querySelectorAll('[data-mx]').forEach(b=>b.onclick=()=>{merk.splice(+b.dataset.mx,1);if(!merk.length)setVgl(false);else zeigeVgl();knoepfe()})}
  function stop(){id++;cancelAnimationFrame(raf);stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;$('freeze').disabled=true;if(!photo.width){canvas.hidden=true}else draw();knoepfe()}
  function aus(){stop();photo.width=0;canvas.hidden=true;strokes=[];merk=[];setVgl(false);knoepfe();msg.textContent='Kamera aus.'}
@@ -1093,23 +1107,34 @@ function camera(){
   let input=await navigator.mediaDevices.getUserMedia({video:device?{deviceId:{exact:device}}:{width:{ideal:1920}},audio:false})
   if(id!==current){input.getTracks().forEach(t=>t.stop());return}
   stream=input;video.srcObject=input;await video.play();if(current!==id)return
-  canvas.hidden=false;$('freeze').disabled=false;msg.textContent='Livebild · Ihr könnt direkt darauf schreiben. „Bild einfrieren“ hält es fest.';loop();knoepfe()
+  canvas.hidden=false;messen();$('freeze').disabled=false;msg.textContent='Livebild · Ihr könnt direkt darauf schreiben. „Bild einfrieren“ hält es fest.';loop();knoepfe()
   let devices=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==='videoinput');if(current!==id)return
   select.replaceChildren(...devices.map((d,i)=>new Option(d.label||'Kamera '+(i+1),d.deviceId)));select.hidden=false;select.value=input.getVideoTracks()[0].getSettings().deviceId
   }catch(e){if(current!==id)return;stop();msg.textContent=e.name==='NotAllowedError'?'Kamerazugriff nicht erlaubt.':'Keine Kamera verfügbar. Ein HDMI-Eingang am Display allein reicht nicht aus.'}
  }
  $('live').onclick=()=>start(select.value);select.onchange=()=>start(select.value);$('off').onclick=aus
- $('camBig').onclick=e=>e.target.textContent=w.classList.toggle('expanded')?'Verkleinern':'Tafelansicht'
+ /* Tafelansicht schaltet auch echtes Vollbild ein (Adressleiste weg); Esc beendet beides */
+ function setGross(an){w.classList.toggle('expanded',an);$('camBig').textContent=an?'Verkleinern':'Tafelansicht'
+  try{if(an&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().then(()=>{vollVonUns=true}).catch(()=>{})
+   else if(!an&&document.fullscreenElement&&vollVonUns){vollVonUns=false;document.exitFullscreen().catch(()=>{})}}catch(e){}
+  requestAnimationFrame(()=>{messen();passen();draw()})}
+ $('camBig').onclick=()=>setGross(!w.classList.contains('expanded'))
+ const fsc=()=>{if(!document.fullscreenElement&&vollVonUns){vollVonUns=false;if(w.classList.contains('expanded'))setGross(false)}setTimeout(()=>{messen();passen();draw()},80)}
+ const groe=()=>{messen();passen();draw()}
+ document.addEventListener('fullscreenchange',fsc);addEventListener('resize',groe)
+ /* Leiste ändert ihre Höhe (Umbruch, gemerkte Bilder) → Bildfläche neu messen */
+ const ro=window.ResizeObserver?new ResizeObserver(()=>{if(src())groe()}):null;if(ro)ro.observe(w.querySelector('.camBar'))
  $('freeze').onclick=()=>{if(!video.videoWidth)return;photo.width=video.videoWidth;photo.height=video.videoHeight;photo.getContext('2d').drawImage(video,0,0);stop();msg.textContent='Standbild · Kamera aus. Schreibe direkt auf das Bild. „Kamera starten“ beginnt neu.';draw()}
  $('rot').onclick=()=>{rot=(rot+90)%360;px=py=0;draw()}
  const setZoom=z=>{zoom=Math.max(1,Math.min(5,+z.toFixed(2)));if(zoom===1)px=py=0;draw();knoepfe()}
  $('zoomIn').onclick=()=>setZoom(zoom*1.25);$('zoomOut').onclick=()=>setZoom(zoom/1.25)
  $('pan').onclick=()=>{pan=!pan;knoepfe()}
+ $('fuell').onclick=()=>{fuell=!fuell;px=py=0;messen();draw();passen();knoepfe();if(fuell)msg.textContent='Fläche füllen: Die Ränder werden abgeschnitten. Mit „Verschieben“ wählt ihr den Ausschnitt.'}
  $('hell').oninput=e=>{hell=+e.target.value;draw()};$('kontr').oninput=e=>{kontr=+e.target.value;draw()}
  $('sw').onclick=()=>{sw=!sw;draw();knoepfe()}
- $('reset').onclick=()=>{rot=0;zoom=1;px=py=0;hell=kontr=100;sw=false;$('hell').value=$('kontr').value=100;pan=false;draw();knoepfe()}
+ $('reset').onclick=()=>{rot=0;zoom=1;px=py=0;hell=kontr=100;sw=false;fuell=false;$('hell').value=$('kontr').value=100;pan=false;draw();knoepfe()}
  $('undo').onclick=()=>{strokes.pop();draw()}
- function setVgl(an){vgl=an&&merk.length>0;$('vergl').setAttribute('aria-pressed',String(vgl));$('camStage').classList.toggle('vgl',vgl);$('camVgl').hidden=!vgl;if(vgl)zeigeVgl()}
+ function setVgl(an){vgl=an&&merk.length>0;$('vergl').setAttribute('aria-pressed',String(vgl));$('camStage').classList.toggle('vgl',vgl);$('camVgl').hidden=!vgl;if(vgl)zeigeVgl();messen();draw();passen()}
  function zeigeVgl(){const a=merk[0],b=merk[1];$('camVgl').innerHTML=`<img src="${a}" alt="Gemerktes Bild 1">${b?`<img src="${b}" alt="Gemerktes Bild 2">`:''}`;$('camStage').classList.toggle('zwei',!!b)}
  $('merk').onclick=()=>{if(!src())return;draw();const c=document.createElement('canvas'),f=Math.min(1,1600/Math.max(canvas.width,canvas.height));c.width=canvas.width*f;c.height=canvas.height*f;c.getContext('2d').drawImage(canvas,0,0,c.width,c.height);if(merk.length>=2)merk.shift();merk.push(c.toDataURL('image/jpeg',.88));msg.textContent=merk.length===1?'Bild gemerkt. Merkt euch noch ein zweites Bild oder vergleicht es mit dem aktuellen.':'Zwei Bilder gemerkt – „Vergleichen“ zeigt sie nebeneinander.';if(vgl)zeigeVgl();knoepfe()}
  $('vergl').onclick=()=>setVgl(!vgl)
@@ -1123,7 +1148,8 @@ function camera(){
  knoepfe()
  const hidden=()=>{if(document.hidden&&!photo.width)stop()}
  addEventListener('pagehide',aus);document.addEventListener('visibilitychange',hidden)
- clean=()=>{aus();removeEventListener('pagehide',aus);document.removeEventListener('visibilitychange',hidden)
+ clean=()=>{aus();removeEventListener('pagehide',aus);document.removeEventListener('visibilitychange',hidden);document.removeEventListener('fullscreenchange',fsc);removeEventListener('resize',groe);if(ro)ro.disconnect()
+  if(vollVonUns&&document.fullscreenElement){vollVonUns=false;document.exitFullscreen().catch(()=>{})}w.classList.remove('expanded')
   if(window.Werkzeuge){const b=document.querySelector('.wz-bar [title="Alles Gemalte löschen"]');if(b&&Werkzeuge.striche){b.click();b.click()}Werkzeuge.zu()}document.body.classList.remove('wz-raum')}
 }
 

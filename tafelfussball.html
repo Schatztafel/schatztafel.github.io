@@ -126,8 +126,10 @@ const HOBBYS=[['fussballschuh','⚽','Kicker'],['malpalette','🎨','Maler'],['g
 const ALLE=[...TIERE,...HOBBYS],eintrag=k=>ALLE.find(x=>x[0]===k)||ALLE.find(x=>x[1]===k)||ALLE[0],nameVon=k=>eintrag(k)[2]
 /* Bild eines Symbols; fehlt die Datei, erscheint das Emoji. spiegel = für das rechte Team (schaut dann nach links zur Mitte) */
 const symBild=(k,cls='',spiegel=false)=>{const e=eintrag(k);return `<img class="symimg ${cls}${spiegel?' spiegel':''}" src="bilder/fussball/${e[0]}.webp" alt="${e[2]}" draggable="false" onerror="this.outerHTML='<span class=&quot;symemo ${cls}&quot;>${e[1]}</span>'">`}
-const STD={lay:'mitte',wz:0,t:[{sym:'fuchs',name:'Füchse'},{sym:'baer',name:'Bären'}],ops:['+'],zr:20,st:'E',ueb:'g',reihen:[2,5,10],ende:'zeit',min:5,tore:5,schritte:3}
+const STD={lay:'oben',wz:0,t:[{sym:'fuchs',name:'Füchse'},{sym:'baer',name:'Bären'}],ops:['+'],zr:20,st:'E',ueb:'g',reihen:[2,5,10],ende:'zeit',min:5,tore:5,schritte:3}
 let S;try{S=Object.assign({},STD,JSON.parse(localStorage.getItem('schatz-fussball')||'{}'))}catch(e){S={...STD}}
+/* 18.12.: „Feld oben“ ist jetzt Standard – einmalig auch für schon gespeicherte Einstellungen */
+if(!S.v2){S.lay='oben';S.v2=1}
 S.t=S.t.map((t,i)=>{const e=eintrag(t&&t.sym||STD.t[i].sym);return {sym:e[0],name:t&&t.name||e[2]}})
 const merke=()=>{try{localStorage.setItem('schatz-fussball',JSON.stringify(S))}catch(e){}}
 let tore=[0,0],pos=0,auf=null,ein=['',''],sperre=[0,0],laeuft=false,pause=false,rest=0,uhrIv=0,pauseSeit=0,warte=false
