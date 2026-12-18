@@ -439,6 +439,9 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .dtx{font-size:28px;min-height:44px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
 .regel{width:100%;max-width:1380px;background:#fff;border:5px solid var(--k);border-radius:30px;padding:20px 34px;display:flex;flex-direction:column;align-items:center;gap:16px}
 .rkopf{display:flex;align-items:center;gap:22px;align-self:flex-start}.rkopf small{font-size:24px;font-weight:700;color:var(--k)}.rkopf h3{margin:0;font-size:44px}
+/* 18.12.: lange Reihen (ab 6 Karten) und Bildkarten kompakter, damit nichts unten herausragt */
+.rslots:has(.rslot:nth-child(6)),.rpool:has(.rk:nth-child(6)){gap:8px}.rslots:has(.rslot:nth-child(6)) .rslot{min-height:60px}.rslots:has(.rslot:nth-child(6)) .rleer{height:54px}.rpool:has(.rk:nth-child(6)) .rk{min-height:54px;font-size:27px;padding:3px 16px}.rpool:has(.rk:nth-child(6)){padding:12px}
+.rpool:has(.rk:nth-child(4)){gap:9px;padding:12px}
 .sowie{margin:0;font-size:31px;line-height:1.45;align-self:stretch;padding-left:44px}
 .vbsp{display:flex;align-items:center;gap:34px;font-size:84px;font-weight:700}.vbsp>div{white-space:nowrap}.vbsp .emo{font-size:60px}
 .vtab>div{min-width:360px;padding:20px 28px}.vtab h3{font-size:46px}.vtab p{font-size:32px}.vtab .bsp{font-weight:700;color:var(--k);font-size:34px}.pfeil{font-size:70px;color:var(--soft)}
@@ -949,7 +952,7 @@ const KX={
   {b:'Im Gebiss finden',type:'gtap',icon:'tap',n:4,gen:m=>shuffle(['S','E','V','H']).map(t=>{const n={S:8,E:4,V:8,H:12}[t],wort=t==='V'?'<b style="color:#3b7a47">vorderen Backenzähne</b>':t==='H'?`<b style="color:${ZF.B.c}">hinteren Backenzähne</b>`:farbWort(t),pl=t==='V'?'vordere Backenzähne':t==='H'?'hintere Backenzähne':ZF[t].pl;
     return {q:`Tippe alle ${wort} an.`,ziel:t,art:'bleibend',lob:`Richtig! Das bleibende Gebiss hat ${n} ${pl}${t==='H'?' – mit den 4 Weisheitszähnen':''}.`};})},
   {b:'Zählen und rechnen',type:'choose',n:6,gen:m=>take([['Wie viele Zähne hat das bleibende Gebiss?',32],['Wie viele Zähne sind oben?',16],['Wie viele hintere Backenzähne sind in einem Kiefer?',6],['32 Zähne und 20 Milchzähne: Wie viele mehr hat ein Erwachsener?',12],
-    ['Wie viele Weisheitszähne kann ein Mensch haben?',4],['Wie viele vordere Backenzähne hat das ganze Gebiss?',8],['Wie viele Eckzähne hat das bleibende Gebiss?',4]],6).map(([q,r])=>zahlAufg(q,r,gebiss({art:'bleibend',h:380,farbe:true}),`Richtig – ${r}!`))},
+    ['Wie viele Weisheitszähne kann ein Mensch haben?',4],['Wie viele vordere Backenzähne hat das ganze Gebiss?',8],['Wie viele Eckzähne hat das bleibende Gebiss?',4]],6).map(([q,r])=>zahlAufg(q,r,gebiss({art:'bleibend',h:q.length>45?340:380,farbe:true}),`Richtig – ${r}!`))},
   {b:'Welches Gebiss ist das?',type:'zuord',icon:'sort',txt:'Wortkarten zuordnen',gen:m=>[{q:'Schiebe die Wortkarten zum passenden Gebiss.',
     ziele:[{k:'m',fig:gebiss({h:230,farbe:true,beschr:false})},{k:'b',fig:gebiss({art:'bleibend',h:250,farbe:true,beschr:false})}],
     karten:[['Milchgebiss','m'],['bleibendes Gebiss','b'],['20 Zähne','m'],['32 Zähne','b'],['Kinder','m'],['Erwachsene','b'],['Die Zähne fallen aus.','m'],['Die Zähne bleiben ein Leben lang.','b']].concat(m?[['mit Weisheitszähnen','b']]:[]).map(([t,k])=>({t,k})),
@@ -1099,7 +1102,7 @@ const KX={
   {b:'Wer frisst was?',type:'sort',icon:'sort',gen:m=>{const I={f:['🦁 Löwe','🐯 Tiger','🐺 Wolf','🐈 Katze'],p:['🐄 Kuh','🐎 Pferd','🐑 Schaf','🐐 Ziege','🐰 Hase'],a:['🐖 Schwein','🐻 Bär','🧒 Mensch']};
     return [{q:'Sortiere die Tiere!',cats:[{k:'f',n:'Fleischfresser',c:'#d64535'},{k:'p',n:'Pflanzenfresser',c:'#2f9e4f'},{k:'a',n:'Allesfresser',c:'#a8661f'}],items:['f','p','a'].flatMap(k=>take(I[k],3).map(t=>({t,k,h:'Was frisst dieses Tier?'})))}];}},
   {b:'Wessen Zähne sind das?',type:'choose',n:4,gen:m=>{const A=[['fleisch','🦁','Löwe'],['pflanze','🐄','Kuh'],['nager','🐭','Maus'],['mensch','🧒','Mensch']];
-    return shuffle(A).map(([k])=>({type:'choose',q:'Wessen Zähne sind das?',fig:`<div class="fig">${tierReihe(k,420)}</div>`,opts:A.map(([,e,n])=>`<span class="zopt">${EMO(e,80)}${n}</span>`),ok:A.findIndex(x=>x[0]===k),lob:'Richtig!',tipp:'Spitz, breit, große Nagezähne – oder von allem etwas?'}));}},
+    return shuffle(A).map(([k])=>({type:'choose',q:'Wessen Zähne sind das?',fig:`<div class="fig">${tierReihe(k,360)}</div>`,opts:A.map(([,e,n])=>`<span class="zopt">${EMO(e,70)}${n}</span>`),ok:A.findIndex(x=>x[0]===k),lob:'Richtig!',tipp:'Spitz, breit, große Nagezähne – oder von allem etwas?'}));}},
   {b:'Stimmt das?',type:'stimmt',icon:'daumen',n:8,gen:m=>stimmtListe([
     ['Ein Löwe hat lange, spitze Eckzähne.',true,'Damit hält er seine Beute fest.'],['Kühe haben breite Backenzähne zum Mahlen.',true,'Damit zermahlen sie Gras.'],
     ['Die Nagezähne von Mäusen wachsen immer weiter.',true,'Darum müssen Mäuse viel nagen.'],['Vögel haben viele Zähne.',false,'Vögel haben keine Zähne. Sie haben einen Schnabel.'],
@@ -1233,7 +1236,7 @@ const ZTHEMEN=[
    {a:'die',w:'Kaufläche',pl:'die Kauflächen',bild:gebiss({h:80,hl:'K',kiefer:'oben',beschr:false})},{a:'die',w:'Außenfläche',pl:'die Außenflächen',bild:gebiss({h:80,hl:'A',kiefer:'oben',beschr:false})},{a:'die',w:'Innenfläche',pl:'die Innenflächen',bild:gebiss({h:80,hl:'I',kiefer:'oben',beschr:false})},
    {a:'das',w:'Zahnfleisch',bild:zahn('S',{w:60,zf:true})},{w:'putzen',bild:BUERSTE(150,'#2f6fd0')},{w:'ausspucken',bild:'💦'},{w:'morgens',bild:'☀️'},{w:'abends',bild:'🌙'},{a:'das',w:'Fluorid',bild:TUBE(130),mehr:true}],
   ex:[
-   {b:'Welche Flächen sind markiert?',type:'choose',n:6,gen:m=>ohneDoppel(['K','A','I'],6).map(k=>({q:'Welche Flächen sind gelb markiert?',fig:gebiss({h:380,hl:k,art:m&&rnd(2)?'bleibend':'milch'}),
+   {b:'Welche Flächen sind markiert?',type:'choose',n:6,gen:m=>ohneDoppel(['K','A','I'],6).map(k=>({q:'Welche Flächen sind gelb markiert?',fig:gebiss({h:360,hl:k,art:m&&rnd(2)?'bleibend':'milch'}),
      opts:['Kauflächen','Außenflächen','Innenflächen'],ok:['K','A','I'].indexOf(k),lob:`Richtig: ${KAI[k].n} – ${KAI[k].wie}.`,tipp:'Kauflächen sind oben auf den Backenzähnen. Außen ist bei den Lippen, innen bei der Zunge.'}))},
    {b:'Stimmt das?',type:'stimmt',icon:'daumen',n:8,gen:m=>{const A=[['Man putzt die Zähne zweimal am Tag.',true,'Morgens und abends.'],['Eine halbe Minute putzen reicht.',false,'Man putzt 2 Minuten lang.'],['Abends vor dem Schlafen putzt man die Zähne.',true,'Dann sind sie in der Nacht sauber.'],
       ['Die Innenflächen muss man nicht putzen.',false,'K-A-I: Auch innen muss man putzen.'],['KAI heißt: Kauflächen, Außenflächen, Innenflächen.',true,'Das ist die Reihenfolge beim Putzen.'],['Milchzähne muss man nicht putzen. Sie fallen ja sowieso aus.',false,'Milchzähne braucht man viele Jahre. Sie halten den Platz für die neuen Zähne frei.'],
@@ -1583,8 +1586,10 @@ $('bPLink').onclick=()=>{if(!SET)return;if(SET.mix)zeigeLink(linkMix(),'Bunt gem
 /* ---------- Bunt gemischt (18.12. abends) ----------
    Aufgaben aus allen Kacheln, die die Klasse schon hatte, durcheinander. Die Auswahl bleibt gespeichert (PR.key-mix)
    und wird zusätzlich als „wdh:PR.key“ für die Wiederholung im Tagesstart abgelegt. */
-const MIXOHNE=['info','steps','video','woerter','versuch'];
-const mixEx=th=>(th.ex||[]).filter(x=>x.gen&&!x.game&&!x.auf&&!x.keinMix&&(!x.mehr||MEHR));
+const MIXOHNE=['info','steps','video','woerter','versuch','erzaehl','sprechen'];
+/* Stufe für die Übung wie beim normalen Öffnen (ältere Präsentationen: Auswahl aus gewaehlt()) */
+const mixStufe=(c,x)=>typeof genStufe==='function'?genStufe(c,x):typeof gewaehlt==='function'?gewaehlt():false;
+const mixEx=th=>(th.ex||[]).filter(x=>x.gen&&!x.game&&!x.auf&&!x.keinMix&&(!x.mehr||(typeof MEHR!=='undefined'&&MEHR)));
 const mixKacheln=()=>PR.themen.map((t,i)=>[t,i]).filter(([t])=>!t.bald&&mixEx(t).length);
 let MIX=null;try{MIX=JSON.parse(localStorage.getItem(PR.key+'-mix')||'null');}catch(e){}
 let mixVon=-1;
@@ -1592,7 +1597,7 @@ const mixMerken=(neu)=>{try{localStorage.setItem(PR.key+'-mix',JSON.stringify(MI
   localStorage.setItem(k,JSON.stringify({titel:PR.titel,untertitel:PR.untertitel,datei:(location.pathname.split('/').pop()||PR.key+'.html'),farbe:PR.farbe,dran:MIX,namen:mixKacheln().filter(([t])=>MIX.includes(slug(t.t))).map(([t,i])=>(i+1)+'. '+t.t),zuletzt:neu?Date.now():(alt.zuletzt||0)}));}catch(e){}};
 function baueMix(n){const alt=ci;let pool=mixKacheln().filter(([t])=>!MIX||MIX.includes(slug(t.t)));if(!pool.length)pool=mixKacheln();const pages=[];if(!pool.length)return null;
   let reihe=[];for(let r=0;r<60&&pages.length<n;r++){if(!reihe.length)reihe=shuffle(pool);const [t,c]=reihe.pop();const x=pick(mixEx(t));ci=c;let ps=[];
-    try{ps=(x.gen(genStufe(c,x))||[]).filter(p=>p&&!MIXOHNE.includes(p.type||x.type));}catch(e){ps=[];}
+    try{ps=(x.gen(mixStufe(c,x))||[]).filter(p=>p&&!MIXOHNE.includes(p.type||x.type));}catch(e){ps=[];}
     if(!ps.length)continue;const p=pick(ps);if(!p.type)p.type=x.type;p.__c=c;pages.push(p);}
   ci=alt;return pages.length?{title:HASH.w?'🔁 Wiederholung':'🎲 Bunt gemischt',icon:'stern',pages,key:'mix',mix:true}:null;}
 function openMix(n){const m=baueMix(n||8);if(!m)return;mixVon=ci;mixMerken(true);S={kind:'mix'};vi=0;SET=m;wzAnsicht({k:'pop-0',neu:'pop-'});

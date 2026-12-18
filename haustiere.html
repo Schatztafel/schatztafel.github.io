@@ -1392,7 +1392,9 @@ $('bPLink').onclick=()=>{if(!SET)return;if(SET.mix)zeigeLink(linkMix(),'Bunt gem
    Aufgaben aus allen Kacheln, die die Klasse schon hatte, durcheinander. Die Auswahl bleibt gespeichert (PR.key-mix)
    und wird zusätzlich als „wdh:PR.key“ für die Wiederholung im Tagesstart abgelegt. */
 const MIXOHNE=['info','steps','video','woerter','versuch'];
-const mixEx=th=>(th.ex||[]).filter(x=>x.gen&&!x.game&&!x.auf&&!x.keinMix&&(!x.mehr||MEHR));
+/* Stufe für die Übung wie beim normalen Öffnen (ältere Präsentationen: Auswahl aus gewaehlt()) */
+const mixStufe=(c,x)=>typeof genStufe==='function'?genStufe(c,x):typeof gewaehlt==='function'?gewaehlt():false;
+const mixEx=th=>(th.ex||[]).filter(x=>x.gen&&!x.game&&!x.auf&&!x.keinMix&&(!x.mehr||(typeof MEHR!=='undefined'&&MEHR)));
 const mixKacheln=()=>PR.themen.map((t,i)=>[t,i]).filter(([t])=>!t.bald&&mixEx(t).length);
 let MIX=null;try{MIX=JSON.parse(localStorage.getItem(PR.key+'-mix')||'null');}catch(e){}
 let mixVon=-1;
@@ -1400,7 +1402,7 @@ const mixMerken=(neu)=>{try{localStorage.setItem(PR.key+'-mix',JSON.stringify(MI
   localStorage.setItem(k,JSON.stringify({titel:PR.titel,untertitel:PR.untertitel,datei:(location.pathname.split('/').pop()||PR.key+'.html'),farbe:PR.farbe,dran:MIX,namen:mixKacheln().filter(([t])=>MIX.includes(slug(t.t))).map(([t,i])=>(i+1)+'. '+t.t),zuletzt:neu?Date.now():(alt.zuletzt||0)}));}catch(e){}};
 function baueMix(n){const alt=ci;let pool=mixKacheln().filter(([t])=>!MIX||MIX.includes(slug(t.t)));if(!pool.length)pool=mixKacheln();const pages=[];if(!pool.length)return null;
   let reihe=[];for(let r=0;r<60&&pages.length<n;r++){if(!reihe.length)reihe=shuffle(pool);const [t,c]=reihe.pop();const x=pick(mixEx(t));ci=c;let ps=[];
-    try{ps=(x.gen(genStufe(c,x))||[]).filter(p=>p&&!MIXOHNE.includes(p.type||x.type));}catch(e){ps=[];}
+    try{ps=(x.gen(mixStufe(c,x))||[]).filter(p=>p&&!MIXOHNE.includes(p.type||x.type));}catch(e){ps=[];}
     if(!ps.length)continue;const p=pick(ps);if(!p.type)p.type=x.type;p.__c=c;pages.push(p);}
   ci=alt;return pages.length?{title:HASH.w?'🔁 Wiederholung':'🎲 Bunt gemischt',icon:'stern',pages,key:'mix',mix:true}:null;}
 function openMix(n){const m=baueMix(n||8);if(!m)return;mixVon=ci;mixMerken(true);S={kind:'mix'};vi=0;SET=m;wzAnsicht({k:'pop-0',neu:'pop-'});
