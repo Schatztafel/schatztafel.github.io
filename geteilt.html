@@ -660,13 +660,29 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .aufd.offen{border-style:solid;background:#fff;color:var(--ink)}
 .lstand{font-size:28px;font-weight:700;color:var(--soft);min-height:38px;text-align:center}
 .lstand.ok{color:var(--green)}
+/* Silben */
+.hsilben{display:flex;flex-direction:column;align-items:center;gap:10px}
+.hsbild{font-size:120px;line-height:1}
+.hswort{display:flex;font-weight:700;line-height:1.1}
+.hsil{font:inherit;background:none;border:0;padding:0 4px 34px;position:relative;cursor:pointer;color:var(--ink);touch-action:manipulation}
+.hsil.an::after{content:'';position:absolute;left:8%;right:8%;bottom:6px;height:34px;border:7px solid #2563a8;border-top:0;border-radius:0 0 50% 50%/0 0 100% 100%}
+.hsil.an:nth-child(odd){color:#2563a8}.hsil.an:nth-child(even){color:#d0453b}.hsil.an:nth-child(even)::after{border-color:#d0453b}
+/* Lücken, die sich mit der richtigen Antwort füllen */
+.hluecke{display:inline-block;min-width:.75em;border-bottom:7px solid var(--c);color:var(--c);text-align:center;line-height:1.05}
+.hluecke.voll{color:var(--green);border-bottom-color:var(--green);animation:lpop .3s}
+/* Fragen in den Schritten */
+.fopts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.hfo{font:inherit;font-size:27px;font-weight:700;min-height:62px;padding:4px 18px;border-radius:14px;border:3px solid var(--c);background:#fff;color:var(--ink);cursor:pointer;touch-action:manipulation;line-height:1.15}
+.hfo.falsch{border-color:#c0392b;background:#fdecea;color:#c0392b;animation:lnein .35s}
+.fantw{display:block;font-style:normal;color:var(--green);margin-top:4px;font-size:26px}
+.lschritt.frage>b{font-size:22px}
 /* Schritte rechts */
 .lsp{width:430px;flex:none;display:flex;flex-direction:column;gap:12px;justify-content:space-between;min-height:0}
 .lsteps{display:flex;flex-direction:column;gap:10px;overflow:auto;min-height:0}
 .lschritt{display:flex;gap:12px;align-items:flex-start;font-size:23px;line-height:1.28;background:var(--paper);border-radius:18px;padding:8px 14px;color:var(--soft);border:3px solid transparent}
-.lschritt b{flex:none;width:36px;height:36px;border-radius:50%;background:#fff;color:var(--c);display:grid;place-items:center;font-size:21px}
+.lschritt>b{flex:none;width:36px;height:36px;border-radius:50%;background:#fff;color:var(--c);display:grid;place-items:center;font-size:21px}
 .lschritt.jetzt{background:#fff;background:color-mix(in srgb,var(--c) 10%,#fff);color:var(--ink);font-weight:700;border-color:var(--c)}
-.lschritt.erl b{background:var(--green);color:#fff}
+.lschritt.erl>b{background:var(--green);color:#fff}
 .lschritt .gl{font-size:34px;white-space:nowrap}
 .lknopf{display:flex;gap:10px}.lknopf .btn{height:64px;font-size:26px;padding:0 18px}.lknopf .prim{flex:1}
 /*HANDELN-CSS-ENDE*/
@@ -1323,13 +1339,35 @@ HB.auf=g=>{let root=null,cb=()=>{};
   const erfuellt=x=>{if(!x)return false;const [k,v]=String(x).split(':');if(k==='auf')return offen()>=+v;if(k==='alle')return offen()===alle();return false;};
   const mount=(r,f)=>{root=r;cb=f||cb;root.querySelectorAll('.aufd').forEach(b=>b.onclick=()=>{const o=!b.classList.contains('offen');b.classList.toggle('offen',o);b.innerHTML=o?b.dataset.w:'?';cb();});cb();};
   return {html,mount,stand:()=>({offen:offen()}),erfuellt,neu(){root.querySelectorAll('.aufd').forEach(b=>{b.classList.remove('offen');b.textContent='?';});cb();}};};
-const hBlock=s=>s.legen?HB.legen(s.legen):s.feld?HB.feld(s.feld):s.sprung?HB.sprung(s.sprung):s.auf?HB.auf(s.auf):null;
-const handSteps=s=>{const bl=hBlock(s);let k=0;const erl=new Set();/* einmal erledigt bleibt erledigt – bis „Neu“ */
-  const r=()=>{s.steps.forEach((x,i)=>{if(typeof x!=='string'&&bl.erfuellt(x.wenn))erl.add(i);});const el=$('stp');if(!el)return;el.innerHTML=s.steps.slice(0,k).map((x,i)=>{const t=typeof x==='string'?x:x.t,ok=erl.has(i);
+/* ---- Silben: Ein Kind tippt jede Silbe an – darunter erscheint der Silbenbogen (blau/rot im Wechsel). g={s:['Ba','na','ne'], bild} */
+HB.silben=g=>{let root=null,cb=()=>{};
+  const html=`<div class="hsilben">${g.bild?`<div class="hsbild">${g.bild}</div>`:''}<div class="hswort" style="font-size:${g.gr||110}px">${g.s.map((x,i)=>`<button class="hsil" data-i="${i}">${x}</button>`).join('')}</div><div class="lstand"></div></div>`;
+  const an=()=>root?root.querySelectorAll('.hsil.an').length:0;
+  const melden=()=>{const n=an(),m=root.querySelector('.lstand');m.textContent=n===g.s.length?`✓ ${n} Silben: ${g.s.join(' – ')}`:n?`${n} ${n===1?'Silbe':'Silben'} geschwungen`:'Sprecht und schwingt – tippt jede Silbe an.';m.classList.toggle('ok',n===g.s.length);cb();};
+  const erfuellt=x=>{if(!x)return false;const [k,v]=String(x).split(':');if(k==='silben')return an()>=+v;if(k==='alle')return an()===g.s.length;return false;};
+  const mount=(r,f)=>{root=r;cb=f||cb;root.querySelectorAll('.hsil').forEach(b=>b.onclick=()=>{b.classList.toggle('an');melden();});melden();};
+  return {html,mount,stand:()=>({an:an()}),erfuellt,neu(){root.querySelectorAll('.hsil').forEach(b=>b.classList.remove('an'));melden();}};};
+const hHand=s=>!!(s.legen||s.feld||s.sprung||s.auf||s.silben||(s.steps||[]).some(x=>x&&x.f));
+const hLeer=()=>({html:'',mount(r,f){f&&f();},neu(){},erfuellt(){return false;},stand(){return {};}});
+const hBlock=s=>s.legen?HB.legen(s.legen):s.feld?HB.feld(s.feld):s.sprung?HB.sprung(s.sprung):s.auf?HB.auf(s.auf):s.silben?HB.silben(s.silben):hLeer();
+/* Schritte: Text | {t, wenn} | Frage {f, o:[…], ok, a, fuell}. Bei einer Frage tippen die Kinder die richtige Antwort an –
+   dann erscheinen die Antwort und das ✓ (fuell: setzt die Antwort in die nächste Lücke .hluecke im Bild). */
+const handSteps=s=>{const bl=hBlock(s);let k=0;const erl=new Set(),antw=new Set();
+  const okI=x=>typeof x.ok==='number'?x.ok:Math.max(0,x.o.indexOf(x.ok));
+  const r=()=>{s.steps.forEach((x,i)=>{if(typeof x!=='string'&&x.wenn&&bl.erfuellt(x.wenn))erl.add(i);});const el=$('stp');if(!el)return;
+    el.innerHTML=s.steps.slice(0,k).map((x,i)=>{
+      if(typeof x!=='string'&&x.f){const ok=antw.has(i);
+        return `<div class="lschritt frage${i===k-1?' jetzt':''}${ok?' erl':''}"><b>${ok?'✓':'?'}</b><span>${x.f}${ok?`<em class="fantw">${x.a||x.o[okI(x)]}</em>`:`<span class="fopts">${x.o.map((o,j)=>`<button class="hfo" data-s="${i}" data-o="${j}">${o}</button>`).join('')}</span>`}</span></div>`;}
+      const t=typeof x==='string'?x:x.t,ok=erl.has(i);
       return `<div class="lschritt${i===k-1?' jetzt':''}${ok?' erl':''}"><b>${ok?'✓':i+1}</b><span>${t}</span></div>`;}).join('');
     $('bStp').hidden=k>=s.steps.length;const l=el.lastElementChild;if(l)l.scrollIntoView({block:'nearest'});};
+  const fuell=t=>{const h=main.querySelector('.hluecke:not(.voll)');if(h){h.dataset.alt=h.innerHTML;h.innerHTML=t;h.classList.add('voll');}};
   return {html:`<div class="prompt">${s.q}</div><div class="lmit"><div class="hblock">${s.fig||''}${bl.html}</div><div class="lsp"><div class="lsteps" id="stp"></div><div class="lknopf"><button class="btn prim" id="bStp">Nächster Schritt ▸</button><button class="btn" id="bLn">↺ Neu</button></div></div></div>`,
-    mount(){bl.mount(main,()=>r());$('bStp').onclick=()=>{k++;r();};$('bLn').onclick=()=>{erl.clear();bl.neu();erl.clear();k=0;r();};r();}};};
+    mount(){bl.mount(main,()=>r());
+      $('stp').onclick=e=>{const b=e.target.closest('.hfo');if(!b)return;const i=+b.dataset.s,x=s.steps[i];
+        if(+b.dataset.o===okI(x)){antw.add(i);if(x.fuell)fuell(x.fuell);r();}else{b.classList.remove('falsch');void b.offsetWidth;b.classList.add('falsch');}};
+      $('bStp').onclick=()=>{k++;r();};
+      $('bLn').onclick=()=>{erl.clear();antw.clear();main.querySelectorAll('.hluecke.voll').forEach(h=>{h.innerHTML=h.dataset.alt;h.classList.remove('voll');});bl.neu();erl.clear();k=0;r();};r();}};};
 T.legen=s=>{const lg=HB.legen(s.legen);
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}${lg.html}`,mount(){lg.mount(main,()=>say());},
     check(){const st=lg.stand();lg.zeigen();if(st.fertig)return [true,s.lob||'Richtig!'];
@@ -1338,7 +1376,7 @@ T.legen=s=>{const lg=HB.legen(s.legen);
       return [false,s.tipp||'Noch nicht gerecht: Nicht alle haben gleich viele.'];},
     solve(){lg.loesen();}};};
 /*HANDELN-JS-ENDE*/
-T.steps=s=>{if(s.legen||s.feld||s.sprung||s.auf)return handSteps(s);let k=0;const r=()=>{$('stp').innerHTML=s.steps.slice(0,k).map(x=>`<div class="merk" style="font-size:38px;padding:14px 34px">${x}</div>`).join('');$('bStp').hidden=k>=s.steps.length;};
+T.steps=s=>{if(hHand(s))return handSteps(s);let k=0;const r=()=>{$('stp').innerHTML=s.steps.slice(0,k).map(x=>`<div class="merk" style="font-size:38px;padding:14px 34px">${x}</div>`).join('');$('bStp').hidden=k>=s.steps.length;};
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="bsp" id="stp"></div><button class="btn prim" id="bStp">Nächster Schritt ▸</button>`,mount(){$('bStp').onclick=()=>{k++;r();};r();}};};
 T.choose=s=>{let sel=-1;const o=()=>[...main.querySelectorAll('.opt')];
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="opts${s.col?' col':''}">${s.opts.map((x,i)=>`<button class="opt${s.zei?' zei':''}" data-i="${i}">${x}</button>`).join('')}</div>`,
