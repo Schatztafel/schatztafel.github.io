@@ -494,8 +494,10 @@ function greif(el){
   if(e.button>0)return;e.stopPropagation();e.preventDefault();waehle(el);el.setPointerCapture(e.pointerId)
   const o=lage(el),art=e.target.classList.contains('stf-gr')?'gr':e.target.classList.contains('stf-dr')?'dr':'zieh'
   const mx=o.x+o.w/2,my=o.y+o.h/2,sx=e.clientX,sy=e.clientY,rad=o.a*Math.PI/180
+  /* 19.12.: Was auf dem Feld geschrieben ist, wandert beim Verschieben mit */
+  const mit=art==='zieh'&&window.Werkzeuge&&Werkzeuge.mitnehmen?Werkzeuge.mitnehmen(el.getBoundingClientRect()):null
   const mv=v=>{const dx=v.clientX-sx,dy=v.clientY-sy
-   if(art==='zieh')setz(el,{...o,x:Math.round(o.x+dx),y:Math.round(o.y+dy)})
+   if(art==='zieh'){setz(el,{...o,x:Math.round(o.x+dx),y:Math.round(o.y+dy)});if(mit)mit(Math.round(dx),Math.round(dy))}
    else if(art==='gr'){const lx=dx*Math.cos(rad)+dy*Math.sin(rad),ly=-dx*Math.sin(rad)+dy*Math.cos(rad)
     let w,h
     if(v.shiftKey||FORMEN[el.dataset.k].fest){/* Seitenverhältnis fest: Ecke läuft auf der Diagonalen genau unter dem Zeiger mit */

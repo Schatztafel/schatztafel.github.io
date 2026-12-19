@@ -381,7 +381,12 @@ const css=`
 .wz-knauf{cursor:grab}
 .wz-b:focus-visible,.wz-k:focus-visible,.wz-farbe:focus-visible,.wz-tab:focus-visible{outline:4px solid #ffd23f;outline-offset:2px}
 @media (max-height:760px){.wz-b{height:42px}.wz-b svg{width:28px;height:28px}}
-@media print{.wz-tab,.wz-bar,.wz-w,.wz-fly,.wz-ink{display:none!important}}`;
+.wz-hinw{position:fixed;z-index:${Z+6};background:#22252a;color:#fff;font:700 18px/1.2 ${FONT};padding:10px 14px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none;max-width:320px}
+.wz-selrahmen{position:fixed;z-index:${Z+2};border:3px dashed #2f6fd0;background:rgba(47,111,208,.08);border-radius:6px;pointer-events:none}
+.wz-selbox{position:fixed;z-index:${Z+2};border:3px dashed #2f6fd0;border-radius:10px;background:rgba(47,111,208,.06);cursor:move;touch-action:none}
+.wz-selbar{position:fixed;z-index:${Z+3};display:flex;gap:8px;align-items:center;background:#fff;border-radius:14px;box-shadow:0 6px 22px rgba(0,0,0,.25);padding:6px 8px;font:700 17px ${FONT}}
+.wz-selbar span{padding:0 6px;color:#555}.wz-selbar button{font:inherit;border:0;background:#f4f1ea;border-radius:10px;height:44px;padding:0 14px;cursor:pointer;touch-action:manipulation}
+@media print{.wz-tab,.wz-bar,.wz-w,.wz-fly,.wz-ink,.wz-selbox,.wz-selbar,.wz-hinw{display:none!important}}`;
 D.head.appendChild(h('style',null,css)).id='wz-css';
 
 /* ===== Symbole ===== */
@@ -399,6 +404,7 @@ const I={
  stopp:sv('0 0 40 40','<circle cx="20" cy="22" r="13" fill="#fff" stroke="#22252a" stroke-width="2.6"/><path d="M16 4h8M20 4v5M30 10l2-2" stroke="#22252a" stroke-width="2.6" stroke-linecap="round"/><path d="M20 22V14" stroke="#d93a2f" stroke-width="3" stroke-linecap="round"/>'),
  phase:sv('0 0 40 40','<circle cx="13" cy="13" r="5" fill="#2f6fd0"/><path d="M5 30v-5a8 8 0 0 1 16 0v5z" fill="#2f6fd0"/><circle cx="28" cy="13" r="5" fill="#18877a"/><path d="M20 30v-5a8 8 0 0 1 16 0v5z" fill="#18877a"/><rect x="3" y="31" width="34" height="4" rx="2" fill="#22252a"/>'),
  rahmen:sv('0 0 40 40','<rect x="4" y="5" width="32" height="30" rx="3" fill="none" stroke="#9a6a3a" stroke-width="3"/><path d="M5 13h30M5 20h30M5 27h30" stroke="#9a6a3a" stroke-width="1.6"/><circle cx="10" cy="13" r="3" fill="#d93a2f"/><circle cx="16" cy="13" r="3" fill="#d93a2f"/><circle cx="10" cy="20" r="3" fill="#d93a2f"/><circle cx="28" cy="20" r="3" fill="#fff" stroke="#22252a"/><circle cx="31" cy="27" r="3" fill="#fff" stroke="#22252a"/><circle cx="25" cy="27" r="3" fill="#d93a2f"/>'),
+ auswahl:sv('0 0 40 40','<rect x="4" y="6" width="26" height="22" rx="3" fill="#e8f1fb" stroke="#2f6fd0" stroke-width="2.6" stroke-dasharray="5 4"/><path d="M22 18v16l4-4 3 7 3-1.4-3-6.6h6z" fill="#fff" stroke="#22252a" stroke-width="2.2" stroke-linejoin="round"/>'),
  zu:sv('0 0 40 40','<path d="M11 11l18 18M29 11 11 29" stroke="#22252a" stroke-width="3.6" stroke-linecap="round"/>')
 };
 
@@ -410,7 +416,7 @@ const fly=h('div','wz-fly');fly.hidden=true;
 const B={};
 const knopf=(k,titel,sym)=>{const b=h('button','wz-b',sym);b.type='button';b.title=titel;b.setAttribute('aria-label',titel);B[k]=b;bar.appendChild(b);return b;};
 const trenn=()=>bar.appendChild(h('div','wz-sep'));
-knopf('zeiger','Bedienen (nicht malen)',I.zeiger);knopf('stift','Stift',I.stift);knopf('marker','Textmarker',I.marker);knopf('radierer','Radierer',I.radierer);
+knopf('zeiger','Bedienen (nicht malen)',I.zeiger);knopf('auswahl','Auswählen: Rahmen ziehen, dann verschieben oder löschen',I.auswahl);knopf('stift','Stift',I.stift);knopf('marker','Textmarker',I.marker);knopf('radierer','Radierer',I.radierer);
 knopf('zurueck','Rückgängig',I.zurueck);knopf('weg','Alles Gemalte löschen',I.weg);trenn();
 knopf('lineal','Lineal',I.lineal);knopf('geo','Geodreieck',I.geo);knopf('rahmen','Rechenrahmen',I.rahmen);trenn();
 knopf('timer','Timer',I.timer);knopf('stopp','Stoppuhr',I.stopp);knopf('phase','Arbeitsphase',I.phase);trenn();
@@ -434,7 +440,7 @@ function groesse(){dpr=window.devicePixelRatio||1;for(const c of [base,live]){c.
   bx.setTransform(dpr,0,0,dpr,0,0);lx.setTransform(dpr,0,0,dpr,0,0);neuMalen();}
 function neuMalen(){bx.clearRect(0,0,innerWidth,innerHeight);S.forEach(s=>malStrich(bx,s));punkt();}
 const punkt=()=>{const m=bar.hidden?modus:null;if((tab.dataset.m||'')!==(m||'')){tab.dataset.m=m||'';tab.innerHTML=m?I[m]:I.tab;tab.classList.toggle('wz-an',!!m);
-   tab.title=m?({stift:'Stift',marker:'Textmarker',radierer:'Radierer'}[m])+' ist an – antippen öffnet die Werkzeuge (Mauszeiger = wieder bedienen)':'Werkzeuge: Stift, Lineal, Timer …';}
+   tab.title=m?({stift:'Stift',marker:'Textmarker',radierer:'Radierer',auswahl:'Auswählen'}[m])+' ist an – antippen öffnet die Werkzeuge (Mauszeiger = wieder bedienen)':'Werkzeuge: Stift, Lineal, Timer …';}
   tab.style.setProperty('--wzf',m&&P[m].f?P[m].f:'#9aa0a6');let p=tab.querySelector('.wz-punkt');if(S.length&&bar.hidden&&!m){if(!p)tab.appendChild(h('span','wz-punkt'));}else if(p)p.remove();};
 /* Ansichten: Seiten mit mehreren Bildschirmen (z. B. Escape-Room-Räume) melden den Wechsel mit dem Ereignis 'wz-ansicht'; jede Ansicht behält ihre eigenen Striche */
 const ANS=new Map();let ansicht='';
@@ -447,7 +453,7 @@ const kanten=()=>W.filter(w=>w.kanten).flatMap(w=>w.kanten());
 function projiziere(e,x,y,w){const [ax,ay,bx2,by]=e,dx=bx2-ax,dy=by-ay,l2=dx*dx+dy*dy;let t=((x-ax)*dx+(y-ay)*dy)/l2;t=Math.max(0,Math.min(1,t));
   let nx=-dy,ny=dx;const nl=Math.hypot(nx,ny);nx/=nl;ny/=nl;if((x-ax)*nx+(y-ay)*ny<0){nx=-nx;ny=-ny;}const o=w/2+1;return [ax+t*dx+nx*o,ay+t*dy+ny*o];}
 function abstand(e,x,y){const [ax,ay,bx2,by]=e,dx=bx2-ax,dy=by-ay,l2=dx*dx+dy*dy;const t=((x-ax)*dx+(y-ay)*dy)/l2;if(t<-.02||t>1.02)return 1e9;return Math.abs((x-ax)*dy-(y-ay)*dx)/Math.sqrt(l2);}
-live.addEventListener('pointerdown',e=>{if(!modus||cur||(e.button&&e.button>0))return;e.preventDefault();try{live.setPointerCapture(e.pointerId);}catch(x){}
+live.addEventListener('pointerdown',e=>{if(!modus||modus==='auswahl'||cur||(e.button&&e.button>0))return;e.preventDefault();try{live.setPointerCapture(e.pointerId);}catch(x){}
   const m=modus,w=DICKE[m][P[m].d];cur={m,f:P[m].f,w,pts:[[e.clientX,e.clientY]],id:e.pointerId};
   if(m!=='radierer'){let best=null,bd=34;for(const k of kanten()){const d=abstand(k,e.clientX,e.clientY);if(d<bd){bd=d;best=k;}}if(best){cur.kante=best;cur.pts=[projiziere(best,e.clientX,e.clientY,w)];}}
   if(m==='radierer'){S.push(cur);malStrich(bx,cur);}else{lx.clearRect(0,0,innerWidth,innerHeight);malStrich(lx,cur);}});
@@ -457,7 +463,7 @@ live.addEventListener('pointermove',e=>{if(!cur||e.pointerId!==cur.id)return;con
   else{lx.clearRect(0,0,innerWidth,innerHeight);malStrich(lx,cur);}});
 const ende=e=>{if(!cur||e.pointerId!==cur.id)return;const c=cur;cur=null;delete c.id;delete c.kante;if(c.m!=='radierer'){S.push(c);malStrich(bx,c);lx.clearRect(0,0,innerWidth,innerHeight);}};
 live.addEventListener('pointerup',ende);live.addEventListener('pointercancel',ende);live.addEventListener('lostpointercapture',ende);
-function setzeModus(m){modus=m;live.classList.toggle('an',!!m);if(typeof punkt==='function')punkt();for(const k of ['zeiger','stift','marker','radierer'])B[k].setAttribute('aria-pressed',String(k==='zeiger'?!m:k===m));
+function setzeModus(m){modus=m;live.classList.toggle('an',!!m);if(typeof punkt==='function')punkt();for(const k of ['zeiger','auswahl','stift','marker','radierer'])B[k].setAttribute('aria-pressed',String(k==='zeiger'?!m:k===m));if(m!=='auswahl'&&typeof wzAuswahlWeg==='function')wzAuswahlWeg();
   for(const k of ['stift','marker'])B[k].querySelector('.wz-dot').style.background=P[k].f;}
 function farbwahl(m){const b=B[m],r=b.getBoundingClientRect();fly.innerHTML='';
   if(m!=='radierer'){const row=h('div','wz-row');FARBEN[m].forEach(f=>{const x=h('button','wz-farbe');x.type='button';x.style.background=f;x.setAttribute('aria-label','Farbe');x.setAttribute('aria-pressed',String(P[m].f===f));
@@ -469,7 +475,45 @@ function farbwahl(m){const b=B[m],r=b.getBoundingClientRect();fly.innerHTML='';
 B.radierer.addEventListener('dblclick',()=>farbwahl('radierer'));
 B.zeiger.onclick=()=>{fly.hidden=true;setzeModus(null);};
 B.zurueck.onclick=()=>{S.pop();neuMalen();};
-let wegT=0;B.weg.onclick=()=>{if(!S.length)return;if(Date.now()-wegT<3000){S=[];neuMalen();wegT=0;B.weg.style.background='';return;}wegT=Date.now();B.weg.style.background='#f6d5d1';B.weg.title='Nochmal tippen = alles löschen';setTimeout(()=>{B.weg.style.background='';B.weg.title='Alles Gemalte löschen';},3000);};
+/* Mülleimer (19.12.): 1× tippen = Hinweis, 2× = alle Schrift weg, 3× = auch alle Formen und Karofelder weg */
+let wegN=0,wegT=0;const formen=()=>[...document.querySelectorAll('.stf')];
+const wegHinweis=t=>{let h=document.querySelector('.wz-hinw');if(!t){h&&h.remove();return;}if(!h){h=document.createElement('div');h.className='wz-hinw';document.body.appendChild(h);}
+  h.textContent=t;const r=B.weg.getBoundingClientRect(),br=bar.getBoundingClientRect();h.style.left=(br.right+10)+'px';h.style.top=(r.top+r.height/2-h.offsetHeight/2)+'px';};
+B.weg.onclick=()=>{const jetzt=Date.now();if(jetzt-wegT>3000)wegN=0;wegT=jetzt;wegN++;
+  if(wegN===1){if(!S.length&&!formen().length){wegN=0;return;}B.weg.style.background='#f6d5d1';wegHinweis(S.length?'Nochmal tippen: alle Schrift löschen':'Nochmal tippen: alle Formen löschen');if(!S.length)wegN=2;}
+  else if(wegN===2){S=[];neuMalen();if(typeof wzAuswahlWeg==='function')wzAuswahlWeg();if(formen().length){B.weg.style.background='#f3b8b0';wegHinweis('Schrift ist weg. Nochmal: auch alle Formen und Karofelder');}else{wegN=0;B.weg.style.background='';wegHinweis('Schrift ist weg.');}}
+  else{formen().forEach(f=>f.remove());document.querySelectorAll('.stf-bar').forEach(x=>x.remove());if(typeof wzAuswahlWeg==='function')wzAuswahlWeg();wegN=0;B.weg.style.background='';wegHinweis('Alles ist weg.');}
+  clearTimeout(B.weg._t);B.weg._t=setTimeout(()=>{wegN=0;B.weg.style.background='';wegHinweis(null);},3000);};
+/* Auswählen (19.12.): Rahmen um Schrift und Formen ziehen – dann alles zusammen verschieben oder löschen. Bedienen geht weiter mit dem Mauszeiger. */
+let wzSel=null;
+function wzAuswahlWeg(){if(!wzSel)return;wzSel.box.remove();wzSel.leiste.remove();wzSel=null;}
+const wzRect=pts=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;pts.forEach(([x,y])=>{a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y);});return {l:a,t:b,r:c,b:d};};
+function wzAuswahlBau(st,fo){wzAuswahlWeg();if(!st.length&&!fo.length)return;
+  const box=h('div','wz-selbox'),leiste=h('div','wz-selbar');document.body.append(box,leiste);
+  leiste.innerHTML=`<span>${st.length?st.length+' Strich'+(st.length===1?'':'e'):''}${st.length&&fo.length?' · ':''}${fo.length?fo.length+' Form'+(fo.length===1?'':'en'):''}</span><button type="button" data-a="weg">🗑 Löschen</button><button type="button" data-a="ok">Fertig</button>`;
+  wzSel={st,fo,box,leiste};
+  const lage=()=>{const R=[];st.forEach(s=>{const q=wzRect(s.pts),w=s.w/2;R.push([q.l-w,q.t-w],[q.r+w,q.b+w]);});fo.forEach(f=>{const q=f.getBoundingClientRect();R.push([q.left,q.top],[q.right,q.bottom]);});
+    const q=wzRect(R);Object.assign(box.style,{left:(q.l-8)+'px',top:(q.t-8)+'px',width:(q.r-q.l+16)+'px',height:(q.b-q.t+16)+'px'});
+    leiste.style.left=Math.max(8,Math.min(innerWidth-leiste.offsetWidth-8,q.l))+'px';leiste.style.top=(q.t-70>8?q.t-70:Math.min(innerHeight-60,q.b+18))+'px';};
+  lage();
+  leiste.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='weg'){S=S.filter(s=>!st.includes(s));fo.forEach(f=>f.remove());document.querySelectorAll('.stf-bar').forEach(x=>x.remove());neuMalen();}wzAuswahlWeg();};
+  box.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{box.setPointerCapture(e.pointerId);}catch(x){}const x0=e.clientX,y0=e.clientY;
+    const alt=st.map(s=>s.pts.map(p=>[p[0],p[1]])),fl=fo.map(f=>({x:+f.dataset.x,y:+f.dataset.y,a:+f.dataset.a||0}));
+    const mv=v=>{const dx=v.clientX-x0,dy=v.clientY-y0;st.forEach((s,i)=>{s.pts=alt[i].map(p=>[p[0]+dx,p[1]+dy]);});
+      fo.forEach((f,i)=>{const o=fl[i];f.dataset.x=Math.round(o.x+dx);f.dataset.y=Math.round(o.y+dy);f.style.transform=`translate(${f.dataset.x}px,${f.dataset.y}px) rotate(${o.a}deg)`;});neuMalen();lage();};
+    const up=()=>{box.removeEventListener('pointermove',mv);box.removeEventListener('pointerup',up);box.removeEventListener('pointercancel',up);};
+    box.addEventListener('pointermove',mv);box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);});}
+let wzRahmen=null;
+live.addEventListener('pointerdown',e=>{if(modus!=='auswahl'||(e.button&&e.button>0))return;e.preventDefault();wzAuswahlWeg();try{live.setPointerCapture(e.pointerId);}catch(x){}wzRahmen={x:e.clientX,y:e.clientY,id:e.pointerId,el:h('div','wz-selrahmen')};document.body.append(wzRahmen.el);});
+live.addEventListener('pointermove',e=>{if(!wzRahmen||e.pointerId!==wzRahmen.id)return;const r=wzRahmen,l=Math.min(r.x,e.clientX),t=Math.min(r.y,e.clientY);r.x2=e.clientX;r.y2=e.clientY;Object.assign(r.el.style,{left:l+'px',top:t+'px',width:Math.abs(e.clientX-r.x)+'px',height:Math.abs(e.clientY-r.y)+'px'});});
+const wzRahmenEnde=e=>{if(!wzRahmen||e.pointerId!==wzRahmen.id)return;const r=wzRahmen;wzRahmen=null;r.el.remove();if(r.x2==null)return;
+  const l=Math.min(r.x,r.x2),t=Math.min(r.y,r.y2),rr=Math.max(r.x,r.x2),bb=Math.max(r.y,r.y2);if(rr-l<12&&bb-t<12)return;
+  const drin=([x,y])=>x>=l&&x<=rr&&y>=t&&y<=bb;
+  const st=S.filter(s=>s.pts.length&&s.pts.filter(drin).length/s.pts.length>=.6);
+  const fo=formen().filter(f=>{const q=f.getBoundingClientRect();return drin([q.left+q.width/2,q.top+q.height/2]);});
+  wzAuswahlBau(st,fo);};
+live.addEventListener('pointerup',wzRahmenEnde);live.addEventListener('pointercancel',wzRahmenEnde);
+B.auswahl.onclick=()=>{fly.hidden=true;setzeModus(modus==='auswahl'?null:'auswahl');};
 function auf(){bar.hidden=false;tab.classList.add('on');tab.style.display='none';punkt();}
 /* 18.12.: Das gewählte Werkzeug (Stift, Marker, Radierer) bleibt auch bei geschlossener Leiste an – Karos, Formen und Seite
    lassen sich erst wieder bedienen, wenn der Mauszeiger gewählt ist. zu(true) setzt zusätzlich auf Mauszeiger zurück. */
@@ -620,7 +664,10 @@ umschalten('timer',timer);umschalten('stopp',stoppuhr);umschalten('phase',phase)
 /* ===== Start ===== */
 const start=()=>{D.body.appendChild(base);D.body.appendChild(live);D.body.appendChild(tab);D.body.appendChild(bar);D.body.appendChild(fly);groesse();setzeModus(null);
   addEventListener('resize',groesse);
-  window.Werkzeuge={auf,zu,get striche(){return S.length},get modus(){return modus},fenster:()=>W.map(w=>w.art)};};
+  window.Werkzeuge={auf,zu,get striche(){return S.length},get modus(){return modus},fenster:()=>W.map(w=>w.art),
+  /* 19.12.: Striche, die auf einem Feld liegen, wandern beim Verschieben mit (r = Rechteck des Feldes) */
+  mitnehmen(r){const drin=([x,y])=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;const L=S.filter(s=>s.pts.length&&s.pts.filter(drin).length/s.pts.length>=.6).map(s=>({s,o:s.pts.map(p=>[p[0],p[1]])}));
+    return L.length?(dx,dy)=>{L.forEach(({s,o})=>{s.pts=o.map(p=>[p[0]+dx,p[1]+dy]);});neuMalen();}:null;}};};
 if(D.body)start();else D.addEventListener('DOMContentLoaded',start);
 }catch(e){}})();
 </script><script src="shared.js"></script></body>

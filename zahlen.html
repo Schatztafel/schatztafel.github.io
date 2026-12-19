@@ -464,7 +464,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .rbruf.jetzt span{transform:translateX(-50%) scale(1.5);animation:rbrufen .5s ease-in-out infinite alternate}
 @keyframes rbrufen{to{transform:translateX(-50%) scale(1.7) rotate(-12deg)}}
 .lf{color:var(--c);text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.1em}
-.silw{display:flex;justify-content:center;gap:.06em;font-weight:700;line-height:1.05}
+.silw{display:flex;justify-content:center;gap:0;font-weight:700;line-height:1.05}
 .sil{display:flex;flex-direction:column;align-items:stretch}.sil svg{width:100%;height:.28em;display:block}
 .hpf{letter-spacing:.02em}
 .vk{position:relative;display:inline-block}.vk::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:-.14em}
@@ -664,8 +664,8 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .hsilben{display:flex;flex-direction:column;align-items:center;gap:10px}
 .hsbild{font-size:120px;line-height:1}
 .hswort{display:flex;font-weight:700;line-height:1.1}
-.hsil{font:inherit;background:none;border:0;padding:0 4px 34px;position:relative;cursor:pointer;color:var(--ink);touch-action:manipulation}
-.hsil.an::after{content:'';position:absolute;left:8%;right:8%;bottom:6px;height:34px;border:7px solid #2563a8;border-top:0;border-radius:0 0 50% 50%/0 0 100% 100%}
+.hsil{font:inherit;background:none;border:0;padding:0 0 34px;position:relative;cursor:pointer;color:var(--ink);touch-action:manipulation}
+.hsil.an::after{content:'';position:absolute;left:0;right:0;bottom:6px;height:34px;border:7px solid #2563a8;border-top:0;border-radius:0 0 50% 50%/0 0 100% 100%}
 .hsil.an:nth-child(odd){color:#2563a8}.hsil.an:nth-child(even){color:#d0453b}.hsil.an:nth-child(even)::after{border-color:#d0453b}
 /* Lücken, die sich mit der richtigen Antwort füllen */
 .hluecke{display:inline-block;min-width:.75em;border-bottom:7px solid var(--c);color:var(--c);text-align:center;line-height:1.05}
@@ -676,6 +676,22 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .hfo.falsch{border-color:#c0392b;background:#fdecea;color:#c0392b;animation:lnein .35s}
 .fantw{display:block;font-style:normal;color:var(--green);margin-top:4px;font-size:26px}
 .lschritt.frage>b{font-size:22px}
+/* 1-Euro-Münze als Ding zum Legen */
+.lmuenze{width:1.05em;height:1.05em;vertical-align:-.18em;pointer-events:none}
+/* verdeckte Antwort in einem Schritt */
+.hantw{font:inherit;font-size:21px;font-weight:700;border:2px dashed var(--c);border:2px dashed color-mix(in srgb,var(--c) 60%,#fff);background:#fff;color:var(--c);border-radius:12px;padding:2px 12px;cursor:pointer;margin-left:6px;white-space:nowrap;touch-action:manipulation}
+.hfig{display:flex;flex-direction:column;align-items:center;max-width:100%}
+/* Mal- und Geteiltzeichen mittig zu den Ziffern */
+.hop{display:inline-block;position:relative;top:-.1em}.hop.hgeteilt{top:-.06em}
+/* Ende einer Übung: Nochmal oder Schließen */
+.hende{position:fixed;inset:0;z-index:200;background:#0005;display:grid;place-items:center}
+.hebox{background:#fff;border-radius:28px;padding:30px 50px;text-align:center;box-shadow:0 20px 60px #0004;font-size:28px}
+.hesym{font-size:90px;line-height:1}.hebox h2{font-size:52px;margin:10px 0 20px}
+.heknopf,.fknopf{display:flex;gap:16px;justify-content:center;margin-top:12px}.heknopf .btn,.fknopf .btn{min-width:200px;height:72px;font-size:30px}
+/* Überschriften kleiner, Inhalt im Mittelpunkt (19.12.) */
+.prompt{font-size:36px}
+.prompt.paufg{font-size:96px;line-height:1.15}.prompt.paufg.pmittel{font-size:60px}
+.rk{font-size:36px}
 /* Schritte rechts */
 .lsp{width:430px;flex:none;display:flex;flex-direction:column;gap:12px;justify-content:space-between;min-height:0}
 .lsteps{display:flex;flex-direction:column;gap:10px;overflow:auto;min-height:0}
@@ -751,7 +767,7 @@ const fill=(s,x)=>s.replace(/_+/g,`<b class="lf">${x}</b>`);
 const EMO=(e,g=120)=>`<span class="emo" style="font-size:${g}px;line-height:1">${e}</span>`;
 /* Silbenbögen */
 const SILF=['#1f5fbf','#d64535'];
-const silbenBild=(sil,g=110,bunt=true)=>`<div class="silw" style="font-size:${g}px">${sil.map((x,i)=>`<span class="sil"><span style="color:${bunt?SILF[i%2]:'inherit'}">${x}</span><svg viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true"><path d="M5 4Q50 34 95 4" fill="none" stroke="${SILF[i%2]}" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></span>`).join('')}</div>`;
+const silbenBild=(sil,g=110,bunt=true)=>`<div class="silw" style="font-size:${g}px">${sil.map((x,i)=>`<span class="sil"><span style="color:${bunt?SILF[i%2]:'inherit'}">${x}</span><svg viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true"><path d="M1 3Q50 34 99 3" fill="none" stroke="${SILF[i%2]}" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></span>`).join('')}</div>`;
 /* kurz (Punkt) oder lang (Strich) unter dem Selbstlaut: „So.nne“ = Punkt nach o, „Ro-se“ = Strich nach o */
 const markWort=(s,g=96)=>`<div class="lw mk" style="font-size:${g}px">${s.replace(/(.)([.\-])/g,(m,v,z)=>`<span class="vk ${z==='.'?'kurz':'lang'}">${v}</span>`)}</div>`;
 
@@ -1019,8 +1035,8 @@ const bis999=(n,end)=>{const h=Math.floor(n/100),r=n%100;return (h?(h===1?'ein':
 const wortH=n=>wort(n).replace(/tausend(?=.)/g,'tausend<wbr>').replace(/hundert(?=.)/g,'hundert<wbr>');
 const wort=n=>{if(n===0)return 'null';const t=Math.floor(n/1000),r=n%1000;return (t?bis999(t,false)+'tausend':'')+(r?bis999(r,true):'');};
 /* Zahlenstrahl: von a bis b, Striche alle st, Beschriftung alle lab, Pfeil bei p */
-const strahl=(a,b,st,lab,p,o={})=>{const W=1300,P=50,y=90,X=v=>P+(v-a)/(b-a)*(W-2*P);let g=`<line x1="20" y1="${y}" x2="${W-10}" y2="${y}" stroke="#1f2328" stroke-width="4"/><path d="M${W-10} ${y}l-18 -10v20z" fill="#1f2328"/>`;
-  for(let v=a;v<=b+1e-9;v+=st){const gross=Math.abs((v-a)%lab)<1e-9||Math.abs(lab-(v-a)%lab)<1e-9,mitt=!gross&&Math.abs((v-a)%(lab/2))<1e-9;const h=gross?26:mitt?18:11;
+const strahl=(a,b,st,lab,p,o={})=>{const nur=o.nur||0;const W=1300,P=50,y=90,X=v=>P+(v-a)/(b-a)*(W-2*P);let g=`<line x1="20" y1="${y}" x2="${W-10}" y2="${y}" stroke="#1f2328" stroke-width="4"/><path d="M${W-10} ${y}l-18 -10v20z" fill="#1f2328"/>`;
+  for(let v=a;v<=b+1e-9;v+=st){if(nur&&Math.abs((v-a)/nur-Math.round((v-a)/nur))>1e-9)continue;const gross=Math.abs((v-a)%lab)<1e-9||Math.abs(lab-(v-a)%lab)<1e-9,mitt=!gross&&Math.abs((v-a)%(lab/2))<1e-9;const h=gross?26:mitt?18:11;
     g+=`<line x1="${X(v)}" y1="${y-h}" x2="${X(v)}" y2="${y+h}" stroke="#1f2328" stroke-width="${gross?4:2.5}"/>`;if(gross&&!o.ohneLab)g+=`<text x="${X(v)}" y="${y+62}" text-anchor="middle" font-size="${b>=100000?26:32}" font-weight="700">${fmt(Math.round(v))}</text>`;}
   if(p!=null)g+=`<path d="M${X(p)} ${y-34}l-14 -30h28z" fill="#d0453b"/>`;
   return `<svg class="strahl" viewBox="0 0 ${W} 170" width="1250" style="max-width:100%;height:auto" aria-hidden="true">${g}</svg>`;};
@@ -1031,15 +1047,15 @@ const strahlFuer=(m)=>{const z=ZRN();
   if(m){const h=zz(0,9)*100000,p=h+zz(1,99)*1000;return {a:h,b:h+100000,st:1000,lab:10000,p};}return {a:0,b:1000000,st:10000,lab:100000,p:zz(1,99)*10000};};
 
 /* ---------- Aufgaben ---------- */
-const welcheZahl=m=>{const z=ZRN();const n=z===20?zz(11,20):zahl(m);
+const welcheZahl=m=>{const z=ZRN();const n=z===20?zz(11,20):!m&&z===100?zz(11,50):!m&&z===1000?zz(101,499):zahl(m);
   return {type:'eintippen',q:'Welche Zahl ist das?',fig:bild(n),zeilen:[`${L(0)}`],loes:[n],lob:`Richtig: ${fmt(n)}.`,tipp:'Zähle zuerst die großen Teile, dann die kleinen.'};};
 const buendeln=m=>{const z=ZRN();
   if(z===20){const e=zz(11,19);return {type:'eintippen',q:`${e} Einer: Bündle 10 Einer zu einem Zehner.`,fig:`<div class="hauf2">${punkte(e,'#e9a23b')}</div>`,zeilen:[`${e} Einer = ${L(0)} Zehner und ${L(1)} Einer`],loes:[1,e-10],lob:`Richtig: ${e} = 1 Zehner und ${e-10} Einer.`,tipp:'10 Einer sind 1 Zehner.'};}
   if(z===100){const e=zz(m?31:12,m?99:49);return {type:'eintippen',q:`Bündle immer 10 Einer zu einem Zehner.`,fig:`<div class="hauf2${e>50?' klein':''}">${punkte(e,'#e9a23b')}</div>`,zeilen:[`${e} Einer = ${L(0)} Zehner und ${L(1)} Einer`],loes:[Math.floor(e/10),e%10],lob:`Richtig: ${e} = ${Math.floor(e/10)} Z ${e%10} E.`,tipp:'Kreise immer 10 Einer ein.'};}
   if(z===1000){const zz_=zz(11,m?59:29),e=zz(0,9);return {type:'eintippen',q:'Bündle immer 10 Zehner zu einem Hunderter.',fig:'',zeilen:[`${zz_} Zehner ${e} Einer`,`= ${L(0)} H ${L(1)} Z ${L(2)} E`,`= ${L(3)}`],loes:[Math.floor(zz_/10),zz_%10,e,zz_*10+e],lob:`Richtig: ${zz_*10+e}.`,tipp:'10 Zehner sind 1 Hunderter.'};}
   const t=zz(11,m?99:29),h=zz(0,9);return {type:'eintippen',q:'Bündle immer 10 Tausender zu einem Zehntausender.',fig:'',zeilen:[`${t} Tausender ${h} Hunderter`,`= ${L(0)} ZT ${L(1)} T ${L(2)} H`,`= ${L(3)}`],loes:[Math.floor(t/10),t%10,h,t*1000+h*100],lob:`Richtig: ${fmt(t*1000+h*100)}.`,tipp:'10 Tausender sind 1 Zehntausender.'};};
-const stellenAufg=m=>{const n=zahl(m),S=STELLEN(),v=stellenVon(n);
-  return {type:'eintippen',q:`Zerlege ${fmt(n)} in seine Stellen.`,fig:stw(n,{leer:true}),zeilen:[S.map((k,i)=>`<small class="stl">${k}</small>${L(i)}`).join(' ')],loes:v,ziffer:true,lob:`Richtig: ${S.map((k,i)=>v[i]+' '+k).join(' ')}.`,tipp:'Lies die Zahl von rechts: Einer, Zehner, Hunderter …'};};
+const stellenAufg=m=>{const z=ZRN();let n;do{n=zahl(m);}while(n<(z===20?10:z===100?10:z===1000?100:100000));const S=STELLEN(),v=stellenVon(n);
+  return {type:'eintippen',q:`Zerlege ${fmt(n)} in seine Stellen.`,fig:'',zeilen:[`<table class="stw steing${S.length>4?' breit':''}"><tr>${S.map(k=>`<th>${k}</th>`).join('')}</tr><tr>${S.map((k,i)=>`<td>${L(i)}</td>`).join('')}</tr></table>`],loes:v,ziffer:true,lob:`Richtig: ${S.map((k,i)=>v[i]+' '+k).join(' ')}.`,tipp:'Lies die Zahl von rechts: Einer, Zehner, Hunderter …'};};
 const zusammen=m=>{const S=STELLEN();const n=zahl(m),v=stellenVon(n);let teile=S.map((k,i)=>[v[i],k]).filter(x=>x[0]);if(m)teile=shuffle(teile);
   return {type:'eintippen',q:'Welche Zahl ist das?',fig:`<div class="rechnung">${teile.map(([d,k])=>`${d} ${k}`).join(' + ')}</div>`,zeilen:[`= ${L(0)}`],loes:[n],lob:`Richtig: ${fmt(n)}.`,tipp:'Ordne nach den Stellen: zuerst die größte.'};};
 const wertWahl=m=>{const S=STELLEN();let n,i;do{n=zahl(m,{ohne0:true});i=rnd(S.length);}while(stellenVon(n)[i]===0);const d=stellenVon(n)[i],w=d*SWERT[S[i]];
@@ -1052,18 +1068,21 @@ const wortWahl=m=>{const z=ZRN();let n;do{n=zahl(m);}while(z>20&&n%10===Math.flo
 const zahlWortWahl=m=>{const n=zahl(m),z=ZRN();const f1=z===20?n+1:z===100?((n%10)*10+Math.floor(n/10)):n+(z===1000?10:1000),f2=z===20?Math.max(1,n-1):n+(z===100?1:z===1000?100:100000);
   const o=new Set([n,f1,f2].filter(x=>x>0&&x<=z));let k=2;while(o.size<3){o.add(n-k>0?n-k:n+k);k++;}const W=shuffle([...o].slice(0,3));
   return {type:'choose',q:`Wie heißt die Zahl <b>${fmt(n)}</b>?`,opts:W.map(wortH),ok:W.indexOf(n),col:true,lob:`Richtig: ${wort(n)}.`,tipp:'Lies genau – Zehner und Einer werden beim Sprechen getauscht.'};};
-const strahlAufg=m=>{const s=strahlFuer(m);return {type:'eintippen',q:'Welche Zahl zeigt der Pfeil?',fig:strahl(s.a,s.b,s.st,s.lab,s.p),zeilen:[`${L(0)}`],loes:[s.p],lob:`Richtig: ${fmt(s.p)}.`,tipp:`Ein kleiner Strich bedeutet ${fmt(s.st)}.`};};
-const strahlWahl=m=>{const s=strahlFuer(m);const d=s.st*(rnd(2)?1:2),o=shuffle([s.p,s.p+d,s.p-d>s.a?s.p-d:s.p+2*d]).map(fmt);
-  return {type:'choose',q:'Welche Zahl zeigt der Pfeil?',fig:strahl(s.a,s.b,s.st,s.lab,s.p),opts:o,ok:o.indexOf(fmt(s.p)),lob:`Richtig: ${fmt(s.p)}.`,tipp:'Zähle die Striche vom nächsten großen Strich aus.'};};
+const strahlAufg=m=>{const s=strahlFuer(false);if(m){const f=s.st*5;s.p=Math.max(s.a+f,Math.min(s.b-f,Math.round(s.p/f)*f));}return {type:'eintippen',q:'Welche Zahl zeigt der Pfeil?',fig:strahl(s.a,s.b,s.st,s.lab,s.p,{nur:m?s.st*5:0}),zeilen:[`${L(0)}`],loes:[s.p],lob:`Richtig: ${fmt(s.p)}.`,tipp:`Ein kleiner Strich bedeutet ${fmt(s.st)}.`};};
+const strahlWahl=m=>{const s=strahlFuer(false);const d=s.st*(m?3:(rnd(2)?1:2)),o=shuffle([s.p,s.p+d,s.p-d>s.a?s.p-d:s.p+2*d]).map(fmt);
+  return {type:'choose',q:'Welche Zahl zeigt der Pfeil?',fig:strahl(s.a,s.b,s.st,s.lab,s.p,{nur:m?s.st*5:0}),opts:o,ok:o.indexOf(fmt(s.p)),lob:`Richtig: ${fmt(s.p)}.`,tipp:'Zähle die Striche vom nächsten großen Strich aus.'};};
 const nachbar=m=>{const z=ZRN();let n;do{n=zahl(m);}while(n<2||n>=z);
   const lines=[`${L(0)} · <b>${fmt(n)}</b> · ${L(1)}`];const loes=[n-1,n+1];
   const NB=z===20?null:z===100?[10,'Nachbarzehner']:z===1000?[100,'Nachbarhunderter']:[1000,'Nachbartausender'];
-  if(NB&&n%NB[0]!==0){lines.push(`<small class="stl">${NB[1]}:</small> ${L(2)} · <b>${fmt(n)}</b> · ${L(3)}`);loes.push(Math.floor(n/NB[0])*NB[0],Math.ceil(n/NB[0])*NB[0]);}
+  if(m&&NB&&n%NB[0]!==0){lines.push(`<small class="stl">${NB[1]}:</small> ${L(2)} · <b>${fmt(n)}</b> · ${L(3)}`);loes.push(Math.floor(n/NB[0])*NB[0],Math.ceil(n/NB[0])*NB[0]);}
   return {type:'eintippen',q:`Vorgänger und Nachfolger${NB?' – und die Nachbarn':''}`,zeilen:lines,loes,lob:'Richtig!',tipp:'Der Vorgänger ist 1 kleiner, der Nachfolger 1 größer.'};};
 const vergleich=m=>{const z=ZRN();let a,b;if(rnd(6)===0){a=b=zahl(m);}else{a=zahl(m);do{b=z===20?zz(1,20):z===100&&rnd(2)?(a%10)*10+Math.floor(a/10):a+zz(-9,9)*(z===1000000?(rnd(2)?1:1000):z===1000?(rnd(2)?1:10):1);}while(b<=0||b>z||b===a);}
-  if(m&&z>20&&rnd(2)){const k=z===100?10:z===1000?100:10000;const t=Math.floor(a/k)*k;const ta=`${fmt(t)} + ${fmt(a-t)}`;const ok=a<b?'<':a>b?'>':'=';
-    return {type:'choose',q:`Vergleiche: ${ta} ○ ${fmt(b)}`,opts:['<','>','='],ok:['<','>','='].indexOf(ok),zei:true,lob:`Richtig: ${fmt(a)} ${ok} ${fmt(b)}.`,tipp:'Rechne erst aus, dann vergleiche.'};}
-  const ok=a<b?'<':a>b?'>':'=';return {type:'choose',q:`<span class="vgl">${fmt(a)} <span class="kreis">○</span> ${fmt(b)}</span>`,opts:['<','>','='],ok:['<','>','='].indexOf(ok),zei:true,lob:`Richtig: ${fmt(a)} ${ok} ${fmt(b)}.`,tipp:'Das Krokodil frisst immer die größere Zahl: Die offene Seite zeigt zur größeren Zahl.'};};
+  let links=fmt(a),rech='';
+  if(m){/* ⭐⭐: links steht eine Rechnung, z. B. 5 + 11 ○ 17 */const k=z===20?1:z===100?1:z===1000?10:1000;const plus=rnd(2)||a<2*k;
+    if(plus){const x=z===20?zz(2,Math.max(2,a-2)):z===100?zz(Math.min(10,a-2),Math.max(10,a-3)):Math.max(k,Math.round(zz(1,Math.max(1,Math.floor(a/k)-1))*k));const y=a-x;if(y>0){links=`${fmt(x)} + ${fmt(y)}`;rech=`${fmt(x)} + ${fmt(y)} = ${fmt(a)}`;}}
+    if(!rech){const y=Math.max(k,Math.round(zz(1,Math.max(1,Math.floor((z-a)/k)))*k));if(a+y<=z){links=`${fmt(a+y)} − ${fmt(y)}`;rech=`${fmt(a+y)} − ${fmt(y)} = ${fmt(a)}`;}}}
+  const ok=a<b?'<':a>b?'>':'=';
+  return {type:'choose',q:rech?'Rechne zuerst. Dann vergleiche.':'Setze das richtige Zeichen ein.',fig:`<div class="vgl">${links} <span class="kreisl"><span class="lk"></span></span> ${fmt(b)}</div>`,opts:['<','>','='],ok:['<','>','='].indexOf(ok),zei:true,lob:`Richtig: ${rech?rech+', also ':''}${fmt(a)} ${ok} ${fmt(b)}.`,tipp:rech?'Rechne erst aus, dann vergleiche: Das Krokodil frisst die größere Zahl.':'Das Krokodil frisst immer die größere Zahl: Das offene Maul zeigt zur größeren Zahl.'};};
 const ordnen=m=>{const set=new Set();while(set.size<5)set.add(zahl(m));const A=[...set].sort((x,y)=>x-y);return {type:'reihe',q:'Ordne: von der kleinsten zur größten Zahl.',cards:A.map(fmt),lob:`Richtig: ${A.map(fmt).join(' < ')}.`};};
 const rundenAufg=m=>{const z=ZRN();const k=z===20?10:z===100?10:z===1000?(m?10:100):(m?1000:100000);let n;do{n=zahl(m);}while(n%k===0||n>=z||(z===20&&n>=20));
   const unten=Math.floor(n/k)*k,oben=unten+k,ok=n-unten<oben-n?unten:oben;const name={10:'Zehner',100:'Hunderter',1000:'Tausender',100000:'Hunderttausender'}[k];
@@ -1078,11 +1097,33 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .stw td{border:4px solid #56657a;height:110px;min-width:110px;text-align:center;background:#fff;padding:6px}.stw.breit td{min-width:96px;height:96px}
 .stl{font-size:.55em;color:#56657a;font-weight:700;margin-left:10px}
 .zwort{font-size:1.15em;color:var(--c)}
-.vgl{font-size:96px;font-weight:700}.vgl .kreis{color:#8a94a6}
+.vgl{font-size:96px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:24px}
+.vgl .kreisl{display:inline-grid;place-items:center;width:1.15em;height:1.15em;border:7px solid #8a94a6;border-radius:50%;line-height:1;background:#fff;box-sizing:border-box}
+.vgl .kreisl .lk{min-width:0;height:auto;background:none;border:0!important;margin:0;padding:0 0 .1em;vertical-align:baseline}
+.vgl .kreisl:has(.lk.voll){border-color:var(--c)}.vgl .kreisl:has(.lk.ok){border-color:var(--green)}.vgl .kreisl:has(.lk.bad){border-color:#c0392b}
+.kvgl .kroklk{min-width:2.4em;min-height:1.2em;border-bottom-color:transparent;display:inline-flex;align-items:center;justify-content:center;border:7px dashed #b9c2cf;border-radius:24px}
+.kvgl .kroklk.voll{border-color:transparent}
+.krokfill{display:inline-flex;align-items:center;position:relative}.krokfill b{position:absolute;left:20%;top:52%;transform:translateY(-50%);font-size:.62em;color:#1f3d1a}
+.krokreihe{display:flex;gap:60px;justify-content:center;margin-bottom:10px}
+.krokbsp{display:grid;grid-template-columns:auto auto auto;align-items:center;gap:6px 10px;font-size:84px;font-weight:700}.krokbsp small{grid-column:1/4;font-size:28px;text-align:center;color:var(--soft)}
+.steing{font-size:80px}.steing td{height:150px;min-width:170px;text-align:center}.steing td .inp,.steing td input,.steing td>*{margin:auto}.vgl .kreis{color:#8a94a6}
 .opt.zei{font-size:80px;min-width:170px}
 .strahl{display:block;margin:0 auto}
 </style>`);
 const ZRT=()=>({'20':'bis 20','100':'bis 100','1000':'bis 1000','1000000':'bis 1 Million'})[auswahl()];
+/* Krokodil zum Vergleichen (19.12., eigene Zeichnung): Das Maul ist immer zur größeren Zahl hin offen.
+   kroko(true) = Maul nach links offen (für >), kroko(false) = Maul nach rechts offen (für <) */
+const kroko=(links=true,h=150)=>{const T=(x1,y1,x2,y2,n,d)=>{let p='';for(let k=0;k<n;k++){const a=k/n,b=(k+.5)/n,c=(k+1)/n;const X=t=>x1+(x2-x1)*t,Y=t=>y1+(y2-y1)*t;p+=`M${X(a)} ${Y(a)} L${X(b)} ${Y(b)+d} L${X(c)} ${Y(c)} `;}return p;};
+  const g=`<g stroke="#1f3d1a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M150 76 L34 128 Q14 136 14 146 Q18 156 42 152 Q112 140 178 112 Z" fill="#4fae4c"/>
+  <path d="${T(36,130,146,82,7,-14)}" fill="#fff" stroke-width="2.5"/>
+  <path d="M150 64 L38 46 Q16 44 12 32 Q10 16 32 12 Q100 2 162 16 Z" fill="#5cbf55"/>
+  <path d="${T(38,46,146,64,7,14)}" fill="#fff" stroke-width="2.5"/>
+  <path d="M150 18 Q214 12 226 66 Q232 118 176 122 L150 74 L150 66 Z" fill="#5cbf55"/>
+  <circle cx="28" cy="18" r="4" fill="#1f3d1a" stroke="none"/>
+  <path d="M146 22 Q150 -6 176 0 Q198 6 190 30 Z" fill="#5cbf55"/><ellipse cx="172" cy="18" rx="13" ry="12" fill="#fff"/><circle cx="168" cy="20" r="6" fill="#1f3d1a" stroke="none"/>
+  <path d="M184 90 q12 8 24 -2" fill="none" stroke-width="3"/></g>`;
+  return `<svg class="kroko" viewBox="0 -6 236 166" width="${Math.round(h*236/166)}" height="${h}" aria-hidden="true"${links?'':' style="transform:scaleX(-1)"'}>${g}</svg>`;};
 /* Stellentafel zum Legen (19.12.): Hunderterplatte, Zehnerstange, Einerwürfel */
 const LEGST=n=>[...(n>=100?[{k:'H',w:100,n:'Hunderter',e:'<i class="dbh"></i>',c:'#2f8a5f'}]:[]),{k:'Z',w:10,n:'Zehner',e:'<i class="dbz"></i>',c:'#d0453b'},{k:'E',w:1,n:'Einer',e:'<i class="dbe"></i>',c:'#2563a8'}];
 const bsp=()=>({20:14,100:47,1000:365,1000000:245300})[ZRN()];
@@ -1141,11 +1182,15 @@ const THEMEN=[
 {t:'Vergleichen und ordnen',kurz:'größer, kleiner, gleich',c:AC[5],sym:symTxt('&lt;',70,40),
  ziel:['Ich vergleiche Zahlen mit &lt;, &gt; und =.','Ich ordne Zahlen der Größe nach.'],
  get impuls(){const z=ZRN();return {q:z===100?'38 ○ 83':z===20?'12 ○ 17':z===1000?'465 ○ 456':'120 500 ○ 102 500',fig:'',sub:'Welche Zahl ist größer? Woran erkennt ihr das?'};},
- info:[kasten(AC[5],symTxt('&lt;',92,44),'Vergleichen','&lt; kleiner · &gt; größer · = gleich',`<div class="rechnung">3 &lt; 8 · 8 &gt; 3 · 5 = 5</div>${merkBox('Vergleiche zuerst die größte Stelle. Sind sie gleich, vergleiche die nächste Stelle.','Die Spitze zeigt zur kleineren Zahl.')}`)],
+ get info(){return [kasten(AC[5],symTxt('&lt;',92,44),'Das Krokodil frisst die größere Zahl','Sein Maul ist immer zur größeren Zahl hin offen.',`<div class="krokreihe"><div class="krokbsp"><span>8</span>${kroko(true,118)}<span>3</span><small>8 &gt; 3 · 8 ist größer als 3</small></div><div class="krokbsp"><span>3</span>${kroko(false,118)}<span>8</span><small>3 &lt; 8 · 3 ist kleiner als 8</small></div></div>${merkBox('Das Krokodil frisst immer die größere Zahl.','Sind beide gleich groß, frisst es keine: 5 = 5.')}`),
+   (()=>{const z=ZRN();const B=z===20?['17 &gt; 14','Zehner gleich (1 = 1), Einer: 7 &gt; 4 – also ist 17 größer.']:z===100?['46 &gt; 43','Zehner gleich (4 = 4), Einer: 6 &gt; 3 – also ist 46 größer.']:z===1000?['465 &gt; 456','Hunderter gleich (4 = 4), Zehner: 6 &gt; 5 – also ist 465 größer.']:['120 500 &gt; 102 500','Hunderttausender gleich (1 = 1), Zehntausender: 2 &gt; 0 – also ist 120 500 größer.'];
+     return kasten(AC[5],symTxt('&lt;',92,44),'Zweistellige Zahlen vergleichen'.replace('Zweistellige',z>100?'Große':'Zweistellige'),'Stelle für Stelle',`<div class="rechnung">${B[0]}</div>${merkBox('Vergleiche zuerst die größte Stelle. Sind sie gleich, vergleiche die nächste Stelle.',B[1])}`);})()];},
  get mit(){const [a,b]=ZRN()===20?[17,14]:ZRN()===100?[64,46]:[465,456];const sa=String(a),sb=String(b),N=sa.length===3?['Hunderter','Zehner','Einer']:['Zehner','Einer'];
-  let i=0;while(sa[i]===sb[i])i++;const zeilen=N.slice(0,i+1).map((n,j)=>`<div class="vzeile"><span class="vn">${n}:</span> ${sa[j]} {{${sa[j]===sb[j]?'=':sa[j]>sb[j]?'&gt;':'&lt;'}}} ${sb[j]}</div>`).join('');
-  return [{q:`Wir vergleichen ${a} und ${b}`,auf:{html:`${zeilen}<div class="vzeile gross">${a} {{&gt;}} ${b}</div>`},
-   steps:[...N.slice(0,i+1).map((n,j)=>({t:j===0?`Vergleicht zuerst die ${n}: ${sa[j]} und ${sb[j]}. Deckt auf.`:`Gleich – also weiter zu den ${n}n: ${sa[j]} und ${sb[j]}. Deckt auf.`,wenn:`auf:${j+1}`})),{t:'Welche Zahl ist größer? Deckt das Zeichen auf.',wenn:`auf:${i+2}`},`Also: <span class="gl">${a} &gt; ${b}</span>`]}];},
+  let i=0;while(sa[i]===sb[i])i++;
+  const st=['Das Krokodil hat Hunger: Es frisst immer die größere Zahl.',...N.slice(0,i).map((n,j)=>({f:`Vergleicht die ${n}: ${sa[j]} und ${sb[j]}.`,o:['gleich','verschieden'],ok:0,a:`Gleich – also weiter zur nächsten Stelle.`})),
+    {f:`${N[i]}: ${sa[i]} und ${sb[i]}. Was ist mehr?`,o:[sb[i],sa[i]],ok:1,a:`${sa[i]} ${N[i]} sind mehr.`},{f:'Welche Zahl ist größer?',o:[String(b),String(a)],ok:1,a:`${a} ist größer.`},
+    {f:'Wohin ist das Maul des Krokodils offen?',o:[`zur ${a}`,`zur ${b}`],ok:0,a:'Zur größeren Zahl!',fuell:`<span class="krokfill">${kroko(true,130)}<b>&gt;</b></span>`},`Wir lesen: ${a} ist größer als ${b}. <span class="gl">${a} &gt; ${b}</span>`];
+  return [{q:`Wir vergleichen ${a} und ${b}`,fig:`<div class="vgl kvgl">${a} <span class="hluecke kroklk">&nbsp;</span> ${b}</div>`,steps:st}];},
  ex:[
   {b:'<, > oder =?',type:'choose',icon:'choose',txt:'6 Aufgaben · immer neu',gen:m=>[0,1,2,3,4,5].map(()=>vergleich(m))},
   {b:'Der Größe nach ordnen',type:'reihe',icon:'reihe',txt:'3 Reihen · immer neu',gen:m=>[0,1,2].map(()=>ordnen(m))}]},
@@ -1162,7 +1207,7 @@ const THEMEN=[
 THEMEN.forEach((t,i)=>{if(!t.bild)t.bild=`bilder/kacheln/zahlen-${i+1}.webp`;});
 const PR={titel:'Zahlen verstehen',untertitel:'Mathe · Klasse 1–4',farbe:'#a35a1c',key:'zahlen',wahl:[],wahlText:'',mehrHinweis:'„Mehr wissen“: ⭐⭐-Aufgaben.',themen:THEMEN,
  auswahl:{titel:'Zahlenraum',opts:[['20','bis 20'],['100','bis 100'],['1000','bis 1000'],['1000000','bis 1 Million']],std:'100'}};
-PR.stern={'1:Welche Zahl ist das?':'größere Zahlen','1:Bündle!':'größere Zahlen','2:Zerlegen':'alle Zahlen','2:Zusammensetzen':'durcheinander','4:Pfeil ablesen':'Ausschnitt, jeder Strich','4:Welche Zahl passt?':'Ausschnitt','5:Nachbarn finden':'alle Zahlen','6:<, > oder =?':'mit Rechnung','7:Runde!':'kleinere Stelle'};
+PR.stern={'1:Welche Zahl ist das?':'größere Zahlen','1:Bündle!':'größere Zahlen','4:Pfeil ablesen':'nur 5er-Striche','4:Welche Zahl passt?':'nur 5er-Striche – schätzen','5:Nachbarn finden':'auch Nachbarzehner','6:<, > oder =?':'mit Rechnung'};
 
 const ICON={
   info:'<svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><circle cx="30" cy="30" r="25" stroke-width="4"/><path d="M30 27v16"/><circle cx="30" cy="18" r="1.5" fill="currentColor"/></svg>',
@@ -1319,15 +1364,19 @@ HB.feld=g=>{let root=null,cb=()=>{},modus,A,X,hist;const n=g.n||20,F=g.farben||[
   return {html,mount,stand,erfuellt,neu(){start();zeichne();}};};
 /* ---- Sprung: Zahlenstrahl. „sprung“: Antippen springt vom Standort dorthin (Bogen mit +/−). „marke“: Antippen markiert eine Zahl.
    g={a,b,st,lab,start,modus,zeigAlle} */
-HB.sprung=g=>{let root=null,cb=()=>{},pos,S,M;const a=g.a,b=g.b,st=g.st||1,lab=g.lab||10,W=1060,P=Math.max(46,hZahl(b).length*9+12),Y=190,H=290,mod=g.modus||'sprung';
+HB.sprung=g=>{let root=null,cb=()=>{},pos,S,M;const a=g.a,b=g.b,st=g.st||1,lab=g.lab||10,W=1060,P=Math.max(46,hZahl(b).length*9+12),Y=190,mod=g.modus||'sprung';let H=290;
   const X=v=>P+(v-a)/(b-a)*(W-2*P),rund=v=>Math.round(v*1e6)/1e6;
   const T=[];for(let v=a;v<=b+1e-9;v=rund(v+st))T.push(v);
   const isLab=v=>g.zeigAlle||Math.abs(v/lab-Math.round(v/lab))<1e-9||v===a||v===b;
   const sp=(W-2*P)/Math.max(1,T.length-1);
-  const FS=hZahl(b).length>=7?22:T.length>30?26:32,breit=t=>String(t).length*FS*.62;
+  /* Beschriftung: Passen alle Zahlen nebeneinander? Sonst abwechselnd in zwei Reihen (Zickzack), damit sie groß bleiben. */
+  const labT=T.filter(isLab),Lmax=Math.max(...labT.map(v=>hZahl(v).length)),abst=sp*Math.max(1,Math.round(lab/st));
+  let FS=hZahl(b).length>=7?22:32,zig=false;if(Lmax*FS*.62+8>abst){zig=true;FS=Math.max(18,Math.min(32,Math.floor((2*abst-8)/(.62*Lmax))));if(Lmax*FS*.62+8<=abst)zig=false;}
+  if(zig)H=330;const lY=v=>zig&&Math.round((v-a)/lab)%2?Y+96:Y+58,startY=zig?Y+108:Y+68;
+  const breit=t=>String(t).length*FS*.62;
   const stoss=v=>T.some(l=>l!==v&&isLab(l)&&Math.abs(X(l)-X(v))<(breit(hZahl(l))+breit(hZahl(v)))/2+4);
   const basis=`<line x1="${P-26}" y1="${Y}" x2="${W-P+26}" y2="${Y}" stroke="#22252a" stroke-width="5" stroke-linecap="round"/><path d="M${W-P+30} ${Y} l-16 -10 v20z" fill="#22252a"/>`+
-    T.map(v=>{const l=isLab(v);return `<line x1="${X(v)}" y1="${Y-(l?20:12)}" x2="${X(v)}" y2="${Y+(l?20:12)}" stroke="#22252a" stroke-width="${l?4:2.5}"/>`+(l?`<text x="${X(v)}" y="${Y+58}" text-anchor="middle" font-size="${FS}" font-weight="700" fill="#22252a">${hZahl(v)}</text>`:'');}).join('')+
+    T.map(v=>{const l=isLab(v);return `<line x1="${X(v)}" y1="${Y-(l?20:12)}" x2="${X(v)}" y2="${Y+(l?20:12)}" stroke="#22252a" stroke-width="${l?4:2.5}"/>`+(l?`<text x="${X(v)}" y="${lY(v)}" text-anchor="middle" font-size="${FS}" font-weight="700" fill="#22252a">${hZahl(v)}</text>`:'');}).join('')+
     T.map(v=>{const x0=Math.max(0,X(v)-sp/2),x1=Math.min(W,X(v)+sp/2);return `<rect class="shit" data-v="${v}" x="${x0}" y="${Y-170}" width="${x1-x0}" height="${H-Y+170}" fill="transparent"/>`;}).join('');
   const html=`<div class="hsprung"><svg class="ssvg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${basis}<g class="sdyn"></g></svg>
     <div class="fwahl"><button class="btn" data-m="zurueck">↶ Zurück</button></div><div class="lstand"></div></div>`;
@@ -1335,7 +1384,7 @@ HB.sprung=g=>{let root=null,cb=()=>{},pos,S,M;const a=g.a,b=g.b,st=g.st||1,lab=g
   const stand=()=>({pos,n:S.length,M:[...M]});
   const erfuellt=x=>{if(!x)return false;const [k,v]=String(x).split(':');if(k==='bei')return Math.abs(pos-v)<1e-9;if(k==='spruenge')return S.length>=+v;if(k==='mark')return M.some(m=>Math.abs(m-v)<1e-9);return false;};
   const zeichne=()=>{let s='';const nl=v=>isLab(v)?'':`<text x="${X(v)}" y="${stoss(v)?Y+92:Y+58}" text-anchor="middle" font-size="${FS}" font-weight="700" fill="var(--c)">${hZahl(v)}</text>`;
-    const s0=g.start??a,startM=`<path d="M${X(s0)} ${Y+68} l-14 22 h28z" fill="#22252a"/>`+(isLab(s0)?'':`<text x="${X(s0)}" y="${Y+58}" text-anchor="middle" font-size="28" font-weight="700" fill="#22252a">${hZahl(s0)}</text>`);
+    const s0=g.start??a,startM=`<path d="M${X(s0)} ${startY} l-14 22 h28z" fill="#22252a"/>`+(isLab(s0)?'':`<text x="${X(s0)}" y="${Y+58}" text-anchor="middle" font-size="28" font-weight="700" fill="#22252a">${hZahl(s0)}</text>`);
     if(mod==='sprung'){s+=startM;
       S.forEach(([p,v],i)=>{const x1=X(p),x2=X(v),h=Math.min(150,34+Math.abs(x2-x1)*.4),mx=(x1+x2)/2,vor=v>p;
         s+=`<path d="M${x1} ${Y-6} Q${mx} ${Y-6-2*h} ${x2} ${Y-6}" fill="none" stroke="var(--c)" stroke-width="5"/><path d="M${x2} ${Y-6} l${vor?-16:16} -10 l${vor?2:-2} 16z" fill="var(--c)"/>`+
@@ -1364,27 +1413,72 @@ HB.silben=g=>{let root=null,cb=()=>{};
   const erfuellt=x=>{if(!x)return false;const [k,v]=String(x).split(':');if(k==='silben')return an()>=+v;if(k==='alle')return an()===g.s.length;return false;};
   const mount=(r,f)=>{root=r;cb=f||cb;root.querySelectorAll('.hsil').forEach(b=>b.onclick=()=>{b.classList.toggle('an');melden();});melden();};
   return {html,mount,stand:()=>({an:an()}),erfuellt,neu(){root.querySelectorAll('.hsil').forEach(b=>b.classList.remove('an'));melden();}};};
-const hHand=s=>!!(s.legen||s.feld||s.sprung||s.auf||s.silben||(s.steps||[]).some(x=>x&&x.f));
+const hHand=s=>Array.isArray(s.steps);/* seit 19.12. abends: alle Gemeinsam-Seiten im neuen Aufbau (Schritte rechts) */
 const hLeer=()=>({html:'',mount(r,f){f&&f();},neu(){},erfuellt(){return false;},stand(){return {};}});
 const hBlock=s=>s.legen?HB.legen(s.legen):s.feld?HB.feld(s.feld):s.sprung?HB.sprung(s.sprung):s.auf?HB.auf(s.auf):s.silben?HB.silben(s.silben):hLeer();
 /* Schritte: Text | {t, wenn} | Frage {f, o:[…], ok, a, fuell}. Bei einer Frage tippen die Kinder die richtige Antwort an –
    dann erscheinen die Antwort und das ✓ (fuell: setzt die Antwort in die nächste Lücke .hluecke im Bild). */
-const handSteps=s=>{const bl=hBlock(s);let k=0;const erl=new Set(),antw=new Set();
+/* „Frage? Antwort“ in einem Schritt: Die Antwort bleibt verdeckt, bis jemand „Lösung“ antippt (19.12.). */
+const hTeile=x=>{x=String(x);const ok=t=>(t.match(/</g)||[]).length===(t.match(/>/g)||[]).length;
+  /* ⟦…⟧ markiert die Lösung ausdrücklich; „Antwort:“, „A –“, „Ergebnis:“ und Rechnungen mit „= Zahl“ am Ende werden ebenfalls erst auf Antippen gezeigt */
+  let m=x.match(/^(.*?)⟦(.+?)⟧(.*)$/s);if(m)return {q:m[1],a:m[2],n:m[3]};
+  m=x.match(/^((?:Antwort:|A –|Ergebnis:)\s*)(\S.*)$/s);if(m&&ok(m[2]))return {q:m[1],a:m[2]};
+  m=x.match(/^((?:Rechnung:|R –|R:)\s*[^<>]*=\s*)(\d[\d.,]*(?:\s*[A-Za-zäöüÄÖÜ€]{1,8})?)\s*$/s);if(m)return {q:m[1],a:m[2]};
+  m=x.match(/^(.*\?)(?:\s*[–-])?\s+(\S.*)$/s);if(!m)return null;const [_,q,a]=m;
+  if(/\?\s*$/.test(a)||a.length<2)return null;if(!ok(q)||!ok(a))return null;return {q,a};};
+/* Bild zu groß für den Platz links? Dann verkleinern (nie vergrößern). */
+const hEinpassen=()=>{const hb=main.querySelector('.hblock'),fg=hb&&hb.querySelector('.hfig');if(!fg)return;fg.style.zoom='';let z=1,n=0;
+  const zuGross=()=>hb.scrollHeight>hb.clientHeight+2||fg.scrollWidth>hb.clientWidth+2||fg.getBoundingClientRect().width>hb.getBoundingClientRect().width+2;
+  while(zuGross()&&n<12){z*=.9;fg.style.zoom=z;n++;}};
+/* Schritte: Text | {t, wenn} | Frage {f, o:[…], ok, a, fuell}. Bei einer Frage tippen die Kinder die richtige Antwort an –
+   dann erscheinen die Antwort und das ✓ (fuell: setzt die Antwort in die nächste Lücke .hluecke im Bild). */
+const handSteps=s=>{const bl=hBlock(s);let k=0;const erl=new Set(),antw=new Set(),zeig=new Set();
   const okI=x=>typeof x.ok==='number'?x.ok:Math.max(0,x.o.indexOf(x.ok));
   const r=()=>{s.steps.forEach((x,i)=>{if(typeof x!=='string'&&x.wenn&&bl.erfuellt(x.wenn))erl.add(i);});const el=$('stp');if(!el)return;
     el.innerHTML=s.steps.slice(0,k).map((x,i)=>{
       if(typeof x!=='string'&&x.f){const ok=antw.has(i);
         return `<div class="lschritt frage${i===k-1?' jetzt':''}${ok?' erl':''}"><b>${ok?'✓':'?'}</b><span>${x.f}${ok?`<em class="fantw">${x.a||x.o[okI(x)]}</em>`:`<span class="fopts">${x.o.map((o,j)=>`<button class="hfo" data-s="${i}" data-o="${j}">${o}</button>`).join('')}</span>`}</span></div>`;}
-      const t=typeof x==='string'?x:x.t,ok=erl.has(i);
-      return `<div class="lschritt${i===k-1?' jetzt':''}${ok?' erl':''}"><b>${ok?'✓':i+1}</b><span>${t}</span></div>`;}).join('');
+      const t=typeof x==='string'?x:x.t,ok=erl.has(i),qa=hTeile(t);
+      const inh=qa?`${qa.q}${zeig.has(i)?`<em class="fantw">${qa.a}</em>`:` <button class="hantw" data-s="${i}">👁 Lösung</button>`}${qa.n||''}`:t;
+      return `<div class="lschritt${i===k-1?' jetzt':''}${ok?' erl':''}"><b>${ok?'✓':i+1}</b><span>${inh}</span></div>`;}).join('');
     $('bStp').hidden=k>=s.steps.length;const l=el.lastElementChild;if(l)l.scrollIntoView({block:'nearest'});};
   const fuell=t=>{const h=main.querySelector('.hluecke:not(.voll)');if(h){h.dataset.alt=h.innerHTML;h.innerHTML=t;h.classList.add('voll');}};
-  return {html:`<div class="prompt">${s.q}</div><div class="lmit"><div class="hblock">${s.fig||''}${bl.html}</div><div class="lsp"><div class="lsteps" id="stp"></div><div class="lknopf"><button class="btn prim" id="bStp">Nächster Schritt ▸</button><button class="btn" id="bLn">↺ Neu</button></div></div></div>`,
+  return {html:`<div class="prompt">${s.q}</div><div class="lmit"><div class="hblock">${s.fig?`<div class="hfig">${s.fig}</div>`:''}${bl.html}</div><div class="lsp"><div class="lsteps" id="stp"></div><div class="lknopf"><button class="btn prim" id="bStp">Nächster Schritt ▸</button><button class="btn" id="bLn">↺ Neu</button></div></div></div>`,
     mount(){bl.mount(main,()=>r());
-      $('stp').onclick=e=>{const b=e.target.closest('.hfo');if(!b)return;const i=+b.dataset.s,x=s.steps[i];
+      $('stp').onclick=e=>{const h=e.target.closest('.hantw');if(h){zeig.add(+h.dataset.s);r();return;}
+        const b=e.target.closest('.hfo');if(!b)return;const i=+b.dataset.s,x=s.steps[i];
         if(+b.dataset.o===okI(x)){antw.add(i);if(x.fuell)fuell(x.fuell);r();}else{b.classList.remove('falsch');void b.offsetWidth;b.classList.add('falsch');}};
       $('bStp').onclick=()=>{k++;r();};
-      $('bLn').onclick=()=>{erl.clear();antw.clear();main.querySelectorAll('.hluecke.voll').forEach(h=>{h.innerHTML=h.dataset.alt;h.classList.remove('voll');});bl.neu();erl.clear();k=0;r();};r();}};};
+      $('bLn').onclick=()=>{erl.clear();antw.clear();zeig.clear();main.querySelectorAll('.hluecke.voll').forEach(h=>{h.innerHTML=h.dataset.alt;h.classList.remove('voll');});bl.neu();erl.clear();k=0;r();};r();
+      hEinpassen();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(hEinpassen);}};};
+/* Ende einer Übung ohne eigenes Fest (ältere Präsentationen): „Geschafft!“ mit „Nochmal“ und „Schließen“ */
+function hEnde(){if(typeof S==='undefined'||!S||S.kind!=='ex')return false;const o=document.createElement('div');o.className='hende';
+  o.innerHTML=`<div class="hebox"><div class="hesym">🎉</div><h2>Geschafft!</h2><div class="heknopf"><button class="btn" id="heNoch">↺ Nochmal</button><button class="btn prim" id="heZu">Schließen</button></div></div>`;
+  document.body.appendChild(o);const zu=()=>{o.remove();closePop();};o.querySelector('#heZu').onclick=zu;o.querySelector('#heNoch').onclick=()=>{o.remove();openPop(S);};o.onclick=e=>{if(e.target===o)zu();};o.querySelector('#heZu').focus();return true;}
+/* Mal- und Geteiltzeichen sitzen in der Schrift zu tief: · und „ : “ zwischen Zahlen eine Spur höher setzen (19.12.) */
+const hOpRe=/(\d|\?|_|□|\))(\s*)(·|×)(\s*)(?=[\d?_□(])|(\d|\?|_|□|\))(\s+)(:)(\s+)(?=[\d?_□(])/g;
+const hOps=wurzel=>{const w=document.createTreeWalker(wurzel,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;
+    if(!p||p.closest('svg,script,style,textarea,input,.hop,.hopw'))return NodeFilter.FILTER_REJECT;return /[·×:]/.test(n.data)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP;}});
+  const L=[];while(w.nextNode())L.push(w.currentNode);
+  L.forEach(n=>{const t=n.data;const nur=t.trim();
+    if(nur==='·'||nur==='×'||nur===':'){const prev=n.previousSibling,next=n.nextSibling;const zahl=x=>x&&/[\d?_□)]\s*$/.test(x.textContent||'');
+      if(nur!==':'||(zahl(prev)&&next&&/^\s*[\d?_□(]/.test(next.textContent||''))){const sp=document.createElement('span');sp.className='hop'+(nur===':'?' hgeteilt':'');sp.textContent=nur;
+        const f=document.createDocumentFragment();const m=t.match(/^(\s*)(\S)(\s*)$/);if(m[1])f.append(m[1]);f.append(sp);if(m[3])f.append(m[3]);n.replaceWith(f);}return;}
+    hOpRe.lastIndex=0;if(!hOpRe.test(t))return;hOpRe.lastIndex=0;const f=document.createDocumentFragment();let last=0,m;
+    while((m=hOpRe.exec(t))){const op=m[3]||m[7],a=m.index+(m[1]||m[5]).length+(m[2]||m[6]).length;f.append(t.slice(last,a));const sp=document.createElement('span');sp.className='hop'+(op===':'?' hgeteilt':'');sp.textContent=op;f.append(sp);last=a+1;}
+    f.append(t.slice(last));const hw=document.createElement('span');hw.className='hopw';hw.append(f);n.replaceWith(hw);});};
+/* Steht in der Aufgabenzeile nur eine Rechnung (z. B. „32 : 5 = ?“), ist sie Inhalt, keine Überschrift: dann groß. */
+const hAufgZeile=w=>{const L=w.matches&&w.matches('.prompt')?[w]:[...(w.querySelectorAll?w.querySelectorAll('.prompt'):[])];
+  L.forEach(p=>{const t=p.textContent.trim(),buch=(t.match(/[A-Za-zÄÖÜäöüß]/g)||[]).length;let gross=/\d/.test(t)&&/[=○?<>+−·:×-]/.test(t)&&buch<=4&&t.length<=32;
+    const m=p.closest('#main')||p.parentElement;
+    /* Steht dieselbe Rechnung schon unten (z. B. im Rechenraster), bleibt die Zeile klein – dann ist das Raster der Inhalt. */
+    if(gross&&m){const z=t.match(/\d{2,}/g)||[];if(z.length){let rest=(m.textContent||'').replace(p.textContent,'');const st=m.querySelector('.lsteps');if(st)rest=rest.replace(st.textContent,'');rest=rest.replace(/\s/g,'');if(z.every(x=>rest.includes(x)))gross=false;}}
+    p.classList.toggle('paufg',gross);p.classList.remove('pmittel');
+    /* Passt es nicht mehr, erst mittelgroß, dann normal */
+    if(gross&&m)requestAnimationFrame(()=>{const zu=()=>m.scrollHeight>m.clientHeight+2;if(!zu())return;p.classList.add('pmittel');requestAnimationFrame(()=>{if(zu())p.classList.remove('paufg','pmittel');});});});};
+(()=>{if(window.__hOps)return;window.__hOps=1;const go=()=>{const st=document.getElementById('stage')||document.body;hOps(st);hAufgZeile(st);
+    new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData'){if(m.target.parentElement)hOps(m.target.parentElement);}else m.addedNodes.forEach(n=>{if(n.nodeType===1){hOps(n);hAufgZeile(n);}else if(n.nodeType===3&&n.parentElement)hOps(n.parentElement);});}}).observe(st,{childList:true,subtree:true,characterData:true});};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else setTimeout(go,0);})();
 T.legen=s=>{const lg=HB.legen(s.legen);
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}${lg.html}`,mount(){lg.mount(main,()=>say());},
     check(){const st=lg.stand();lg.zeigen();if(st.fertig)return [true,s.lob||'Richtig!'];
@@ -1663,8 +1757,8 @@ $('bNext').onclick=()=>{const n=SET.pages.length;if(vi<n-1){vi++;renderPop();}el
 function feiern(){if(!SET||!SET.key||SET.game||!SET.inter)return false;const idx=SET.inter.map((x,i)=>x?i:-1).filter(i=>i>=0);if(!idx.length)return false;
   const f=idx.filter(i=>SET.erg[i]!=='ok').length,gut=f<=1,alle=f===0;quiet();
   const o=document.createElement('div');o.id='feier';o.className=gut?'gut':'ok';
-  o.innerHTML=`<canvas id="konfetti"></canvas><div class="fbox"><div class="fsym">${alle?'🌟':gut?'😃':'👍'}</div><h2>${alle?'Super! Alles richtig!':gut?'Super gemacht!':'Geschafft!'}</h2><p>${alle?'Ihr habt alles gewusst.':gut?'Fast alles richtig.':'Übt ruhig noch einmal – das hilft.'}</p><small>${idx.length-f} von ${idx.length} Aufgaben gleich richtig</small><button class="btn prim" id="fOk">✓</button></div>`;
-  document.body.appendChild(o);const zu=()=>{o.remove();closePop();};$('fOk').onclick=zu;o.onclick=e=>{if(e.target===o||e.target.id==='konfetti')zu();};$('fOk').focus();
+  o.innerHTML=`<canvas id="konfetti"></canvas><div class="fbox"><div class="fsym">${alle?'🌟':gut?'😃':'👍'}</div><h2>${alle?'Super! Alles richtig!':gut?'Super gemacht!':'Geschafft!'}</h2><p>${alle?'Ihr habt alles gewusst.':gut?'Fast alles richtig.':'Übt ruhig noch einmal – das hilft.'}</p><small>${idx.length-f} von ${idx.length} Aufgaben gleich richtig</small><div class="fknopf"><button class="btn" id="fNoch">↺ Nochmal</button><button class="btn prim" id="fOk">Schließen</button></div></div>`;
+  document.body.appendChild(o);const zu=()=>{o.remove();closePop();};$('fOk').onclick=zu;$('fNoch').onclick=()=>{o.remove();openPop(S);};o.onclick=e=>{if(e.target===o||e.target.id==='konfetti')zu();};$('fOk').focus();
   if(gut&&!matchMedia('(prefers-reduced-motion: reduce)').matches)konfetti($('konfetti'));return true;}
 function konfetti(cv){const W=cv.width=innerWidth,H=cv.height=innerHeight,c=cv.getContext('2d'),F=['#f2b705','#e8505b','#3d8a6f','#2563a8','#7b4fc4','#f28c28','#14a3b8'];
   const P=Array.from({length:170},()=>({x:Math.random()*W,y:-20-Math.random()*H*.6,w:8+Math.random()*9,h:12+Math.random()*12,vx:-1.5+Math.random()*3,vy:2.4+Math.random()*3.4,r:Math.random()*6,vr:-.15+Math.random()*.3,f:F[Math.floor(Math.random()*F.length)]}));
@@ -1798,7 +1892,12 @@ const css=`
 .wz-knauf{cursor:grab}
 .wz-b:focus-visible,.wz-k:focus-visible,.wz-farbe:focus-visible,.wz-tab:focus-visible{outline:4px solid #ffd23f;outline-offset:2px}
 @media (max-height:760px){.wz-b{height:42px}.wz-b svg{width:28px;height:28px}}
-@media print{.wz-tab,.wz-bar,.wz-w,.wz-fly,.wz-ink{display:none!important}}`;
+.wz-hinw{position:fixed;z-index:${Z+6};background:#22252a;color:#fff;font:700 18px/1.2 ${FONT};padding:10px 14px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none;max-width:320px}
+.wz-selrahmen{position:fixed;z-index:${Z+2};border:3px dashed #2f6fd0;background:rgba(47,111,208,.08);border-radius:6px;pointer-events:none}
+.wz-selbox{position:fixed;z-index:${Z+2};border:3px dashed #2f6fd0;border-radius:10px;background:rgba(47,111,208,.06);cursor:move;touch-action:none}
+.wz-selbar{position:fixed;z-index:${Z+3};display:flex;gap:8px;align-items:center;background:#fff;border-radius:14px;box-shadow:0 6px 22px rgba(0,0,0,.25);padding:6px 8px;font:700 17px ${FONT}}
+.wz-selbar span{padding:0 6px;color:#555}.wz-selbar button{font:inherit;border:0;background:#f4f1ea;border-radius:10px;height:44px;padding:0 14px;cursor:pointer;touch-action:manipulation}
+@media print{.wz-tab,.wz-bar,.wz-w,.wz-fly,.wz-ink,.wz-selbox,.wz-selbar,.wz-hinw{display:none!important}}`;
 D.head.appendChild(h('style',null,css)).id='wz-css';
 
 /* ===== Symbole ===== */
@@ -1816,6 +1915,7 @@ const I={
  stopp:sv('0 0 40 40','<circle cx="20" cy="22" r="13" fill="#fff" stroke="#22252a" stroke-width="2.6"/><path d="M16 4h8M20 4v5M30 10l2-2" stroke="#22252a" stroke-width="2.6" stroke-linecap="round"/><path d="M20 22V14" stroke="#d93a2f" stroke-width="3" stroke-linecap="round"/>'),
  phase:sv('0 0 40 40','<circle cx="13" cy="13" r="5" fill="#2f6fd0"/><path d="M5 30v-5a8 8 0 0 1 16 0v5z" fill="#2f6fd0"/><circle cx="28" cy="13" r="5" fill="#18877a"/><path d="M20 30v-5a8 8 0 0 1 16 0v5z" fill="#18877a"/><rect x="3" y="31" width="34" height="4" rx="2" fill="#22252a"/>'),
  rahmen:sv('0 0 40 40','<rect x="4" y="5" width="32" height="30" rx="3" fill="none" stroke="#9a6a3a" stroke-width="3"/><path d="M5 13h30M5 20h30M5 27h30" stroke="#9a6a3a" stroke-width="1.6"/><circle cx="10" cy="13" r="3" fill="#d93a2f"/><circle cx="16" cy="13" r="3" fill="#d93a2f"/><circle cx="10" cy="20" r="3" fill="#d93a2f"/><circle cx="28" cy="20" r="3" fill="#fff" stroke="#22252a"/><circle cx="31" cy="27" r="3" fill="#fff" stroke="#22252a"/><circle cx="25" cy="27" r="3" fill="#d93a2f"/>'),
+ auswahl:sv('0 0 40 40','<rect x="4" y="6" width="26" height="22" rx="3" fill="#e8f1fb" stroke="#2f6fd0" stroke-width="2.6" stroke-dasharray="5 4"/><path d="M22 18v16l4-4 3 7 3-1.4-3-6.6h6z" fill="#fff" stroke="#22252a" stroke-width="2.2" stroke-linejoin="round"/>'),
  zu:sv('0 0 40 40','<path d="M11 11l18 18M29 11 11 29" stroke="#22252a" stroke-width="3.6" stroke-linecap="round"/>')
 };
 
@@ -1827,7 +1927,7 @@ const fly=h('div','wz-fly');fly.hidden=true;
 const B={};
 const knopf=(k,titel,sym)=>{const b=h('button','wz-b',sym);b.type='button';b.title=titel;b.setAttribute('aria-label',titel);B[k]=b;bar.appendChild(b);return b;};
 const trenn=()=>bar.appendChild(h('div','wz-sep'));
-knopf('zeiger','Bedienen (nicht malen)',I.zeiger);knopf('stift','Stift',I.stift);knopf('marker','Textmarker',I.marker);knopf('radierer','Radierer',I.radierer);
+knopf('zeiger','Bedienen (nicht malen)',I.zeiger);knopf('auswahl','Auswählen: Rahmen ziehen, dann verschieben oder löschen',I.auswahl);knopf('stift','Stift',I.stift);knopf('marker','Textmarker',I.marker);knopf('radierer','Radierer',I.radierer);
 knopf('zurueck','Rückgängig',I.zurueck);knopf('weg','Alles Gemalte löschen',I.weg);trenn();
 knopf('lineal','Lineal',I.lineal);knopf('geo','Geodreieck',I.geo);knopf('rahmen','Rechenrahmen',I.rahmen);trenn();
 knopf('timer','Timer',I.timer);knopf('stopp','Stoppuhr',I.stopp);knopf('phase','Arbeitsphase',I.phase);trenn();
@@ -1851,7 +1951,7 @@ function groesse(){dpr=window.devicePixelRatio||1;for(const c of [base,live]){c.
   bx.setTransform(dpr,0,0,dpr,0,0);lx.setTransform(dpr,0,0,dpr,0,0);neuMalen();}
 function neuMalen(){bx.clearRect(0,0,innerWidth,innerHeight);S.forEach(s=>malStrich(bx,s));punkt();}
 const punkt=()=>{const m=bar.hidden?modus:null;if((tab.dataset.m||'')!==(m||'')){tab.dataset.m=m||'';tab.innerHTML=m?I[m]:I.tab;tab.classList.toggle('wz-an',!!m);
-   tab.title=m?({stift:'Stift',marker:'Textmarker',radierer:'Radierer'}[m])+' ist an – antippen öffnet die Werkzeuge (Mauszeiger = wieder bedienen)':'Werkzeuge: Stift, Lineal, Timer …';}
+   tab.title=m?({stift:'Stift',marker:'Textmarker',radierer:'Radierer',auswahl:'Auswählen'}[m])+' ist an – antippen öffnet die Werkzeuge (Mauszeiger = wieder bedienen)':'Werkzeuge: Stift, Lineal, Timer …';}
   tab.style.setProperty('--wzf',m&&P[m].f?P[m].f:'#9aa0a6');let p=tab.querySelector('.wz-punkt');if(S.length&&bar.hidden&&!m){if(!p)tab.appendChild(h('span','wz-punkt'));}else if(p)p.remove();};
 /* Ansichten: Seiten mit mehreren Bildschirmen (z. B. Escape-Room-Räume) melden den Wechsel mit dem Ereignis 'wz-ansicht'; jede Ansicht behält ihre eigenen Striche */
 const ANS=new Map();let ansicht='';
@@ -1864,7 +1964,7 @@ const kanten=()=>W.filter(w=>w.kanten).flatMap(w=>w.kanten());
 function projiziere(e,x,y,w){const [ax,ay,bx2,by]=e,dx=bx2-ax,dy=by-ay,l2=dx*dx+dy*dy;let t=((x-ax)*dx+(y-ay)*dy)/l2;t=Math.max(0,Math.min(1,t));
   let nx=-dy,ny=dx;const nl=Math.hypot(nx,ny);nx/=nl;ny/=nl;if((x-ax)*nx+(y-ay)*ny<0){nx=-nx;ny=-ny;}const o=w/2+1;return [ax+t*dx+nx*o,ay+t*dy+ny*o];}
 function abstand(e,x,y){const [ax,ay,bx2,by]=e,dx=bx2-ax,dy=by-ay,l2=dx*dx+dy*dy;const t=((x-ax)*dx+(y-ay)*dy)/l2;if(t<-.02||t>1.02)return 1e9;return Math.abs((x-ax)*dy-(y-ay)*dx)/Math.sqrt(l2);}
-live.addEventListener('pointerdown',e=>{if(!modus||cur||(e.button&&e.button>0))return;e.preventDefault();try{live.setPointerCapture(e.pointerId);}catch(x){}
+live.addEventListener('pointerdown',e=>{if(!modus||modus==='auswahl'||cur||(e.button&&e.button>0))return;e.preventDefault();try{live.setPointerCapture(e.pointerId);}catch(x){}
   const m=modus,w=DICKE[m][P[m].d];cur={m,f:P[m].f,w,pts:[[e.clientX,e.clientY]],id:e.pointerId};
   if(m!=='radierer'){let best=null,bd=34;for(const k of kanten()){const d=abstand(k,e.clientX,e.clientY);if(d<bd){bd=d;best=k;}}if(best){cur.kante=best;cur.pts=[projiziere(best,e.clientX,e.clientY,w)];}}
   if(m==='radierer'){S.push(cur);malStrich(bx,cur);}else{lx.clearRect(0,0,innerWidth,innerHeight);malStrich(lx,cur);}});
@@ -1874,7 +1974,7 @@ live.addEventListener('pointermove',e=>{if(!cur||e.pointerId!==cur.id)return;con
   else{lx.clearRect(0,0,innerWidth,innerHeight);malStrich(lx,cur);}});
 const ende=e=>{if(!cur||e.pointerId!==cur.id)return;const c=cur;cur=null;delete c.id;delete c.kante;if(c.m!=='radierer'){S.push(c);malStrich(bx,c);lx.clearRect(0,0,innerWidth,innerHeight);}};
 live.addEventListener('pointerup',ende);live.addEventListener('pointercancel',ende);live.addEventListener('lostpointercapture',ende);
-function setzeModus(m){modus=m;live.classList.toggle('an',!!m);if(typeof punkt==='function')punkt();for(const k of ['zeiger','stift','marker','radierer'])B[k].setAttribute('aria-pressed',String(k==='zeiger'?!m:k===m));
+function setzeModus(m){modus=m;live.classList.toggle('an',!!m);if(typeof punkt==='function')punkt();for(const k of ['zeiger','auswahl','stift','marker','radierer'])B[k].setAttribute('aria-pressed',String(k==='zeiger'?!m:k===m));if(m!=='auswahl'&&typeof wzAuswahlWeg==='function')wzAuswahlWeg();
   for(const k of ['stift','marker'])B[k].querySelector('.wz-dot').style.background=P[k].f;}
 function farbwahl(m){const b=B[m],r=b.getBoundingClientRect();fly.innerHTML='';
   if(m!=='radierer'){const row=h('div','wz-row');FARBEN[m].forEach(f=>{const x=h('button','wz-farbe');x.type='button';x.style.background=f;x.setAttribute('aria-label','Farbe');x.setAttribute('aria-pressed',String(P[m].f===f));
@@ -1886,7 +1986,45 @@ function farbwahl(m){const b=B[m],r=b.getBoundingClientRect();fly.innerHTML='';
 B.radierer.addEventListener('dblclick',()=>farbwahl('radierer'));
 B.zeiger.onclick=()=>{fly.hidden=true;setzeModus(null);};
 B.zurueck.onclick=()=>{S.pop();neuMalen();};
-let wegT=0;B.weg.onclick=()=>{if(!S.length)return;if(Date.now()-wegT<3000){S=[];neuMalen();wegT=0;B.weg.style.background='';return;}wegT=Date.now();B.weg.style.background='#f6d5d1';B.weg.title='Nochmal tippen = alles löschen';setTimeout(()=>{B.weg.style.background='';B.weg.title='Alles Gemalte löschen';},3000);};
+/* Mülleimer (19.12.): 1× tippen = Hinweis, 2× = alle Schrift weg, 3× = auch alle Formen und Karofelder weg */
+let wegN=0,wegT=0;const formen=()=>[...document.querySelectorAll('.stf')];
+const wegHinweis=t=>{let h=document.querySelector('.wz-hinw');if(!t){h&&h.remove();return;}if(!h){h=document.createElement('div');h.className='wz-hinw';document.body.appendChild(h);}
+  h.textContent=t;const r=B.weg.getBoundingClientRect(),br=bar.getBoundingClientRect();h.style.left=(br.right+10)+'px';h.style.top=(r.top+r.height/2-h.offsetHeight/2)+'px';};
+B.weg.onclick=()=>{const jetzt=Date.now();if(jetzt-wegT>3000)wegN=0;wegT=jetzt;wegN++;
+  if(wegN===1){if(!S.length&&!formen().length){wegN=0;return;}B.weg.style.background='#f6d5d1';wegHinweis(S.length?'Nochmal tippen: alle Schrift löschen':'Nochmal tippen: alle Formen löschen');if(!S.length)wegN=2;}
+  else if(wegN===2){S=[];neuMalen();if(typeof wzAuswahlWeg==='function')wzAuswahlWeg();if(formen().length){B.weg.style.background='#f3b8b0';wegHinweis('Schrift ist weg. Nochmal: auch alle Formen und Karofelder');}else{wegN=0;B.weg.style.background='';wegHinweis('Schrift ist weg.');}}
+  else{formen().forEach(f=>f.remove());document.querySelectorAll('.stf-bar').forEach(x=>x.remove());if(typeof wzAuswahlWeg==='function')wzAuswahlWeg();wegN=0;B.weg.style.background='';wegHinweis('Alles ist weg.');}
+  clearTimeout(B.weg._t);B.weg._t=setTimeout(()=>{wegN=0;B.weg.style.background='';wegHinweis(null);},3000);};
+/* Auswählen (19.12.): Rahmen um Schrift und Formen ziehen – dann alles zusammen verschieben oder löschen. Bedienen geht weiter mit dem Mauszeiger. */
+let wzSel=null;
+function wzAuswahlWeg(){if(!wzSel)return;wzSel.box.remove();wzSel.leiste.remove();wzSel=null;}
+const wzRect=pts=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;pts.forEach(([x,y])=>{a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y);});return {l:a,t:b,r:c,b:d};};
+function wzAuswahlBau(st,fo){wzAuswahlWeg();if(!st.length&&!fo.length)return;
+  const box=h('div','wz-selbox'),leiste=h('div','wz-selbar');document.body.append(box,leiste);
+  leiste.innerHTML=`<span>${st.length?st.length+' Strich'+(st.length===1?'':'e'):''}${st.length&&fo.length?' · ':''}${fo.length?fo.length+' Form'+(fo.length===1?'':'en'):''}</span><button type="button" data-a="weg">🗑 Löschen</button><button type="button" data-a="ok">Fertig</button>`;
+  wzSel={st,fo,box,leiste};
+  const lage=()=>{const R=[];st.forEach(s=>{const q=wzRect(s.pts),w=s.w/2;R.push([q.l-w,q.t-w],[q.r+w,q.b+w]);});fo.forEach(f=>{const q=f.getBoundingClientRect();R.push([q.left,q.top],[q.right,q.bottom]);});
+    const q=wzRect(R);Object.assign(box.style,{left:(q.l-8)+'px',top:(q.t-8)+'px',width:(q.r-q.l+16)+'px',height:(q.b-q.t+16)+'px'});
+    leiste.style.left=Math.max(8,Math.min(innerWidth-leiste.offsetWidth-8,q.l))+'px';leiste.style.top=(q.t-70>8?q.t-70:Math.min(innerHeight-60,q.b+18))+'px';};
+  lage();
+  leiste.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='weg'){S=S.filter(s=>!st.includes(s));fo.forEach(f=>f.remove());document.querySelectorAll('.stf-bar').forEach(x=>x.remove());neuMalen();}wzAuswahlWeg();};
+  box.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{box.setPointerCapture(e.pointerId);}catch(x){}const x0=e.clientX,y0=e.clientY;
+    const alt=st.map(s=>s.pts.map(p=>[p[0],p[1]])),fl=fo.map(f=>({x:+f.dataset.x,y:+f.dataset.y,a:+f.dataset.a||0}));
+    const mv=v=>{const dx=v.clientX-x0,dy=v.clientY-y0;st.forEach((s,i)=>{s.pts=alt[i].map(p=>[p[0]+dx,p[1]+dy]);});
+      fo.forEach((f,i)=>{const o=fl[i];f.dataset.x=Math.round(o.x+dx);f.dataset.y=Math.round(o.y+dy);f.style.transform=`translate(${f.dataset.x}px,${f.dataset.y}px) rotate(${o.a}deg)`;});neuMalen();lage();};
+    const up=()=>{box.removeEventListener('pointermove',mv);box.removeEventListener('pointerup',up);box.removeEventListener('pointercancel',up);};
+    box.addEventListener('pointermove',mv);box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);});}
+let wzRahmen=null;
+live.addEventListener('pointerdown',e=>{if(modus!=='auswahl'||(e.button&&e.button>0))return;e.preventDefault();wzAuswahlWeg();try{live.setPointerCapture(e.pointerId);}catch(x){}wzRahmen={x:e.clientX,y:e.clientY,id:e.pointerId,el:h('div','wz-selrahmen')};document.body.append(wzRahmen.el);});
+live.addEventListener('pointermove',e=>{if(!wzRahmen||e.pointerId!==wzRahmen.id)return;const r=wzRahmen,l=Math.min(r.x,e.clientX),t=Math.min(r.y,e.clientY);r.x2=e.clientX;r.y2=e.clientY;Object.assign(r.el.style,{left:l+'px',top:t+'px',width:Math.abs(e.clientX-r.x)+'px',height:Math.abs(e.clientY-r.y)+'px'});});
+const wzRahmenEnde=e=>{if(!wzRahmen||e.pointerId!==wzRahmen.id)return;const r=wzRahmen;wzRahmen=null;r.el.remove();if(r.x2==null)return;
+  const l=Math.min(r.x,r.x2),t=Math.min(r.y,r.y2),rr=Math.max(r.x,r.x2),bb=Math.max(r.y,r.y2);if(rr-l<12&&bb-t<12)return;
+  const drin=([x,y])=>x>=l&&x<=rr&&y>=t&&y<=bb;
+  const st=S.filter(s=>s.pts.length&&s.pts.filter(drin).length/s.pts.length>=.6);
+  const fo=formen().filter(f=>{const q=f.getBoundingClientRect();return drin([q.left+q.width/2,q.top+q.height/2]);});
+  wzAuswahlBau(st,fo);};
+live.addEventListener('pointerup',wzRahmenEnde);live.addEventListener('pointercancel',wzRahmenEnde);
+B.auswahl.onclick=()=>{fly.hidden=true;setzeModus(modus==='auswahl'?null:'auswahl');};
 function auf(){bar.hidden=false;tab.classList.add('on');tab.style.display='none';punkt();}
 /* 18.12.: Das gewählte Werkzeug (Stift, Marker, Radierer) bleibt auch bei geschlossener Leiste an – Karos, Formen und Seite
    lassen sich erst wieder bedienen, wenn der Mauszeiger gewählt ist. zu(true) setzt zusätzlich auf Mauszeiger zurück. */
@@ -2037,7 +2175,10 @@ umschalten('timer',timer);umschalten('stopp',stoppuhr);umschalten('phase',phase)
 /* ===== Start ===== */
 const start=()=>{D.body.appendChild(base);D.body.appendChild(live);D.body.appendChild(tab);D.body.appendChild(bar);D.body.appendChild(fly);groesse();setzeModus(null);
   addEventListener('resize',groesse);
-  window.Werkzeuge={auf,zu,get striche(){return S.length},get modus(){return modus},fenster:()=>W.map(w=>w.art)};};
+  window.Werkzeuge={auf,zu,get striche(){return S.length},get modus(){return modus},fenster:()=>W.map(w=>w.art),
+  /* 19.12.: Striche, die auf einem Feld liegen, wandern beim Verschieben mit (r = Rechteck des Feldes) */
+  mitnehmen(r){const drin=([x,y])=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;const L=S.filter(s=>s.pts.length&&s.pts.filter(drin).length/s.pts.length>=.6).map(s=>({s,o:s.pts.map(p=>[p[0],p[1]])}));
+    return L.length?(dx,dy)=>{L.forEach(({s,o})=>{s.pts=o.map(p=>[p[0]+dx,p[1]+dy]);});neuMalen();}:null;}};};
 if(D.body)start();else D.addEventListener('DOMContentLoaded',start);
 }catch(e){}})();
 </script><script src="shared.js"></script></body>
