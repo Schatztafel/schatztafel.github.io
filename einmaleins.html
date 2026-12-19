@@ -647,6 +647,15 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .lschritt.erl>b{background:var(--green);color:#fff}
 .lschritt .gl{font-size:34px;white-space:nowrap}
 .lknopf{display:flex;gap:10px}.lknopf .btn{height:64px;font-size:26px;padding:0 18px}.lknopf .prim{flex:1}
+.pcnt.anzk{cursor:pointer;border:2px solid color-mix(in srgb,var(--c) 40%,#fff);background:#fff;touch-action:manipulation;user-select:none;-webkit-user-select:none;white-space:nowrap}
+.pcnt.anzk .anzpf{display:inline-block;margin-left:8px;color:var(--c);font-size:.85em}
+.anzbox{position:absolute;z-index:40;background:#fff;border-radius:24px;border:2px solid color-mix(in srgb,var(--c) 35%,#fff);box-shadow:0 14px 40px #17333433;padding:18px 20px 16px;width:max-content;max-width:800px}
+.anzt{font-size:26px;font-weight:700;color:#22403c;margin-bottom:12px}
+.anzchips{display:flex;flex-wrap:wrap;gap:10px}
+.anzc{font:inherit;font-size:32px;font-weight:700;min-width:84px;height:76px;padding:0 12px;border-radius:18px;border:2px solid #d3e2dc;background:#f5faf8;color:#22403c;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;cursor:pointer;touch-action:manipulation}
+.anzc i{font-style:normal;font-size:14px;font-weight:600;color:#5a7570;margin-top:5px}
+.anzc.an{background:var(--c);border-color:var(--c);color:#fff}.anzc.an i{color:#fff}
+.anzh{display:block;margin-top:12px;font-size:19px;line-height:1.3;color:#56706b;max-width:600px}
 /*HANDELN-CSS-ENDE*/
 .kkarten{display:flex;gap:34px;justify-content:center}.kkarten>div{display:flex;flex-direction:column;align-items:center;gap:12px}.tzeile{font-size:52px;font-weight:700}
 .gkl{font-size:30px;line-height:1.35;background:#fff;border:4px solid #e3e7ea;border-radius:18px;padding:8px 20px;max-width:1000px;text-align:left}
@@ -1722,7 +1731,7 @@ const handSteps=s=>{const bl=hBlock(s);let k=0;const erl=new Set(),antw=new Set(
 /* Ende einer Übung ohne eigenes Fest (ältere Präsentationen): „Geschafft!“ mit „Nochmal“ und „Schließen“ */
 function hEnde(){if(typeof S==='undefined'||!S||S.kind!=='ex')return false;const o=document.createElement('div');o.className='hende';
   o.innerHTML=`<div class="hebox"><div class="hesym">🎉</div><h2>Geschafft!</h2><div class="heknopf"><button class="btn" id="heNoch">↺ Nochmal</button><button class="btn prim" id="heZu">Schließen</button></div></div>`;
-  document.body.appendChild(o);const zu=()=>{o.remove();closePop();};o.querySelector('#heZu').onclick=zu;o.querySelector('#heNoch').onclick=()=>{o.remove();openPop(S);};o.onclick=e=>{if(e.target===o)zu();};o.querySelector('#heZu').focus();return true;}
+  document.body.appendChild(o);const zu=()=>{o.remove();closePop();};o.querySelector('#heZu').onclick=zu;o.querySelector('#heNoch').onclick=()=>{o.remove();openPop(S);};anzEnde(o);o.onclick=e=>{if(e.target===o)zu();};o.querySelector('#heZu').focus();return true;}
 /* Mal- und Geteiltzeichen sitzen in der Schrift zu tief: · und „ : “ zwischen Zahlen eine Spur höher setzen (19.12.) */
 const hOpRe=/(\d|\?|_|□|\))(\s*)(·|×)(\s*)(?=[\d?_□(])|(\d|\?|_|□|\))(\s+)(:)(\s+)(?=[\d?_□(])/g;
 const hOps=wurzel=>{const w=document.createTreeWalker(wurzel,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;
@@ -1754,6 +1763,68 @@ T.legen=s=>{const lg=HB.legen(s.legen);
       if(!s.legen.vorrat&&st.rest>=st.c.length)return [false,`Im Korb ${st.rest===1?'ist':'sind'} noch ${st.rest}. Verteilt weiter – immer reihum.`];
       return [false,s.tipp||'Noch nicht gerecht: Nicht alle haben gleich viele.'];},
     solve(){lg.loesen();}};};
+/* ===== Aufgabenanzahl (19.12.): „Aufgabe 1 von 8 ▾“ antippen → Anzahl wählen. Keine Aufgabe kommt doppelt
+   (gleiche Aufgabe = gleiche Frage/Rechnung und gleiche richtige Antwort; bei Rechenzeilen auch keine gleiche Zeile, solange es genug gibt).
+   Die Wahl wird je Übung gemerkt (Browser) und steht im 🔗-Link als &n=. Am Ende: „＋ weitere Aufgaben“. ===== */
+const ANZ_WERTE=[4,6,8,10,15,20],ANZ_MAX=20;
+const anzSchl=(c,j)=>{try{return 'anz:'+PR.key+':'+slug(PR.themen[c].t)+'/'+slug(PR.themen[c].ex[j].b);}catch(e){return null;}};
+function anzGemerkt(c,j){const k=anzSchl(c,j);if(!k)return 0;try{return +localStorage.getItem(k)||0;}catch(e){return 0;}}
+function anzMerken(c,j,n){const k=anzSchl(c,j);if(!k)return;try{if(n)localStorage.setItem(k,String(n));else localStorage.removeItem(k);}catch(e){}}
+const anzNorm=v=>Array.isArray(v)?v.map(anzNorm).map(x=>JSON.stringify(x)).sort():v&&typeof v==='object'?Object.keys(v).sort().filter(k=>!['lob','tipp','hint','__c'].includes(k)&&typeof v[k]!=='function').reduce((o,k)=>(o[k]=anzNorm(v[k]),o),{}):typeof v==='string'?v.replace(/⟦\d+⟧/g,'#').replace(/ (?:data-i|id)="[^"]*"/g,''):v;
+const anzSig=p=>{const c=Object.assign({},p);delete c.type;if(Array.isArray(c.opts)&&typeof c.ok==='number'){c.opts=c.opts[c.ok];delete c.ok;}try{return JSON.stringify(anzNorm(c));}catch(e){return String(Math.random());}};
+const anzZeilen=p=>Array.isArray(p.zeilen)?p.zeilen.map(z=>String(z).replace(/⟦\d+⟧/g,'').replace(/<[^>]*>/g,'').replace(/\s+/g,'')).filter(z=>/\d/.test(z)):[];
+/* Rechenpäckchen (eintippen mit Zeilen): einzelne Zeilen lassen sich zu neuen Päckchen zusammensetzen */
+const ANZ_FELDER=new Set(['type','q','zeilen','loes','lob','tipp','seite','hint']);
+function anzTeile(p,typ){if((p.type||typ)!=='eintippen'||!Array.isArray(p.zeilen)||!Array.isArray(p.loes)||p.zeilen.length<2)return null;
+  if(Object.keys(p).some(k=>!ANZ_FELDER.has(k)))return null;let erw=0;const T=[];
+  for(const z of p.zeilen){const s=String(z),idx=[...s.matchAll(/⟦(\d+)⟧/g)].map(m=>+m[1]);if(!idx.length)return null;
+    for(const x of idx){if(x!==erw)return null;erw++;}
+    const key=s.replace(/⟦\d+⟧/g,'').replace(/<[^>]*>/g,'').replace(/\s+/g,'');if(!/\d/.test(key))return null;T.push({z:s,l:idx.map(x=>p.loes[x]),key});}
+  return erw===p.loes.length?T:null;}
+function anzBau(v,teile){let k=0;return Object.assign({},v,{zeilen:teile.map(u=>u.z.replace(/⟦\d+⟧/g,()=>`⟦${k++}⟧`)),loes:teile.flatMap(u=>u.l)});}
+/* zieht bis zu n neue Aufgaben: erst ganze Aufgaben ohne Überschneidung, dann neu zusammengesetzte Päckchen aus noch freien Zeilen */
+function anzZiehen(a,n,start){const out=[],pool=[],t0=Date.now(),locker=start?Math.min(n,a.std):0,puf=new Map();let calls=0,leer=0,i=0;
+  const nimm=p=>{a.seen.add(anzSig(p));anzZeilen(p).forEach(r=>a.rows.add(r));if(!p.type)p.type=a.typ;out.push(p);
+    puf.forEach(b=>{b.z=b.z.filter(u=>!a.rows.has(u.key));});};
+  const bauen=(b,min)=>{while(b.z.length>=min&&out.length<n){const t=b.z.splice(0,b.R);const p=anzBau(b.v,t);if(a.seen.has(anzSig(p)))continue;nimm(p);}};
+  const sammle=p=>{const t=anzTeile(p,a.typ);if(!t)return false;const q=String(p.q||'');let b=puf.get(q);if(!b){b={v:p,R:t.length,z:[]};puf.set(q,b);}
+    let mehr=false;t.forEach(u=>{if(!a.rows.has(u.key)&&!b.z.some(w=>w.key===u.key)){b.z.push(u);mehr=true;}});bauen(b,b.R);return mehr;};
+  const pruefe=p=>{if(!p)return false;const s=anzSig(p);if(a.seen.has(s))return false;const z=anzZeilen(p);
+    if(z.some(r=>a.rows.has(r)))return sammle(p);nimm(p);return true;};
+  if(start)pool.push(...start);
+  while(out.length<n){if(i<pool.length){pruefe(pool[i]);i++;continue;}
+    if(calls>=150||leer>=25||Date.now()-t0>300)break;let ps=[];try{ps=a.g()||[];}catch(e){break;}calls++;
+    let fort=false;for(const p of ps){if(out.length>=n)break;if(pruefe(p))fort=true;}i=pool.length+ps.length;pool.push(...ps);leer=fort?0:leer+1;}
+  /* Reste: ein kürzeres Päckchen ist besser als eine Wiederholung */
+  puf.forEach(b=>bauen(b,Math.max(3,Math.ceil(b.R/2))));
+  /* Nur um die gewohnte Anzahl (Standard) zu halten, darf sich eine einzelne Rechenzeile wiederholen – nie eine ganze Aufgabe */
+  for(let k=0;k<pool.length&&out.length<locker;k++)if(!out.includes(pool[k])&&!a.seen.has(anzSig(pool[k])))nimm(pool[k]);
+  return out;}
+function anzSeiten(x,g,c,j){let basis;basis=g()||[];if(!Array.isArray(basis)||x.game||x.mix||basis.length<2)return basis;
+  const typen=new Set(basis.map(p=>p&&(p.type||x.type)));if(typen.size>1)return basis;const ty=[...typen][0];
+  if(['bildreihe','erzaehl','versuch','info','video','steps','woerter'].includes(ty))return basis;
+  const std=basis.length,n=anzGemerkt(c,j)||std;const a={g,std,n,c,j,typ:x.type,seen:new Set(),rows:new Set(),vorrat:0};
+  const pages=anzZiehen(a,n,basis);pages.__anz=a;return pages;}
+/* Wie viele verschiedene Aufgaben gibt es (bis 20)? – nur zum Anzeigen im Auswahlfeld */
+function anzVorrat(a){if(a.vorrat)return a.vorrat;const da=SET.pages.length;if(da>=ANZ_MAX)return a.vorrat=da;
+  const probe=Object.assign({},a,{seen:new Set(a.seen),rows:new Set(a.rows)});return a.vorrat=da+anzZiehen(probe,ANZ_MAX-da,null).length;}
+function anzZu(){const b=document.getElementById('anzbox');if(b)b.remove();document.removeEventListener('pointerdown',anzAussen,true);}
+function anzAussen(e){const b=document.getElementById('anzbox'),pc=document.getElementById('pcnt');if(b&&!b.contains(e.target)&&!(pc&&pc.contains(e.target)))anzZu();}
+function anzKopf(){anzZu();const pc=document.getElementById('pcnt');if(!pc)return;const a=typeof SET!=='undefined'&&SET&&SET.pages&&SET.pages.__anz;
+  pc.classList.toggle('anzk',!!a);if(!a){pc.onclick=null;pc.removeAttribute('role');return;}
+  pc.innerHTML=pc.textContent+'<span class="anzpf">▾</span>';pc.setAttribute('role','button');pc.title='Anzahl der Aufgaben ändern';
+  pc.onclick=()=>{if(document.getElementById('anzbox')){anzZu();return;}anzBox(a,pc);};}
+function anzBox(a,pc){const v=anzVorrat(a),box=document.createElement('div');box.id='anzbox';box.className='anzbox';
+  let W=[...new Set(ANZ_WERTE.concat(a.std))].filter(x=>x<=v).sort((p,q)=>p-q);if(v<ANZ_MAX&&!W.includes(v)&&v>=2)W.push(v);
+  box.innerHTML=`<div class="anzt">Wie viele Aufgaben?</div><div class="anzchips">${W.map(x=>`<button class="anzc${x===SET.pages.length?' an':''}" data-v="${x}">${x}${x===a.std?'<i>Standard</i>':x===v&&v<ANZ_MAX?'<i>alle</i>':''}</button>`).join('')}</div><small class="anzh">${v<ANZ_MAX?`Hier gibt es ${v} verschiedene Aufgaben – keine kommt doppelt.`:'Keine Aufgabe kommt doppelt. Die Zahl wird für diese Übung gemerkt.'}</small>`;
+  const hb=pc.closest('.pbox')||document.getElementById('pop');hb.appendChild(box);const ph=pc.offsetParent||hb;
+  const rechts=ph.offsetLeft+pc.offsetLeft+pc.offsetWidth;box.style.top=(ph.offsetTop+pc.offsetTop+pc.offsetHeight+10)+'px';box.style.left=Math.max(16,rechts-box.offsetWidth)+'px';
+  box.querySelectorAll('.anzc').forEach(b=>b.onclick=()=>{const n=+b.dataset.v;anzMerken(a.c,a.j,n===a.std?0:n);anzZu();if(typeof S!=='undefined'&&S){SET=baueSet(S);vi=0;renderPop();}});
+  setTimeout(()=>document.addEventListener('pointerdown',anzAussen,true),0);}
+/* Am Übungsende: „＋ … weitere Aufgaben“, wenn es noch neue gibt */
+function anzEnde(o){const a=typeof SET!=='undefined'&&SET&&SET.pages&&SET.pages.__anz;if(!a)return;const neu=anzZiehen(a,a.n,null);if(!neu.length)return;
+  const k=o.querySelector('.fknopf,.heknopf');if(!k)return;const b=document.createElement('button');b.className='btn';b.textContent=`＋ ${neu.length} weitere`;b.title='Neue Aufgaben, die noch nicht dran waren';
+  k.insertBefore(b,k.lastElementChild);b.onclick=e=>{e.stopPropagation();o.remove();const alt=SET.pages.length;SET.pages.push(...neu);vi=alt;renderPop();};}
 /*HANDELN-JS-ENDE*/
 /* Malnehmen zum Legen (19.12.) */
 const HL={teller:{e:'🍎',st:'',z:'auf jeden Teller'},kaefer:{e:'⚫',st:'st-kaefer',z:'auf jeden Marienkäfer'},eier:{e:'🥚',st:'st-eier',cap:1,z:'in jeden Eierkarton'},stifte:{e:'✏️',st:'st-packung',cap:1,z:'in jede Packung'}};
@@ -2000,7 +2071,7 @@ function baueSet(k){const th=PR.themen[ci];
   if(k.kind==='mit')return {title:'Gemeinsam lösen',icon:'mit',pages:th.mit.filter(m=>!m.mehr||MEHR).map(m=>Object.assign({type:'steps'},m))};
   if(k.kind==='woerter')return {title:'Wortspeicher',icon:'buch',pages:[{type:'woerter',w:th.woerter.filter(w=>!w.mehr||MEHR)}]};
   if(k.kind==='versuch')return {title:'Versuch: '+th.versuch.titel,icon:'lupe',pages:[Object.assign({type:'versuch'},th.versuch)]};
-  const x=th.ex[k.j];const pages=x.gen(genStufe(ci,x));pages.forEach(p=>{if(!p.type)p.type=x.type;});const st=sternTxt(ci,x);
+  const x=th.ex[k.j];const pages=anzSeiten(x,()=>x.gen(genStufe(ci,x)),ci,k.j);pages.forEach(p=>{if(!p.type)p.type=x.type;});const st=sternTxt(ci,x);
   return {title:x.b,icon:x.icon||x.type,pages,key:ci+'-'+k.j,game:x.game,stern:st?{txt:st,an:sternAn(ci,x),c:ci,x}:null};}
 function openPop(k){lbWeg();S=k;vi=0;SET=baueSet(k);wzAnsicht({k:'pop-0',neu:'pop-'});pop.classList.add('on');pop.setAttribute('aria-hidden','false');pop.style.setProperty('--c',PR.themen[ci].c);renderPop();$('bClose').focus();}
 function sternZeigen(){const ps=$('pstern');if(!ps)return;const st=SET&&SET.stern;ps.hidden=!st;if(!st){ps.innerHTML='';return;}
@@ -2008,7 +2079,7 @@ function sternZeigen(){const ps=$('pstern');if(!ps)return;const st=SET&&SET.ster
   ps.querySelectorAll('.psb').forEach(b=>b.onclick=()=>{const v=+b.dataset.v;if((v===2)===st.an)return;setStern(st.c,st.x,v);SET=baueSet(S);vi=0;renderPop();});}
 function renderPop(){quiet();const n=SET.pages.length,s=SET.pages[vi];if(SET.mix&&s.__c!=null){ci=s.__c;pop.style.setProperty('--c',PR.themen[ci].c);}sternZeigen();wzAnsicht('pop-'+vi);say();later(()=>{if(SET&&SET.key&&!SET.game&&cur&&cur.check&&!$('fb').className)say('info','🤫 Erst mit dem Partner flüstern – dann tippt ein Kind.');},0);
   $('ptitle').textContent=SET.mix?`${SET.title} · ${s.__c+1}. ${PR.themen[s.__c].t}`:SET.title;$('pic').innerHTML=ICON[SET.icon]||'';
-  $('pcnt').textContent=n>1?`${SET.key?'Aufgabe':'Seite'} ${vi+1} von ${n}`:'';$('pcnt').hidden=n<2;ptFit();
+  $('pcnt').textContent=n>1?`${SET.key?'Aufgabe':'Seite'} ${vi+1} von ${n}`:'';$('pcnt').hidden=n<2;anzKopf();ptFit();
   cur=T[s.type](s);main.innerHTML=cur.html;cur.mount&&cur.mount();
   const inter=!!cur.check;$('bCheck').hidden=!inter;$('bSolve').hidden=!(cur.solve);
   $('bPrev').style.visibility=vi>0?'visible':'hidden';$('bNext').textContent=vi<n-1?'▶':'✓';$('bNext').title=vi<n-1?'Weiter':'Fertig';}
@@ -2030,7 +2101,7 @@ function lbWeg(){const b=document.getElementById('linkbox');if(b)b.remove();}
 /* zu lange Übungstitel werden kleiner statt abgeschnitten (seit der Link-Knopf im Kopf sitzt) */
 function ptFit(){const t=$('ptitle');t.style.fontSize='';let f=parseFloat(getComputedStyle(t).fontSize);for(let i=0;i<9&&t.scrollWidth>t.clientWidth+1;i++){f*=.93;t.style.fontSize=f+'px';}}
 const linkThema=i=>basisUrl()+'#k='+slug(PR.themen[i].t);
-const linkEx=(i,j)=>linkThema(i)+'&u='+slug(PR.themen[i].ex[j].b);
+const linkEx=(i,j)=>linkThema(i)+'&u='+slug(PR.themen[i].ex[j].b)+(anzGemerkt(i,j)?'&n='+anzGemerkt(i,j):'');
 const linkMix=()=>basisUrl()+'#u=gemischt';
 function zeigeLink(url,was){let box=$('linkbox');if(box)box.remove();box=document.createElement('div');box.id='linkbox';box.setAttribute('role','status');
   box.innerHTML=`<div>🔗 Link zu <b>${esc(was)}</b></div><div class="lz"><input id="lkIn" readonly value="${esc(url)}" aria-label="Link"><button class="btn prim" id="lkOk">OK</button></div><small id="lkTx">Wird kopiert …</small>`;
@@ -2075,7 +2146,7 @@ function oeffneHash(){const h=new URLSearchParams(location.hash.slice(1));HASH={
   if(!HASH.k&&!HASH.u)return;const f=$('feier');if(f)f.remove();const mw=$('mixwahl');if(mw)mw.remove();
   if(HASH.u==='gemischt'&&!HASH.k){closePop(true);showMenu();if(!MIX)MIX=mixKacheln().map(([t])=>slug(t.t));openMix(HASH.n||8);return;}
   const i=PR.themen.findIndex(t=>slug(t.t)===HASH.k);if(i<0||PR.themen[i].bald)return;closePop(true);showThema(i);
-  if(HASH.u){const j=PR.themen[i].ex.findIndex(x=>slug(x.b)===HASH.u);if(j<0)return;const x=PR.themen[i].ex[j];if(x.auf)x.auf();else openPop({kind:'ex',j});}}
+  if(HASH.u){const j=PR.themen[i].ex.findIndex(x=>slug(x.b)===HASH.u);if(j<0)return;const x=PR.themen[i].ex[j];if(x.auf)x.auf();else{if(HASH.n)anzMerken(i,j,HASH.n);openPop({kind:'ex',j});}}}
 addEventListener('hashchange',oeffneHash);
 $('bMenu').onclick=showMenu;
 $('bFull').onclick=()=>{try{const d=document;if(!d.fullscreenElement)d.documentElement.requestFullscreen().catch(()=>{});else d.exitFullscreen().catch(()=>{});}catch(e){}};
