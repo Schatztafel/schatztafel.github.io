@@ -39,7 +39,6 @@ html.st-changed :is(h1,h2,h3,p,.frage,.wort,.satz,.text,.aufgabe,.txt,.inhalt,.l
 .hbar{box-shadow:0 3px 14px #253c4019;border:1px solid #e6ede7}
 .hbar h1{color:#254e46}
 .hbar .btn:not(.prim,.c){background:#e8f1eb;color:#224e47}
-#page.pmenu .tile{box-shadow:0 5px 12px #16312e17;border:1px solid #0001;border-radius:22px;background-image:linear-gradient(125deg,#ffffff12,#061b241a)!important}
 .wsp button.wk{box-shadow:0 4px 12px #16312e17;border-radius:18px}
 .wsp .wbild svg,.wsp .wbild.emo{filter:drop-shadow(0 4px 3px #29463a19)}
 .wsp .wbild{border-radius:16px}
@@ -49,15 +48,7 @@ button.st-print{background:#e1f1e9;color:#235a4a;font-size:18px;min-height:45px}
 @media screen{
 .st-pic{position:relative;color:transparent!important;-webkit-text-fill-color:transparent;text-shadow:none!important}
 .st-pic::after{content:'';position:absolute;inset:0;margin:auto;display:block;width:1em;height:1em;max-width:100%;max-height:100%;aspect-ratio:1;background:var(--art) var(--pos) / 404.52% 404.52% no-repeat;pointer-events:none}
-#stage #page.pmenu .tile{color:#244941;background:#dbede5!important;box-shadow:0 4px 9px #29423615;border:1px solid #26423719}
-#stage #page.pmenu .tile:nth-child(4n+2){background:#dcebf6!important;color:#29486a}
-#stage #page.pmenu .tile:nth-child(4n+3){background:#f9e6d9!important;color:#783e30}
-#stage #page.pmenu .tile:nth-child(4n+4){background:#eee7f6!important;color:#513975}
-#stage #page.pmenu .tile .sym svg{filter:drop-shadow(0 1px 2px #1f3a47aa)}
 #stage #page.pmenu .tile .sym svg :is(path,ellipse,circle,line,rect)[stroke="#fff"]{stroke:currentColor}
-#stage #page.pmenu .tile .sym svg :is(path,ellipse,circle,line,rect)[fill="#fff"]{fill:currentColor}
-#stage #page.pmenu .tile .sym{opacity:1}
-#stage #page.pmenu .tile:hover{box-shadow:0 0 0 4px #559e89}
 #stage #page.pmenu .tile b{font-weight:700}
 .gb .zn .zk{filter:drop-shadow(0 1px 1.3px #50282344)}
 #stage .wsp .wk:not(.on,.ok,.no):hover{border-color:#5a9a87}
@@ -66,14 +57,9 @@ button.st-print{background:#e1f1e9;color:#235a4a;font-size:18px;min-height:45px}
 @media screen{
 html.st-changed :is(.prompt,.merk,.imp,.aufg,.wtext,.beisp,.aussage,.st-school h2,.st-school h1,.answer,.wwort,.wiewort,.erkl,.auftr,#wort,#text,#frage,#aufgabe,.textHTML,.satztext) {font-family:var(--schule),sans-serif!important}
 .wz-bar.wz-bar{scrollbar-width:thin}
-#page.pmenu .tile .sym{filter:none}
-#page.pmenu .tile .sym svg{filter:none!important}
 #page.pmenu .tile .sym svg [fill="rgba(255,255,255,.16)"]{fill:#fffef6}
 }
 @media screen{
-#stage #page.pmenu .tile[data-c][style*="--lesson"]{background:color-mix(in srgb,var(--lesson) 14%,#fffdf7)!important;color:color-mix(in srgb,var(--lesson) 46%,#142b2e);border-top:6px solid color-mix(in srgb,var(--lesson) 69%,#fff)}
-#stage #page.pmenu .tile[data-c] small{line-height:1.04}
-#stage #page.pmenu .zus .tile[data-c]{border-top:0;border-left:5px solid var(--lesson)}
 body:has(>header:not(.top))>header{border-bottom:1px solid #c9ded4;box-shadow:0 3px 12px #2942360c}
 #st-sheet button{margin:2px}
 }
@@ -285,3 +271,223 @@ body.day3 .kb.klein{height:48px}
 }
 @media print{.st-vector,.st-kasimir{display:none!important}}
 
+
+/* Präsentationen – Themenmenü, Impuls, Übungsleiste und Fensterkopf.
+   Die Illustrationen und die Aufgabentypen bleiben bei der jeweiligen Präsentation. */
+@media screen {
+  #stage:has(#page):has(#pop > .pbox) {
+    background: radial-gradient(#477d7914 1.4px, transparent 1.6px) 0 0 / 24px 24px, #f6faf8;
+  }
+  #stage:has(#pop > .pbox) header:has(.hbar) {
+    background: linear-gradient(105deg, #255b57, #388577);
+  }
+  #stage:has(#pop > .pbox) .hbar { border-radius: 24px }
+  #stage #page.pmenu .mehrz {
+    background: #e5efeb;
+    box-shadow: inset 0 0 0 1px #d5e5de;
+  }
+  #stage #page.pmenu .mehrz small { color: #405f56 }
+
+  /* Die ältere Menüvariante setzt nur eine Hintergrundfarbe direkt am Knopf.
+     Der durchscheinende Verlauf lässt auch diese Farbe durch. */
+  #stage #page.pmenu .tile[data-c] {
+    --accent: var(--lesson, #387763);
+    position: relative;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 14px 12px;
+    text-align: center;
+    min-width: 0;
+    min-height: 0;
+    color: #203e40;
+    background-image: linear-gradient(165deg, #ffffffeb, #ffffffd4 53%, white 53.3%) !important;
+    border: 2px solid color-mix(in srgb, var(--accent) 27%, #f1f3eb);
+    border-radius: 28px;
+    box-shadow: 0 6px 0 color-mix(in srgb, var(--accent) 25%, #e0eae7), 0 10px 20px #204a4210;
+  }
+  #stage #page.pmenu .tile[data-c]:is(:hover, :focus-visible) {
+    border-color: var(--accent);
+    box-shadow: 0 5px 0 color-mix(in srgb, var(--accent) 55%, white);
+  }
+  #stage #page.pmenu .tile[data-c] > b {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    background: white;
+    color: color-mix(in srgb, var(--accent) 70%, #152632);
+    border-radius: 50%;
+    font-size: 30px;
+    box-shadow: 0 2px 6px #23434416;
+  }
+  #stage #page.pmenu .tile[data-c] > span:last-child {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 35%;
+    width: 100%;
+    font-size: 26px;
+    line-height: 1.13;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  #stage #page.pmenu .tile[data-c] small {
+    margin-top: 7px;
+    font-size: 20px;
+    line-height: 1.14;
+    color: #496461;
+  }
+
+  /* Ab neun Themen zwei Reihen wie im Einmaleins. */
+  #stage #page .mgrid.ohnezus .kern:has(.tile:nth-child(9)) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  /* WebP oder ursprüngliches Symbol. Bei einem Ladefehler entfernt die Seite
+     das Bildelement und die Klasse mitbild. */
+  #stage #page.pmenu .tile[data-c] > .tbild,
+  #stage #page.pmenu .tile[data-c]:where(:not(.mitbild)) > .sym {
+    position: static;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 0;
+    width: calc(100% - 98px);
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    order: 0;
+    color: var(--accent);
+    opacity: 1;
+    filter: drop-shadow(0 5px 3px #2942361a);
+  }
+  #stage #page.pmenu .tile[data-c]:has(> .tbild img) > .sym { display: none }
+  #stage #page.pmenu .tile[data-c] > .tbild img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 14px;
+  }
+  #stage #page.pmenu .tile[data-c] > .sym svg {
+    display: block;
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+    max-height: 124px;
+  }
+  #stage #page.pmenu .tile[data-c] > .sym .emo { font-size: 92px }
+  /* Weiße Silhouetten (z. B. Zahnbürste) brauchen Kontrast. Bei den
+     Strategiesymbolen bleibt die weiß hinterlegte Kreisfläche erhalten. */
+  #stage #page.pmenu .sym svg :is(path, rect, ellipse)[fill="#fff"]:not([stroke]) {
+    fill: currentColor;
+  }
+  #stage #page.pmenu .sym svg circle[fill="#fff"][stroke="#1f2328"] {
+    fill: white;
+  }
+  /* Für reine Textkacheln bleibt der Platz unter der Nummer frei. */
+  #stage #page.pmenu .tile[data-c]:not(:has(> .sym, > .tbild)) {
+    justify-content: center;
+    padding-top: 74px;
+    background-image: linear-gradient(165deg, #ffffffeb, #ffffffd4 32%, white 32.4%) !important;
+  }
+  /* Kurze Zusatzzeilen behalten ihre waagerechte Anordnung. */
+  #stage #page.pmenu .zus .tile[data-c]:not(:only-of-type) {
+    flex-direction: row;
+    padding: 8px 10px 8px 64px;
+    gap: 8px;
+    text-align: left;
+    border-radius: 19px;
+  }
+  #stage #page.pmenu .zus .tile[data-c]:not(:only-of-type) > b {
+    width: 40px;
+    height: 40px;
+    font-size: 25px;
+  }
+  #stage #page.pmenu .zus .tile[data-c]:not(:only-of-type) > span:last-child { font-size: 23px }
+  #stage #page.pmenu .zus .tile[data-c]:not(:only-of-type) small { font-size: 17px }
+  #stage #page.pmenu .zus .tile[data-c]:not(:only-of-type) > :is(.sym, .tbild) {
+    order: 2;
+    flex: 0 0 60px;
+    height: 64px;
+    padding: 0;
+  }
+  #stage #page.pmenu .zus .tile[data-c]:not(:only-of-type) .emo { font-size: 46px }
+
+  #stage #page:is(.pthema, .pstunde) > .imp {
+    background: linear-gradient(155deg, white 40%, color-mix(in srgb, var(--c) 6%, white));
+    border: 3px solid color-mix(in srgb, var(--c) 35%, white);
+    box-shadow: 0 6px 18px #204a4210;
+  }
+  #stage #page .imp > .tagl {
+    background: color-mix(in srgb, var(--c) 14%, white);
+    color: color-mix(in srgb, var(--c) 57%, #152f37);
+    border-radius: 20px;
+    padding: 5px 16px;
+  }
+  #stage #page .imp > .ziel {
+    background: color-mix(in srgb, var(--c) 8%, white);
+    border: 0;
+    border-left: 7px solid var(--c);
+  }
+  #stage #page .rail .rb {
+    border-radius: 22px;
+    box-shadow: inset 0 -4px 0 #203c4912, 0 3px 0 #2743460e;
+  }
+  #stage #page .rail .rlbl { color: #335950 }
+  #stage #page .rail .xt {
+    border-width: 2px;
+    border-radius: 17px;
+    box-shadow: 0 3px 0 #2743460e;
+  }
+  #stage #page .rail .xt > svg {
+    padding: 5px;
+    border-radius: 12px;
+    background: color-mix(in srgb, currentColor 10%, white);
+    color: color-mix(in srgb, var(--c) 75%, #1d3637);
+  }
+  #stage #page .rail .xt.game > svg { color: #946509 }
+  #stage #page .rail .xt:is(:hover, :focus-visible) { border-color: var(--c) }
+  #stage #page .rail .rb > span { min-width: 0 }
+  /* Im zweispaltigen Übungsbereich können längere Wörter die Spalte verbreitern. */
+  #stage #page.pstunde .rail .exs { grid-template-columns: repeat(2, minmax(min-content, 1fr)) }
+  #stage #page.pstunde .rail .xt { gap: 8px; padding-inline: 9px }
+  #stage #page.pstunde .rail .rb {
+    padding-inline: 12px;
+    gap: 10px;
+    font-size: 28px;
+  }
+  #stage #page.pstunde .rail .rb.info { background: #e4eeff; color: #1d4e9e }
+  #stage #page.pstunde .rail .rb.mit { background: #ece3f8; color: #6a3aa8 }
+  #stage #page.pstunde .rail .xt:not(.game) { border-color: color-mix(in srgb, var(--c) 35%, white) }
+
+  #stage #pop:has(> .pbox) { background: #19363199 }
+  #stage #pop > .pbox {
+    background:
+      linear-gradient(110deg, color-mix(in srgb, var(--c) 12%, white),
+        color-mix(in srgb, var(--c) 5%, white)) top / 100% 98px no-repeat,
+      linear-gradient(white 86%, #f6f9f7 86%);
+    border-top: 10px solid var(--c);
+    box-shadow: 0 12px 45px #14323433;
+  }
+  /* In der älteren Fensterform liegt die Kopfzeile direkt am oberen Rand. */
+  #stage #page.pstunde ~ #pop > .pbox {
+    border-top: 0;
+    box-shadow: inset 0 8px var(--c), 0 12px 45px #14323433;
+  }
+  #stage #page.pstunde ~ #pop .phead { padding-top: 8px; border-bottom: 0 }
+  #stage #page.pstunde ~ #pop #main:has(> .merk):has(> .big) { gap: 10px; padding-bottom: 10px }
+  #stage #pop .phead :is(.pcnt, .px) {
+    background: white;
+    color: #254c46;
+    box-shadow: 0 3px 7px #204a4210;
+  }
+  #stage #pop .phead .pic { color: color-mix(in srgb, var(--c) 74%, #223b3b) }
+  #stage #pop #pfoot .btn { box-shadow: inset 0 -4px 0 #1d383d15 }
+  #stage #pop #fb.info { background: #e4efea }
+}
