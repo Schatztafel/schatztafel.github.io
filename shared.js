@@ -551,8 +551,8 @@ const st=document.createElement('style');st.id='st-wzgr-css';st.textContent=`.wz
 .wz-karte>.wz-ecke::after{content:'';position:absolute;left:5px;top:5px;width:8px;height:8px;border-right:2.5px solid #4b8fd6;border-bottom:2.5px solid #4b8fd6;border-radius:0 0 2px 0}
 .wz-karte>.wz-ecke::before{content:'';position:absolute;inset:-10px;border-radius:50%}
 .wz-karte.wz-gross-zieh{transition:none!important;animation:none!important}
-/* Safari ließ beim Verkleinern den alten Umriss stehen: das ganze Werkzeug bekommt eine eigene Ebene, dann zeichnet Safari richtig neu */
-.wz-w.wz-ebene{will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+/* Der alte Umriss beim Verkleinern war der Schatten des unsichtbaren Gehäuses (.wz-w, aus plus.css). Es behält seine alte Größe – der Schatten gehört nur an das Fenster selbst. */
+.wz-w.wz-ebene{box-shadow:none!important;background:none!important}
 .wz-fertig .wz-karte{animation-name:wzWackGr}@keyframes wzWackGr{25%{rotate:-2deg}75%{rotate:2deg}}
 @media print{.wz-ecke{display:none!important}}`;document.head.appendChild(st);
 const skala=k=>{const m=(k.style.transform||'').match(/scale\(([\d.]+)\)/);return m?+m[1]:1};
