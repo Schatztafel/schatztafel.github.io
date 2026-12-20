@@ -6,7 +6,7 @@
 (function(){
 'use strict';
 if(window.stMusik)return;
-const BILDER=false; /* true, sobald bilder/musik/<art>.webp von ChatGPT da sind */
+const BILDER=true; /* Symbole bilder/musik/<art>.webp von ChatGPT (20.12.) */
 const ARTEN=[['ohne','🔇','Ohne Musik'],['fokus','🎯','Konzentration'],['ruhe','🌿','Entspannung'],['froh','😊','Fröhlich'],['meer','🌊','Meeresrauschen']];
 const VOLS=[[1,'🔈','leise',.45],[2,'🔉','mittel',.75],[3,'🔊','laut',1.1]];
 const KEY='st-musik';
@@ -51,8 +51,14 @@ const MUSIK={
 };
 
 /* ---------- Abspielen ---------- */
-let AC=null,lauf=null;
-function ac(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
+let AC=null,lauf=null;const Orig=window.AudioContext||window.webkitAudioContext;
+function ac(){if(!AC||AC.state==='closed')AC=new Orig();if(AC.state==='suspended')AC.resume();return AC}
+/* Endsignal (20.12.): Manche Browser (v. a. Safari) spielen Töne nur aus einem Klangkanal, der beim Antippen entstanden ist.
+   Das Endsignal der Timer entsteht erst am Ende der Zeit – darum bekommt es in dem Moment unseren schon freigeschalteten Kanal. */
+let endeZeit=0;
+if(Orig){const Geteilt=function(o){if(aktiv||Date.now()-endeZeit<4000){try{return ac()}catch(e){}}return new Orig(o)};Geteilt.prototype=Orig.prototype;
+  try{window.AudioContext=Geteilt;if(window.webkitAudioContext)window.webkitAudioContext=Geteilt}catch(e){}}
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.wz-w [data-a=los],#bStart,.st-musik'))try{ac()}catch(_){}},true);
 function zielLautst(){return .5*(VOLS.find(v=>v[0]===wahl.vol)||VOLS[1])[3]}
 function start(){stopp(.3);if(wahl.art==='ohne')return;let a;try{a=ac()}catch(e){return}
   const art=Object.assign(Object.create(MUSIK[wahl.art]),{}),m=a.createGain();m.gain.setValueAtTime(0,a.currentTime);m.gain.linearRampToValueAtTime(zielLautst(),a.currentTime+2.5);m.connect(a.destination);
@@ -71,7 +77,7 @@ let quelle=null,aktiv=false,letzt=null;
 function status(q,laeuft,rest,ticken){rest=Math.max(0,Math.ceil(rest||0));
   if(laeuft){quelle=q;if(!aktiv){aktiv=true;start()}
     if(rest<=3&&rest>=1){if(rest!==letzt){letzt=rest;if(ticken!==false)tock();if(rest===3)leiser(.4)}}else letzt=null}
-  else if(q===quelle&&aktiv){aktiv=false;letzt=null;stopp(rest<=0?2.5:.5)}}
+  else if(q===quelle&&aktiv){aktiv=false;letzt=null;if(rest<=0)endeZeit=Date.now();stopp(rest<=0?2.5:.5)}}
 
 /* ---------- Auswahl ---------- */
 const css=`.st-musik{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin-top:10px}
@@ -85,7 +91,7 @@ const css=`.st-musik{display:flex;flex-wrap:wrap;align-items:center;justify-cont
 function cssEin(){if(document.getElementById('st-musik-css'))return;const s=document.createElement('style');s.id='st-musik-css';s.textContent=css;document.head.appendChild(s)}
 const alle=new Set();
 function zeichne(el){const v=VOLS.find(x=>x[0]===wahl.vol)||VOLS[1];
-  el.innerHTML='<span class="st-ml">Musik:</span>'+ARTEN.map(([k,emo,name])=>`<button type="button" data-art="${k}" title="${name}" aria-label="${name}" aria-pressed="${wahl.art===k}">${BILDER&&k!=='ohne'?`<img src="bilder/musik/${k}.webp" alt="">`:emo}</button>`).join('')
+  el.innerHTML='<span class="st-ml">Musik:</span>'+ARTEN.map(([k,emo,name])=>`<button type="button" data-art="${k}" title="${name}" aria-label="${name}" aria-pressed="${wahl.art===k}">${BILDER?`<img src="bilder/musik/${k}.webp" alt="" onerror="this.replaceWith(document.createTextNode('${emo}'))">`:emo}</button>`).join('')
     +`<button type="button" class="st-mv" title="Lautstärke: ${v[2]}" aria-label="Lautstärke: ${v[2]}">${v[1]}${el.dataset.klein?'':' '+v[2]}</button>`}
 function ui(container,opt){cssEin();const el=document.createElement('div');el.className='st-musik'+(opt&&opt.gross?' gross':'')+(opt&&opt.klein?' klein':'');el.dataset.klein=opt&&opt.klein?'1':'';container.appendChild(el);alle.add(el);zeichne(el);
   el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();
@@ -102,5 +108,5 @@ function werkzeugTimer(){for(const w of document.querySelectorAll('.wz-w')){if(w
   if(quelle==='wz'&&aktiv&&![...document.querySelectorAll('.wz-w')].some(w=>w.__musik))status('wz',false,1)}
 new MutationObserver(werkzeugTimer).observe(document.body,{childList:true});werkzeugTimer();
 
-window.stMusik={ui,status,arten:ARTEN,_musik:MUSIK,_wahl:()=>wahl,_info:()=>({aktiv,quelle,tocks,lauf:!!lauf})};
+window.stMusik={ui,status,arten:ARTEN,_musik:MUSIK,_wahl:()=>wahl,_info:()=>({aktiv,quelle,tocks,lauf:!!lauf}),_ac:()=>AC};
 })();

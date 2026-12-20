@@ -100,7 +100,8 @@ function heuteListe(d){const w=wochentag(),a=tagAenderung(),basis=(d.heute&&d.he
   return {tag:w,liste:[...basis.filter(e=>!a.weg.includes(e.u)),...a.plus.filter(e=>!a.weg.includes(e.u)).map(e=>Object.assign({nurHeute:true},e))],weg:[...basis,...a.plus].filter(e=>a.weg.includes(e.u))}}
 let MAT=null;
 function materialien(){if(MAT)return MAT;MAT=fetch('index.html',{cache:'no-cache'}).then(r=>r.text()).then(t=>{const i=t.indexOf('const MATERIAL = ['),j=t.indexOf('\n];',i);if(i<0||j<0)return [];
-  return new Function('return '+t.slice(i+17,j+3))().map(m=>({u:m.url,t:String(m.titel).replace(/<[^>]+>/g,'').replace(/&shy;|\u00ad/g,''),f:m.fach,k:m.klasse==='alle'?(m.stufe||'Klasse 1–4'):'Klasse '+m.klasse,i:String(m.info||'').split(' · ').filter(x=>x!=='Präsentation')[0]||''}))}).catch(()=>[]);return MAT}
+  return new Function('return '+t.slice(i+17,j+3))().map(m=>({u:m.url,t:String(m.titel).replace(/<[^>]+>/g,'').replace(/&shy;|\u00ad/g,''),f:m.fach,k:m.klasse==='alle'?(m.stufe||'Klasse 1–4'):'Klasse '+m.klasse,i:String(m.info||'').split(' · ').filter(x=>x!=='Präsentation')[0]||'',s:[m.titel,m.info,FACH_NAME[m.fach]].join(' ')}))}).catch(()=>[]);return MAT}
+const norm=x=>String(x).toLowerCase().replace(/&shy;|\u00ad/g,'').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const WCSS=`dialog.mt-w{border:none;border-radius:22px;width:min(760px,94vw);max-height:88vh;padding:0;background:#faf9f5;color:#233f3c;font:16px 'Trebuchet MS',Arial,sans-serif;display:flex;flex-direction:column}
 dialog.mt-w:not([open]){display:none}dialog.mt-w::backdrop{background:#1b2a28a0}
@@ -112,23 +113,27 @@ dialog.mt-w:not([open]){display:none}dialog.mt-w::backdrop{background:#1b2a28a0}
 .mw-liste h3{font-size:15px;letter-spacing:1px;text-transform:uppercase;color:#487967;margin:14px 0 6px}
 .mw-liste .mw-m{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid #e3e8e2;padding:10px 12px;margin:0 0 6px}
 .mw-m i{font-style:normal;font-size:22px}.mw-m b{flex:1}.mw-m small{color:#6b7f7a}
-.mw-link{display:flex;gap:8px;flex-wrap:wrap;padding:10px 20px 16px;border-top:1px solid #e3e8e2}
-.mw-link input{flex:1;min-width:200px;padding:11px 12px;border-radius:12px;border:1px solid #d7e2dc;font:inherit;font-size:14px}
-.mw-link button{background:#235749;color:#fff;padding:10px 16px;font-weight:bold}
-.mw-f{width:100%;margin:0;color:#b3402c;font-size:14px;font-weight:bold}`;
+.mw-f{margin:8px 0;color:#b3402c;font-size:15px;font-weight:bold}.mw-lk{border-color:#2f8a5f !important;background:#e1f1e8 !important}
+.mw-liste{padding-bottom:18px}`;
 function waehler(titel,fertig){if(!document.getElementById('mt-w-css')){const st=document.createElement('style');st.id='mt-w-css';st.textContent=WCSS;document.head.appendChild(st)}
   const dl=document.createElement('dialog');dl.className='mt-w';
-  dl.innerHTML=`<div class="mw-kopf"><h2>${esc(titel)}</h2><button class="mw-zu" aria-label="Schließen">✕</button></div><input class="mw-such" type="search" placeholder="Material suchen …" aria-label="Material suchen"><div class="mw-liste">Materialien werden geladen …</div><div class="mw-link"><input class="mw-li" placeholder="🔗 oder Direktlink zu einer Übung einfügen" aria-label="Direktlink"><button class="mw-ok">Übernehmen</button><p class="mw-f"></p></div>`;
+  dl.innerHTML=`<div class="mw-kopf"><h2>${esc(titel)}</h2><button class="mw-zu" aria-label="Schließen">✕</button></div><input class="mw-such" type="search" placeholder="Namen suchen (z. B. Satz) oder 🔗 Direktlink einfügen" aria-label="Material suchen oder Direktlink einfügen" enterkeyhint="go"><div class="mw-liste">Materialien werden geladen …</div>`;
   document.body.appendChild(dl);dl.showModal();let liste=[];
-  const zeig=q=>{q=(q||'').toLowerCase();const t=liste.filter(m=>(m.t+' '+m.i+' '+(FACH_NAME[m.f]||'')).toLowerCase().includes(q));
-    dl.querySelector('.mw-liste').innerHTML=Object.keys(FACH_NAME).map(f=>{const g=t.filter(m=>m.f===f);return g.length?`<h3>${FACH_NAME[f]}</h3>`+g.map(m=>`<button class="mw-m" data-u="${esc(m.u)}"><i>${FACH_ICON[f]}</i><b>${esc(m.t)}</b><small>${esc(m.k)}</small></button>`).join(''):''}).join('')||'<p>Keine Treffer.</p>'};
-  materialien().then(l=>{liste=l;zeig('')});
+  /* Ein Feld für beides (Rückmeldung 20.12.): Namen tippen filtert die Liste, ein Link zeigt „Link übernehmen“ */
+  const linkVon=q=>/https?:|\.html/i.test(q)?adresse(q):null;
+  const zeig=roh=>{const q=String(roh||'').trim(),L=dl.querySelector('.mw-liste');
+    if(/https?:|\.html/i.test(q)){const u=adresse(q);L.innerHTML=u?`<button class="mw-m mw-lk" data-link="${esc(u)}"><i>🔗</i><b>Diesen Link übernehmen</b><small>${esc(u)}</small></button>`:'<p class="mw-f">Das ist kein Link zu einer Seite der Schatztafel. Tippen Sie einen Namen ein oder kopieren Sie den 🔗-Link aus einer Übung.</p>';return}
+    if(!liste.length){L.innerHTML='<p class="mw-f">Die Materialliste konnte nicht geladen werden. Bitte die Seite neu laden.</p>';return}
+    const w=norm(q).split(/\s+/).filter(Boolean),t=liste.filter(m=>{const h=norm(m.s);return w.every(x=>h.includes(x))});
+    L.innerHTML=Object.keys(FACH_NAME).map(f=>{const g=t.filter(m=>m.f===f);return g.length?`<h3>${FACH_NAME[f]}</h3>`+g.map(m=>`<button class="mw-m" data-u="${esc(m.u)}"><i>${FACH_ICON[f]}</i><b>${esc(m.t)}</b><small>${esc(m.k)}</small></button>`).join(''):''}).join('')||'<p>Keine Treffer. Versuchen Sie ein anderes Wort.</p>'};
+  materialien().then(l=>{liste=l;zeig(dl.querySelector('.mw-such').value)});
+  const linkNehmen=u=>{const datei=u.split('#')[0],m=liste.find(x=>x.u.split('#')[0]===datei);zu();fertig({u,t:m?(u.includes('#')&&!m.u.includes('#')?m.t+' – Übung':m.t):datei.replace('.html',''),f:m?m.f:''})};
   const zu=()=>{dl.close();dl.remove()};
   dl.addEventListener('click',e=>{if(e.target===dl||e.target.closest('.mw-zu'))return zu();const b=e.target.closest('.mw-m');
-    if(b){const m=liste.find(x=>x.u===b.dataset.u);zu();fertig({u:m.u,t:m.t,f:m.f});return}
-    if(e.target.closest('.mw-ok')){const u=adresse(dl.querySelector('.mw-li').value);if(!u){dl.querySelector('.mw-f').textContent='Das ist kein Link zu einer Seite der Schatztafel.';return}
-      const datei=u.split('#')[0],m=liste.find(x=>x.u.split('#')[0]===datei);zu();fertig({u,t:m?(u.includes('#')&&!m.u.includes('#')?m.t+' – Übung':m.t):datei.replace('.html',''),f:m?m.f:''})}});
-  dl.querySelector('.mw-such').addEventListener('input',e=>zeig(e.target.value));
+    if(b&&b.dataset.link)return linkNehmen(b.dataset.link);
+    if(b){const m=liste.find(x=>x.u===b.dataset.u);zu();fertig({u:m.u,t:m.t,f:m.f});return}});
+  const such=dl.querySelector('.mw-such');such.addEventListener('input',e=>zeig(e.target.value));
+  such.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=dl.querySelector('.mw-liste .mw-m');if(b)b.click()}});
   dl.addEventListener('cancel',e=>{e.preventDefault();zu()});
   setTimeout(()=>dl.querySelector('.mw-such').focus(),50)}
 
