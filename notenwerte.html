@@ -1216,12 +1216,12 @@ const ZIEL={G:{hals:0,voll:0,fahne:0},H:{hals:1,voll:0,fahne:0},V:{hals:1,voll:1
 const SCHRITTE={G:['Male einen schrägen, offenen Kopf – ein Oval.'],H:['Male einen schrägen, offenen Kopf.','Ziehe rechts am Kopf den Hals nach oben.'],
   V:['Male einen schrägen Kopf und male ihn ganz aus.','Ziehe rechts am Kopf den Hals nach oben.'],A:['Male einen schrägen Kopf und male ihn ganz aus.','Ziehe rechts am Kopf den Hals nach oben.','Male oben am Hals das Fähnchen – es zeigt nach rechts unten.']};
 /* Malfläche mit Feldern: modell = graue Vorlage zum Nachspuren, basis = schwarzer offener Kopf zum Weitermalen */
-function malflaeche(felder){const W=1080,H=440,b=W/felder.length;
-  const svg=`<svg class="mfbg" viewBox="0 0 ${W} ${H}" aria-hidden="true">${felder.map((f,i)=>{const x=i*b;let g=`<rect x="${x+8}" y="8" width="${b-16}" height="${H-56}" rx="18" fill="#fff" stroke="#d6dde3" stroke-width="3" stroke-dasharray="${f.modell?'0':'10 8'}"/>`;
+function malflaeche(felder,W=1080,H=440){const b=W/felder.length;
+  const svg=`<svg class="mfbg" viewBox="0 0 ${W} ${H}" aria-hidden="true">${felder.map((f,i)=>{const x=i*b;let g=`<rect x="${x+8}" y="8" width="${b-16}" height="${f.oben?H-16:H-56}" rx="18" fill="#fff" stroke="#d6dde3" stroke-width="3" stroke-dasharray="${f.modell?'0':'10 8'}"/>`;
       const zx=x+b/2-75,zy=36;
       if(f.modell)g+=`<g transform="translate(${zx} ${zy}) scale(1.25)" opacity=".28">${notenBild(ZIEL[f.modell],240).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>`;
       if(f.basis)g+=`<g transform="translate(${zx} ${zy}) scale(1.25)">${teilKopf(false)}</g>`;
-      g+=`<text x="${x+b/2}" y="${H-14}" text-anchor="middle" class="mft">${f.t}</text>`;return g;}).join('')}</svg>`;
+      g+=f.oben?`<text x="${x+b/2}" y="58" text-anchor="middle" class="mft gross">${f.t}</text><line x1="${x+40}" x2="${x+b-40}" y1="80" y2="80" stroke="#e3e8ec" stroke-width="3"/>`:`<text x="${x+b/2}" y="${H-14}" text-anchor="middle" class="mft">${f.t}</text>`;return g;}).join('')}</svg>`;
   return `<div class="mf" style="aspect-ratio:${W}/${H}">${svg}<canvas width="${W*2}" height="${H*2}"></canvas></div><div class="rknoepfe"><button class="btn" data-mf="weg">🧽 Alles löschen</button><button class="btn" data-mf="zur">↶ Zurück</button></div>`;}
 function malMount(){const cv=main.querySelector('.mf canvas');if(!cv)return;const x=cv.getContext('2d'),striche=[];let akt=null;
   const pt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*cv.width,(e.clientY-r.top)/r.height*cv.height];};
@@ -1238,7 +1238,7 @@ function schreibweg(art){/* Teile nacheinander zeichnen */const box=main.querySe
   if(z.voll){/* erst offen zeichnen, dann ausmalen */st.voll=0;box.innerHTML=notenBild(st,260,{kopf:1});main.querySelectorAll('.swl li').forEach((li,i)=>li.classList.toggle('an',i===0));
     later(()=>{st.voll=1;box.innerHTML=notenBild(st,260);k=1;later(zeig,700);},1100);folge[0][1]=()=>{};}else zeig();}
 Object.assign(EXTRA_T,{
- schreiben:s=>({html:`<div class="prompt">${s.q}</div><div class="swrap"><div class="swlinks">${s.ohneDemo?`<div class="swhilfe">${['H','V','A'].map(k=>`<div>${notenBild(ZIEL[k],120)}<span><b>${KURZ[k]}</b>${k==='H'?'Hals dran':k==='V'?'Hals dran, Kopf ausmalen':'Hals, ausmalen, Fähnchen'}</span></div>`).join('')}</div>`:`<div class="swbild">${notenBild(ZIEL[s.art],260)}</div><button class="btn prim" id="swZ">▶ Schreibweg</button><ol class="swl">${SCHRITTE[s.art].map(t=>`<li>${t}</li>`).join('')}</ol>`}</div>
+ schreiben:s=>({html:s.leer?`<div class="prompt">${s.q}</div><div class="swr" style="width:100%;max-width:1400px">${malflaeche(s.felder,1400,470)}</div>`:`<div class="prompt">${s.q}</div><div class="swrap"><div class="swlinks">${s.ohneDemo?`<div class="swhilfe">${['H','V','A'].map(k=>`<div>${notenBild(ZIEL[k],120)}<span><b>${KURZ[k]}</b>${k==='H'?'Hals dran':k==='V'?'Hals dran, Kopf ausmalen':'Hals, ausmalen, Fähnchen'}</span></div>`).join('')}</div>`:`<div class="swbild">${notenBild(ZIEL[s.art],260)}</div><button class="btn prim" id="swZ">▶ Schreibweg</button><ol class="swl">${SCHRITTE[s.art].map(t=>`<li>${t}</li>`).join('')}</ol>`}</div>
    <div class="swr">${malflaeche(s.felder)}</div></div>`,
    mount(){malMount();const z=$('swZ');if(z)z.onclick=()=>{quiet();schreibweg(s.art);};}}),
  /* Aus der Ganzen wird …: Hals, ausmalen, Fähnchen umschalten */
@@ -1255,6 +1255,10 @@ Object.assign(EXTRA_T,{
        return [false,z.fahne?'Da fehlt noch etwas oben am Hals.':`Eine ${NAME[s.ziel]} hat kein Fähnchen.`];},
      solve(){Object.assign(st,ZIEL[s.ziel]);draw();main.querySelector('.ubild').classList.add('right');}};}
 });
+
+/* Escape-Room zu den Notenwerten (eigene Seite escape-notenwerte.html) */
+Object.assign(EXTRA_T,{escape:s=>({html:`<div class="escw"><div class="escbild">🔒🎵</div><div class="esctext"><h2>Das verstummte Konzert</h2><p>Der Notenkobold Fips hat alle Töne eingesperrt. In <b>sechs Räumen</b> warten Rätsel zu allem, was ihr über Noten gelernt habt.</p><p>Am besten in <b>Gruppen</b>: beraten, Code aufschreiben, eine Gruppe wird ausgelost und gibt ihn ein.</p>
+  <a class="btn prim escbtn" href="escape-notenwerte.html">🔑 Escape-Room starten</a></div></div>`,mount(){}})});
 /* Hörbeispiel als Bild in einer choose-Aufgabe */
 const hoerFig=(seq,txt='▶ Anhören')=>`<div class="hfig"><button class="btn prim rspiel" onclick="NW.spiele(${JSON.stringify(seq).replace(/"/g,'&quot;')},'beides',null,this)">${txt}</button><div class="rstat" aria-live="polite"></div></div>`;
 const tonFig=a=>`<div class="hfig"><button class="btn prim rspiel" onclick="NW.spiele(['${a}'],'beides',null,this)">▶ Anhören</button><div class="rstat" aria-live="polite"></div></div>`;
@@ -1322,6 +1326,7 @@ const THEMEN=[
  ex:[
   {b:'Aus der Ganzen wird …',type:'umbau',icon:'build',txt:'Hals, ausmalen, Fähnchen',gen:m=>['H','V','A'].map(z=>({type:'umbau',ziel:z,q:`Mache aus der Ganzen Note eine <b>${NAME[z]}</b>.`}))},
   {b:'Noten schreiben',type:'schreiben',icon:'build',txt:'Schreibweg · nachspuren',gen:m=>['G','H','V','A'].map(a=>({type:'schreiben',art:a,q:`Schreibe die <b>${NAME[a]}</b>.`,felder:[{modell:a,t:'nachspuren'},{t:'selbst schreiben'},{t:'selbst schreiben'}]}))},
+  {b:'Ohne Vorlage schreiben',type:'schreiben',icon:'build',txt:'nur der Name steht da',gen:m=>[ARTEN,shuffle(ARTEN)].map(L=>({type:'schreiben',leer:true,q:'Schreibe die Noten – ganz ohne Vorlage.',felder:L.map(k=>({oben:1,t:NAME[k]}))}))},
   {b:'Aus der Ganzen malen',type:'schreiben',icon:'build',txt:'selbst weitermalen',gen:m=>[{type:'schreiben',art:'A',ohneDemo:true,q:'Male aus jeder Ganzen Note eine andere Note.',felder:[{basis:1,t:'Halbe'},{basis:1,t:'Viertel'},{basis:1,t:'Achtel'}]}]},
   {b:'Welche Note fehlt noch?',type:'choose',icon:'choose',txt:'Was muss man dazumalen?',gen:m=>shuffle([['G','H','einen Hals'],['H','V','den Kopf ausmalen'],['V','A','ein Fähnchen'],['G','V','einen Hals und den Kopf ausmalen']]).map(([a,b,ok])=>{const o=shuffle(['einen Hals','den Kopf ausmalen','ein Fähnchen','einen Hals und den Kopf ausmalen']);
     return {type:'choose',q:`Was muss man dazumalen, damit aus der ${KURZ[a]} eine ${KURZ[b]} wird?`,fig:`<div class="zfig" style="gap:50px;align-items:flex-end">${notenBild(ZIEL[a],250)}<b style="font-size:80px;align-self:center">➜</b>${notenBild(ZIEL[b],250)}</div>`,opts:o,ok:o.indexOf(ok),lob:`Richtig: ${ok}.`};})}]},
@@ -1380,6 +1385,7 @@ const THEMEN=[
  info:[{mehr:true,html:kasten(NC[7],symTxt('🤫',92,40),'Die Viertelpause','ein stiller Schlag',`<div class="zfig" style="gap:40px;align-items:center">${note('P',150)}<div class="sub" style="margin:0;max-width:560px">Die <b>Viertelpause</b> dauert einen Schlag – so lange wie eine Viertelnote. Aber wir klatschen nicht: Wir zählen still weiter.</div></div><div class="rbox">${rhy(['V','V','P','V'])}</div>`)},
   {mehr:true,html:kasten(NC[7],symTxt('📏',92,40),'Der Takt','4 Schläge in einem Kasten',`<div class="sub" style="margin:0">Musik wird in <b>Takte</b> geteilt. Im 4/4-Takt passen in jeden Takt genau 4 Schläge. Ein <b>Taktstrich</b> zeigt, wo der nächste Takt beginnt.</div><div class="rbox takt"><span class="tz">4<br>4</span>${rhy(['V','V','H'],{zaehl:false,streifen:false})}<span class="tstrich"></span>${rhy(['A','A','V','V','V'],{zaehl:false,streifen:false})}<span class="tstrich doppelt"></span></div>`)}],
  ex:[
+  {b:'Escape-Room: Das verstummte Konzert',type:'escape',icon:'stern',game:true,txt:'Abschluss in Gruppen',gen:m=>[{type:'escape'}]},
   {b:'Notenwerte-Memory',type:'memory',icon:'stern',game:true,gen:m=>{const s={frage:'Findet die Paare: Note und Name.'};s.neu=()=>{s.paare=shuffle([...ARTEN.map(k=>({a:NAME[k],b:note(k,140)})),...take(ARTEN,2).map(k=>({a:MERK[k],b:mb(k,140)}))]);};s.neu();return [s];}},
   {b:'Quiz: Notenwerte',type:'choose',icon:'choose',txt:'gemischt',gen:m=>shuffle([
     ...ARTEN.map(k=>{const o=shuffle(ARTEN);return {type:'choose',q:`Welche Note ist die ${MERK[k]}?`,opts:o.map(x=>`<span class="nopt">${note(x,170)}</span>`),ok:o.indexOf(k),lob:`Richtig: die ${NAME[k]}.`};}),
@@ -1394,11 +1400,12 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .swrap{display:flex;gap:26px;align-items:flex-start;justify-content:center;width:100%}.swlinks{display:flex;flex-direction:column;align-items:center;gap:10px;flex:none;width:320px}.swhilfe{display:flex;flex-direction:column;gap:10px;width:100%}.swhilfe>div{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:4px 12px}.swhilfe span{font-size:21px;line-height:1.3;color:#5a6670}.swhilfe b{display:block;font-size:26px;color:#1f2328}
 .swbild{height:270px;display:flex;align-items:flex-end;justify-content:center}.swlinks ol.swl{margin:0;padding-left:28px;font-size:21px;line-height:1.3;align-items:stretch;width:100%}.swl li{opacity:.65}.swl li.an{opacity:1;font-weight:700;color:var(--c)}
 .swr{flex:1;min-width:0;max-width:1100px}.mf{position:relative;width:100%}.mf svg,.mf canvas{position:absolute;inset:0;width:100%;height:100%}.mf canvas{touch-action:none;cursor:crosshair}
-.mft{font:700 26px GrundL,AndikaL,Arial,sans-serif;fill:#5a6670}
+.mft{font:700 26px GrundL,AndikaL,Arial,sans-serif;fill:#5a6670}.mft.gross{font-size:40px;fill:#1f2328}
 .uwrap{display:grid;grid-template-columns:auto auto 260px auto;gap:30px;align-items:center;justify-content:center}.uvon{display:flex;flex-direction:column;align-items:center;gap:6px;opacity:.75}.uvon span{font-size:22px;color:#5a6670}.uvon b{font-size:24px}
 .upfeil{font-size:70px;color:#9aa5ae}.ubild{height:360px;width:260px;display:flex;align-items:flex-end;justify-content:center;background:#fff;border-radius:24px;border:4px solid #e3e8ec}.ubild.right{border-color:#2f8a5f}.ubild.wrong{border-color:#c0392b}
 .uknoepfe{display:flex;flex-direction:column;gap:14px}.ubtn{display:flex;align-items:center;gap:12px;font:700 28px GrundL,AndikaL,Arial,sans-serif;background:#fff;border:4px solid #d6dde3;border-radius:18px;padding:10px 22px;cursor:pointer;color:#1f2328}
 .ubtn svg{width:34px;height:50px}.ubtn[aria-pressed=true]{border-color:var(--c);background:#fff;background:color-mix(in srgb,var(--c) 14%,#fff)}.ubtn:disabled{opacity:.35;cursor:default}
+.escw{display:flex;align-items:center;gap:50px;max-width:1300px}.escbild{font-size:170px;line-height:1}.esctext h2{font-size:56px;margin:0 0 14px}.esctext p{font-size:30px;line-height:1.4;margin:0 0 14px}.escbtn{display:inline-flex;font-size:34px;padding:18px 34px;text-decoration:none;margin-top:10px;color:#3a2a00!important}
 .rhy .rst{fill:#d8dde3}.rhy .rst.an{fill:var(--c)}.rhy .rz{font:600 19px GrundL,AndikaL,Arial,sans-serif;fill:#5a6670}.rhy .rz.an{fill:var(--c);font-size:23px}.rhy .rpkt{fill:var(--c);transition:cx .12s}
 .rbox{display:flex;justify-content:center;align-items:center;background:#fff;border-radius:22px;padding:18px 22px;margin:10px auto;box-shadow:0 2px 10px rgba(0,0,0,.07);max-width:100%;overflow-x:auto}
 .rknoepfe{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:14px 0 6px}.rknoepfe .btn{font-size:24px}.rspiel.an{outline:4px solid var(--c);outline-offset:2px}

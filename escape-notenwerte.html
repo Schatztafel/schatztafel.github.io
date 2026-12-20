@@ -123,7 +123,7 @@ section.er-s{position:absolute;inset:0}#er-b section.er-s[hidden]{display:none!i
 <body><!--NOSCRIPT--><noscript><div style="font:18px/1.5 Arial,sans-serif;color:#233f3c;background:#fff;max-width:860px;margin:32px auto;padding:24px 30px;border-radius:18px;border:2px solid #dfe9e4"><h1 style="margin:0 0 8px;font-size:30px">Escape-Room: Das verstummte Konzert</h1><p>Escape-Room: Das verstummte Konzert: Escape-Room als Abschluss der Notenwerte · für Gruppenarbeit: Beratungszeit, Gruppe auslosen, Laufzettel zum Drucken · 6 Räume: Grundschlag zählen, Noten zählen, Schläge rechnen, Rhythmen hören …</p><p><b>Diese Seite braucht JavaScript.</b> Bitte schalten Sie JavaScript im Browser ein, dann startet die Seite.</p><p><a href="index.html">Zur Schatztafel</a> · <a href="ueber.html">Über die Schatztafel</a></p></div></noscript><!--/NOSCRIPT-->
 <div id="er-b">
   <div class="er-kopf"><div class="t"><b id="er-titel"></b><span id="er-unter"></span></div>
-    <button class="er-kn" id="er-zurKarte" hidden>🗺 Zur Karte</button></div>
+    <button class="er-kn" id="er-zurKarte" hidden>🗺 Zur Karte</button><a class="er-kn" id="er-praes" style="text-decoration:none" hidden></a></div>
   <section class="er-s" id="er-story"><div class="er-fig" id="er-storyfig"></div><div class="er-brief"><div id="er-brieftext"></div><div style="text-align:center;margin-top:18px"><button class="er-kn gold gross" id="er-los-geht">Los geht's ➜</button></div></div></section>
   <section class="er-s" id="er-karte" hidden><svg class="er-map" id="er-map" viewBox="0 0 1600 900"></svg>
     <div class="er-unten"><div class="er-wort" id="er-wort"></div>
@@ -203,7 +203,7 @@ const FIGUR={G:['schnecke','🐌','Schnecke'],H:['schleicher','🕵️','Schleic
 const figImg=(k,g=34)=>`<img src="bilder/musik/${FIGUR[k][0]}.webp" alt="" style="width:${g}px;height:${g}px" onerror="this.replaceWith(document.createTextNode('${FIGUR[k][1]}'))">`;
 
 /* ===================== INHALT: Das verstummte Konzert (Notenwerte, Klasse 3) ===================== */
-const ESC={key:'notenwerte',titel:'Das verstummte Konzert',unter:'Escape-Room · Notenwerte · Musik Klasse 3',zauberwort:'SINGEN',
+const ESC={key:'notenwerte',praes:['🎵 Zur Präsentation','notenwerte.html'],titel:'Das verstummte Konzert',unter:'Escape-Room · Notenwerte · Musik Klasse 3',zauberwort:'SINGEN',
   geschichte:['Liebe Kinder,','heute Abend soll im Konzerthaus das große Konzert stattfinden. Doch der Notenkobold <b>Fips</b> hat alle Töne eingesperrt! Kein Instrument klingt, kein Lied ist zu hören.',
     'In <b>sechs Räumen</b> hat Fips Schlösser angebracht. Sie öffnen sich nur, wenn ihr euch mit Noten richtig gut auskennt. Hinter jedem Schloss liegt ein <b>Zauberbuchstabe</b>.',
     'Zusammen ergeben die Buchstaben das Zauberwort. Nur damit öffnet sich der Vorhang zur Bühne. Beratet euch gut in euren Gruppen – bitte helft mir!'],
@@ -301,8 +301,8 @@ function bildMount(b){
 const KEY='escape-'+ESC.key;let ST=store(KEY);
 if(!ST||!Array.isArray(ST.offen)||!ST.seed)ST={offen:[],gesehen:false,seed:Math.floor(Math.random()*1e9),gruppen:4,gezogen:[]};
 const sichern=()=>store(KEY,ST);let A=baueRaetsel(ST.seed);let RAUM=null;
-$('er-titel').textContent=ESC.titel;$('er-unter').textContent=ESC.unter;
-function zeige(id){['er-story','er-karte','er-raum','er-finale'].forEach(s=>$(s).hidden=s!==id);$('er-zurKarte').hidden=!(id==='er-raum'||id==='er-finale');stille();
+$('er-titel').textContent=ESC.titel;$('er-unter').textContent=ESC.unter;if(ESC.praes){$('er-praes').textContent=ESC.praes[0];$('er-praes').href=ESC.praes[1];}
+function zeige(id){['er-story','er-karte','er-raum','er-finale'].forEach(s=>$(s).hidden=s!==id);$('er-zurKarte').hidden=!(id==='er-raum'||id==='er-finale');$('er-praes').hidden=!ESC.praes||!(id==='er-story'||id==='er-karte');stille();
   try{dispatchEvent(new CustomEvent('wz-ansicht',{detail:id==='er-raum'&&RAUM?'raum-'+RAUM.id:id}));}catch(e){}}
 /* Geschichte */
 function zeigeStory(){$('er-storyfig').innerHTML=`<div style="display:flex;align-items:flex-end;gap:6px">${dirigentin(360)}${kobold(220)}</div>`;
