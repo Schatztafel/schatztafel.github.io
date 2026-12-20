@@ -39,11 +39,23 @@ body.klapp:not(.praesan) #buehne{margin-left:var(--rw)}
 .rahmen.praes{visibility:visible;z-index:1}
 #leer{z-index:3}
 #buehne:not(.dunkel) #leer{background:#faf9f5}
+#leer.voll{display:block;padding:0;overflow-y:auto}
+.hd{max-width:1180px;margin:0 auto;padding:28px 34px 40px}
+.hdkopf{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.hdkopf h2{margin:0;font-size:34px;color:#23262b}.hdkopf span{color:#6b7a78;font-size:18px;flex:1}
+.hdkopf button{background:#e9ecef;color:#23262b;border-radius:14px;padding:13px 18px;font-weight:bold;font-size:16px}
+.hdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.hdk{position:relative}
+.hdo{width:100%;min-height:150px;background:#fff;border:2px solid #e3e6e4;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px 14px;box-shadow:0 4px 12px #0000000d}
+.hdo:hover{border-color:#9ab}.hdo i{font-style:normal;font-size:46px;line-height:1}.hdo b{font-size:20px;color:#23262b;text-align:center;line-height:1.2}.hdo small{color:#7a8a87;font-size:14px}
+.hdx{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:12px;background:#f2f3f4;color:#6b7a78;font-size:17px}
+.hdleer{font-size:19px;color:#586e69;background:#fff;border-radius:20px;padding:24px;line-height:1.5}
+.hdweg{margin-top:18px;color:#6b7a78;font-size:15px}.hdweg button{background:none;color:#2a5e9e;text-decoration:underline;font-size:15px;padding:0 4px}
 #leer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:30px}
 #leer[hidden]{display:none}
-#leer div{max-width:620px;background:#fff;border-radius:24px;padding:30px 34px;text-align:center;box-shadow:0 8px 30px #0002}
-#leer h2{margin:0 0 10px;font-size:28px}
-#leer p{margin:0 0 18px;color:#586e69;font-size:18px;line-height:1.45}
+#leer:not(.voll)>div{max-width:620px;background:#fff;border-radius:24px;padding:30px 34px;text-align:center;box-shadow:0 8px 30px #0002}
+#leer:not(.voll) h2{margin:0 0 10px;font-size:28px}
+#leer:not(.voll) p{margin:0 0 18px;color:#586e69;font-size:18px;line-height:1.45}
 .gross{display:inline-block;background:#2e3035;color:#fff;border-radius:16px;padding:14px 22px;font-size:18px;font-weight:bold;text-decoration:none;margin:4px}
 dialog{border:none;border-radius:24px;width:min(860px,94vw);max-height:90vh;color:inherit;background:#faf9f5;padding:22px 24px}
 dialog::backdrop{background:#111b}
@@ -134,7 +146,9 @@ function zeige(r){
   if(f&&f.dataset.lazy!==undefined){const u=f.dataset.lazy;delete f.dataset.lazy;if(u)f.src=u;else{f.remove();delete F[r]}}
   for(const x of B.querySelectorAll('.rahmen'))x.classList.toggle('an',x===F[r]);
   const leer=$('leer');
-  if(!F[r]){
+  leer.classList.toggle('voll',r==='heute');
+  if(r==='heute'){leer.innerHTML=heuteHTML();leer.hidden=false}
+  else if(!F[r]){
     leer.innerHTML=r==='praes'?'<div><h2>Noch keine Präsentation</h2><p>Hinterlegen Sie Ihre Tagespräsentationen einmal unter „Mein Tag“. Danach erscheint hier jeden Tag die passende.</p><button class="gross" data-k="meintag">Mein Tag einrichten</button></div>'
       :'<div><h2>Noch keine Übung geöffnet</h2><p>Öffnen Sie eine Übung über Startseite, Materialien oder Favoriten. Unter „Zuletzt“ kommen Sie dann jederzeit zu ihr zurück – an genau dieselbe Stelle.</p><button class="gross" data-k="mat">Zu den Materialien</button></div>';
     leer.hidden=false;
@@ -147,6 +161,23 @@ function meinTag(){
   if(!F.portal)rahmen('portal','mein-tag.html');else{delete F.portal.dataset.lazy;F.portal.src='mein-tag.html'}
   portalHash='#meintag';zeige('portal');
 }
+/* ---------- Heute dran ---------- */
+function heuteHTML(){const H=M.heuteListe(d),datum=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}),wt=new Date().getDay();
+  return `<div class="hd"><div class="hdkopf"><h2>📌 Heute dran</h2><span>${esc(wt>=1&&wt<=5?datum:'Plan für '+M.TAGE[H.tag-1])}</span><button data-hx="plus">＋ nur heute</button><button data-hx="plan">✏️ Wochenplan</button></div>`
+    +(H.liste.length?`<div class="hdgrid">${H.liste.map(e=>`<div class="hdk"><button class="hdo" data-hu="${esc(e.u)}"><i aria-hidden="true">${M.FACH_ICON[e.f]||'🔗'}</i><b>${esc(e.t)}</b><small>${e.nurHeute?'nur heute':esc(M.FACH_NAME[e.f]||'Übung')}</small></button><button class="hdx" data-hw="${esc(e.u)}" title="Heute weglassen" aria-label="${esc(e.t)} heute weglassen">✕</button></div>`).join('')}</div>`
+      :`<p class="hdleer">Für heute ist noch nichts geplant. Unter „✏️ Wochenplan“ legen Sie fest, was an welchem Wochentag dran ist – zum Beispiel montags und mittwochs „Satz des Tages“. Mit „＋ nur heute“ kommt etwas nur für heute dazu.</p>`)
+    +(H.weg.length?`<p class="hdweg">Heute weggelassen: ${H.weg.map(e=>esc(e.t)).join(', ')} <button data-hx="zurueck">wieder zeigen</button></p>`:'')+'</div>'}
+function oeffne(u){zuletzt=u;try{localStorage.setItem(ZKEY,u)}catch(e){}
+  if(!F.zul)rahmen('zul',u);else{delete F.zul.dataset.lazy;F.zul.src=u}zeige('zul')}
+document.addEventListener('click',e=>{
+  const o=e.target.closest('[data-hu]'),w=e.target.closest('[data-hw]'),x=e.target.closest('[data-hx]');if(!o&&!w&&!x)return;
+  if(o)return oeffne(o.dataset.hu);
+  const a=M.tagAenderung();
+  if(w){a.weg.push(w.dataset.hw);M.tagSpeichern(a);return zeige('heute')}
+  if(x.dataset.hx==='zurueck'){a.weg=[];M.tagSpeichern(a);return zeige('heute')}
+  if(x.dataset.hx==='plan')return meinTag();
+  if(x.dataset.hx==='plus')M.waehler('Nur für heute dazu',e2=>{const b=M.tagAenderung();b.plus=b.plus.filter(q=>q.u!==e2.u);b.plus.push(e2);b.weg=b.weg.filter(u=>u!==e2.u);M.tagSpeichern(b);zeige('heute')});
+});
 function zeigePortal(h){
   if(!F.portal){portalHash=h;rahmen('portal',home('portal'))}
   else{
@@ -270,7 +301,7 @@ addEventListener('message',e=>{
   if(x&&typeof x.stnav==='string'&&/^(?:regal|liste|favoriten|stunde|alle|raum(?:-[0-9]{1,2})?|klasse-[1-4](?:-[a-z]+)?|)$/.test(x.stnav))zeigePortal(x.stnav);
   else if(x==='schatz-return')zeigePortal(portalHash);
 });
-addEventListener('storage',e=>{if(e.key===M.KEY){d=M.laden();const a=aktuell&&d.p.find(p=>p.id===aktuell.id);aktuell=a&&M.pruefe(a.url).status==='ok'?a:M.auswahl(d);if(F.praes||rolle==='praes')ladePraes();zeichne()}});
+addEventListener('storage',e=>{if((e.key===M.KEY||e.key==='schatz2-heute-tag')&&rolle==='heute')setTimeout(()=>zeige('heute'),0);if(e.key===M.KEY){d=M.laden();const a=aktuell&&d.p.find(p=>p.id===aktuell.id);aktuell=a&&M.pruefe(a.url).status==='ok'?a:M.auswahl(d);if(F.praes||rolle==='praes')ladePraes();zeichne()}});
 
 zeichne();
 zeige('praes');

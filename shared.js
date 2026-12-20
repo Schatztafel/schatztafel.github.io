@@ -538,3 +538,6 @@ function offen(anker){
 addEventListener('pointerdown',e=>{if(wahl&&!e.target.closest('.stf-wahl,[title="Formen"]')){wahl.remove();wahl=null}},true)
 window.stFormen={offen,neu,ICO,FORMEN}
 })();
+
+/* Musik im Timer (20.12.2026): eigene Datei, wird hier nachgeladen */
+(()=>{try{if(window.stMusik||document.getElementById('st-musik-js'))return;const s=document.createElement('script');s.id='st-musik-js';s.src='musik.js';s.async=true;document.head.appendChild(s);}catch(e){}})();

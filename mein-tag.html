@@ -39,6 +39,12 @@ input:focus,textarea:focus{outline:3px solid #2f8a5f55;border-color:#2f8a5f}
 .knoepfe{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
 .knoepfe button{font-size:14px;border:1px solid #d6e2dc;padding:8px 12px;border-radius:10px;color:#2a5e50;background:#fff}
 .knoepfe button:disabled{opacity:.45;cursor:default}
+.hd{border-top:1px dashed #d7e2dc;padding-top:9px;display:flex;flex-direction:column;gap:6px}
+.hd small{font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:#487967;font-weight:bold}
+.hdl{display:flex;flex-direction:column;gap:5px}.hdl em{color:#8a9b96;font-size:14px}
+.hdc{display:flex;align-items:center;gap:6px;background:#f4f7f5;border-radius:10px;padding:5px 4px 5px 9px;font-size:14px;font-weight:bold;color:#2a4a44}
+.hdc span{flex:1;line-height:1.25}.hdc .hdx{padding:4px 8px;border-radius:8px;font-size:13px;color:#6b7f7a}
+.hdplus{border:1px dashed #9cbcae !important;background:#fff;color:#2a5e50;font-size:14px;padding:8px 10px;border-radius:10px}
 .neu{border:2px dashed #b9cfc4;background:transparent;border-radius:20px;min-height:180px;font-size:18px;color:#2f6f5b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .neu span{font-size:40px;line-height:1}
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
@@ -67,7 +73,7 @@ footer{margin:40px auto 30px;text-align:center;font-size:14px;color:#536860}
 <div class="hero"><div><h1>Mein Tag</h1><p id="heuteText">Hinterlegen Sie Ihre Tagespräsentationen einmal. Der Tafelmodus zeigt dann jeden Tag die passende an – und die Schatztafel ist über die Reiter am linken Rand immer einen Tipp entfernt.</p></div><a class="start" href="tafelmodus.html">▶ Tafelmodus starten</a></div>
 
 <h2>Präsentationen für die Wochentage</h2>
-<p class="unter">Der Tafelmodus wählt automatisch den heutigen Wochentag. Am Wochenende ist Montag dran.</p>
+<p class="unter">Der Tafelmodus wählt automatisch den heutigen Wochentag. Am Wochenende ist Montag dran. Unter „Heute dran“ legen Sie fest, welche Schatztafel-Materialien an diesem Tag dazugehören – im Tafelmodus stehen sie im Reiter 📌.</p>
 <div class="tage" id="tage"></div>
 
 <h2>Weitere Präsentationen</h2>
@@ -133,6 +139,7 @@ function karte(p){
   <input class="name" maxlength="60" placeholder="${p.tag?'Name (frei wählbar)':'Name, z. B. Projektwoche'}" value="${esc(p.name)}" aria-label="Name der Präsentation">
   <textarea class="link" placeholder="Canva-Einbettungslink hier einfügen" aria-label="Link zur Präsentation" spellcheck="false">${esc(p.url)}</textarea>
   <p class="status ${r.status}">${esc(st)}</p>
+  ${p.tag?`<div class="hd"><small>Heute dran</small><div class="hdl">${(d.heute[p.tag]||[]).map((e,i)=>`<div class="hdc"><span>${M.FACH_ICON[e.f]||'🔗'} ${esc(e.t)}</span><button class="hdx" data-i="${i}" aria-label="${esc(e.t)} entfernen" title="Entfernen">✕</button></div>`).join('')||'<em>noch nichts</em>'}</div><button class="hdplus">＋ Material</button></div>`:''}
   <div class="knoepfe"><button class="testen" ${r.status==='ok'?'':'disabled'}>▶ Testen</button>${p.tag?'':'<button class="entfernen">Entfernen</button>'}</div></div>`;
 }
 function zeichne(){
@@ -178,6 +185,8 @@ document.addEventListener('click',e=>{
     d.p.push({id:'x'+Date.now().toString(36),tag:0,name:'',icon:'',url:''});sichern(true);zeichne();
     const k=$('extra').querySelectorAll('.karte');k[k.length-1].querySelector('.name').focus();return;
   }
+  if(b.classList.contains('hdplus')&&p){M.waehler('Heute dran am '+M.TAGE[p.tag-1],e=>{d.heute[p.tag].push(e);sichern();zeichne()});return}
+  if(b.classList.contains('hdx')&&p){const i=+b.dataset.i,e=d.heute[p.tag][i];d.heute[p.tag].splice(i,1);sichern(true);zeichne();melde('„'+e.t+'“ entfernt',()=>{d.heute[p.tag].splice(i,0,e);sichern(true);zeichne();$('msg').hidden=true});return}
   if(b.dataset.leiste){d.leiste=b.dataset.leiste;sichern();zeichne();return}
   if(b.classList.contains('chip')&&b.dataset.k){
     const k=b.dataset.k,an=!d.reiter.includes(k);
