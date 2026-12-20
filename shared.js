@@ -550,7 +550,9 @@ const KEY='st-wzgroesse',MIN=.6;let G={};try{G=JSON.parse(localStorage.getItem(K
 const st=document.createElement('style');st.id='st-wzgr-css';st.textContent=`.wz-karte>.wz-ecke{position:absolute;right:-9px;bottom:-9px;width:26px;height:26px;border-radius:50%;background:#fff;border:2.5px solid #4b8fd6;cursor:nwse-resize;touch-action:none;box-shadow:0 1px 5px #0003;transform-origin:50% 50%;z-index:2}
 .wz-karte>.wz-ecke::after{content:'';position:absolute;left:5px;top:5px;width:8px;height:8px;border-right:2.5px solid #4b8fd6;border-bottom:2.5px solid #4b8fd6;border-radius:0 0 2px 0}
 .wz-karte>.wz-ecke::before{content:'';position:absolute;inset:-10px;border-radius:50%}
-.wz-karte.wz-gross-zieh{transition:none!important;animation:none!important;will-change:transform}
+.wz-karte.wz-gross-zieh{transition:none!important;animation:none!important}
+/* Safari ließ beim Verkleinern den alten Umriss stehen: das ganze Werkzeug bekommt eine eigene Ebene, dann zeichnet Safari richtig neu */
+.wz-w.wz-ebene{will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .wz-fertig .wz-karte{animation-name:wzWackGr}@keyframes wzWackGr{25%{rotate:-2deg}75%{rotate:2deg}}
 @media print{.wz-ecke{display:none!important}}`;document.head.appendChild(st);
 const skala=k=>{const m=(k.style.transform||'').match(/scale\(([\d.]+)\)/);return m?+m[1]:1};
@@ -565,7 +567,7 @@ const einpassen=k=>{const a=k.getBoundingClientRect(),ec=k.querySelector(':scope
 /* Nach dem Verkleinern ließen manche Browser den alten Umriss stehen: Fenster einmal neu zeichnen lassen */
 const auffrischen=k=>{const w=k.parentNode;if(!w)return;requestAnimationFrame(()=>{w.style.display='none';void w.offsetHeight;w.style.display=''})};
 const setze=(k,s)=>{k.style.transform=`scale(${s})`;const e=k.querySelector(':scope>.wz-ecke');if(e)e.style.transform=`scale(${1/s})`};
-function ausruesten(k){if(k.__gr)return;k.__gr=1;const e=document.createElement('i');e.className='wz-ecke';e.setAttribute('data-nz','1');e.title='Größe ändern: Ecke ziehen';e.setAttribute('aria-hidden','true');k.appendChild(e);
+function ausruesten(k){if(k.__gr)return;k.__gr=1;if(k.parentNode)k.parentNode.classList.add('wz-ebene');const e=document.createElement('i');e.className='wz-ecke';e.setAttribute('data-nz','1');e.title='Größe ändern: Ecke ziehen';e.setAttribute('aria-hidden','true');k.appendChild(e);
   const n=name(k);if(n&&G[n]&&G[n]!==1){setze(k,G[n]);requestAnimationFrame(()=>einpassen(k))}else setze(k,skala(k));
   /* ⤢ ändert die Größe auch: Ecke mitskalieren und Größe merken */
   new MutationObserver(()=>{const s=skala(k),ec=k.querySelector(':scope>.wz-ecke');if(ec)ec.style.transform=`scale(${1/s})`;if(!k.classList.contains('wz-gross-zieh')){auffrischen(k);if(n){G[n]=s;try{localStorage.setItem(KEY,JSON.stringify(G))}catch(x){}}}}).observe(k,{attributes:true,attributeFilter:['style']});

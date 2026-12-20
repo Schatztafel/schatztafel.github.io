@@ -1119,6 +1119,8 @@ function note(art,h=120,f=NF){
   if(art==='AA')return `<svg class="nsvg" width="${Math.round(h*.9)}" height="${h}" viewBox="0 0 108 120" aria-hidden="true">${nkopf(26,98,0,f)}${nkopf(80,98,0,f)}${hals(39.5,95,22,f)}${hals(93.5,95,22,f)}<polygon points="37.5,18 95.5,18 95.5,29 37.5,29" fill="${f}"/></svg>`;
   if(art==='P')return `<svg class="nsvg" width="${Math.round(h*.5)}" height="${h}" viewBox="0 0 60 120" aria-hidden="true"><path d="M24 22 L38 40 C30 48 28 56 38 66 C26 64 22 72 32 84 C14 76 18 62 28 60 L18 46 C26 40 30 34 24 22Z" fill="${f}"/></svg>`;
   return `<svg class="nsvg" width="${Math.round(h*.5)}" height="${h}" viewBox="0 0 60 120" aria-hidden="true">${art==='G'?ganzKopf(28,98,f):nkopf(26,98,art==='H',f)}${art!=='G'?hals(39.5,95,20,f):''}${art==='A'?faehnchen(41.5,20,f):''}</svg>`;}
+/* Achtelnote mit farbigen Teilen (Gemeinsam: Teile der Note) */
+const achtelTeile=(h=400)=>`<svg width="${Math.round(h*.6)}" height="${h}" viewBox="0 0 60 100" aria-hidden="true"><ellipse cx="24" cy="84" rx="14.5" ry="10" transform="rotate(-22 24 84)" fill="#2563a8"/><line x1="37.5" y1="82" x2="37.5" y2="10" stroke="#2f8a5f" stroke-width="4.5"/><path d="M37 8 C43 22 61 28 56 52 C54 39 47 34 37 30Z" fill="#c2407e"/></svg>`;
 /* Achtel, die auf einem Schlag beginnen und paarweise folgen, bekommen einen Balken */
 function ereignisse(seq){let p=0;return seq.map(a=>{const e={a,s:p,d:DAUER[a]};p+=DAUER[a];return e;});}
 /* Rhythmus als Bild: Noten, darunter Dauerstreifen und Zählzeiten. U = Breite eines Achtels. */
@@ -1145,11 +1147,12 @@ window.NW={ac:null,id:0,tempo:80,
   spiele(seq,art,svg,knopf){this.stopp();const id=this.id,E=ereignisse(seq),L=E.reduce((s,e)=>s+e.d,0),ach=30/this.tempo*1000,ein=4*2*ach,U=svg?+svg.dataset.u:0;
     if(knopf)knopf.classList.add('an');const status=main.querySelector('.rstat');const sag=t=>{if(status)status.textContent=t;};
     for(let b=0;b<4;b++)later(()=>{if(id!==this.id)return;this.klick(b===0);sag(['Eins','Zwei','Drei','Los!'][b]);},b*2*ach);
-    for(let p=0;p<L;p++)later(()=>{if(id!==this.id)return;sag('');if((art!=='rhy')&&p%2===0)this.klick(p%8===0);
-      if(svg){svg.querySelectorAll('.rz').forEach(z=>z.classList.toggle('an',+z.dataset.z===p));const c=svg.querySelector('.rpkt');c.setAttribute('cx',10+p*U+U*.42);}},ein+p*ach);
+    const Lp=art==='rhy'?L:Math.ceil(L/8)*8,LL=Math.max(L,Lp);/* der Grundschlag zählt immer bis 4 zu Ende (Wunsch 20.12.) */
+    for(let p=0;p<LL;p++)later(()=>{if(id!==this.id)return;sag('');if((art!=='rhy')&&p%2===0&&p<Lp)this.klick(p%8===0);
+      if(svg&&p<L){svg.querySelectorAll('.rz').forEach(z=>z.classList.toggle('an',+z.dataset.z===p));const c=svg.querySelector('.rpkt');c.setAttribute('cx',10+p*U+U*.42);}},ein+p*ach);
     E.forEach((e,i)=>later(()=>{if(id!==this.id)return;if(art!=='puls'&&e.a!=='P')this.ton(e.d*ach/1000*.92,[523.25,587.33,659.25,587.33][i%4]);
       if(svg)svg.querySelectorAll('.rst').forEach(r=>r.classList.toggle('an',+r.dataset.i===i));},ein+e.s*ach));
-    later(()=>{if(id===this.id)this.stopp();},ein+L*ach+250);},
+    later(()=>{if(id===this.id)this.stopp();},ein+LL*ach+250);},
   /* Grundschlag-Maschine: n Schläge im Tempo, Kreise leuchten */
   puls(n,knopf){this.stopp();const id=this.id,sch=60/this.tempo*1000;if(knopf)knopf.classList.add('an');
     for(let b=0;b<n;b++)later(()=>{if(id!==this.id)return;this.klick(b%4===0);main.querySelectorAll('.pk').forEach((k,i)=>k.classList.toggle('an',i===b%4));},b*sch);
@@ -1230,7 +1233,7 @@ const THEMEN=[
 {t:'Vier Notenwerte',kurz:'Schnecke bis Läufer',c:NC[1],sym:symN('V'),
  ziel:['Ich kenne die vier Notenwerte und ihre Merknamen.'],
  impuls:{q:'Wer bewegt sich am schnellsten?',fig:`<div class="zfig" style="gap:26px">${ARTEN.map(k=>mb(k,130)).join('')}</div>`,sub:'Schnecke, Schleicher, Wanderer, Läufer'},
- info:[kasten(NC[1],symTxt('🎵',92,40),'Die Notenwerte','vier Noten – vier Bewegungen',`<div class="ntab">${ARTEN.map(k=>`<div class="nzeile">${mb(k,96)}${note(k,96)}<div><b>${NAME[k]}</b><span>${MERK[k]} · ${FIG[k][2]} ${FIG[k][3]}</span></div></div>`).join('')}</div>`)],
+ info:[kasten(NC[1],symTxt('🎵',92,40),'Die Notenwerte','vier Noten – vier Bewegungen',`<div class="ntab">${ARTEN.map(k=>`<div class="nzeile">${mb(k,120)}${note(k,140)}<div><b>${NAME[k]}</b><span><i>${MERK[k]}</i><br>${FIG[k][2]} ${FIG[k][3]}</span></div></div>`).join('')}</div>`)],
  mit:[{q:'Wir lernen die Notenwerte kennen',fig:`<div class="zfig" style="gap:22px">${ARTEN.map(k=>note(k,160)).join('')}</div>`,steps:[
    'Die Schnecke kriecht ganz langsam: Das ist die Ganze Note – die Schneckennote.','Der Schleicher schleicht langsam: Das ist die Halbe Note – die Schleichnote.','Der Wanderer geht gleichmäßig: Das ist die Viertelnote – die Schrittnote.','Der Läufer läuft schnell: Das ist die Achtelnote – die Laufnote.',
    gFrage('Welche Note ist die Schrittnote?','die Viertelnote',['die Ganze Note','die Achtelnote'],'Die Viertelnote geht genau im Grundschlag – Schritt für Schritt.'),
@@ -1245,13 +1248,13 @@ const THEMEN=[
 /* ===== 3 Teile der Note ===== */
 {t:'Teile der Note',kurz:'Kopf, Hals, Fähnchen',c:NC[2],sym:symN('A'),
  ziel:['Ich benenne die Teile einer Note.'],
- impuls:{q:'Was unterscheidet diese Noten?',fig:`<div class="zfig" style="gap:30px">${ARTEN.map(k=>note(k,170)).join('')}</div>`,sub:'Schaut genau auf den Kopf, den Strich und das Fähnchen.'},
- info:[kasten(NC[2],symTxt('🔍',92,40),'Teile der Note','Kopf, Hals, Fähnchen',`<div class="nteile">${[['G','offener Notenkopf','kein Hals'],['H','offener Notenkopf','mit Notenhals'],['V','ausgefüllter Notenkopf','mit Notenhals'],['A','ausgefüllter Notenkopf','mit Hals und Fähnchen']].map(([k,a,b])=>`<div class="nkarte">${note(k,120)}<b>${KURZ[k]}</b><small>${a}<br>${b}</small></div>`).join('')}</div>`),
-  {mehr:true,html:kasten(NC[2],symTxt('🔍',92,40),'Der Balken','verbindet Achtel',`<div class="zfig" style="gap:40px;align-items:center">${note('AA',150)}<div class="sub" style="margin:0;max-width:520px">Stehen zwei Achtel zusammen, haben sie oft keine Fähnchen. Ein <b>Balken</b> verbindet ihre Hälse.</div></div>`)}],
- mit:[{q:'Wir untersuchen die Achtelnote',fig:note('A',230),steps:['Unten ist der Notenkopf. Er ist ausgefüllt – ganz schwarz.','Nach oben geht ein Strich: der Notenhals.','Oben am Hals hängt ein Fähnchen.',gFrage('Welche Note hat einen offenen Kopf und einen Hals?','die Halbe Note',['die Viertelnote','die Ganze Note'],'Die Halbe hat einen offenen (weißen) Kopf und einen Hals.'),gFrage('Welche Note hat gar keinen Hals?','die Ganze Note',['die Halbe Note','die Achtelnote'],'Die Ganze ist nur ein offener Kopf.')]}],
+ impuls:{q:'Was unterscheidet diese Noten?',fig:`<div class="zfig" style="gap:40px">${ARTEN.map(k=>note(k,220)).join('')}</div>`,sub:'Schaut genau auf den Kopf, den Strich und das Fähnchen.'},
+ info:[kasten(NC[2],symTxt('🔍',92,40),'Teile der Note','Kopf, Hals, Fähnchen',`<div class="nteile">${[['G','offener Notenkopf','kein Hals'],['H','offener Notenkopf','mit Notenhals'],['V','ausgefüllter Notenkopf','mit Notenhals'],['A','ausgefüllter Notenkopf','mit Hals und Fähnchen']].map(([k,a,b])=>`<div class="nkarte">${note(k,160)}<b>${KURZ[k]}</b><small>${a}<br>${b}</small></div>`).join('')}</div>`),
+  {mehr:true,html:kasten(NC[2],symTxt('🔍',92,40),'Der Balken','verbindet Achtel',`<div class="zfig" style="gap:40px;align-items:center">${note('AA',200)}<div class="sub" style="margin:0;max-width:520px">Stehen zwei Achtel zusammen, haben sie oft keine Fähnchen. Ein <b>Balken</b> verbindet ihre Hälse.</div></div>`)}],
+ mit:[{q:'Wir untersuchen die Achtelnote',fig:achtelTeile(420),steps:['Unten ist der <b style="color:#2563a8">Notenkopf</b>. Er ist ausgefüllt.','Nach oben geht ein Strich: der <b style="color:#2f8a5f">Notenhals</b>.','Oben am Hals hängt ein <b style="color:#c2407e">Fähnchen</b>.',gFrage('Welche Note hat einen offenen Kopf und einen Hals?','die Halbe Note',['die Viertelnote','die Ganze Note'],'Die Halbe hat einen offenen (weißen) Kopf und einen Hals.'),gFrage('Welche Note hat gar keinen Hals?','die Ganze Note',['die Halbe Note','die Achtelnote'],'Die Ganze ist nur ein offener Kopf.')]}],
  ex:[
   {b:'Achtelnote beschriften',type:'beschriften',icon:'sort',txt:'Wörter an die Nummern',gen:m=>[{type:'beschriften',q:'Beschrifte die Achtelnote.',...B_ACHTEL}]},
-  {b:'Welche Note ist gemeint?',type:'choose',icon:'choose',txt:'Rätsel',gen:m=>shuffle([['Ich habe einen offenen Kopf und keinen Hals.','G'],['Ich habe einen offenen Kopf und einen Hals.','H'],['Ich habe einen ausgefüllten Kopf und einen Hals – aber kein Fähnchen.','V'],['Ich habe einen ausgefüllten Kopf, einen Hals und ein Fähnchen.','A']]).map(([q,k])=>{const o=shuffle(ARTEN);return {type:'choose',q,opts:o.map(x=>`<span class="nopt">${note(x,90)}<b>${KURZ[x]}</b></span>`),ok:o.indexOf(k),lob:`Richtig: die ${NAME[k]}.`};})},
+  {b:'Welche Note ist gemeint?',type:'choose',icon:'choose',txt:'Rätsel',gen:m=>shuffle([['Ich habe einen offenen Kopf und keinen Hals.','G'],['Ich habe einen offenen Kopf und einen Hals.','H'],['Ich habe einen ausgefüllten Kopf und einen Hals – aber kein Fähnchen.','V'],['Ich habe einen ausgefüllten Kopf, einen Hals und ein Fähnchen.','A']]).map(([q,k])=>{const o=shuffle(ARTEN);return {type:'choose',q,opts:o.map(x=>`<span class="nopt">${note(x,130)}<b>${KURZ[x]}</b></span>`),ok:o.indexOf(k),lob:`Richtig: die ${NAME[k]}.`};})},
   {b:'Stimmt das?',type:'stimmt',icon:'daumen',txt:'Aussagen · mit Bewegung',gen:m=>shuffle([{satz:'Die Viertelnote hat ein Fähnchen.',ok:false,warum:'Ein Fähnchen hat nur die Achtelnote.'},{satz:'Die Ganze Note hat keinen Hals.',ok:true,warum:'Sie ist nur ein offener Notenkopf.'},{satz:'Die Halbe Note hat einen ausgefüllten Kopf.',ok:false,warum:'Ihr Kopf ist offen – also weiß.'},{satz:'Die Achtelnote hat einen ausgefüllten Kopf.',ok:true,warum:'Und dazu Hals und Fähnchen.'}]).map(x=>({type:'stimmt',...x}))},
   {b:'Achtelpaar beschriften',type:'beschriften',icon:'sort',txt:'mit Balken',mehr:true,gen:m=>[{type:'beschriften',q:'Beschrifte die zwei Achtel.',...B_PAAR}]}]},
 
@@ -1316,7 +1319,7 @@ const THEMEN=[
     ...[['G','H'],['H','V'],['V','A']].map(([a,b])=>{const o=shuffle([NAME[a],NAME[b]]);return {type:'choose',q:'Welche Note klingt länger?',fig:`<div class="zfig" style="gap:40px">${note(a,140)}${note(b,140)}</div>`,opts:o,ok:o.indexOf(NAME[a]),lob:`Richtig: die ${NAME[a]} (${SCHLAG[a]}).`};})])},
   {b:'Viertelpause',type:'rhythmus',icon:'stern',txt:'stiller Schlag',mehr:true,gen:m=>[['V','P','V','V'],['V','V','P','V'],['H','P','V'],['A','A','P','A','A','P']].map(seq=>({type:'rhythmus',q:'Klatscht den Rhythmus – bei der Pause bleibt ihr still!',seq}))}]}];
 
-const PR={titel:'Notenwerte',untertitel:'Musik · Klasse 2',farbe:'#2563a8',key:'notenwerte',wahl:[],wahlText:'Zusatz:',mehrHinweis:'„Mehr wissen“ zeigt die Viertelpause, den Takt und schwierigere Übungen.',themen:THEMEN};
+const PR={titel:'Notenwerte',untertitel:'Musik · Klasse 3',farbe:'#2563a8',key:'notenwerte',wahl:[],wahlText:'Zusatz:',mehrHinweis:'„Mehr wissen“ zeigt die Viertelpause, den Takt und schwierigere Übungen.',themen:THEMEN};
 document.head.insertAdjacentHTML('beforeend',`<style>
 .nsym{display:inline-grid;place-items:center;box-sizing:border-box;border-radius:50%;background:#fff;border:5px solid #1f2328;flex:none}.nsym .nsvg{margin-top:-6%}
 .rhy .rst{fill:#d8dde3}.rhy .rst.an{fill:var(--c)}.rhy .rz{font:600 19px GrundL,AndikaL,Arial,sans-serif;fill:#5a6670}.rhy .rz.an{fill:var(--c);font-size:23px}.rhy .rpkt{fill:var(--c);transition:cx .12s}
@@ -1327,7 +1330,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .pkreise{display:flex;gap:34px;justify-content:center;margin:20px 0}.pk{width:150px;height:150px;border-radius:50%;background:#eef1f4;border:6px solid #cfd6dd;display:grid;place-items:center;transition:transform .08s,background .08s}
 .pk b{font:700 64px GrundL,AndikaL,Arial,sans-serif;color:#5a6670}.pk.an{background:var(--c);border-color:var(--c);transform:scale(1.12)}.pk.an b{color:#fff}
 .pkreise.klein .pk{width:84px;height:84px;border-width:4px}.pkreise.klein .pk b{font-size:38px}
-.ntab{display:flex;flex-direction:column;gap:10px}.nzeile{display:flex;align-items:center;gap:22px;background:#fff;border-radius:18px;padding:8px 16px}.nzeile b{font-size:34px;display:block}.nzeile span{font-size:24px;color:#5a6670}
+.ntab{display:grid;grid-template-columns:1fr 1fr;gap:12px}.nzeile{display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;padding:8px 14px}.nzeile b{font-size:32px;display:block}.nzeile span{font-size:22px;color:#5a6670;line-height:1.3;display:block}.nzeile i{font-style:normal;font-weight:700;color:var(--k,#333)}
 .nteile{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.nkarte{background:#fff;border-radius:18px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.nkarte b{font-size:30px}.nkarte small{font-size:20px;color:#5a6670;line-height:1.3}
 .nopt{display:inline-flex;flex-direction:column;align-items:center;gap:4px}.nopt b{font-size:24px}.ropt svg{max-width:100%;height:auto}
 .zno{display:inline-flex;align-items:center;gap:8px;font-size:28px;font-weight:700}
