@@ -52,6 +52,7 @@ Jede Präsentation startet mit **nummerierten Kacheln** – man wählt, was heut
 | Nomen mit Endungen | Für alle · Deutsch | -chen und -lein mit dem Spiel „Riese und Zwerg“ |
 | Wortbaukasten | Für alle · Deutsch | Zusammengesetzte Nomen, Wörter-Werkstatt mit freiem Baukasten, Quatschwort-Maschine und Wort-Domino, Vorsilben mit Vorsilben-Würfel, Wortfamilien mit Wörterfabrik, Nachsilben -ig, -lich, -bar, Das kann ich – Start für Klasse 2, „Mehr wissen“ für Klasse 3–4 |
 | Deutsch lernen (DaZ) | Für alle · Deutsch | Für Kinder mit Deutsch als Zweitsprache: Hallo, Anweisungen im Unterricht, Schulsachen mit der/die/das, wichtige Sätze, Zahlen und Farben – Deutsch steht im Mittelpunkt, ein Hilfe-Wort in 12 Sprachen erscheint nur auf Antippen 🌍, Wortkarten zum Drucken |
+| Notenwerte | Klasse 2 · Musik | 8 Kacheln: Grundschlag, Vier Notenwerte, Teile der Note, Wie lange klingt die Note?, Achtel verbinden, Rhythmen klatschen, Notenwerte ersetzen, Das kann ich · Ton direkt im Browser |
 | Wörtliche Rede | Klasse 3–4 · Deutsch | 6 Kacheln: Was ist wörtliche Rede?, Begleitsatz vorne, Begleitsatz hinten, Begleitsatz in der Mitte, Statt „sagt“, Richtig oder falsch? · Klasse 3/4 wählbar |
 | Zeitformen | Klasse 3–4 · Deutsch | 7 Kacheln: Gestern – heute – morgen, Präsens, Präteritum, Perfekt, Futur, Zeitform bestimmen, Signalwörter · Klasse 3/4 wählbar |
 | Satzglieder | Klasse 3–4 · Deutsch | 7 Kacheln: Satzglieder und Umstellprobe, Prädikat, Subjekt, Zeit und Ort, Objekte, Satzglieder bestimmen, Mit Fragen finden · Klasse 3/4 wählbar |
