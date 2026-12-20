@@ -389,6 +389,9 @@ const $=id=>document.getElementById(id);
 const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
 const take=(a,n)=>shuffle(a).slice(0,n);
+/* Frage-Schritt für Gemeinsam: richtige Antwort zuerst angeben, Reihenfolge wird gemischt (Paket 4) */
+const gFrage=(f,richtig,falsch,a,extra={})=>{const o=shuffle([String(richtig),...falsch.map(String)]);return {f,o,ok:o.indexOf(String(richtig)),a,...extra};};
+
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 /* Satz mit Markierungen: Wort:N Nomen, :V Verb, :A Adjektiv, :E Name, :W Fragewort */
@@ -505,7 +508,7 @@ const PR={
   {t:'Was sind Wortarten?',c:'#1f8a7a',kurz:'Wörter haben Familien',
    impuls:{q:'Welches Wort ist ein Tier? Was tut es? Wie ist es?',fig:`<div class="fig"><span class="emo">🐶</span><div class="satz">Der kleine Hund bellt.</div></div>`},
    info:[`<div class="merk"><span class="lbl">Das merke ich mir</span>Wörter gehören zu verschiedenen <b>Wortarten</b>.</div>${tblW}`],
-   mit:[{q:'Welche Wortart?',fig:'<div class="satz">Der kleine Hund bellt.</div>',steps:[`<span class="wort N">Hund</span> – der Hund: ein <b>Nomen</b>.`,`<span class="wort V">bellt</span> – Was tut der Hund? Ein <b>Verb</b>. (ich belle, wir bellen)`,`<span class="wort A">klein</span> – Wie ist der Hund? Ein <b>Adjektiv</b>.`,farbSatz([['Der'],['kleine','A'],['Hund','N'],['bellt','V']])+'.']}],
+   mit:[{q:'Welche Wortart?',fig:'<div class="satz">Der kleine Hund bellt.</div>',steps:[gFrage('Hund – welche Wortart?','Nomen',['Verb','Adjektiv'],`<span class="wort N">Hund</span> – der Hund: ein <b>Nomen</b>.`),gFrage('bellt – welche Wortart?','Verb',['Nomen','Adjektiv'],`<span class="wort V">bellt</span> – Was tut der Hund? Ein <b>Verb</b>.`),gFrage('klein – welche Wortart?','Adjektiv',['Nomen','Verb'],`<span class="wort A">klein</span> – Wie ist der Hund? Ein <b>Adjektiv</b>.`),farbSatz([['Der'],['kleine','A'],['Hund','N'],['bellt','V']])+'.']}],
    ex:[{b:'Wörter sortieren',type:'sort',icon:'sort',n:12,gen:w=>gSort(w.length>1?w:['N','V','A'],12)},
     {b:'Welche Wortart?',type:'choose',n:8,gen:w=>gWelche(w,8)},
     {b:'Wortarten-Blitz mit Bewegung',type:'wblitz',icon:'ampel',game:true,gen:gWBlitz},
@@ -515,7 +518,7 @@ const PR={
    info:[`<div class="merk"><span class="lbl">Das merke ich mir</span><b>Nomen</b> sind Namen für Menschen, Tiere,<br>Pflanzen und Dinge. Ich schreibe sie <b>groß</b>.</div><div class="tbl">${[['Menschen','Kind · Oma · Ben'],['Tiere','Hund · Katze'],['Pflanzen','Baum · Blume'],['Dinge','Ball · Haus']].map(([h,p])=>`<div style="--k:${FARBE.N}"><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>`,
     `<div class="merk"><span class="lbl">Begleiter</span>Vor Nomen kann ein <b>Begleiter</b> stehen:<br>der, die, das – ein, eine.</div><div class="satz"><span style="color:${FARBE.N}">der</span> Hund · <span style="color:${FARBE.N}">die</span> Katze · <span style="color:${FARBE.N}">das</span> Haus</div><div class="sub" style="margin-top:0">Probe: Passt der, die oder das davor? Dann ist es ein Nomen.</div>`,
     `<div class="merk"><span class="lbl">Einzahl und Mehrzahl</span>Ein Hund – viele Hunde.</div><div class="satz">der Hund → die Hund<span style="color:${FARBE.N}">e</span><br>das Buch → die B<span style="color:${FARBE.N}">ü</span>ch<span style="color:${FARBE.N}">er</span></div>`],
-   mit:[{q:'Wo sind die Nomen?',fig:'<div class="satz">Im Garten spielt das Kind mit dem Ball.</div>',steps:['Wir machen die Probe mit der, die, das.','<b>der Garten</b> ✔ – Garten ist ein Nomen.','<b>das Kind</b> ✔ und <b>der Ball</b> ✔','„spielt“: der spielt? ✘ – kein Nomen.',farbSatz([['Im'],['Garten','N'],['spielt'],['das'],['Kind','N'],['mit'],['dem'],['Ball','N']])+'.']}],
+   mit:[{q:'Wo sind die Nomen?',fig:'<div class="satz">Im Garten spielt das Kind mit dem Ball.</div>',steps:['Wir machen die Probe mit der, die, das.',gFrage('Garten: Welcher Artikel passt?','der Garten',['die Garten','das Garten'],'<b>der Garten</b> ✔ – Garten ist ein Nomen.'),gFrage('Welche Wörter sind auch Nomen?','Kind und Ball',['spielt und mit','dem und mit'],'<b>das Kind</b> ✔ und <b>der Ball</b> ✔'),gFrage('Geht „der spielt“?','nein',['ja'],'„der spielt“ ✘ – kein Nomen.'),farbSatz([['Im'],['Garten','N'],['spielt'],['das'],['Kind','N'],['mit'],['dem'],['Ball','N']])+'.']}],
    ex:[{b:'Nomen finden',type:'tap',n:6,gen:()=>gFinden('N',6)},
     {b:'der, die oder das?',type:'choose',n:10,gen:()=>gArtikel(10)},
     {b:'Einzahl und Mehrzahl',type:'choose',n:8,gen:()=>gMehrzahl(8)},
@@ -525,7 +528,7 @@ const PR={
    info:[`<div class="merk"><span class="lbl">Das merke ich mir</span><b>Verben</b> sagen, was jemand <b>tut</b>.</div><div class="satz">Ben <span class="wort V">läuft</span>. Lea <span class="wort V">schwimmt</span>.</div><div class="sub" style="margin-top:0">Probe: Kann ich „ich …“ oder „wir …“ davor sagen?</div>`,
     `<div class="merk"><span class="lbl">Grundform und Personalform</span>Die <b>Grundform</b> endet meistens auf -en.<br>Im Satz verändert sich das Verb.</div><div class="satz"><span class="wort V">spielen</span> → ich spiel<b>e</b> · du spiel<b>st</b> · er spiel<b>t</b></div>`,
     `<div class="merk"><span class="lbl">Wortstamm und Endung</span>Der <b>Wortstamm</b> bleibt gleich.<br>Die <b>Endung</b> verändert sich.</div><div class="satz"><span class="kasten" style="color:${FARBE.V}">spiel</span>en · <span class="kasten" style="color:${FARBE.V}">spiel</span>e · <span class="kasten" style="color:${FARBE.V}">spiel</span>st · <span class="kasten" style="color:${FARBE.V}">spiel</span>t</div>`],
-   mit:[{q:'Welche Form passt?',fig:'<div class="satz">Lea ___ ein Bild. <span style="color:var(--soft);font-size:.7em">(malen)</span></div>',steps:['Wer tut etwas? <b>Lea</b> – das ist wie „sie“.','sie mal… – der Wortstamm ist <b>mal</b>.','sie mal<b>t</b> → <b>Lea malt ein Bild.</b>']}],
+   mit:[{q:'Welche Form passt?',fig:'<div class="satz">Lea <span class="hluecke">&nbsp;</span> ein Bild. <span style="color:var(--soft);font-size:.7em">(malen)</span></div>',steps:[gFrage('Wer tut etwas?','Lea – wie „sie“',['ich','wir'],'<b>Lea</b> – das ist wie „sie“.'),gFrage('Was bleibt bei malen immer gleich?','mal',['malen','en'],'Der Wortstamm ist <b>mal</b>.'),gFrage('Welche Form passt: Lea …','malt',['malen','male'],'sie mal<b>t</b> → <b>Lea malt ein Bild.</b>',{fuell:'malt'})]}],
    ex:[{b:'Verben finden',type:'tap',n:6,gen:()=>gFinden('V',6)},
     {b:'Was kann man tun?',type:'choose',n:8,gen:()=>gWasTun(8)},
     {b:'Grundform finden',type:'choose',n:8,gen:()=>gGrundform(8)},
@@ -535,7 +538,7 @@ const PR={
    impuls:{q:'Wie sind die Tiere?',fig:'<div class="fig"><span class="emo" style="font-size:200px">🐘</span><span class="emo" style="font-size:70px">🐭</span></div>'},
    info:[`<div class="merk"><span class="lbl">Das merke ich mir</span><b>Adjektive</b> sagen, <b>wie</b> etwas ist.</div><div class="satz">Der Elefant ist <span class="wort A">groß</span>.<br>die <span class="wort A">kleine</span> Maus</div><div class="sub" style="margin-top:0">Probe: Wie ist es?</div>`,
     `<div class="merk"><span class="lbl">Gegenteile</span>Viele Adjektive haben ein Gegenteil.</div><div class="satz" style="color:${FARBE.A}">groß ↔ klein · laut ↔ leise · heiß ↔ kalt</div>`],
-   mit:[{q:'Wie ist der Elefant?',fig:'<div class="fig"><span class="emo">🐘</span><div class="satz">Der ___ Elefant trinkt Wasser.</div></div>',steps:['Wie ist der Elefant? Groß, grau, schwer …','Wir setzen ein: <b>Der große Elefant trinkt Wasser.</b>','„groß“ sagt, wie der Elefant ist: ein <b>Adjektiv</b>.']}],
+   mit:[{q:'Wie ist der Elefant?',fig:'<div class="fig"><span class="emo">🐘</span><div class="satz">Der <span class="hluecke">&nbsp;</span> Elefant trinkt Wasser.</div></div>',steps:[gFrage('Wie ist der Elefant?','groß',['winzig','lila'],'Groß, grau, schwer …'),gFrage('Welche Form passt: Der … Elefant','große',['groß','großen'],'<b>Der große Elefant trinkt Wasser.</b>',{fuell:'große'}),gFrage('groß – welche Wortart?','Adjektiv',['Nomen','Verb'],'Es sagt, wie der Elefant ist: ein <b>Adjektiv</b>.')]}],
    ex:[{b:'Adjektive finden',type:'tap',n:6,gen:()=>gFinden('A',6)},
     {b:'Wie ist es?',type:'choose',n:8,gen:()=>gWieIst(8)},
     {b:'Gegenteile',type:'choose',n:8,gen:()=>gGegenteil(8)}]},

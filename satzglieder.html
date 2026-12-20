@@ -758,6 +758,8 @@ const quiet=()=>{TM.forEach(clearTimeout);TM.clear();IV.forEach(clearInterval);I
 /* ===== Satzglieder – Deutsch Klasse 3–4 (19.12., Wunsch) =====
    Kacheln: Satzglieder und Umstellprobe · Prädikat · Subjekt · Zeit und Ort · Objekte (Kl. 4) · Satzglieder bestimmen · Mit Fragen finden.
    Farben: Prädikat rot · Subjekt blau · Objekte grün · Zeit orange · Ort lila. Satzglieder werden in der Form mitten im Satz gespeichert (der Hund, am Morgen). */
+/* Frage-Schritt für Gemeinsam: richtige Antwort zuerst angeben, Reihenfolge wird gemischt (Paket 4) */
+const gFrage=(f,richtig,falsch,a,extra={})=>{const o=shuffle([String(richtig),...falsch.map(String)]);return {f,o,ok:o.indexOf(String(richtig)),a,...extra};};
 /* ===== Gemeinsame Bausteine der Deutsch-Präsentationen (FRESCH, Merkwörter, Nomen mit Endungen …) =====
    Wird von build.py an der Markierung „BASIS“ eingesetzt. */
 const SC={schw:'#7b4fc4',verl:'#b8730a',abl:'#18766d',kurz:'#2563a8',merk:'#c2407e',gross:'#3f7d20',mix:'#56657a'};

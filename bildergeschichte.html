@@ -1299,7 +1299,7 @@ const BTHEMEN=[
  ziel:['Ich schaue die Bilder genau an: Wer? Wo? Was passiert?','Ich lege die Bilder in die richtige Reihenfolge.'],
  impuls:{q:'Was passiert in dieser Geschichte?',fig:raster(D),sub:'Erzählt euch die Geschichte erst mündlich.'},
  info:[`<div class="prompt">Bevor du schreibst</div>${sowie(['Schau dir alle Bilder genau an.','Frag dich: Wer? Wo? Was passiert?','Erzähl die Geschichte einem Partner.','Dann erst schreibst du.'])}`],
- mit:[{q:'Was ist das Problem in der Geschichte?',fig:leiste(D,150,2),get steps(){return ['Schaut auf Bild 3.',`Der Drachen ${MEHR?'hing':'hängt'} im Baum fest.`,'Das Problem ist die spannendste Stelle der Geschichte.'];}}],
+ mit:[{q:'Was ist das Problem in der Geschichte?',fig:leiste(D,150,2),get steps(){return [{f:'Auf welchem Bild ist das Problem?',o:['Bild 1','Bild 3','Bild 4'],ok:1,a:'Auf Bild 3.'},{f:'Was ist das Problem?',o:[`Mia ${MEHR?'ließ':'lässt'} den Drachen steigen.`,`Der Drachen ${MEHR?'hing':'hängt'} im Baum fest.`,`Papa ${MEHR?'holte':'holt'} den Drachen.`],ok:1,a:`Der Drachen ${MEHR?'hing':'hängt'} im Baum fest.`},'Das Problem ist die spannendste Stelle der Geschichte.'];}}],
  ex:[exOrdnen,{b:'Was passiert dazwischen?',type:'dazwischen',icon:'lupe',game:true,gen:m=>[{type:'dazwischen',m}]}]},
 
 /* ===== 2 Ein Satz zum Bild ===== */
@@ -1308,7 +1308,7 @@ const BTHEMEN=[
  impuls:{q:'Welcher Satz passt zu Bild 1?',fig:bildH(D,0,280),sub:'Wer ist zu sehen? Was macht das Kind?'},
  info:[{get html(){return `<div class="prompt">Zu jedem Bild ein Satz</div><div class="bfl">${[0,1,2,3].map(i=>satzBild(D,i,MEHR,180)).join('')}</div>`;}},
   {get html(){const s=SZ(D,MEHR)[0],v=MEHR?'ließ':'lässt';return `<div class="prompt">So baust du einen Satz</div><div class="sbau"><span style="--k:${BC[1]}"><small>Wer?</small>Mia</span><span style="--k:${BC[4]}"><small>Was passiert?</small>${s.replace(/^Mia /,'').replace(/\.$/,'')}</span><span style="--k:${BC[7]}"><small>Ende</small>.</span></div>${merkBox('Großer Anfang – Punkt am Ende.',`Mia ${v} … – das Verb sagt, was passiert.`)}`;}}],
- mit:[{q:'Schreibt gemeinsam einen Satz zu Bild 2.',fig:bildH(D,1,280),get steps(){return ['Wer? Der Drachen.',`Was passiert? Er ${MEHR?'flog':'fliegt'} davon.`,`Satz: Der Drachen ${MEHR?'flog':'fliegt'} davon.`];}}],
+ mit:[{q:'Schreibt gemeinsam einen Satz zu Bild 2.',fig:bildH(D,1,280),get steps(){return [{f:'Wer ist die Hauptsache auf Bild 2?',o:['der Drachen','der Baum','Papa'],ok:0,a:'Der Drachen.'},{f:'Was passiert?',o:[`Er ${MEHR?'schlief':'schläft'}.`,`Er ${MEHR?'flog':'fliegt'} davon.`],ok:1,a:`Er ${MEHR?'flog':'fliegt'} davon.`},`Satz: Der Drachen ${MEHR?'flog':'fliegt'} davon.`];}}],
  ex:[exSatzBild,exSatzZuord,
   {b:'Schreib-Auftrag',type:'erzaehl',icon:'mit',txt:'Schreiben · 4 Bilder',gen:m=>{const g=G0();return [0,1,2,3].map(i=>({type:'erzaehl',fig:bildH(g,i,300),frage:`Schreibe einen Satz zu Bild ${i+1} ins Heft.`,leise:'Prüfe: Großer Anfang? Punkt am Ende?',beispiel:SZ(g,m)[i]}));}}]},
 
@@ -1330,7 +1330,7 @@ const BTHEMEN=[
  impuls:{q:'Was klingt genauer?',get fig(){return `<div class="tvgl"><div class="nein">${textBox(`Der Hund ${MEHR?'ging':'geht'} mit der Karotte weg.`)}</div><div class="ja">${textBox(`Der Hund ${MEHR?'rannte':'rennt'} mit der Karotte davon.`)}</div></div>`;},sub:'Welches Wort zeigt besser, was passiert?'},
  info:[`<div class="prompt">Statt „gehen“</div><div class="wortfeld" style="--k:${BC[3]}">${WGEHEN.map(w=>`<span>${w}</span>`).join('')}</div>${merkBox('Treffende Wörter zeigen genau, wie sich jemand bewegt.')}`,
   `<div class="prompt">Statt „sagen“</div><div class="wortfeld" style="--k:${BC[4]}">${WSAGEN.map(w=>`<span>${w}</span>`).join('')}</div>${merkBox('Treffende Wörter zeigen genau, wie jemand spricht.')}`],
- mit:[{q:'Welches Wort passt besser?',get fig(){return gap(`Tom ___ ganz leise: „Gute Nacht, Teddy.“`,56);},get steps(){return ['Tom spricht ganz leise.',`Leise sprechen heißt: ${MEHR?'flüsterte':'flüstert'}.`,`Tom ${MEHR?'flüsterte':'flüstert'} ganz leise: „Gute Nacht, Teddy.“`];}}],
+ mit:[{q:'Welches Wort passt besser?',get fig(){return gap(`Tom ___ ganz leise: „Gute Nacht, Teddy.“`,56).replace('class="lk"','class="lk hluecke"');},get steps(){return [{f:'Wie spricht Tom?',o:['laut','ganz leise'],ok:1,a:'Tom spricht ganz leise.'},{f:'Welches Wort passt besser?',o:[MEHR?'sagte':'sagt',MEHR?'flüsterte':'flüstert'],ok:1,a:'Leise sprechen heißt flüstern.',fuell:MEHR?'flüsterte':'flüstert'},`Tom ${MEHR?'flüsterte':'flüstert'} ganz leise: „Gute Nacht, Teddy.“`];}}],
  ex:[
   {b:'Welches Wort passt besser?',type:'choose',n:8,gen:m=>take(TREFF,8).map(([s,r,f])=>{const k=m?1:0,o=shuffle([r[k],f[k]]);
     return {type:'choose',q:'Welches Wort passt besser?',fig:gap(s,60),opts:o,ok:o.indexOf(r[k]),lob:`Richtig: ${s.replace('___',`<b>${r[k]}</b>`)}`,tipp:'Lies den ganzen Satz: Wie bewegt sich jemand? Wie spricht jemand?'};})},
@@ -1345,7 +1345,7 @@ const BTHEMEN=[
  impuls:{q:'Wie fühlt sich Mia auf Bild 3?',fig:bildH(D,2,280),sub:'Woran seht ihr das?'},
  info:[`<div class="prompt">Gefühlswörter</div><div class="gefg">${Object.entries(GEF).map(([w,e])=>`<span>${EMO(e,64)}<b>${w}</b></span>`).join('')}</div>`,
   {get html(){const ist=MEHR?'war':'ist',haengt=MEHR?'hing':'hängt';return `<div class="prompt">Gefühle machen die Geschichte lebendig</div><div class="tvgl"><div class="nein">${textBox(`Der Drachen ${haengt} im Baum.`)}</div><div class="ja">${textBox(`Der Drachen ${haengt} im Baum. Mia ${ist} sehr traurig.`)}</div></div>${merkBox('Schreib dazu, wie sich die Figur fühlt.','Mit „weil“ sagst du, warum: Mia '+ist+' traurig, weil …')}`;}}],
- mit:[{q:'Wie fühlt sich Mia auf Bild 4?',fig:bildH(D,3,280),get steps(){return [`Papa ${MEHR?'holte':'holt'} den Drachen herunter.`,'Mia freut sich – sie ist erleichtert.',`Satz: Mia ${MEHR?'war':'ist'} erleichtert.`];}}],
+ mit:[{q:'Wie fühlt sich Mia auf Bild 4?',fig:bildH(D,3,280),get steps(){return [{f:'Was passiert auf Bild 4?',o:[`Papa ${MEHR?'holte':'holt'} den Drachen herunter.`,`Der Drachen ${MEHR?'flog':'fliegt'} weg.`],ok:0,a:'Der Drachen ist wieder da.'},{f:'Wie fühlt sich Mia?',o:['traurig','erleichtert','wütend'],ok:1,a:'Mia freut sich – sie ist erleichtert.'},`Satz: Mia ${MEHR?'war':'ist'} erleichtert.`];}}],
  ex:[exGefuehl,exGesicht,
   {b:'Gefühl schreiben',type:'erzaehl',icon:'mit',txt:'Schreiben · 5 Bilder',gen:m=>take(GESCH.flatMap(g=>[1,2,3].map(i=>({g,i}))),5).map(({g,i})=>{const pl=fuehlt(g).includes(' und '),v=m?(pl?'waren':'war'):(pl?'sind':'ist');
     return {type:'erzaehl',fig:bildH(g,i,300),frage:`${wieFuehlt(g,i)} Schreibe einen Satz.`,leise:'Mit „weil“ kannst du sagen, warum.',beispiel:`${fuehlt(g)} ${v} ${g.gefuehl[i]}.`};})}]},

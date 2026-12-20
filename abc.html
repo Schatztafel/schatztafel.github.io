@@ -758,6 +758,8 @@ const quiet=()=>{TM.forEach(clearTimeout);TM.clear();IV.forEach(clearInterval);I
 /* ===== Das ABC – Deutsch Klasse 1–2 (Plan 16.12., bestätigt) =====
    Kacheln: Das ABC · Der Reihe nach · Davor und danach · Selbstlaute und Mitlaute · Nach dem ABC ordnen · Der 2. Buchstabe · Ab ins Wörterbuch.
    Keine Vorlesestimme. Wörterbuch-Einteilung wie im Wörterbuch-Training: vorne A–G, Mitte H–Q, hinten R–Z. */
+/* Frage-Schritt für Gemeinsam: richtige Antwort zuerst angeben, Reihenfolge wird gemischt (Paket 4) */
+const gFrage=(f,richtig,falsch,a,extra={})=>{const o=shuffle([String(richtig),...falsch.map(String)]);return {f,o,ok:o.indexOf(String(richtig)),a,...extra};};
 /* ===== Gemeinsame Bausteine der Deutsch-Präsentationen (FRESCH, Merkwörter, Nomen mit Endungen …) =====
    Wird von build.py an der Markierung „BASIS“ eingesetzt. */
 const SC={schw:'#7b4fc4',verl:'#b8730a',abl:'#18766d',kurz:'#2563a8',merk:'#c2407e',gross:'#3f7d20',mix:'#56657a'};
@@ -1031,7 +1033,7 @@ const THEMEN=[
  info:[kasten(AC[0],symTxt('ABC',92,26),'Das ABC','26 Buchstaben – immer in derselben Reihenfolge',abcGitter(true,false)),
   `<div class="prompt">Das ABC in vier Teilen – so kann man es sich gut merken</div><div class="abcteile" style="--k:${AC[0]}"><div>A B C D E F G</div><div>H I J K L M N O P</div><div>Q R S T U V</div><div>W X Y Z</div></div>`,
   {mehr:true,html:`<div class="prompt">Es gibt noch mehr Buchstaben</div><div class="abcteile" style="--k:${AC[0]}"><div>Ä ä</div><div>Ö ö</div><div>Ü ü</div><div>ß</div></div><div class="sub">Im Wörterbuch stehen ä, ö, ü bei a, o, u. Das ß steht wie ss.</div>`}],
- mit:[{q:'Wir sagen das ABC in vier Teilen',fig:abcGitter(false,false),steps:['Alle zusammen: A B C D E F G.','Weiter: H I J K L M N O P.','Dann: Q R S T U V.','Zum Schluss: W X Y Z – das sind 26 Buchstaben!']}],
+ mit:[{q:'Wir sagen das ABC in vier Teilen',fig:abcGitter(false,false),steps:['Alle zusammen: A B C D E F G.',gFrage('Wie geht es nach G weiter?','H I J K',['H J I K','I H K J'],'H I J K L M N O P.'),gFrage('Welcher Buchstabe kommt nach P?','Q',['O','R'],'Q R S T U V.'),gFrage('Wie viele Buchstaben hat das ABC?',26,[24,30],'W X Y Z – das sind 26 Buchstaben!')]}],
  ex:[
   {b:'Wie viele? Welcher?',type:'choose',icon:'choose',txt:'6 Aufgaben · immer neu',gen:m=>{const A=[
     {type:'choose',q:'Wie viele Buchstaben hat das ABC?',opts:['24','26','30'],ok:1,lob:'Richtig: 26 Buchstaben.'},
@@ -1047,7 +1049,7 @@ const THEMEN=[
  ziel:['Ich lege Buchstaben in die richtige Reihenfolge.'],
  impuls:{q:'Welcher Buchstabe fehlt?',fig:reiheFig(['A','B','_','D','E'],110),sub:'Sagt das ABC leise auf.'},
  info:[kasten(AC[1],symTxt('A→Z',92,22),'Tipp','So findest du den fehlenden Buchstaben',sowie(['Schau auf den Buchstaben davor.','Sag das ABC leise bis zu diesem Buchstaben auf.','Der nächste Buchstabe ist der gesuchte.']))],
- mit:[{q:'Welcher Buchstabe fehlt?',fig:reiheFig(['K','L','_','N'],110),steps:['Der Buchstabe davor ist L.','Wir sagen leise auf: … J, K, L …','Nach dem L kommt das M.','Also: K L M N.']}],
+ mit:[{q:'Welcher Buchstabe fehlt?',fig:reiheFig(['K','L','_','N'],110).replace('class="lk"','class="lk hluecke"'),steps:[gFrage('Welcher Buchstabe steht vor der Lücke?','L',['K','N'],'L – wir sagen leise auf: … J, K, L …'),gFrage('Welcher Buchstabe kommt nach dem L?','M',['N','O'],'Nach dem L kommt das M.',{fuell:'M'}),'Also: K L M N.']}],
  ex:[
   {b:'Reihenfolge legen',type:'reihe',icon:'build',txt:'Buchstaben ordnen · immer neu',gen:m=>[0,1,2].map(()=>{if(m){const L=take(ABC,6).sort();return {type:'reihe',q:'Lege die Buchstaben in die ABC-Reihenfolge.',cards:L,lob:`Richtig: ${L.join(' ')}.`};}
     const s=rnd(21),L=ABC.slice(s,s+5);return {type:'reihe',q:'Lege die Buchstaben in die richtige Reihenfolge.',cards:L,lob:`Richtig: ${L.join(' ')}.`};})},
@@ -1080,7 +1082,7 @@ const THEMEN=[
  ziel:['Ich ordne Wörter nach dem 1. Buchstaben.'],
  impuls:{q:'Welches Wort kommt im ABC zuerst?',fig:wReihe([['Hund','🐶'],['Affe','🐒'],['Zebra','🦓']]),sub:'Schaut auf den ersten Buchstaben.'},
  info:[kasten(AC[4],symTxt('1.',92,40),'So geht es','Wörter nach dem ABC ordnen',sowie(['Schau auf den <b>ersten</b> Buchstaben.','Welcher Buchstabe kommt im ABC zuerst?','Dieses Wort kommt nach vorne.']))],
- mit:[{q:'Ordne: Maus, Apfel, Tiger',fig:wReihe([['Maus','🐭'],['Apfel','🍎'],['Tiger','🐯']],70),steps:['Die ersten Buchstaben: M, A, T.','Im ABC kommt zuerst A, dann M, dann T.','Also: Apfel, Maus, Tiger.']}],
+ mit:[{q:'Ordne: Maus, Apfel, Tiger',fig:wReihe([['Maus','🐭'],['Apfel','🍎'],['Tiger','🐯']],70),steps:['Wir schauen auf den ersten Buchstaben: M, A, T.',gFrage('Welches Wort kommt zuerst?','Apfel',['Maus','Tiger'],'A kommt im ABC vor M und T.'),gFrage('Und welches Wort kommt danach?','Maus',['Tiger'],'M kommt vor T.'),'Also: <span class="gl">Apfel, Maus, Tiger</span>']}],
  ex:[
   {b:'Wörter ordnen',type:'reihe',icon:'build',txt:'Reihenfolge · immer neu',gen:m=>[0,1,2].map(()=>ordnenAufg(ersteVerschieden(m?6:4),'Ordne die Wörter nach dem ABC.','Richtig – alle Wörter stehen in ABC-Reihenfolge!'))},
   {b:'Welches Wort zuerst?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:m=>[0,1,2,3,4].map(()=>zuerstAufg(ersteVerschieden(3),'Welches Wort kommt im ABC zuerst?'))}],
@@ -1091,7 +1093,7 @@ const THEMEN=[
  ziel:['Ich ordne Wörter nach dem 2. Buchstaben.'],zielMehr:['Ich ordne Wörter nach dem 3. Buchstaben.'],
  impuls:{q:'Affe, Auto, Ampel – wer kommt zuerst?',fig:wReihe([['Auto','🚗'],['Affe','🐒'],['Ampel','🚦']]),sub:'Der erste Buchstabe ist gleich …'},
  info:[kasten(AC[5],symTxt('2.',92,40),'So geht es','Der erste Buchstabe ist gleich?',sowie(['Dann schau auf den <b>zweiten</b> Buchstaben.','A<b>f</b>fe · A<b>m</b>pel · A<b>u</b>to','f kommt vor m, m kommt vor u.']))],
- mit:[{q:'Ordne: Hund, Hase, Herz',fig:wReihe([['Hund','🐶'],['Hase','🐰'],['Herz','❤️']],70),steps:['Alle beginnen mit H.','Die zweiten Buchstaben: u, a, e.','Im ABC: a, e, u.','Also: Hase, Herz, Hund.']}],
+ mit:[{q:'Ordne: Hund, Hase, Herz',fig:wReihe([['Hund','🐶'],['Hase','🐰'],['Herz','❤️']],70),steps:[gFrage('Alle beginnen mit H. Worauf schauen wir jetzt?','auf den 2. Buchstaben',['auf den letzten Buchstaben','auf die Länge'],'Die zweiten Buchstaben: u, a, e.'),gFrage('Welcher kommt im ABC zuerst: u, a oder e?','a',['e','u'],'Im ABC: a, e, u.'),'Also: <span class="gl">Hase, Herz, Hund</span>']}],
  ex:[
   {b:'Wörter ordnen',type:'reihe',icon:'build',txt:'Reihenfolge · immer neu',gen:m=>take(m?G3:G2,3).map(g=>ordnenAufg(take(g,4),m?'Ordne nach dem ABC. Schau auf den 3. Buchstaben!':'Ordne nach dem ABC. Schau auf den 2. Buchstaben!','Richtig – genau hingeschaut!'))},
   {b:'Welches Wort zuerst?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:m=>take(G2,5).map(g=>zuerstAufg(take(g,3),'Welches Wort kommt im ABC zuerst?'))}]},

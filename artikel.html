@@ -758,6 +758,8 @@ const quiet=()=>{TM.forEach(clearTimeout);TM.clear();IV.forEach(clearInterval);I
 /* ===== Der, die, das – ein, eine · Deutsch Klasse 2 (Plan 16.12., bestätigt) =====
    Farben wie in der DaZ-Präsentation: der blau, die rot, das grün.
    Kacheln: Der, die, das · Die Artikelprobe · Der, die oder das? · Ein und eine · Ein Hund – der Hund · Viele: die · Artikel-Spiele. */
+/* Frage-Schritt für Gemeinsam: richtige Antwort zuerst angeben, Reihenfolge wird gemischt (Paket 4) */
+const gFrage=(f,richtig,falsch,a,extra={})=>{const o=shuffle([String(richtig),...falsch.map(String)]);return {f,o,ok:o.indexOf(String(richtig)),a,...extra};};
 /* ===== Gemeinsame Bausteine der Deutsch-Präsentationen (FRESCH, Merkwörter, Nomen mit Endungen …) =====
    Wird von build.py an der Markierung „BASIS“ eingesetzt. */
 const SC={schw:'#7b4fc4',verl:'#b8730a',abl:'#18766d',kurz:'#2563a8',merk:'#c2407e',gross:'#3f7d20',mix:'#56657a'};

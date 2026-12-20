@@ -758,6 +758,8 @@ const quiet=()=>{TM.forEach(clearTimeout);TM.clear();IV.forEach(clearInterval);I
 /* ===== Zeitformen – Deutsch Klasse 3–4 (19.12., Wunsch) =====
    Auswahl oben: Klasse 3 (Präsens, Präteritum, Perfekt) oder Klasse 4 (dazu Futur).
    Kacheln: Gestern – heute – morgen · Präsens · Präteritum · Perfekt · Futur · Zeitform bestimmen · Signalwörter. */
+/* Frage-Schritt für Gemeinsam: richtige Antwort zuerst angeben, Reihenfolge wird gemischt (Paket 4) */
+const gFrage=(f,richtig,falsch,a,extra={})=>{const o=shuffle([String(richtig),...falsch.map(String)]);return {f,o,ok:o.indexOf(String(richtig)),a,...extra};};
 /* ===== Gemeinsame Bausteine der Deutsch-Präsentationen (FRESCH, Merkwörter, Nomen mit Endungen …) =====
    Wird von build.py an der Markierung „BASIS“ eingesetzt. */
 const SC={schw:'#7b4fc4',verl:'#b8730a',abl:'#18766d',kurz:'#2563a8',merk:'#c2407e',gross:'#3f7d20',mix:'#56657a'};
@@ -1009,20 +1011,20 @@ const THEMEN=[
  ziel:['Ich erkenne, ob etwas vergangen ist, gerade passiert oder noch kommt.'],
  impuls:{q:'Mia spielte Fußball. · Mia spielt Fußball.',fig:'',sub:'Was ist der Unterschied?'},
  info:[kasten(AC[0],symTxt('⏱',92,40),'Zeitstrahl','Das Verb verrät die Zeit',zstrahl)],
- mit:[{q:'Wann passiert das?',fig:`<div class="zfsatz">Die Kinder sind nach Hause gegangen.</div>`,steps:['Das Verb: sind … gegangen.','Das ist schon vorbei – Vergangenheit.','Zeitform: Perfekt.']}],
+ mit:[{q:'Wann passiert das?',fig:`<div class="zfsatz">Die Kinder sind nach Hause gegangen.</div>`,steps:[gFrage('Wo ist das Verb?','sind … gegangen',['die Kinder','nach Hause'],'Das Verb hat zwei Teile: sind … gegangen.'),gFrage('Wann passiert das?','schon vorbei',['jetzt','später'],'Es ist schon passiert – Vergangenheit.'),gFrage('Welche Zeitform ist das?','Perfekt',['Präsens','Präteritum'],'Zwei Teile mit „sind“ – Perfekt.')]}],
  ex:[{b:'Wann passiert das?',type:'choose',icon:'uhr',txt:'6 Sätze · immer neu',gen:()=>[0,1,2,3,4,5].map(wannAufg)}]},
 {t:'Präsens',kurz:'Es passiert jetzt.',c:AC[1],sym:symTxt('▶',70,36),
  ziel:['Ich erkenne und bilde das Präsens.'],
  impuls:{q:'Heute ___ Ben ein Buch.',fig:'',sub:'Welches Verb passt?'},
  info:[kasten(ZF.pr[2],symTxt('▶',92,40),'Präsens','Gegenwart',`<div class="zfsatz">Ben liest ein Buch.</div>${merkBox('Das Präsens sagt, was <b>jetzt</b> passiert – oder was immer so ist.','Ich lese, du liest, er liest, wir lesen …')}`)],
- mit:[{q:'Präsens bilden',fig:`<div class="zfsatz">springen → Lea ___ hoch.</div>`,steps:['Wer? Lea – eine Person.','Lea springt hoch.']}],
+ mit:[{q:'Präsens bilden',fig:`<div class="zfsatz">springen → Lea <span class="hluecke">&nbsp;</span> hoch.</div>`,steps:[gFrage('Wer springt?','Lea – eine Person',['mehrere Kinder','ich'],'Lea – das ist wie „sie“.'),gFrage('Welche Form passt?','springt',['springen','sprang'],'Lea springt hoch.',{fuell:'springt'})]}],
  ex:[{b:'Welches Verb passt?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:()=>[0,1,2,3,4].map(luecke('pr'))},
   {b:'Satz im Präsens',type:'choose',icon:'choose',txt:'4 Aufgaben · immer neu',gen:()=>[0,1,2,3].map(formWahl('pr'))}]},
 {t:'Präteritum',kurz:'die Erzählzeit',c:AC[2],sym:symTxt('⏪',70,32),
  ziel:['Ich erkenne und bilde das Präteritum.'],
  impuls:{q:'Gestern ___ Ben ein Buch.',fig:'',sub:'Wie heißt das Verb in der Vergangenheit?'},
  info:[kasten(ZF.pt[2],symTxt('⏪',92,40),'Präteritum','Vergangenheit – ein Wort',`<div class="zft" style="--k:${ZF.pt[2]}"><span>spielen</span><b>er spielte</b><span>gehen</span><b>er ging</b><span>lesen</span><b>er las</b></div>${merkBox('Im Präteritum schreibt man Geschichten und Berichte.','Viele Verben ändern sich ganz: gehen – ging, sehen – sah.')}`)],
- mit:[{q:'Präteritum bilden',fig:`<div class="zfsatz">fahren → Gestern ___ wir mit dem Rad.</div>`,steps:['fahren ändert sich: fuhr.','Gestern fuhren wir mit dem Rad.']}],
+ mit:[{q:'Präteritum bilden',fig:`<div class="zfsatz">fahren → Gestern <span class="hluecke">&nbsp;</span> wir mit dem Rad.</div>`,steps:[gFrage('Wann war das?','gestern – vorbei',['heute','morgen'],'Gestern – das ist vorbei.'),gFrage('Welche Form passt?','fuhren',['fahren','fuhr'],'fahren ändert sich: wir fuhren.',{fuell:'fuhren'})]}],
  ex:[{b:'Welches Verb passt?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:()=>[0,1,2,3,4].map(luecke('pt'))},
   {b:'Satz im Präteritum',type:'choose',icon:'choose',txt:'4 Aufgaben · immer neu',gen:()=>[0,1,2,3].map(formWahl('pt'))},
   {b:'Präteritum-Memory',type:'memory',icon:'stern',game:true,gen:()=>praetMemo()}]},
@@ -1030,7 +1032,7 @@ const THEMEN=[
  ziel:['Ich bilde das Perfekt mit „hat“ oder „ist“.'],
  impuls:{q:'Ben ___ ein Buch gelesen.',fig:'',sub:'hat oder ist?'},
  info:[kasten(ZF.pf[2],symTxt('✓',92,44),'Perfekt','Zwei Teile',`<div class="zfsatz">Ben <span style="color:${ZF.pf[2]}">hat</span> ein Buch <span style="color:${ZF.pf[2]}">gelesen</span>.</div>${merkBox('Perfekt: <b>hat</b> oder <b>ist</b> + Partizip am Satzende.','Wir sprechen meist im Perfekt: Ich bin gerannt. Ich habe gegessen.')}`)],
- mit:[{q:'hat oder ist?',fig:`<div class="zfsatz">Lea ___ nach Hause gegangen.</div>`,steps:['gehen ist eine Bewegung von einem Ort zum anderen.','Lea ist nach Hause gegangen.']}],
+ mit:[{q:'hat oder ist?',fig:`<div class="zfsatz">Lea <span class="hluecke">&nbsp;</span> nach Hause gegangen.</div>`,steps:[gFrage('Bewegt sich Lea von einem Ort zum anderen?','ja',['nein'],'gehen: von der Schule nach Hause.'),gFrage('hat oder ist?','ist',['hat'],'Bei Bewegungen von Ort zu Ort: ist.',{fuell:'ist'})]}],
  ex:[{b:'hat oder ist?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:()=>[0,1,2,3,4].map(luecke('pf'))},
   {b:'Das Partizip',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:()=>[0,1,2,3,4].map(partWahl)},
   {b:'Satz im Perfekt',type:'choose',icon:'choose',txt:'4 Aufgaben · immer neu',gen:()=>[0,1,2,3].map(formWahl('pf'))}]},
@@ -1038,19 +1040,19 @@ const THEMEN=[
  ziel:['Ich bilde das Futur mit „wird“ und der Grundform.'],
  impuls:{q:'Morgen ___ Ben ein Buch lesen.',fig:'',sub:'Was fehlt?'},
  info:[kasten(ZF.fu[2],symTxt('⏩',92,40),'Futur','Zukunft',`<div class="zfsatz">Ben <span style="color:${ZF.fu[2]}">wird</span> ein Buch <span style="color:${ZF.fu[2]}">lesen</span>.</div>${merkBox('Futur: <b>wird/werden</b> + Grundform am Satzende.')}`)],
- mit:[{q:'Futur bilden',fig:`<div class="zfsatz">Die Kinder ___ ein Lied singen.</div>`,steps:['Mehrere Kinder: werden.','Die Kinder werden ein Lied singen.']}],
+ mit:[{q:'Futur bilden',fig:`<div class="zfsatz">Die Kinder <span class="hluecke">&nbsp;</span> ein Lied singen.</div>`,steps:[gFrage('Wie viele singen?','mehrere Kinder',['ein Kind'],'Die Kinder – mehrere, wie „sie“.'),gFrage('Welche Form von „werden“ passt?','werden',['wird','wirst'],'Die Kinder werden ein Lied singen.',{fuell:'werden'})]}],
  ex:[{b:'Satz im Futur',type:'choose',icon:'choose',txt:'4 Aufgaben · immer neu',gen:()=>[0,1,2,3].map(()=>{const f=formWahl('fu');return f();})}]},
 {t:'Zeitform bestimmen',kurz:'Sätze sortieren',c:AC[5],sym:symTxt('?',70,40),
  ziel:['Ich bestimme die Zeitform eines Satzes.'],
  get impuls(){return {q:'Welche Zeitform?',fig:`<div class="zfsatz">${satz(V[5],'pf',{n:0})}</div>`,sub:'Woran erkennt ihr das?'};},
  get info(){return [kasten(AC[5],symTxt('?',92,44),'Zeitformen','Auf einen Blick',`<div class="zft">${ZEITEN().map(t=>`<b style="color:${ZF[t][2]}">${ZF[t][0]}</b><span>${satz(V[0],t,{n:0})}</span>`).join('')}</div>`)];},
- mit:[{q:'Bestimmen',fig:`<div class="zfsatz">Die Kinder schwammen im See.</div>`,steps:['Ein Verb: schwammen.','Es ist vorbei – Vergangenheit, ein Wort.','Präteritum.']}],
+ mit:[{q:'Bestimmen',fig:`<div class="zfsatz">Die Kinder schwammen im See.</div>`,steps:[gFrage('Wo ist das Verb?','schwammen',['Kinder','See'],'Das Verb: schwammen.'),gFrage('Wie viele Teile hat das Verb?','ein Wort',['zwei Teile'],'Nur ein Wort.'),gFrage('Welche Zeitform?','Präteritum',['Perfekt','Präsens'],'Vorbei und ein Wort – Präteritum.')]}],
  ex:[{b:'Sätze sortieren',type:'sort',icon:'sort',txt:'Sortieren · immer neu',gen:()=>[sortAufg()]}]},
 {t:'Signalwörter',kurz:'gestern, heute, morgen',c:AC[6],sym:symTxt('!',70,40),
  ziel:['Ich nutze Signalwörter, um die richtige Zeitform zu wählen.'],
  impuls:{q:'Gestern · Heute · Morgen',fig:'',sub:'Welche Zeitform passt zu welchem Wort?'},
  get info(){return [kasten(AC[6],symTxt('!',92,44),'Signalwörter','Sie verraten die Zeit',tabelle(AC[6],[['⏪ Vergangenheit','gestern, letzte Woche, früher'],['▶ Gegenwart','heute, jetzt, gerade'],...(K4()?[['⏩ Zukunft','morgen, nächste Woche, bald']]:[])]))];},
- mit:[{q:'Signalwort finden',fig:`<div class="zfsatz">Letzte Woche fuhren wir ans Meer.</div>`,steps:['Signalwort: letzte Woche.','Das ist vorbei.','Das Verb steht in der Vergangenheit: fuhren.']}],
+ mit:[{q:'Signalwort finden',fig:`<div class="zfsatz">Letzte Woche fuhren wir ans Meer.</div>`,steps:[gFrage('Welches Signalwort steht im Satz?','letzte Woche',['ans Meer','wir'],'„Letzte Woche“ zeigt die Zeit.'),gFrage('Wann war das?','vorbei',['jetzt','später'],'Letzte Woche ist vorbei.'),gFrage('Welches Wort ist das Verb in der Vergangenheit?','fuhren',['Meer','Woche'],'fuhren – Präteritum.')]}],
  ex:[{b:'Welcher Satz passt?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:()=>[0,1,2,3,4].map(signalAufg)}]}];
 
 /* Kachelbilder (Auftrag an ChatGPT, 19.12.): fehlt ein Bild, zeigt die Übersicht das Symbol */

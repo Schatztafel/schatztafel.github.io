@@ -707,6 +707,9 @@ const $=id=>document.getElementById(id);
 const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
 const take=(a,n)=>shuffle(a).slice(0,n);
+/* Frage-Schritt für Gemeinsam: richtige Antwort zuerst angeben, Reihenfolge wird gemischt (Paket 4) */
+const gFrage=(f,richtig,falsch,a,extra={})=>{const o=shuffle([String(richtig),...falsch.map(String)]);return {f,o,ok:o.indexOf(String(richtig)),a,...extra};};
+
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 /* Satz mit Markierungen: Wort:N Nomen, :V Verb, :A Adjektiv, :E Name, :W Fragewort */
@@ -1318,8 +1321,8 @@ const DTHEMEN=[
   seite('Fertig – oder es geht mir nicht gut',karten(['fertig','schlecht'])),
   seite('Stopp!',karten(['stopp'])+merkBox('Du darfst immer Stopp sagen.','Wenn jemand nicht aufhört: Hol Hilfe bei einer Lehrerin oder einem Lehrer.')),
   {mehr:true,html:seite('Noch mehr Sätze',karten(['langsam','weh','kalt','wo','mitspielen']))}],
- mit:[{q:'Was sagst du?',fig:`<div class="dzf">${bildH(WB.durst,150)}</div>`,steps:['Du hast Durst.','Du meldest dich.','Du sagst: Ich habe Durst. Darf ich trinken?']},
-  {q:'Du verstehst etwas nicht.',fig:`<div class="dzf">${bildH(WB.verstehe,150)}</div>`,steps:['Du meldest dich.','Du sagst: Ich verstehe das nicht.','Oder du sagst: Noch einmal, bitte!']}],
+ mit:[{q:'Was sagst du?',fig:`<div class="dzf">${bildH(WB.durst,150)}</div>`,steps:['Du hast Durst.','Du meldest dich.',gFrage('Was sagst du?','Ich habe Durst. Darf ich trinken?',['Ich bin müde.','Tschüss!'],'Ich habe Durst. Darf ich trinken?'),'Alle sprechen den Satz nach.']},
+  {q:'Du verstehst etwas nicht.',fig:`<div class="dzf">${bildH(WB.verstehe,150)}</div>`,steps:['Du meldest dich.',gFrage('Was sagst du?','Ich verstehe das nicht.',['Ich habe Hunger.','Hallo!'],'Ich verstehe das nicht.'),'Oder du sagst: Noch einmal, bitte!','Alle sprechen beide Sätze nach.']}],
  woerter:L(W_ALLE),
  druck:[druckKarten('Wichtige Sätze',W_ALLE)],
  ex:[
@@ -1339,8 +1342,8 @@ const DTHEMEN=[
   seite('Farben',karten(FARBEN.slice(0,10))),
   {mehr:true,html:seite('Noch mehr Farben',karten(['f_grau','f_bunt']))},
   seite('Wie viele?',`<div class="dzf">${zaehlBild(4,'🍎')}<span class="pfeil" style="font-size:80px">→</span>${deH(WB.z4,110)}${ue(WB.z4)}</div>`)],
- mit:[{q:'Wir zählen',fig:`<div class="dzf">${zaehlBild(5,'⭐')}</div>`,steps:['eins','zwei','drei','vier','fünf – Das sind fünf Sterne.']},
-  {q:'Welche Farbe hat das?',fig:`<div class="dzf">${EMO('🍎',120)}${EMO('🍌',120)}${EMO('🥒',120)}</div>`,steps:['Der Apfel ist rot.','Die Banane ist gelb.','Die Gurke ist grün.']}],
+ mit:[{q:'Wir zählen',fig:`<div class="dzf">${zaehlBild(5,'⭐')}</div>`,steps:['Wir zählen laut und zeigen auf jeden Stern: eins, zwei, drei, vier, fünf.',gFrage('Wie viele Sterne sind es?','fünf',['vier','sechs'],'Das sind fünf Sterne.')]},
+  {q:'Welche Farbe hat das?',fig:`<div class="dzf">${EMO('🍎',120)}${EMO('🍌',120)}${EMO('🥒',120)}</div>`,steps:[gFrage('Der Apfel ist …','rot',['gelb','grün'],'Der Apfel ist rot.'),gFrage('Die Banane ist …','gelb',['rot','grün'],'Die Banane ist gelb.'),gFrage('Die Gurke ist …','grün',['rot','gelb'],'Die Gurke ist grün.')]}],
  woerter:L([...ZAHLEN,...FARBEN]),
  druck:[druckKarten('Zahlen und Farben',[...ZAHLEN.slice(1),...FARBEN])],
  ex:[

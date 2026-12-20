@@ -758,6 +758,8 @@ const quiet=()=>{TM.forEach(clearTimeout);TM.clear();IV.forEach(clearInterval);I
 /* ===== Wörtliche Rede – Deutsch Klasse 3–4 (19.12., Wunsch) =====
    Auswahl oben: Klasse 3 oder 4 (Klasse 4: Begleitsatz auch in der Mitte).
    Kacheln: Was ist wörtliche Rede? · Begleitsatz vorne · Begleitsatz hinten · Begleitsatz in der Mitte · Fragen und Ausrufe · Statt „sagt“ · Richtig oder falsch? */
+/* Frage-Schritt für Gemeinsam: richtige Antwort zuerst angeben, Reihenfolge wird gemischt (Paket 4) */
+const gFrage=(f,richtig,falsch,a,extra={})=>{const o=shuffle([String(richtig),...falsch.map(String)]);return {f,o,ok:o.indexOf(String(richtig)),a,...extra};};
 /* ===== Gemeinsame Bausteine der Deutsch-Präsentationen (FRESCH, Merkwörter, Nomen mit Endungen …) =====
    Wird von build.py an der Markierung „BASIS“ eingesetzt. */
 const SC={schw:'#7b4fc4',verl:'#b8730a',abl:'#18766d',kurz:'#2563a8',merk:'#c2407e',gross:'#3f7d20',mix:'#56657a'};
@@ -1033,13 +1035,13 @@ const THEMEN=[
  ziel:['Ich erkenne die wörtliche Rede.'],
  impuls:{q:'Was sagt Mia?',fig:`<div class="bubble klein"><span class="pe">👧</span><span class="bl">Komm schnell her!</span></div>`,sub:'Wie schreibt man das in einer Geschichte?'},
  info:[kasten(AC[0],symTxt('„“',92,36),'Wörtliche Rede','In Redezeichen',`<div class="bubble klein"><span class="pe">👧</span><span class="bl">Komm schnell her!</span></div><div class="wrb">${mark(bsp1)}</div>${merkBox('Was jemand <b>wörtlich</b> sagt, steht zwischen den Redezeichen: unten „ und oben “.','Der Begleitsatz sagt, wer spricht.')}`)],
- mit:[{q:'Wer spricht? Was wird gesagt?',fig:`<div class="wrb">Ben sagt: „Ich habe Hunger.“</div>`,steps:['Begleitsatz: Ben sagt','Wörtliche Rede: Ich habe Hunger.','Die wörtliche Rede steht in „ “.']}],
+ mit:[{q:'Wer spricht? Was wird gesagt?',fig:`<div class="wrb">Ben sagt: „Ich habe Hunger.“</div>`,steps:[gFrage('Wer spricht?','Ben',['Hunger','niemand'],'Begleitsatz: Ben sagt'),gFrage('Was wird gesagt?','Ich habe Hunger.',['Ben sagt'],'Das ist die wörtliche Rede.'),gFrage('Woran erkennst du die wörtliche Rede?','an den Redezeichen „ “',['am Doppelpunkt allein','am großen Anfangsbuchstaben'],'Die wörtliche Rede steht in „ “.')]}],
  ex:[{b:'Was wird gesagt?',type:'tap',icon:'tap',txt:'5 Sätze · immer neu',gen:()=>[0,1,2,3,4].map(tapRede)}]},
 {t:'Begleitsatz vorne',kurz:'mit Doppelpunkt',c:AC[1],sym:symTxt(':„',70,30),
  ziel:['Ich setze die Zeichen, wenn der Begleitsatz vorne steht.'],
  impuls:{q:'Mia ruft Komm schnell her',fig:'',sub:'Welche Zeichen fehlen?'},
  info:[kasten(AC[1],symTxt(':„',92,34),'Begleitsatz vorne','Doppelpunkt – Redezeichen',`<div class="wrb">${mark(bsp1)}</div>${merkBox('Begleitsatz – <b>Doppelpunkt</b> – „wörtliche Rede mit Satzzeichen“')}`)],
- mit:[{q:'Zeichen setzen',fig:`<div class="wrb">Tom fragt Hast du Zeit</div>`,steps:['Nach dem Begleitsatz: Doppelpunkt.','Dann unten „ – die Frage – Fragezeichen – oben “.','Tom fragt: „Hast du Zeit?“']}],
+ mit:[{q:'Zeichen setzen',fig:`<div class="wrb">Tom fragt<span class="hluecke" data-l="a">&nbsp;</span> <span class="hluecke" data-l="b">&nbsp;</span>Hast du Zeit<span class="hluecke" data-l="c">&nbsp;</span><span class="hluecke" data-l="d">&nbsp;</span></div>`,steps:[gFrage('Was kommt nach dem Begleitsatz?','Doppelpunkt :',['Komma ,','Punkt .'],'Tom fragt:',{fuell:':',wo:'a'}),gFrage('Wie beginnt die wörtliche Rede?','mit „ unten',['mit “ oben','ohne Zeichen'],'Unten „',{fuell:'„',wo:'b'}),gFrage('Welches Zeichen steht am Ende der Frage?','?',['.','!'],'Eine Frage – Fragezeichen, dann oben “.',{fuell:['?','“'],wo:['c','d']}),'Tom fragt: „Hast du Zeit?“']}],
  ex:[{b:'Richtig geschrieben?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:()=>[0,1,2,3,4].map(vorneWahl)},
   {b:'Welches Satzzeichen?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:()=>[0,1,2,3,4].map(zeichenWahl)},
   {b:'Satz bauen',type:'wrbau',icon:'build',txt:'4 Sätze · immer neu',anzKey:p=>p.rede,gen:()=>take(REDE,4).map(bauVorne)}]},
@@ -1047,27 +1049,27 @@ const THEMEN=[
  ziel:['Ich setze die Zeichen, wenn der Begleitsatz hinten steht.'],
  impuls:{q:'Ich habe Hunger sagt Ben',fig:'',sub:'Wo kommen die Zeichen hin? Was passiert mit dem Punkt?'},
  info:[kasten(AC[2],symTxt('“,',92,34),'Begleitsatz hinten','Komma nach den Redezeichen',`<div class="wrb">${mark(bsp2)}</div><div class="wrb">${mark(hinten('Tom',REDE[6]))}</div>${merkBox('Der <b>Punkt</b> der wörtlichen Rede fällt weg. ? und ! bleiben.','Nach dem oberen “ kommt ein Komma.')}`)],
- mit:[{q:'Zeichen setzen',fig:`<div class="wrb">Komm schnell her ruft Mia</div>`,steps:['Die wörtliche Rede kommt in „ “ – mit dem Ausrufezeichen.','Nach “ ein Komma.','„Komm schnell her!“, ruft Mia.']}],
+ mit:[{q:'Zeichen setzen',fig:`<div class="wrb"><span class="hluecke" data-l="a">&nbsp;</span>Komm schnell her<span class="hluecke" data-l="b">&nbsp;</span><span class="hluecke" data-l="c">&nbsp;</span><span class="hluecke" data-l="d">&nbsp;</span> ruft Mia.</div>`,steps:[gFrage('Wie beginnt die wörtliche Rede?','„',['“',':'],'Unten „',{fuell:'„',wo:'a'}),gFrage('Welches Zeichen steht am Ende der Rede?','!',['.','?'],'Mia ruft – Ausrufezeichen, dann oben “.',{fuell:['!','“'],wo:['b','c']}),gFrage('Was kommt nach “?','Komma ,',['Punkt .','Doppelpunkt :'],'Nach dem Redezeichen ein Komma.',{fuell:',',wo:'d'}),'„Komm schnell her!“, ruft Mia.']}],
  ex:[{b:'Richtig geschrieben?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:()=>[0,1,2,3,4].map(hintenWahl)},
   {b:'Satz bauen',type:'wrbau',icon:'build',txt:'4 Sätze · immer neu',anzKey:p=>p.rede,gen:()=>take(REDE,4).map(bauHinten)}]},
 {t:'Begleitsatz in der Mitte',kurz:'zwei Teile',c:AC[3],sym:symTxt('„,“',70,26),get zusatz(){return !K4();},
  ziel:['Ich setze die Zeichen, wenn der Begleitsatz in der Mitte steht.'],
  impuls:{q:'Ich glaube sagt Mia es regnet gleich',fig:'',sub:'Wie viele Redezeichen braucht ihr?'},
  info:[kasten(AC[3],symTxt('„,“',92,28),'Begleitsatz in der Mitte','Zwei Teile wörtliche Rede',`<div class="wrb">${mark(bsp3)}</div>${merkBox('Beide Teile der wörtlichen Rede stehen in „ “. Der Begleitsatz steht zwischen zwei <b>Kommas</b>.')}`)],
- mit:[{q:'Zeichen setzen',fig:`<div class="wrb">Komm ruft Mia wir gehen nach Hause</div>`,steps:['Erster Teil: „Komm“,','Begleitsatz: ruft Mia,','Zweiter Teil: „wir gehen nach Hause!“']}],
+ mit:[{q:'Zeichen setzen',fig:`<div class="wrb"><span class="hluecke" data-l="a">&nbsp;</span>Komm<span class="hluecke" data-l="b">&nbsp;</span><span class="hluecke" data-l="c">&nbsp;</span> ruft Mia<span class="hluecke" data-l="d">&nbsp;</span> <span class="hluecke" data-l="e">&nbsp;</span>wir gehen nach Hause<span class="hluecke" data-l="f">&nbsp;</span><span class="hluecke" data-l="g">&nbsp;</span></div>`,steps:[gFrage('Wie viele Teile hat die wörtliche Rede?','zwei',['einen','drei'],'„Komm“ und „wir gehen nach Hause“ – der Begleitsatz steht in der Mitte.'),gFrage('Erster Teil: Welche Zeichen kommen um „Komm“?','„Komm“,',['„Komm.“','Komm:'],'Redezeichen und danach ein Komma.',{fuell:['„','“',','],wo:['a','b','c']}),gFrage('Was kommt nach „ruft Mia“?','Komma ,',['Punkt .','Doppelpunkt :'],'Der Begleitsatz endet mit einem Komma.',{fuell:',',wo:'d'}),gFrage('Zweiter Teil: Wie endet er?','!“',['.“','“.'],'Mia ruft – Ausrufezeichen, dann oben “.',{fuell:['„','!','“'],wo:['e','f','g']})]}],
  ex:[{b:'Richtig geschrieben?',type:'choose',icon:'choose',txt:'4 Aufgaben · immer neu',gen:()=>[0,1,2,3].map(mitteWahl)},
   {b:'Satz bauen',type:'wrbau',icon:'build',txt:'4 Sätze · immer neu',anzKey:p=>p.rede,gen:()=>take(MITTE,4).map(bauMitte)}]},
 {t:'Statt „sagt“',kurz:'passende Wörter fürs Sprechen',c:AC[4],sym:symTxt('💬',70,30),
  ziel:['Ich wähle passende Verben statt „sagt“.'],
  impuls:{q:'„Pst, das Baby schläft“, sagt Mama.',fig:'',sub:'Welches Wort passt besser als „sagt“?'},
  info:[kasten(AC[4],symTxt('💬',92,40),'Wortfeld „sagen“','Abwechslung im Begleitsatz',tabelle(AC[4],[['leise','flüstert, murmelt'],['laut','ruft, brüllt, schreit'],['fröhlich','jubelt, lacht, lobt'],['traurig','jammert, schluchzt'],['Frage und Antwort','fragt, antwortet']]))],
- mit:[{q:'Passt das Wort?',fig:`<div class="wrb">„Hurra, wir haben gewonnen!“, ___ Ben.</div>`,steps:['Ben freut sich.','„jubelt“ passt gut.','„Hurra, wir haben gewonnen!“, jubelt Ben.']}],
+ mit:[{q:'Passt das Wort?',fig:`<div class="wrb">„Hurra, wir haben gewonnen!“, <span class="hluecke">&nbsp;</span> Ben.</div>`,steps:[gFrage('Wie fühlt sich Ben?','froh',['traurig','müde'],'Ben hat gewonnen – er freut sich.'),gFrage('Welches Wort passt am besten?','jubelt',['flüstert','jammert'],'„jubelt“ passt zur Freude.',{fuell:'jubelt'})]}],
  ex:[{b:'Welches Wort passt?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:()=>[0,1,2,3,4].map(sagenWahl)}]},
 {t:'Richtig oder falsch?',kurz:'Zeichen prüfen',c:AC[5],sym:symTxt('✓',70,40),
  ziel:['Ich prüfe, ob die Zeichen richtig gesetzt sind.'],
  impuls:{q:'Ben sagt „Ich habe Hunger.“',fig:'',sub:'Stimmt alles?'},
  info:[kasten(AC[5],symTxt('✓',92,44),'Prüfen','Meine Checkliste',`<ol class="sowie"><li>Stehen die gesprochenen Wörter in „ “?</li><li>Begleitsatz vorne: Doppelpunkt?</li><li>Begleitsatz hinten: Komma nach “ und kein Punkt in der Rede?</li><li>Satzzeichen ? und ! innen?</li></ol>`)],
- mit:[{q:'Fehler finden',fig:`<div class="wrb">„Ich komme gleich.“ antwortet Lea.</div>`,steps:['Der Punkt in der Rede muss weg.','Nach “ fehlt das Komma.','„Ich komme gleich“, antwortet Lea.']}],
+ mit:[{q:'Fehler finden',fig:`<div class="wrb">„Ich komme gleich.“ antwortet Lea.</div>`,steps:[gFrage('Der Begleitsatz steht hinten. Was passiert mit dem Punkt in der Rede?','Er fällt weg.',['Er bleibt.'],'Steht der Begleitsatz hinten, fällt der Punkt weg.'),gFrage('Was fehlt nach “?','ein Komma',['ein Punkt','nichts'],'Nach “ kommt ein Komma.'),'„Ich komme gleich“, antwortet Lea.']}],
  ex:[{b:'Stimmt das?',type:'stimmt',icon:'daumen',txt:'6 Sätze · immer neu',gen:()=>[0,1,2,3,4,5].map(richtigAufg)}]}];
 
 /* Kachelbilder (Auftrag an ChatGPT, 19.12.): fehlt ein Bild, zeigt die Übersicht das Symbol */

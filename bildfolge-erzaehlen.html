@@ -707,6 +707,9 @@ const $=id=>document.getElementById(id);
 const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
 const take=(a,n)=>shuffle(a).slice(0,n);
+/* Frage-Schritt für Gemeinsam: richtige Antwort zuerst angeben, Reihenfolge wird gemischt (Paket 4) */
+const gFrage=(f,richtig,falsch,a,extra={})=>{const o=shuffle([String(richtig),...falsch.map(String)]);return {f,o,ok:o.indexOf(String(richtig)),a,...extra};};
+
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 /* Satz mit Markierungen: Wort:N Nomen, :V Verb, :A Adjektiv, :E Name, :W Fragewort */
@@ -1269,7 +1272,7 @@ const ETHEMEN=[
  impuls:{q:'Was seht ihr auf den Bildern?',fig:raster(D),sub:'Erst nur schauen – noch nicht erzählen.'},
  info:[{get html(){return `<div class="prompt">Drei Fragen helfen dir</div><div class="fbsp">${bildH(D,0,300)}<div class="wfr">${[['Wer?','Ein Mädchen: Mia.'],['Wo?','Auf einer Wiese.'],['Was passiert?',SZ(D,MEHR)[0]]].map(([f,a],i)=>`<p style="--k:${AC[i+1]}"><b>${f}</b> ${a}</p>`).join('')}</div></div>`;}},
   `<div class="prompt">Schau dir zuerst alle Bilder an</div>${leiste(D,170)}${merkBox('Achte auf die Zahlen: Bild 1 ist der Anfang, das letzte Bild ist das Ende.','Erst schauen, dann erzählen.')}`],
- mit:[{q:'Was seht ihr auf Bild 3?',fig:bildH(D,2,300),get steps(){return ['Wer? Mia.','Wo? Unter einem Baum.',`Was passiert? Der Drachen ${MEHR?'hing':'hängt'} im Baum fest.`,`Und wie fühlt sich Mia? Sie ${MEHR?'war':'ist'} traurig.`];}}],
+ mit:[{q:'Was seht ihr auf Bild 3?',fig:bildH(D,2,300),get steps(){return [{f:'Wer ist zu sehen?',o:['Papa','Mia','Tom'],ok:1,a:'Mia.'},{f:'Wo ist Mia?',o:['unter einem Baum','im Haus','am Meer'],ok:0,a:'Unter einem Baum.'},{f:'Was passiert?',o:[`Der Drachen ${MEHR?'flog':'fliegt'} hoch.`,`Der Drachen ${MEHR?'hing':'hängt'} im Baum fest.`],ok:1,a:'Der Drachen steckt fest.'},{f:'Wie fühlt sich Mia?',o:['traurig','fröhlich'],ok:0,a:`Sie ${MEHR?'war':'ist'} traurig.`}];}}],
  ex:[exOrdnen,
   {b:'Wer und wo?',type:'choose',n:6,gen:m=>take(GESCH.flatMap(g=>[['wer',g],['wo',g]]),6).map(([f,g])=>{const r=g[f],o=shuffle([r,...take(GESCH.filter(x=>x[f]!==r).map(x=>x[f]),2)]);
     return {type:'choose',q:f==='wer'?'Wer spielt in der Geschichte mit?':'Wo spielt die Geschichte?',fig:leiste(g,140),opts:o,ok:o.indexOf(r),lob:`Richtig: ${r}.`,tipp:'Schau auf alle Bilder.'};})},
@@ -1281,7 +1284,7 @@ const ETHEMEN=[
  impuls:{q:'Wie fängt die Geschichte an – und wie hört sie auf?',fig:raster(D,150),sub:'Was ist das Problem in der Mitte?'},
  info:[{get html(){return `<div class="prompt">Anfang – Mitte – Ende</div><div class="ame">${[['Anfang','Wer? Wo?',[0]],['Mitte','Was passiert? Das Problem!',[1,2]],['Ende','Wie geht es aus?',[3]]].map(([t,u,b],k)=>`<div style="--k:${AC[k+1]}"><h3>${t}</h3><small>${u}</small><div class="bfl">${b.map(i=>bildH(D,i,165)).join('')}</div></div>`).join('')}</div>`;}},
   `<div class="prompt">Erzählwörter verbinden die Bilder</div><div class="ame">${[['Anfang',ANF.anfang],['Mitte',ANF.mitte],['Ende',ANF.ende]].map(([t,w],k)=>`<div style="--k:${AC[k+1]}"><h3>${t}</h3><p class="ew">${w.join('<br>')}</p></div>`).join('')}</div>${merkBox('Nicht immer „und dann“ – nimm verschiedene Erzählwörter.')}`],
- mit:[{get q(){return 'Welches Erzählwort passt zu Bild 2?';},fig:bildH(D,1,280),get steps(){return ['Bild 2 ist in der Mitte.','Hier passiert etwas Überraschendes.',`Plötzlich ${MEHR?'kam':'kommt'} ein starker Wind.`];}}],
+ mit:[{get q(){return 'Welches Erzählwort passt zu Bild 2?';},fig:bildH(D,1,280),get steps(){return ['Bild 2 ist in der Mitte.',{f:'Was passiert auf Bild 2?',o:['das Ende','etwas Überraschendes'],ok:1,a:'Ein starker Wind kommt.'},{f:'Welches Erzählwort passt?',o:['Am Ende','Plötzlich','Zuerst'],ok:1,a:`Plötzlich ${MEHR?'kam':'kommt'} ein starker Wind.`}];}}],
  ex:[
   exErzWort,exAnfSort,
   {b:'Was passiert dazwischen?',type:'dazwischen',icon:'lupe',game:true,gen:m=>[{type:'dazwischen',m}]},
@@ -1305,7 +1308,7 @@ const ETHEMEN=[
  impuls:{q:'Warum ist es schöner, wenn der Erzähler euch anschaut?',fig:`<div class="vbsp" style="gap:40px">${EMO('👀',110)}${EMO('🙋',110)}</div>`,sub:'Und warum soll man nicht ablesen?'},
  info:[`<div class="prompt">Schau deine Zuhörer an</div><div class="tbl vtab">${[['👀','Blickkontakt','Schau mal nach links, mal nach rechts in die Klasse.'],['🙈','nicht so','nicht auf den Boden, nicht zur Tafel, nicht auf den Zettel']].map(([e,h,t],i)=>`<div style="--k:${i?'#d64535':AC[3]};min-width:440px;max-width:600px">${EMO(e,70)}<h3>${h}</h3><p>${t}</p></div>`).join('')}</div>${merkBox('Wer die Zuhörer anschaut, merkt: Hören alle gut zu?')}`,
   `<div class="prompt">Frei erzählen mit einer Stichwortkarte</div><div class="skarte">${D.stich.map((w,i)=>`<div>${bildH(D,i,110)}<b>${w}</b></div>`).join('')}</div>${merkBox('Pro Bild 2 Stichwörter. Kurz draufschauen – dann die Kinder anschauen und erzählen.','Nicht ganze Sätze aufschreiben und ablesen.')}`],
- mit:[{q:'Welche Stichwörter passen zu Bild 2?',fig:bildH(D,1,280),steps:['Was ist wichtig? Der Wind und der Drachen fliegt weg.','Stichwörter: Wind · davon','Mehr braucht man nicht auf die Karte zu schreiben.']}],
+ mit:[{q:'Welche Stichwörter passen zu Bild 2?',fig:bildH(D,1,280),steps:[gFrage('Was ist auf Bild 2 wichtig?','Der Wind – der Drachen fliegt weg.',['Mia hat ein rotes Kleid.','Die Sonne scheint.'],'Wind und Drachen sind wichtig.'),gFrage('Welche Stichwörter passen?','Wind · davon',['Mia · rot','Baum · Papa'],'Stichwörter: Wind · davon'),'Mehr braucht man nicht auf die Karte zu schreiben.']}],
  ex:[
   {b:'Stichwörter finden',type:'choose',n:8,gen:m=>take(GESCH.flatMap(g=>[0,1,2,3].map(i=>({g,i}))),8).map(({g,i})=>{const r=g.stich[i],o=shuffle([r,...take(g.stich.filter((x,j)=>j!==i),2)]);
     return {type:'choose',q:`Welche Stichwörter passen zu Bild ${i+1}?`,fig:bildH(g,i,260),opts:o,ok:o.indexOf(r),lob:`Richtig: ${r}.`,tipp:'Was passiert genau auf diesem Bild?'};})},
@@ -1321,7 +1324,7 @@ const ETHEMEN=[
  info:[`<div class="prompt">Deine Stimme macht die Geschichte lebendig</div><div class="tbl vtab">${[['🤫','spannend','leise und langsam: „Plötzlich …“'],['😮','erschrocken','laut und schnell: „Oh nein!“'],['😄','froh','fröhlich: „Endlich!“']].map(([e,h,t],i)=>`<div style="--k:${AC[(i+4)%7]};min-width:340px">${EMO(e,70)}<h3>${h}</h3><p>${t}</p></div>`).join('')}</div>`,
   `<div class="prompt">Gefühlswörter</div><div class="gefg">${Object.entries(GEF).map(([w,e])=>`<span>${EMO(e,64)}<b>${w}</b></span>`).join('')}</div>${merkBox('Sag, wie sich die Figuren fühlen: Mia ist traurig.')}`,
   {get html(){return `<div class="prompt">Lass die Figuren sprechen</div><div class="fbsp">${bildH(D,2,280)}<div><div class="rede">${D.rede[2]}</div><p class="sub" style="font-size:34px">Mia ${MEHR?'rief':'ruft'}: ${D.rede[1]}</p></div></div>${merkBox('Was sagt die Figur? Sprich es mit ihrer Stimme.')}`;}}],
- mit:[{q:'Wie fühlt sich Mia auf Bild 4?',fig:bildH(D,3,280),get steps(){return [`Papa ${MEHR?'holte':'holt'} den Drachen herunter.`,`Mia ${MEHR?'war':'ist'} erleichtert und froh.`,`Mia ${MEHR?'rief':'ruft'}: „Danke, Papa!“ – mit froher Stimme.`];}}],
+ mit:[{q:'Wie fühlt sich Mia auf Bild 4?',fig:bildH(D,3,280),get steps(){return [{f:'Was passiert auf Bild 4?',o:[`Papa ${MEHR?'holte':'holt'} den Drachen herunter.`,`Mia ${MEHR?'weinte':'weint'}.`],ok:0,a:'Der Drachen ist wieder da.'},{f:'Wie fühlt sich Mia?',o:['traurig','erleichtert und froh'],ok:1,a:`Mia ${MEHR?'war':'ist'} erleichtert und froh.`},{f:'Mit welcher Stimme sagt Mia „Danke, Papa!“?',o:['mit froher Stimme','mit trauriger Stimme'],ok:0,a:`Mia ${MEHR?'rief':'ruft'}: „Danke, Papa!“`},'Sprecht es gemeinsam mit froher Stimme.'];}}],
  ex:[exGefuehl,
   {b:'Was sagt die Figur?',type:'choose',n:8,gen:m=>take(GESCH.flatMap(g=>[0,1,2,3].map(i=>({g,i}))),8).map(({g,i})=>{const r=g.rede[i],o=shuffle([r,...take(g.rede.filter((x,j)=>j!==i),2)]);
     return {type:'choose',q:`Was sagt ${g.wer.includes(' und ')?'ein Kind':g.wer} auf Bild ${i+1}?`,fig:bildH(g,i,220),opts:o,ok:o.indexOf(r),lob:'Richtig! Sprecht es mit passender Stimme.',tipp:'Was passiert gerade? Wie fühlt sich das Kind?'};})},
@@ -1332,7 +1335,7 @@ const ETHEMEN=[
  ziel:['Ich kann jetzt erzählen: Mia lässt den Drachen steigen.','Ich kann auch früher erzählen: Mia ließ den Drachen steigen.','Ich bleibe in einer Zeit.'],
  impuls:{q:'Hört ihr den Unterschied?',fig:`<div class="zeittab"><div class="j"><p>Mia <b>lässt</b> den Drachen steigen.</p></div><div class="f"><p>Mia <b>ließ</b> den Drachen steigen.</p></div></div>`,sub:'Was passiert jetzt – was ist schon vorbei?'},
  info:[infoZeit,`<div class="prompt">Eine ganze Geschichte – zweimal</div><div class="zeittab klein"><div class="j"><h3>▶ jetzt</h3>${D.jetzt.map(x=>`<p>${x}</p>`).join('')}</div><div class="f"><h3>⏪ früher</h3>${D.frueher.map(x=>`<p>${x}</p>`).join('')}</div></div>`],
- mit:[{q:'Erzähl Bild 2 früher.',fig:`${bildH(D,1,220)}<div class="sprsatz">Plötzlich kommt ein starker Wind.</div>`,steps:['Passt „gestern“ davor?','Gestern … kam ein starker Wind.','Also: Plötzlich kam ein starker Wind.']}],
+ mit:[{q:'Erzähl Bild 2 früher.',fig:`${bildH(D,1,220)}<div class="sprsatz">Plötzlich kommt ein starker Wind.</div>`,steps:[gFrage('Passt „gestern“ davor?','ja – es ist vorbei',['nein'],'Gestern … – es ist schon passiert.'),gFrage('Welche Form passt: Plötzlich … ein starker Wind.','kam',['kommt','kommen'],'Plötzlich kam ein starker Wind.'),'Also: Plötzlich kam ein starker Wind.']}],
  ex:[exZeitForm,exZeitPaar,exEineZeit,
   {b:'Erzähl früher!',type:'erzaehl',icon:'mit',txt:'Erzählen · 5 Geschichten',gen:m=>shuffle(GESCH).map(g=>({type:'erzaehl',fig:leiste(g,g.titel.length>24?135:150),frage:'Erzähl die Geschichte früher – so, als wäre sie gestern passiert.',beispiel:g.frueher.join(' '),leise:'Erst leise mit dem Partner – dann erzählt ein Kind vor.'}))}]},
 

@@ -758,6 +758,8 @@ const quiet=()=>{TM.forEach(clearTimeout);TM.clear();IV.forEach(clearInterval);I
 /* ===== Steckbriefe – Deutsch Klasse 2 (Plan 16.12., bestätigt) =====
    Kacheln: Was ist ein Steckbrief? · So ist er aufgebaut · Stichpunkte statt Sätze · Infos aus einem Text · Wer bin ich? · Mein Steckbrief · Ein Tier-Steckbrief.
    Bilder: bilder/steckbrief/<tier>.webp (ChatGPT), bis dahin Emoji. Beispielkinder sind erfunden. */
+/* Frage-Schritt für Gemeinsam: richtige Antwort zuerst angeben, Reihenfolge wird gemischt (Paket 4) */
+const gFrage=(f,richtig,falsch,a,extra={})=>{const o=shuffle([String(richtig),...falsch.map(String)]);return {f,o,ok:o.indexOf(String(richtig)),a,...extra};};
 /* ===== Gemeinsame Bausteine der Deutsch-Präsentationen (FRESCH, Merkwörter, Nomen mit Endungen …) =====
    Wird von build.py an der Markierung „BASIS“ eingesetzt. */
 const SC={schw:'#7b4fc4',verl:'#b8730a',abl:'#18766d',kurz:'#2563a8',merk:'#c2407e',gross:'#3f7d20',mix:'#56657a'};
@@ -1187,7 +1189,7 @@ const THEMEN=[
  ziel:['Ich schreibe Stichpunkte statt ganzer Sätze.'],
  impuls:{q:'Geht das auch kürzer?',fig:`<div class="satzk">Der Igel frisst gern Käfer und Würmer.</div><div class="rechnung" style="font-size:60px;margin-top:10px">→ Käfer, Würmer</div>`,sub:'Nur das Wichtigste bleibt.'},
  info:[kasten(AC[2],symTxt('✂️',92,40),'Stichpunkte','Nur die wichtigen Wörter',`${sowie(['Lies den Satz.','Was ist die Info? Unterstreiche sie.','Schreibe nur diese Wörter auf.'])}<div class="satzk" style="font-size:34px">Der Fuchs lebt im Wald. → <b>Wald</b></div>`)],
- mit:[{q:'Wir kürzen gemeinsam',fig:`<div class="satzk">Das Eichhörnchen versteckt im Herbst Nüsse.</div>`,steps:['Was ist hier die Info?','Es versteckt Nüsse – im Herbst.','Stichpunkt: versteckt Nüsse im Herbst.']}],
+ mit:[{q:'Wir kürzen gemeinsam',fig:`<div class="satzk">Das Eichhörnchen versteckt im Herbst Nüsse.</div>`,steps:[gFrage('Was ist hier die wichtige Info?','Es versteckt Nüsse im Herbst.',['Das Eichhörnchen ist ein Tier.','Der Satz ist lang.'],'Wichtig: Nüsse verstecken – im Herbst.'),gFrage('Welche Wörter können weg?','Das Eichhörnchen',['Nüsse','im Herbst'],'Im Steckbrief steht schon, um welches Tier es geht.'),gFrage('Welcher Stichpunkt passt?','versteckt Nüsse im Herbst',['Das Eichhörnchen versteckt im Herbst Nüsse.','Nüsse'],'Ein Stichpunkt ist kurz – kein ganzer Satz.')]}],
  ex:[
   {b:'Welcher Stichpunkt passt?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:m=>take(SATZSP,5).map(([s,ok,f])=>{const o=shuffle([ok,...f]);return {type:'choose',q:'Welcher Stichpunkt passt zum Satz?',fig:`<div class="satzk">${s}</div>`,opts:o,ok:o.indexOf(ok),lob:`Richtig: ${ok}.`,tipp:'Ein Stichpunkt enthält die Info – nicht den Anfang des Satzes.'};})},
   {b:'Satz oder Stichpunkt?',type:'sort',icon:'sort',txt:'Sortieren · immer neu',gen:m=>{const L=take(SATZSP,4);return [{q:'Ist das ein ganzer Satz oder ein Stichpunkt?',cats:[{k:'s',n:'ganzer Satz',c:'#56657a'},{k:'p',n:'Stichpunkt',c:AC[2]}],
