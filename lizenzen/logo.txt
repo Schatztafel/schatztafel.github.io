@@ -1,0 +1,20 @@
+Schatztafel – Logo H2
+
+Schriftzug aus Caveat Bold (700), SIL Open Font License 1.1.
+Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)
+Lizenztext unter https://openfontlicense.org/open-font-license-official-text/
+Die Buchstaben liegen als Vektorpfade vor. Es wird keine Schriftdatei
+eingebunden. Die Schriftlizenz bezieht sich auf die Schrift.
+
+Farbwerte in sRGB
+Schatz             #144C41
+tafel, Punkt, Weg  #158471
+Deckel und Front   #064535 bis #04392F
+Seite und Innenraum #04392F bis #062F28
+Schlüsselloch      #04392F
+Rahmen und Ecken   #FFB50C bis #FFCA1C
+Rahmenschatten     #D58C0A
+Stern              #FFCB0B bis #FFB709
+Lichtstrahlen      #FFCA16
+Schloss            #FFDC4C bis #FFBD0B
+Linkvorschau       #FFFEFA (Hintergrund)

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="-79 -36 892 892" role="img" aria-label="Schatztruhe mit goldenem Stern">
+<title>Schatztruhe mit goldenem Stern</title>
+<defs>
+<linearGradient id="deckel" x2="0.35" y2="1"><stop stop-color="#064535"/><stop offset="1" stop-color="#04392f"/></linearGradient>
+<linearGradient id="gold" x2="0.35" y2="1"><stop stop-color="#ffb50c"/><stop offset="1" stop-color="#ffca1c"/></linearGradient>
+<linearGradient id="seite" x2="0.35" y2="1"><stop stop-color="#04392f"/><stop offset="1" stop-color="#062f28"/></linearGradient>
+<linearGradient id="stern" x2="0.35" y2="1"><stop stop-color="#ffcb0b"/><stop offset="1" stop-color="#ffb709"/></linearGradient>
+<linearGradient id="schloss" x2="0.35" y2="1"><stop stop-color="#ffdc4c"/><stop offset="1" stop-color="#ffbd0b"/></linearGradient>
+</defs>
+<path fill="#d58c0a" d="M75 417 8 250C-6 210 2 157 39 115C81 66 137 52 208 48L552 1L153 424Z"/>
+<path fill="url(#gold)" d="M100 414 31 230C13 168 58 47 172 34L545 1C666 -12 729 101 686 211L616 396Z"/>
+<path fill="url(#deckel)" d="M137 399 76 231C50 164 112 89 184 81L540 53C632 44 676 122 648 198L582 375Z"/>
+<path fill="url(#deckel)" d="M31 462 734 485V712Q734 760 686 765L193 819Q162 823 137 805L47 733Q30 719 30 688Z"/>
+<path fill="url(#seite)" d="M31 462 166 562V817Q147 815 129 799L47 733Q30 719 30 688Z"/>
+<path fill="url(#gold)" d="M166 725C210 721 259 756 259 812L191 819Q178 821 166 817ZM635 770Q638 664 733 656V716Q733 757 687 764Z"/>
+<path fill="url(#gold)" d="M49 435 83 408Q94 399 124 398L592 372Q606 372 621 385L715 456C751 483 733 522 699 526L191 579Q163 582 142 563L43 485Q16 458 49 435Z"/>
+<path fill="url(#seite)" d="M91 447Q96 442 103 439L121 432Q128 430 140 429L573 400Q586 399 594 406L679 471Q693 482 674 485L194 534Q183 534 176 529L91 461Q82 453 91 447Z"/>
+<path fill="url(#stern)" d="M245 528 273 427Q276 420 268 414L205 361C179 338 193 302 226 298L320 291Q330 290 334 281L365 200C377 171 411 172 425 199L461 277Q465 285 473 285L541 296C581 302 584 337 562 357L498 417Q492 422 494 430L517 501L415 511L388 495Q383 492 378 496L341 519Z"/>
+<path fill="none" stroke="#ffca16" stroke-linecap="round" stroke-width="31" d="M211 163 252 211M186 230 233 249M501 217 529 175"/>
+<path fill="url(#schloss)" d="M368 607Q368 557 398 554L480 545Q516 542 516 576V635Q516 674 481 678L405 685Q368 687 368 646Z"/>
+<path fill="#04392f" d="M432 619A21 21 0 1 1 453 617L459 645Q460 651 454 651L431 653Q425 654 427 647Z"/>
+</svg>
