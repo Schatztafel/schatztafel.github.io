@@ -35,7 +35,10 @@ body.klapp:not(.praesan) #buehne{margin-left:var(--rw)}
 #buehne.dunkel{background:#111}
 .rahmen{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden;background:#faf9f5}
 .rahmen.praes{background:#111}
-.rahmen.an{visibility:visible}
+.rahmen.an{visibility:visible;z-index:2}
+.rahmen.praes{visibility:visible;z-index:1}
+#leer{z-index:3}
+#buehne:not(.dunkel) #leer{background:#faf9f5}
 #leer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:30px}
 #leer[hidden]{display:none}
 #leer div{max-width:620px;background:#fff;border-radius:24px;padding:30px 34px;text-align:center;box-shadow:0 8px 30px #0002}
@@ -75,10 +78,6 @@ const B=$('buehne'),F={},HOME={ts:'tagesstart.html',tafel:'tafel.html',timer:'ti
 const PORTAL={start:'',mat:'liste',fav:'favoriten',std:'stunde'},GO={'':0,liste:1,favoriten:2,stunde:3};
 const ZKEY='schatz2-tafel-zuletzt';
 let d=M.laden(),aktuell=null,rolle=null,portalHash='',zuletzt='';
-/* Browser spielen Videos in eingebetteten Seiten erst ab, wenn auf der Seite schon getippt wurde.
-   Darum lädt die Präsentation nach dem ersten Tipp (Startknopf oder irgendein Reiter). */
-let gestartet=!!(navigator.userActivation&&navigator.userActivation.hasBeenActive);
-document.addEventListener('pointerdown',()=>{gestartet=true},true);document.addEventListener('keydown',()=>{gestartet=true},true);
 try{zuletzt=localStorage.getItem(ZKEY)||''}catch(e){}
 
 /* Mein-Tag-Link (#t=…) übernehmen; ?p=… kommt vom „Testen“-Knopf */
@@ -119,7 +118,7 @@ function home(r){return r==='portal'?(portalHash==='#meintag'?'mein-tag.html':'i
 function kurz(t){let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))|0;return (h>>>0).toString(36)}
 function ladePraes(){
   const r=aktuell?M.pruefe(aktuell.url):null;
-  if(!r||r.status!=='ok'||!gestartet){if(F.praes){F.praes.remove();delete F.praes}return}
+  if(!r||r.status!=='ok'){if(F.praes){F.praes.remove();delete F.praes}return}
   const src='praesentation.html?p='+encodeURIComponent(aktuell.id)+'&v='+kurz(r.url);
   if(!F.praes)rahmen('praes',src);else if(!F.praes.src.endsWith(src))F.praes.src=src;
   F.praes.title=M.anzeigename(aktuell);
@@ -136,8 +135,7 @@ function zeige(r){
   for(const x of B.querySelectorAll('.rahmen'))x.classList.toggle('an',x===F[r]);
   const leer=$('leer');
   if(!F[r]){
-    leer.innerHTML=r==='praes'&&aktuell&&M.pruefe(aktuell.url).status==='ok'?`<div><h2>${esc(aktuell.icon?aktuell.icon+' ':'')}${esc(M.anzeigename(aktuell))}</h2><p>Einmal tippen – dann startet die Präsentation, auch mit Video auf der ersten Folie.</p><button class="gross" data-k="los">▶ Starten</button><button class="gross" data-k="losvoll">⛶ Im Vollbild starten</button></div>`
-      :r==='praes'?'<div><h2>Noch keine Präsentation</h2><p>Hinterlegen Sie Ihre Tagespräsentationen einmal unter „Mein Tag“. Danach erscheint hier jeden Tag die passende.</p><button class="gross" data-k="meintag">Mein Tag einrichten</button></div>'
+    leer.innerHTML=r==='praes'?'<div><h2>Noch keine Präsentation</h2><p>Hinterlegen Sie Ihre Tagespräsentationen einmal unter „Mein Tag“. Danach erscheint hier jeden Tag die passende.</p><button class="gross" data-k="meintag">Mein Tag einrichten</button></div>'
       :'<div><h2>Noch keine Übung geöffnet</h2><p>Öffnen Sie eine Übung über Startseite, Materialien oder Favoriten. Unter „Zuletzt“ kommen Sie dann jederzeit zu ihr zurück – an genau dieselbe Stelle.</p><button class="gross" data-k="mat">Zu den Materialien</button></div>';
     leer.hidden=false;
   }else leer.hidden=true;
@@ -219,7 +217,6 @@ document.addEventListener('click',e=>{
   if(k==='wahl')return oeffneWahl();
   if(k==='voll')return voll();
   if(k==='ende')return beenden(b);
-  if(k==='los'||k==='losvoll'){gestartet=true;if(k==='losvoll'&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});return zeige('praes')}
   if(k==='meintag')return meinTag();
   if(k in PORTAL)return zeigePortal(PORTAL[k]);
   zeige(k);

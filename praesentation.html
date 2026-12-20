@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="plus.css">
 <style>
 html,body{margin:0;height:100%;background:#111;overflow:hidden;font:18px/1.45 'Trebuchet MS',Arial,sans-serif;color:#eee}
-#praes{position:fixed;inset:0;width:100%;height:100%;border:0;background:#111}
+#praes{position:fixed;inset:0;width:100%;height:100%;border:0;background:#111;z-index:1}
 #fehler{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px}
 #fehler[hidden]{display:none}
 #laedt{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#888;font-size:20px}
@@ -25,8 +25,8 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font:18px/1.45 'T
      dann auf Folie 1 wechseln – wie einmal vor und zurück. Bei anderen Anbietern ganz normal laden. */
   if(r.canva){
     let schritt=0;f.style.opacity='0';f.src=r.url+'#2';
-    f.addEventListener('load',()=>{if(schritt++)return;setTimeout(()=>{f.src=r.url+'#1';setTimeout(()=>{f.style.transition='opacity .35s';f.style.opacity='1';fokus()},700)},1200)});
-  }else{f.src=r.url;f.addEventListener('load',fokus)}
+    f.addEventListener('load',()=>{if(schritt++)return;setTimeout(()=>{f.src=r.url+'#1';setTimeout(()=>{f.style.transition='opacity .35s';f.style.opacity='1';const l=document.getElementById('laedt');if(l)l.remove();fokus()},700)},1200)});
+  }else{f.src=r.url;f.addEventListener('load',()=>{const l=document.getElementById('laedt');if(l)l.remove();fokus()})}
   document.body.prepend(f);
 })();
 </script>
