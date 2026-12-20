@@ -547,9 +547,10 @@ window.stFormen={offen,neu,ICO,FORMEN}
    Die Größe wird pro Werkzeug im Browser gemerkt. Der Knopf ⤢ bleibt. Lineal und Geodreieck bleiben unverändert. */
 ;(()=>{try{
 const KEY='st-wzgroesse',MIN=.6;let G={};try{G=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
-const st=document.createElement('style');st.id='st-wzgr-css';st.textContent=`.wz-karte>.wz-ecke{position:absolute;right:-12px;bottom:-12px;width:34px;height:34px;border-radius:50%;background:#fff;border:3px solid #4b8fd6;cursor:nwse-resize;touch-action:none;box-shadow:0 1px 5px #0003;transform-origin:50% 50%;z-index:2}
-.wz-karte>.wz-ecke::after{content:'';position:absolute;left:7px;top:7px;width:11px;height:11px;border-right:3px solid #4b8fd6;border-bottom:3px solid #4b8fd6;border-radius:0 0 3px 0}
-.wz-karte.wz-gross-zieh{transition:none!important;animation:none!important}
+const st=document.createElement('style');st.id='st-wzgr-css';st.textContent=`.wz-karte>.wz-ecke{position:absolute;right:-9px;bottom:-9px;width:26px;height:26px;border-radius:50%;background:#fff;border:2.5px solid #4b8fd6;cursor:nwse-resize;touch-action:none;box-shadow:0 1px 5px #0003;transform-origin:50% 50%;z-index:2}
+.wz-karte>.wz-ecke::after{content:'';position:absolute;left:5px;top:5px;width:8px;height:8px;border-right:2.5px solid #4b8fd6;border-bottom:2.5px solid #4b8fd6;border-radius:0 0 2px 0}
+.wz-karte>.wz-ecke::before{content:'';position:absolute;inset:-10px;border-radius:50%}
+.wz-karte.wz-gross-zieh{transition:none!important;animation:none!important;will-change:transform}
 .wz-fertig .wz-karte{animation-name:wzWackGr}@keyframes wzWackGr{25%{rotate:-2deg}75%{rotate:2deg}}
 @media print{.wz-ecke{display:none!important}}`;document.head.appendChild(st);
 const skala=k=>{const m=(k.style.transform||'').match(/scale\(([\d.]+)\)/);return m?+m[1]:1};
@@ -561,16 +562,18 @@ const schiebe=(k,dx,dy)=>{if(!dx&&!dy)return;const r=k.getBoundingClientRect(),x
 const einpassen=k=>{const a=k.getBoundingClientRect(),ec=k.querySelector(':scope>.wz-ecke'),c=ec?ec.getBoundingClientRect():a,r={left:a.left,top:a.top,right:Math.max(a.right,c.right),bottom:Math.max(a.bottom,c.bottom)};let dx=0,dy=0;
   if(r.right>innerWidth-6)dx=innerWidth-6-r.right;if(r.left+dx<6)dx=6-r.left;
   if(r.bottom>innerHeight-6)dy=innerHeight-6-r.bottom;if(r.top+dy<0)dy=-r.top;schiebe(k,dx,dy)};
+/* Nach dem Verkleinern ließen manche Browser den alten Umriss stehen: Fenster einmal neu zeichnen lassen */
+const auffrischen=k=>{const w=k.parentNode;if(!w)return;requestAnimationFrame(()=>{w.style.display='none';void w.offsetHeight;w.style.display=''})};
 const setze=(k,s)=>{k.style.transform=`scale(${s})`;const e=k.querySelector(':scope>.wz-ecke');if(e)e.style.transform=`scale(${1/s})`};
 function ausruesten(k){if(k.__gr)return;k.__gr=1;const e=document.createElement('i');e.className='wz-ecke';e.setAttribute('data-nz','1');e.title='Größe ändern: Ecke ziehen';e.setAttribute('aria-hidden','true');k.appendChild(e);
   const n=name(k);if(n&&G[n]&&G[n]!==1){setze(k,G[n]);requestAnimationFrame(()=>einpassen(k))}else setze(k,skala(k));
   /* ⤢ ändert die Größe auch: Ecke mitskalieren und Größe merken */
-  new MutationObserver(()=>{const s=skala(k),ec=k.querySelector(':scope>.wz-ecke');if(ec)ec.style.transform=`scale(${1/s})`;if(!k.classList.contains('wz-gross-zieh')&&n){G[n]=s;try{localStorage.setItem(KEY,JSON.stringify(G))}catch(x){}}}).observe(k,{attributes:true,attributeFilter:['style']});
+  new MutationObserver(()=>{const s=skala(k),ec=k.querySelector(':scope>.wz-ecke');if(ec)ec.style.transform=`scale(${1/s})`;if(!k.classList.contains('wz-gross-zieh')){auffrischen(k);if(n){G[n]=s;try{localStorage.setItem(KEY,JSON.stringify(G))}catch(x){}}}}).observe(k,{attributes:true,attributeFilter:['style']});
   e.addEventListener('pointerdown',ev=>{if(ev.button&&ev.button>0)return;ev.preventDefault();ev.stopPropagation();
     const s0=skala(k),r=k.getBoundingClientRect(),W=r.width/s0,H=r.height/s0,sx=ev.clientX,sy=ev.clientY,max=Math.min(4,(innerWidth-12)/W,(innerHeight-12)/H);
     try{e.setPointerCapture(ev.pointerId)}catch(x){}k.classList.add('wz-gross-zieh');
     const mv=m=>{const d=((m.clientX-sx)/W+(m.clientY-sy)/H)/2;setze(k,+Math.max(MIN,Math.min(max,s0+d)).toFixed(3));einpassen(k)};
-    const up=()=>{e.removeEventListener('pointermove',mv);e.removeEventListener('pointerup',up);e.removeEventListener('pointercancel',up);k.classList.remove('wz-gross-zieh');
+    const up=()=>{e.removeEventListener('pointermove',mv);e.removeEventListener('pointerup',up);e.removeEventListener('pointercancel',up);k.classList.remove('wz-gross-zieh');auffrischen(k);
       if(n){G[n]=skala(k);try{localStorage.setItem(KEY,JSON.stringify(G))}catch(x){}}};
     e.addEventListener('pointermove',mv);e.addEventListener('pointerup',up);e.addEventListener('pointercancel',up)});}
 const suche=()=>document.querySelectorAll('.wz-w>.wz-karte').forEach(ausruesten);
