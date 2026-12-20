@@ -103,13 +103,13 @@ function materialien(){if(MAT)return MAT;MAT=fetch('index.html',{cache:'no-cache
   return new Function('return '+t.slice(i+17,j+3))().map(m=>({u:m.url,t:String(m.titel).replace(/<[^>]+>/g,'').replace(/&shy;|\u00ad/g,''),f:m.fach,k:m.klasse==='alle'?(m.stufe||'Klasse 1–4'):'Klasse '+m.klasse,i:String(m.info||'').split(' · ').filter(x=>x!=='Präsentation')[0]||'',s:[m.titel,m.info,FACH_NAME[m.fach]].join(' ')}))}).catch(()=>[]);return MAT}
 const norm=x=>String(x).toLowerCase().replace(/&shy;|\u00ad/g,'').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const WCSS=`dialog.mt-w{border:none;border-radius:22px;width:min(760px,94vw);max-height:88vh;padding:0;background:#faf9f5;color:#233f3c;font:16px 'Trebuchet MS',Arial,sans-serif;display:flex;flex-direction:column}
+const WCSS=`dialog.mt-w{border:none;border-radius:22px;width:min(760px,94vw);height:min(680px,88vh);max-height:88vh;padding:0;overflow:hidden;box-sizing:border-box;background:#faf9f5;color:#233f3c;font:16px 'Trebuchet MS',Arial,sans-serif;display:flex;flex-direction:column}
 dialog.mt-w:not([open]){display:none}dialog.mt-w::backdrop{background:#1b2a28a0}
 .mw-kopf{display:flex;align-items:center;gap:10px;padding:16px 20px 8px}.mw-kopf h2{margin:0;font-size:22px;flex:1}
 .mt-w button{font:inherit;cursor:pointer;border:0;border-radius:12px;touch-action:manipulation}
 .mw-zu{width:44px;height:44px;background:#eef2ef;font-size:20px}
 .mw-such{margin:0 20px 8px;padding:12px 14px;border-radius:12px;border:1px solid #d7e2dc;font:inherit}
-.mw-liste{overflow-y:auto;padding:0 20px 10px;flex:1}
+.mw-such{flex:0 0 auto}.mw-kopf{flex:0 0 auto}.mw-liste{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 20px 10px;flex:1 1 auto;min-height:0;height:0}
 .mw-liste h3{font-size:15px;letter-spacing:1px;text-transform:uppercase;color:#487967;margin:14px 0 6px}
 .mw-liste .mw-m{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid #e3e8e2;padding:10px 12px;margin:0 0 6px}
 .mw-m i{font-style:normal;font-size:22px}.mw-m b{flex:1}.mw-m small{color:#6b7f7a}

@@ -85,14 +85,16 @@ const css=`.st-musik{display:flex;flex-wrap:wrap;align-items:center;justify-cont
 .st-musik button{width:46px;height:46px;padding:0;border:2px solid #e3ddd1;border-radius:13px;background:#fff;cursor:pointer;display:grid;place-items:center;font-size:24px;line-height:1;touch-action:manipulation}
 .st-musik button img{width:34px;height:34px;object-fit:contain;pointer-events:none}
 .st-musik button[aria-pressed=true]{border-color:#2f8a5f;background:#e1f1e8;box-shadow:0 0 0 2px #2f8a5f33}
-.st-musik .st-mv{width:auto;padding:0 10px;font-size:15px;font-weight:700;gap:4px;display:flex}
+.st-musik .st-mv{width:auto;padding:0 10px;font-size:15px;font-weight:700;gap:6px;display:flex;align-items:center}.st-musik .st-mv svg{width:40px;height:26px;pointer-events:none}.st-musik.klein .st-mv{width:auto;padding:0 6px}.st-musik.klein .st-mv svg{width:42px;height:28px}.st-musik.gross .st-mv svg{width:48px;height:32px}
 .st-musik.klein{max-width:100%;margin:10px auto 0;gap:4px}.st-musik.klein button{width:38px;height:38px;font-size:20px;border-radius:11px}.st-musik.klein button img{width:28px;height:28px}.st-musik.klein .st-ml{font-size:13px}
 .st-musik.gross button{width:58px;height:58px;font-size:30px}.st-musik.gross button img{width:44px;height:44px}.st-musik.gross .st-mv{width:auto;font-size:17px}`;
 function cssEin(){if(document.getElementById('st-musik-css'))return;const s=document.createElement('style');s.id='st-musik-css';s.textContent=css;document.head.appendChild(s)}
 const alle=new Set();
 function zeichne(el){const v=VOLS.find(x=>x[0]===wahl.vol)||VOLS[1];
   el.innerHTML='<span class="st-ml">Musik:</span>'+ARTEN.map(([k,emo,name])=>`<button type="button" data-art="${k}" title="${name}" aria-label="${name}" aria-pressed="${wahl.art===k}">${BILDER?`<img src="bilder/musik/${k}.webp" alt="" onerror="this.replaceWith(document.createTextNode('${emo}'))">`:emo}</button>`).join('')
-    +`<button type="button" class="st-mv" title="Lautstärke: ${v[2]}" aria-label="Lautstärke: ${v[2]}">${v[1]}${el.dataset.klein?'':' '+v[2]}</button>`}
+    +`<button type="button" class="st-mv" title="Lautstärke: ${v[2]} (antippen zum Ändern)" aria-label="Lautstärke: ${v[2]}">${volSvg(v[0])}${el.dataset.klein?'':'<span>'+v[2]+'</span>'}</button>`}
+/* Lautstärke als Balken: so viele grüne Balken, wie laut es ist (Wunsch 20.12.) */
+function volSvg(n){return `<svg viewBox="0 0 46 30" aria-hidden="true"><path d="M2 11h6l8-7v22l-8-7H2z" fill="#3b4a48"/>${[1,2,3].map(i=>`<rect x="${18+i*7}" y="${24-i*7}" width="5" height="${i*7+2}" rx="1.5" fill="${i<=n?'#2f8a5f':'#d5dcd8'}"/>`).join('')}</svg>`}
 function ui(container,opt){cssEin();const el=document.createElement('div');el.className='st-musik'+(opt&&opt.gross?' gross':'')+(opt&&opt.klein?' klein':'');el.dataset.klein=opt&&opt.klein?'1':'';container.appendChild(el);alle.add(el);zeichne(el);
   el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();
     if(b.dataset.art){wahl.art=b.dataset.art;sichern();if(aktiv){if(wahl.art==='ohne')stopp(.6);else start()}}
