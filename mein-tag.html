@@ -77,6 +77,8 @@ footer{margin:40px auto 30px;text-align:center;font-size:14px;color:#536860}
 <h2>Reiter am Rand</h2>
 <p class="unter">Tippen Sie an, welche Reiter im Tafelmodus erscheinen. Die Präsentation ist immer dabei.</p>
 <div class="chips" id="reiter"></div>
+<p class="unter" style="margin-top:14px">Die Leiste:</p>
+<div class="chips" id="leisteWahl"><button class="chip" data-leiste="klapp">▴ einklappbar – unten links steht „Mein Tag“</button><button class="chip" data-leiste="fest">▮ immer sichtbar</button></div>
 
 <h2>Mein-Tag-Link</h2>
 <div class="kasten"><p>Ein Link mit allen Präsentationen und Reitern. Speichern Sie ihn als Lesezeichen und zusätzlich an einem sicheren Ort (zum Beispiel in OneNote). Wenn die Browserdaten gelöscht wurden, öffnen Sie ihn einfach – dann ist alles wieder da. Nach Änderungen bitte neu kopieren. Der Link enthält Ihre Präsentationslinks: nur weitergeben, wenn andere die Präsentationen sehen dürfen.</p><button id="linkKopieren">🔗 Link kopieren</button></div>
@@ -137,6 +139,7 @@ function zeichne(){
   $('tage').innerHTML=d.p.filter(p=>p.tag).map(karte).join('');
   $('extra').innerHTML=d.p.filter(p=>!p.tag).map(karte).join('')+'<button class="neu" id="neu"><span>＋</span>Präsentation hinzufügen</button>';
   $('reiter').innerHTML='<button class="chip fest" aria-pressed="true" disabled>🖥️ Präsentation</button>'+M.REITER.map(r=>`<button class="chip" data-k="${r.k}" aria-pressed="${d.reiter.includes(r.k)}">${r.icon} ${esc(r.lang||r.name)}</button>`).join('');
+  for(const b of document.querySelectorAll('[data-leiste]'))b.setAttribute('aria-pressed',d.leiste===b.dataset.leiste);
   kopf();
 }
 function finde(el){const k=el.closest('.karte');return k?d.p.find(p=>p.id===k.dataset.id):null}
@@ -175,6 +178,7 @@ document.addEventListener('click',e=>{
     d.p.push({id:'x'+Date.now().toString(36),tag:0,name:'',icon:'',url:''});sichern(true);zeichne();
     const k=$('extra').querySelectorAll('.karte');k[k.length-1].querySelector('.name').focus();return;
   }
+  if(b.dataset.leiste){d.leiste=b.dataset.leiste;sichern();zeichne();return}
   if(b.classList.contains('chip')&&b.dataset.k){
     const k=b.dataset.k,an=!d.reiter.includes(k);
     d.reiter=an?M.REITER.map(r=>r.k).filter(x=>x===k||d.reiter.includes(x)):d.reiter.filter(x=>x!==k);

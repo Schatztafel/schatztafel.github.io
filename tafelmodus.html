@@ -4,33 +4,46 @@
 <style>
 *{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;overflow:hidden;display:flex;background:#173b34;color:#233f3c;font:16px 'Trebuchet MS',Arial,sans-serif}
+body{margin:0;overflow:hidden;display:flex;background:#1d1e21;color:#233f3c;font:16px 'Trebuchet MS',Arial,sans-serif}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
-#rand{flex:none;width:clamp(70px,5vw,86px);display:flex;flex-direction:column;gap:6px;padding:8px 6px 8px 0;overflow-y:auto;scrollbar-width:none;background:#173b34}
+:root{--rw:clamp(70px,5vw,86px)}
+#rand{flex:none;width:var(--rw);display:flex;flex-direction:column;padding:8px 6px 8px 0;overflow-y:auto;scrollbar-width:none;background:#1d1e21}
+#leiste{flex:1;display:flex;flex-direction:column;gap:6px}
 #rand::-webkit-scrollbar{display:none}
-.r{flex:0 1 72px;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 2px;border-radius:0 14px 14px 0;background:#24544a;color:#e8f2ee;font:13px/1.05 GrundL,AndikaL,'Trebuchet MS',Arial,sans-serif;text-align:center;transition:background .15s}
-.r:hover{background:#2d6457}
+.r{flex:0 0 auto;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 2px;border-radius:0 14px 14px 0;background:#2e3035;color:#eceef0;font:13px/1.05 GrundL,AndikaL,'Trebuchet MS',Arial,sans-serif;text-align:center;transition:background .15s}
+.r:hover{background:#3b3e44}
 .r i{font-style:normal;font-size:26px;line-height:1.1}
 .r span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;line-height:1.32;padding:0 1px 2px}
-.r.an{background:#faf9f5;color:#1d4a40;box-shadow:inset 4px 0 0 #ffcb2e}
+.r.an{background:#faf9f5;color:#23262b;box-shadow:inset 4px 0 0 #ffcb2e}
 .luecke{flex:1 1 0;min-height:4px}
 .r.klein{flex:0 0 auto;min-height:52px;font-size:12px}
 .r.klein i{font-size:21px}
 .r.klein svg{width:22px;height:22px}
 .r.ende.scharf{background:#c8462e;color:#fff}
+#klapp{display:none}
+#klapp svg{width:24px;height:24px;transition:transform .25s}
+body.klapp #rand{position:fixed;left:0;bottom:0;z-index:40;max-height:100vh;padding:0;overflow:visible;background:transparent}
+body.klapp #leiste{flex:none;background:#1d1e21;padding:8px 6px 6px 0;border-radius:0 16px 0 0;max-height:0;opacity:0;overflow:hidden;visibility:hidden;transition:max-height .28s ease,opacity .2s,visibility 0s .28s;box-shadow:6px -6px 24px #0006}
+body.klapp.offen #leiste{max-height:calc(100vh - 76px);opacity:1;visibility:visible;overflow-y:auto;scrollbar-width:none;transition:max-height .28s ease,opacity .2s}
+body.klapp #leiste::-webkit-scrollbar{display:none}
+body.klapp .luecke{flex:none;height:8px;min-height:0}
+body.klapp #klapp{display:flex;background:#1d1e21;border-radius:0 14px 0 0;padding-right:8px;box-shadow:4px -2px 12px #0005}
+body.klapp.offen #klapp{border-radius:0;box-shadow:6px 6px 24px #0006}
+body.klapp.offen #klapp svg{transform:rotate(180deg)}
+body.klapp:not(.praesan) #buehne{margin-left:var(--rw)}
 #buehne{flex:1;position:relative;background:#faf9f5;min-width:0}
-#buehne.dunkel{background:#0f2a25}
+#buehne.dunkel{background:#111}
 .rahmen{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden;background:#faf9f5}
-.rahmen.praes{background:#0f2a25}
+.rahmen.praes{background:#111}
 .rahmen.an{visibility:visible}
 #leer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:30px}
 #leer[hidden]{display:none}
 #leer div{max-width:620px;background:#fff;border-radius:24px;padding:30px 34px;text-align:center;box-shadow:0 8px 30px #0002}
 #leer h2{margin:0 0 10px;font-size:28px}
 #leer p{margin:0 0 18px;color:#586e69;font-size:18px;line-height:1.45}
-.gross{display:inline-block;background:#235749;color:#fff;border-radius:16px;padding:14px 22px;font-size:18px;font-weight:bold;text-decoration:none;margin:4px}
+.gross{display:inline-block;background:#2e3035;color:#fff;border-radius:16px;padding:14px 22px;font-size:18px;font-weight:bold;text-decoration:none;margin:4px}
 dialog{border:none;border-radius:24px;width:min(860px,94vw);max-height:90vh;color:inherit;background:#faf9f5;padding:22px 24px}
-dialog::backdrop{background:#0f2a25b0}
+dialog::backdrop{background:#111b}
 dialog h2{margin:0 0 14px;font-size:26px}
 .liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .wahl{background:#fff;border:2px solid #e1e8e3;border-radius:18px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:128px;font-weight:bold;font-size:17px}
@@ -62,6 +75,10 @@ const B=$('buehne'),F={},HOME={ts:'tagesstart.html',tafel:'tafel.html',timer:'ti
 const PORTAL={start:'',mat:'liste',fav:'favoriten',std:'stunde'},GO={'':0,liste:1,favoriten:2,stunde:3};
 const ZKEY='schatz2-tafel-zuletzt';
 let d=M.laden(),aktuell=null,rolle=null,portalHash='',zuletzt='';
+/* Browser spielen Videos in eingebetteten Seiten erst ab, wenn auf der Seite schon getippt wurde.
+   Darum lädt die Präsentation nach dem ersten Tipp (Startknopf oder irgendein Reiter). */
+let gestartet=!!(navigator.userActivation&&navigator.userActivation.hasBeenActive);
+document.addEventListener('pointerdown',()=>{gestartet=true},true);document.addEventListener('keydown',()=>{gestartet=true},true);
 try{zuletzt=localStorage.getItem(ZKEY)||''}catch(e){}
 
 /* Mein-Tag-Link (#t=…) übernehmen; ?p=… kommt vom „Testen“-Knopf */
@@ -99,10 +116,12 @@ function rahmen(r,src){
   return f;
 }
 function home(r){return r==='portal'?(portalHash==='#meintag'?'mein-tag.html':'index.html'+(portalHash?'#'+portalHash:'')):r==='zul'?zuletzt:HOME[r]||''}
+function kurz(t){let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))|0;return (h>>>0).toString(36)}
 function ladePraes(){
   const r=aktuell?M.pruefe(aktuell.url):null;
-  if(!r||r.status!=='ok'){if(F.praes){F.praes.remove();delete F.praes}return}
-  if(!F.praes)rahmen('praes',r.url);else if(F.praes.src!==r.url)F.praes.src=r.url;
+  if(!r||r.status!=='ok'||!gestartet){if(F.praes){F.praes.remove();delete F.praes}return}
+  const src='praesentation.html?p='+encodeURIComponent(aktuell.id)+'&v='+kurz(r.url);
+  if(!F.praes)rahmen('praes',src);else if(!F.praes.src.endsWith(src))F.praes.src=src;
   F.praes.title=M.anzeigename(aktuell);
 }
 
@@ -117,11 +136,12 @@ function zeige(r){
   for(const x of B.querySelectorAll('.rahmen'))x.classList.toggle('an',x===F[r]);
   const leer=$('leer');
   if(!F[r]){
-    leer.innerHTML=r==='praes'?'<div><h2>Noch keine Präsentation</h2><p>Hinterlegen Sie Ihre Tagespräsentationen einmal unter „Mein Tag“. Danach erscheint hier jeden Tag die passende.</p><button class="gross" data-k="meintag">Mein Tag einrichten</button></div>'
+    leer.innerHTML=r==='praes'&&aktuell&&M.pruefe(aktuell.url).status==='ok'?`<div><h2>${esc(aktuell.icon?aktuell.icon+' ':'')}${esc(M.anzeigename(aktuell))}</h2><p>Einmal tippen – dann startet die Präsentation, auch mit Video auf der ersten Folie.</p><button class="gross" data-k="los">▶ Starten</button><button class="gross" data-k="losvoll">⛶ Im Vollbild starten</button></div>`
+      :r==='praes'?'<div><h2>Noch keine Präsentation</h2><p>Hinterlegen Sie Ihre Tagespräsentationen einmal unter „Mein Tag“. Danach erscheint hier jeden Tag die passende.</p><button class="gross" data-k="meintag">Mein Tag einrichten</button></div>'
       :'<div><h2>Noch keine Übung geöffnet</h2><p>Öffnen Sie eine Übung über Startseite, Materialien oder Favoriten. Unter „Zuletzt“ kommen Sie dann jederzeit zu ihr zurück – an genau dieselbe Stelle.</p><button class="gross" data-k="mat">Zu den Materialien</button></div>';
     leer.hidden=false;
   }else leer.hidden=true;
-  B.classList.toggle('dunkel',r==='praes');
+  B.classList.toggle('dunkel',r==='praes');document.body.classList.toggle('praesan',r==='praes');
   markiere();
   if(F[r])setTimeout(()=>{try{F[r].focus()}catch(e){}},50);
 }
@@ -176,7 +196,8 @@ function zeichne(){
   h+='<div class="luecke"></div><button class="r klein" data-k="wahl"><i aria-hidden="true">🗓️</i><span>Tag wählen</span></button>';
   h+='<button class="r klein" data-k="voll" id="voll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>Vollbild</span></button>';
   h+='<button class="r klein ende" data-k="ende"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></svg><span>Beenden</span></button>';
-  $('rand').innerHTML=h;
+  $('rand').innerHTML='<div id="leiste">'+h+'</div><button class="r" id="klapp" data-k="klapp" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg><span>Mein Tag</span></button>';
+  document.body.classList.toggle('klapp',d.leiste!=='fest');
   passen();markiere();vollText();
 }
 function passen(){ /* lange Namen (z. B. „Delfin-Donnerstag“) etwas kleiner, damit nichts abgeschnitten wird */
@@ -193,9 +214,12 @@ function markiere(){
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-k]');if(!b)return;
   const k=b.dataset.k;
+  if(k==='klapp')return document.body.classList.contains('offen')?zu():auf();
+  if(k!=='ende')zu();
   if(k==='wahl')return oeffneWahl();
   if(k==='voll')return voll();
   if(k==='ende')return beenden(b);
+  if(k==='los'||k==='losvoll'){gestartet=true;if(k==='losvoll'&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});return zeige('praes')}
   if(k==='meintag')return meinTag();
   if(k in PORTAL)return zeigePortal(PORTAL[k]);
   zeige(k);
@@ -206,6 +230,15 @@ function beenden(b){ /* zweimal tippen, damit Kinder an der Tafel ihn nicht aus 
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
   location.href='index.html';
 }
+/* Einklappbare Leiste (Wunsch 20.12.): unten links steht „Mein Tag“; antippen fährt die Leiste nach oben aus.
+   Sie klappt von allein wieder ein: nach der Wahl eines Reiters, beim Tippen in die Präsentation oder Seite, nach 10 Sekunden ohne Tippen. */
+let klappUhr=null;
+function auf(){document.body.classList.add('offen');$('klapp').setAttribute('aria-expanded','true');passen();nochmal()}
+function zu(){clearTimeout(klappUhr);document.body.classList.remove('offen');const b=$('klapp');if(b)b.setAttribute('aria-expanded','false')}
+function nochmal(){clearTimeout(klappUhr);klappUhr=setTimeout(zu,10000)}
+document.addEventListener('pointerdown',e=>{if(document.body.classList.contains('offen')&&e.target.closest('#rand'))nochmal()});
+addEventListener('blur',()=>{if(!$('wahlDialog').open)zu()});
+addEventListener('keydown',e=>{if(e.key==='Escape')zu()});
 function voll(){
   const el=document.documentElement;
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});

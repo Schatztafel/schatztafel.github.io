@@ -18,7 +18,7 @@ const REITER=[
 ];
 const STANDARD_REITER=['ts','start','mat','fav','zul','tafel'];
 
-function leer(){return {v:1,p:TAGE.map((t,i)=>({id:'t'+(i+1),tag:i+1,name:'',icon:'',url:''})),reiter:STANDARD_REITER.slice()}}
+function leer(){return {v:1,p:TAGE.map((t,i)=>({id:'t'+(i+1),tag:i+1,name:'',icon:'',url:''})),reiter:STANDARD_REITER.slice(),leiste:'klapp'}}
 function sauber(d){
   const n=leer();
   if(!d||typeof d!=='object')return n;
@@ -27,6 +27,7 @@ function sauber(d){
   let z=0;
   ps.filter(q=>q&&!q.tag).forEach(q=>{z++;n.p.push({id:typeof q.id==='string'&&/^x[a-z0-9]{1,20}$/.test(q.id)?q.id:'x'+Date.now().toString(36)+z,tag:0,name:txt(q.name,60),icon:ICONS.includes(q.icon)?q.icon:'',url:txt(q.url,600)})});
   if(Array.isArray(d.reiter))n.reiter=REITER.map(r=>r.k).filter(k=>d.reiter.includes(k));
+  n.leiste=d.leiste==='fest'?'fest':'klapp';
   return n;
 }
 function txt(s,n){return typeof s==='string'?s.trim().slice(0,n):''}
@@ -73,10 +74,10 @@ function waehle(id){try{localStorage.setItem(WAHL,JSON.stringify({datum:heute(),
 /* Mein-Tag-Link: alle Präsentationen und Reiter in der Adresse (#t=…). Der Teil hinter # wird nie an einen Server geschickt. */
 function b64(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function unb64(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return decodeURIComponent(escape(atob(s)))}
-function packen(d){return b64(JSON.stringify({v:1,p:d.p.filter(p=>p.url||p.name||!p.tag).map(p=>[p.tag,p.name,p.icon,p.url]),r:d.reiter}))}
+function packen(d){return b64(JSON.stringify({v:1,p:d.p.filter(p=>p.url||p.name||!p.tag).map(p=>[p.tag,p.name,p.icon,p.url]),r:d.reiter,l:d.leiste}))}
 function auspacken(s){
   try{const o=JSON.parse(unb64(s));if(!o||!Array.isArray(o.p))return null;
-    return sauber({p:o.p.map(a=>({tag:Number(a[0])||0,name:a[1],icon:a[2],url:a[3]})),reiter:o.r});}catch(e){return null}
+    return sauber({p:o.p.map(a=>({tag:Number(a[0])||0,name:a[1],icon:a[2],url:a[3]})),reiter:o.r,leiste:o.l});}catch(e){return null}
 }
 function meinTagLink(d){return location.href.split('#')[0].replace(/[^\/]*$/,'')+'tafelmodus.html#t='+packen(d)}
 function gleich(a,b){return packen(sauber(a))===packen(sauber(b))}
