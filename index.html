@@ -383,7 +383,7 @@ if(typeof label!=='string')label=''
 fav=Array.isArray(fav)?[...new Set(fav.filter(valid))]:[]
 recent=Array.isArray(recent)?recent.filter(valid).slice(0,4):[]
 plan=Array.isArray(plan)?plan.filter(x=>Array.isArray(x)&&valid(x[0])&&Number.isSafeInteger(x[1])&&x[1]>0):[]
-const subjects={mathe:'Mathe',deutsch:'Deutsch',sachunterricht:'Sachunterricht',allgemein:'Allgemein',spiele:'Spiele'}
+const subjects={mathe:'Mathe',deutsch:'Deutsch',sachunterricht:'Sachunterricht',musik:'Musik',allgemein:'Allgemein',spiele:'Spiele'}
 function notify(t){$('msg').hidden=false;$('msg').textContent=t;clearTimeout(toast);toast=setTimeout(()=>$('msg').hidden=true,2400)}
 function stickerCrop(file,iw,ih,x,y,w,h){
  // Auch bei breiten Schaltflächen nur das gewählte Motiv zeigen.
@@ -572,7 +572,7 @@ const ids=((p===2||(!p&&!q))?fav:M.map((_,i)=>i)).filter(i=>M[i]&&inClass(M[i])&
 const mini=!p&&!q;$('grid').classList.toggle('compact',mini)
 if(!p){$('more').hidden=!!q;$('title').textContent=q?'Suchergebnisse':'Meine Favoriten'}
 else $('filters').innerHTML=['',...Object.keys(subjects)].filter(s=>!s||M.some(x=>inClass(x)&&x.fach===s)).map(s=>button(subjects[s]||'Alle',"f='"+s+"';showMaterials()",f===s?'active':'')).join('')+'<span>'+ids.length+' Treffer</span>'
-$('grid').innerHTML=ids.map(i=>{let m=M[i],j=['blitzrechnen.html','schreibschrift.html','timer.html','wortarten.html'].indexOf(M[i].url),bg=['e1edf8','f8e5df','fbecd4','f8e5df'][j]||({mathe:'e1edf8',deutsch:'f8e5df',sachunterricht:'e1efe4',spiele:'ebe7f6',allgemein:'fbecd4'})[m.fach]
+$('grid').innerHTML=ids.map(i=>{let m=M[i],j=['blitzrechnen.html','schreibschrift.html','timer.html','wortarten.html'].indexOf(M[i].url),bg=['e1edf8','f8e5df','fbecd4','f8e5df'][j]||({mathe:'e1edf8',deutsch:'f8e5df',sachunterricht:'e1efe4',musik:'fbe3ee',spiele:'ebe7f6',allgemein:'fbecd4'})[m.fach]
 if(mini)return '<article class="mini"><button class="go" aria-label="'+esc(m.titel)+' starten" onclick="tool('+i+')"><span class="pic" style="background:#'+bg+'">'+(j>=0?pic(j):ICON[m.icon]||ICON.blatt)+'</span><small>'+subjects[m.fach]+' · '+(m.klasse==='alle'?m.stufe||'Alle Klassen':'Klasse '+m.klasse)+'</small><b>'+esc(m.titel)+'</b></button><button class="star" title="Favorit umschalten" aria-pressed="true" onclick="star('+i+')">★</button><button class="add" title="Zur Stunde hinzufügen" aria-label="'+esc(m.titel)+' zur Stunde hinzufügen" onclick="add('+i+')">+</button></article>'
 return '<article><button aria-label="'+esc(m.titel)+'" style="background:#'+bg+'" onclick="tool('+i+')">'+(j>=0?pic(j):ICON[m.icon]||ICON.blatt)+'</button><button class="star" title="Favorit umschalten" aria-pressed="'+fav.includes(i)+'" onclick="star('+i+')">'+(fav.includes(i)?'★':'☆')+'</button><section><small>'+subjects[m.fach]+' · '+(m.klasse==='alle'?m.stufe||'Alle Klassen':'Klasse '+m.klasse)+'</small><h3>'+esc(m.titel)+'</h3><details><summary>'+esc(m.info.split(' · ')[0])+'</summary><p>'+esc(m.info)+'</p></details></section><div class="foot">'+button('Starten →','tool('+i+')')+'<button title="Zur Stunde hinzufügen" onclick="add('+i+')">+</button></div></article>'}).join('')||'<p>Keine Treffer. Mit dem Stern kannst du Favoriten auswählen.</p>'}
 function star(i){fav=fav.includes(i)?fav.filter(x=>x!==i):fav.concat(i);write('fav',fav);if(!p&&!q)render();else showMaterials()}
