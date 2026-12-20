@@ -215,9 +215,9 @@ Bestehende Beiträge kann man kommentieren oder mit 👍 unterstützen. Zum Schr
 - **Arbeitsblätter laden:** [pdf.js](https://mozilla.github.io/pdf.js/) (Apache 2.0), Lizenz in [`pdfjs/`](pdfjs/).
 - **Handschrift-Erkennung (KI):** Modell DE·HTR (Apache 2.0) mit ONNX Runtime Web (MIT), Lizenzen in [`ki/`](ki/). Die Erkennung läuft auf dem Gerät – es werden keine Schriftproben verschickt.
 - **Karten:** Kartendaten von [Natural Earth](https://www.naturalearthdata.com/) (gemeinfrei).
-- Alle Bilder und Figuren (Wichtel, Zähne, Würfel …) sind selbst gezeichnet; Emojis stammen aus der Schrift des jeweiligen Geräts.
+- Alle Bilder und Figuren (Wichtel, Zähne, Würfel …) wurden eigens für die Schatztafel gezeichnet oder mit KI-Unterstützung erstellt; Emojis stammen aus der Schrift des jeweiligen Geräts.
 
-**© 2026 Schatztafel.** Die Nutzung im Unterricht ist frei. Kopieren, Verändern oder Veröffentlichen – ganz oder in Teilen – nur mit Erlaubnis (Anfrage gern über das Formular [❓ Frage](https://github.com/Schatztafel/schatztafel.github.io/issues/new?template=frage.yml)). Ausgenommen sind die oben genannten Bestandteile anderer (Schriften, pdf.js, KI-Modell, Kartendaten); für sie gelten ihre eigenen Lizenzen.
+**© 2026 Verena – Grundschullehrerin aus Hessen.** Mehr zu Entstehung, Grundkonzept und Urheberschaft auf der Seite [Über die Schatztafel](https://schatztafel.github.io/ueber.html). Die Nutzung im Unterricht ist frei. Kopieren, Verändern oder Veröffentlichen – ganz oder in Teilen – nur mit Erlaubnis (Anfrage gern über das Formular [❓ Frage](https://github.com/Schatztafel/schatztafel.github.io/issues/new?template=frage.yml)). Ausgenommen sind die oben genannten Bestandteile anderer (Schriften, pdf.js, KI-Modell, Kartendaten); für sie gelten ihre eigenen Lizenzen.
 
 ## Direkt-Links und „Bunt gemischt“ (Präsentationen)
 
