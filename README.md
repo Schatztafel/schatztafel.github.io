@@ -52,6 +52,8 @@ Jede Präsentation startet mit **nummerierten Kacheln** – man wählt, was heut
 | Nomen mit Endungen | Für alle · Deutsch | -chen und -lein mit dem Spiel „Riese und Zwerg“ |
 | Wortbaukasten | Für alle · Deutsch | Zusammengesetzte Nomen, Wörter-Werkstatt mit freiem Baukasten, Quatschwort-Maschine und Wort-Domino, Vorsilben mit Vorsilben-Würfel, Wortfamilien mit Wörterfabrik, Nachsilben -ig, -lich, -bar, Das kann ich – Start für Klasse 2, „Mehr wissen“ für Klasse 3–4 |
 | Deutsch lernen (DaZ) | Für alle · Deutsch | Für Kinder mit Deutsch als Zweitsprache: Hallo, Anweisungen im Unterricht, Schulsachen mit der/die/das, wichtige Sätze, Zahlen und Farben – Deutsch steht im Mittelpunkt, ein Hilfe-Wort in 12 Sprachen erscheint nur auf Antippen 🌍, Wortkarten zum Drucken |
+| Tafel-Montagsmaler | Klasse 1–4 · Spiele | Montagsmaler: zwei Malflächen, Punktetafel, Runden-Timer, Wörter von der Lehrkraft |
+| Kim-Spiel: Was fehlt? | Klasse 1–4 · Spiele | Kim-Spiel: Was fehlt / neu / vertauscht, 7 Bildersets mit Artikel, 4–12 Bilder, Merkzeit, drei Stufen |
 | Escape-Room: Das verstummte Konzert | Klasse 3 · Musik | Escape-Room zu den Notenwerten: 6 Räume, Gruppenmodus (Beraten, Auslosen, Laufzettel), neue Rätsel bei jedem Neustart, Urkunde |
 | Notenwerte | Klasse 3 · Musik | 9 Kacheln: Grundschlag, Vier Notenwerte, Teile der Note, Noten schreiben, Wie lange klingt die Note?, Achtel verbinden, Rhythmen klatschen, Notenwerte ersetzen, Das kann ich · Ton direkt im Browser |
 | Wörtliche Rede | Klasse 3–4 · Deutsch | 6 Kacheln: Was ist wörtliche Rede?, Begleitsatz vorne, Begleitsatz hinten, Begleitsatz in der Mitte, Statt „sagt“, Richtig oder falsch? · Klasse 3/4 wählbar |
