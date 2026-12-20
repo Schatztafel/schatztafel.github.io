@@ -1,4 +1,4 @@
-body{--paper:#f5f4ed;--ink:#243f40;--soft:#516865;--yellow:#ffd279;--line:#dce7e1;--board:#235749;--board2:#244c43}
+body{--paper:#f5f4ed;--ink:#243f40;--soft:#354f4c;--yellow:#ffd279;--line:#dce7e1;--board:#235749;--board2:#244c43}
 @media screen{
 #setup:has(.sbox){background:linear-gradient(145deg,#d9eee6,#faf8f2 68%)}
 .sbox,.sbox .grp,.chap,.tile,.btn,.chip,.opt,.bPortal,.wz-b,.wz-tab,.wz-bar,.wz-w,.wz-karte{border-radius:16px}
@@ -286,7 +286,7 @@ body.day3 .kb.klein{height:48px}
     background: #e5efeb;
     box-shadow: inset 0 0 0 1px #d5e5de;
   }
-  #stage #page.pmenu .mehrz small { color: #405f56 }
+  #stage #page.pmenu .mehrz small { color: #314f47 }
 
   /* Die ältere Menüvariante setzt nur eine Hintergrundfarbe direkt am Knopf.
      Der durchscheinende Verlauf lässt auch diese Farbe durch. */
@@ -342,7 +342,7 @@ body.day3 .kb.klein{height:48px}
     margin-top: 7px;
     font-size: 20px;
     line-height: 1.14;
-    color: #496461;
+    color: #35534f;
   }
 
   /* Ab neun Themen zwei Reihen wie im Einmaleins. */
@@ -490,4 +490,41 @@ body.day3 .kb.klein{height:48px}
   #stage #pop .phead .pic { color: color-mix(in srgb, var(--c) 74%, #223b3b) }
   #stage #pop #pfoot .btn { box-shadow: inset 0 -4px 0 #1d383d15 }
   #stage #pop #fb.info { background: #e4efea }
+}
+
+/* Beamer: Nebeninformationen und Platzhalter auf hellen Flächen */
+@media screen {
+  #app .hero small, #app article small, #app .hero p, #nav button:not(.active, .logo),
+  body:has(#app) > footer, #app .camgr { color: #35574e }
+  #app :is(input,textarea)::placeholder, #stage .namefeld::placeholder,
+  #stage .aufg:empty::before, #stage .fld:empty::before { color: #465e59; opacity: 1 }
+
+  #stage .zeile .leer, #stage .beisp.leer, #stage .liste .w.ok,
+  #stage .rr tr.kopf td, #stage .anzh,
+  #stage .taste.nein, .wz-kopf b { color: #3e554f }
+  #stage .bfb .bfph { color: #3e554f; background-color: #fffefa }
+  #tf span.klein { opacity: 1; color: #354f4c }
+  #stage #page .rail .mwzeile b, #stage .imp > .tagl {
+    color: color-mix(in srgb, var(--c) 42%, #142c32);
+  }
+  #stage .rkopf small, #stage .tbl h3, #stage .qk .ql {
+    color: color-mix(in srgb, var(--k) 58%, #142c32);
+  }
+  #stage .merk .lbl, #kDatum .gm b { color: #8a4508 }
+  #kDatum .wtage span:not(.h) { color: #514d46 }
+  #kDatum .wtage span.h { background: #994c06 }
+  #stage #page.pmenu .tile[data-c] > b { color: color-mix(in srgb, var(--accent) 53%, #152632) }
+  #stage #page.pmenu .tile[data-c].bald { opacity: 1; filter: saturate(.25) }
+  #setup .chips[data-k="silben"] .chip { --red: #a42b24 }
+  #stage .wbw .bew > span { background-color: #fff }
+  #stage .bsbild > .bsp, #stage .bsz > b, #stage #spalten .sp h2 {
+    background-color: color-mix(in srgb, var(--c, #2563a8) 44%, #142c32);
+  }
+  /* Farbzuordnung der Stellenwerte in beiden Tafelansichten erhalten. */
+  body.day3:not(.hell) .fd .tb > .k { background: #233b4c }
+  body.day3:not(.hell) .fd :is(.tb > .k, .knz .kb.klein) { --Z: #ffaaa1; --E: #a7ceff }
+  body.day3.hell .fd :is(.tb > .k, .knz .kb.klein) {
+    --E: #1957b6; --Z: #b12924; --H: #176e34; --T: #954a04;
+    --ZT: #6039ae; --HT: #a51d50; --M: #0c655e;
+  }
 }
