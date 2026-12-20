@@ -1,11 +1,15 @@
 <!doctype html><html lang=de><head><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Präsentation</title><!--VORSCHAU--><meta name="description" content="Eigene Präsentation im Tafelmodus mit Werkzeugleiste."><meta property="og:title" content="Präsentation"><meta property="og:description" content="Eigene Präsentation im Tafelmodus mit Werkzeugleiste."><meta property="og:type" content="website"><meta property="og:site_name" content="Schatztafel"><meta property="og:locale" content="de_DE"><meta property="og:image" content="https://schatztafel.github.io/bilder/logo/vorschau.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/VORSCHAU-->
 <link rel="icon" type="image/png" sizes="32x32" href="bilder/logo/favicon-32.png">
+<link rel="stylesheet" href="schule.css">
+<link rel="stylesheet" href="plus.css">
 <style>
 html,body{margin:0;height:100%;background:#111;overflow:hidden;font:18px/1.45 'Trebuchet MS',Arial,sans-serif;color:#eee}
 #praes{position:fixed;inset:0;width:100%;height:100%;border:0;background:#111}
 #fehler{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px}
 #fehler[hidden]{display:none}
+#laedt{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#888;font-size:20px}
 </style></head><body><!--NOSCRIPT--><noscript><div style="font:18px/1.5 Arial,sans-serif;color:#233f3c;background:#fff;max-width:860px;margin:32px auto;padding:24px 30px;border-radius:18px;border:2px solid #dfe9e4"><h1 style="margin:0 0 8px;font-size:30px">Präsentation</h1><p>Eigene Präsentation im Tafelmodus mit Werkzeugleiste.</p><p><b>Diese Seite braucht JavaScript.</b> Bitte schalten Sie JavaScript im Browser ein, dann startet die Seite.</p><p><a href="index.html">Zur Schatztafel</a> · <a href="ueber.html">Über die Schatztafel</a></p></div></noscript><!--/NOSCRIPT-->
+<div id="laedt">Präsentation lädt …</div>
 <div id="fehler" hidden><p>Diese Präsentation ist in diesem Browser nicht hinterlegt.<br>Bitte unter „Mein Tag“ den Link eintragen.</p></div>
 <script src="meintag.js"></script>
 <script>
@@ -13,11 +17,17 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font:18px/1.45 'T
    Gezeigt wird nur, was in diesem Browser unter „Mein Tag“ gespeichert ist (?p=Kennung) – keine fremden Adressen. */
 (function(){
   const id=new URLSearchParams(location.search).get('p')||'',p=MeinTag.laden().p.find(q=>q.id===id),r=p?MeinTag.pruefe(p.url):null;
-  if(!r||r.status!=='ok'){document.getElementById('fehler').hidden=false;return}
+  if(!r||r.status!=='ok'){document.getElementById('laedt').remove();document.getElementById('fehler').hidden=false;return}
   const f=document.createElement('iframe');f.id='praes';f.title=MeinTag.anzeigename(p);
-  f.allow='fullscreen; autoplay; clipboard-write';f.setAttribute('allowfullscreen','');f.src=r.url;
+  f.allow='fullscreen; autoplay; clipboard-write';f.setAttribute('allowfullscreen','');
+  const fokus=()=>{try{f.focus()}catch(e){}};addEventListener('focus',fokus);
+  /* Canva startet ein Video auf der ersten Folie erst nach einem Seitenwechsel. Darum: unsichtbar auf Folie 2 öffnen,
+     dann auf Folie 1 wechseln – wie einmal vor und zurück. Bei anderen Anbietern ganz normal laden. */
+  if(r.canva){
+    let schritt=0;f.style.opacity='0';f.src=r.url+'#2';
+    f.addEventListener('load',()=>{if(schritt++)return;setTimeout(()=>{f.src=r.url+'#1';setTimeout(()=>{f.style.transition='opacity .35s';f.style.opacity='1';fokus()},700)},1200)});
+  }else{f.src=r.url;f.addEventListener('load',fokus)}
   document.body.prepend(f);
-  const fokus=()=>{try{f.focus()}catch(e){}};f.addEventListener('load',fokus);addEventListener('focus',fokus);
 })();
 </script>
 <script id="werkzeuge">/* Werkzeugleiste für alle Seiten des Portals: Stift, Textmarker, Radierer, Lineal, Geodreieck,
@@ -353,4 +363,5 @@ const start=()=>{D.body.appendChild(base);D.body.appendChild(live);D.body.append
 if(D.body)start();else D.addEventListener('DOMContentLoaded',start);
 }catch(e){}})();
 </script>
+<script src="shared.js"></script>
 </body></html>
