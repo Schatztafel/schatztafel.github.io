@@ -361,7 +361,7 @@ const heuteMD = (() => { const d = new Date(); return (d.getMonth() + 1) * 100 +
 const inSaison = m => !m.saison || !SAISON[m.saison] || SAISON[m.saison].an(heuteMD);
 const SICHTBAR = MATERIAL.filter(inSaison);
 const button=(s,fn,k='')=>'<button class="'+k+'" onclick="'+fn+'">'+s+'</button>'
-function nav(){$('nav').innerHTML=button('<img class="logobild" src="bilder/logo/logo.svg" alt="Schatztafel" width="181" height="50">','go(0)','logo')+['Startseite','Materialien','Favoriten','Meine Stunde ('+plan.length+')','Klassenraum'].map((t,i)=>(i===4?button('Mein Tag',"top.location.href='mein-tag.html'"):'')+button(t,'go('+i+')',p===i?'active':'')).join('')+'<button class="profile" title="Klassentier, Klasse und Sicherung" onclick="choose()">'+classAnimal()+'klasse · '+esc(label)+' ⌄</button>'}
+function nav(){$('nav').innerHTML=button('<img class="logobild" src="bilder/logo/logo.svg" alt="Schatztafel" width="181" height="50">','go(0)','logo')+['Startseite','Materialien','Favoriten','Meine Stunde ('+plan.length+')','Klassenraum'].map((t,i)=>(i===4?button('Mein Tag',"location.href='mein-tag.html'"):'')+button(t,'go('+i+')',p===i?'active':'')).join('')+'<button class="profile" title="Klassentier, Klasse und Sicherung" onclick="choose()">'+classAnimal()+'klasse · '+esc(label)+' ⌄</button>'}
 function pic(i){return '<svg viewBox="0 0 220 120"><g fill="white" opacity=".55"><circle cx="42" cy="32" r="18"/><circle cx="176" cy="90" r="23"/></g>'+[
 '<g transform="rotate(-5 110 60)"><rect x="41" y="20" width="139" height="82" rx="8" stroke="#b18c60" stroke-width="6" fill="#356456"/><text x="110" y="73" font-size="33" font-weight="bold" fill="#fffced" text-anchor="middle">8 + 7</text></g><path d="M157 12L138 46H155L148 69L181 31H165L174 12Z" fill="#f5c955" stroke="#c59535" stroke-width="2"/>',
 '<g transform="rotate(-5 110 60)"><rect x="48" y="16" width="124" height="89" rx="6" fill="#fffefb" stroke="#a5a2c6" stroke-width="2"/><path d="M55 35H165M55 51H165M55 67H165M55 83H165" stroke="#c1cde0" stroke-width="1.5"/><text x="109" y="74" text-anchor="middle" font-family="serif" font-style="italic" font-size="54" fill="#71659b">Aa</text></g><path d="M153 92L188 35L196 40L161 97L149 103Z" fill="#e9b05e" stroke="#986e36" stroke-width="2"/>',
@@ -1234,7 +1234,9 @@ function pdfTask(){
  draw()
 }
 addEventListener('message',e=>{if(!e.data||typeof e.data.stnav!=='string'||![...document.querySelectorAll('iframe')].some(x=>x.contentWindow===e.source))return;let h=e.data.stnav;if(!/^(?:regal|liste|alle|klasse-[1-4](?:-[a-z]+)?|)$/.test(h))return;closeStage();location.hash=h})
-if(window.parent!==window){window.parent.postMessage('schatz-return','*')}else{
+/* Im Tafelmodus (20.12.) ist die Startseite selbst ein Rahmen – dann ganz normal arbeiten; nur in der Stunden-Bühne zurückmelden */
+let imTafelmodus=false;try{imTafelmodus=window.parent!==window&&/tafelmodus\.html$/.test(window.parent.location.pathname)}catch{}
+if(window.parent!==window&&!imTafelmodus){window.parent.postMessage('schatz-return','*')}else{
 addEventListener('message',e=>{if(e.source===$('stage')?.querySelector('iframe').contentWindow&&e.data==='schatz-return')closeStage()})
 addEventListener('hashchange',()=>{closeStage();route()});route()}
 

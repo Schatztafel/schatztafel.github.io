@@ -58,6 +58,7 @@ details li{margin:3px 0}
 .pop button.weg{grid-column:span 5;width:auto;font-size:14px;height:38px}
 #msg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#233f3c;color:#fff;border-radius:14px;padding:12px 18px;font-weight:bold;display:flex;gap:12px;align-items:center;z-index:50;box-shadow:0 6px 20px #0004}
 #msg button{color:#ffe08a;padding:4px 8px}
+#msg[hidden]{display:none}
 footer{margin:40px auto 30px;text-align:center;font-size:14px;color:#536860}
 @media (max-width:640px){h1{font-size:30px}.hero{padding:20px}.start{width:100%;text-align:center}}
 </style></head><body><!--NOSCRIPT--><noscript><div style="font:18px/1.5 Arial,sans-serif;color:#233f3c;background:#fff;max-width:860px;margin:32px auto;padding:24px 30px;border-radius:18px;border:2px solid #dfe9e4"><h1 style="margin:0 0 8px;font-size:30px">Mein Tag</h1><p>Mein Tag: eigene Tagespräsentationen (z. B. aus Canva) einmal hinterlegen und im Tafelmodus mit der Schatztafel am Rand zeigen.</p><p><b>Diese Seite braucht JavaScript.</b> Bitte schalten Sie JavaScript im Browser ein, dann startet die Seite.</p><p><a href="index.html">Zur Schatztafel</a> · <a href="ueber.html">Über die Schatztafel</a></p></div></noscript><!--/NOSCRIPT-->
@@ -109,6 +110,8 @@ footer{margin:40px auto 30px;text-align:center;font-size:14px;color:#536860}
 (function(){
 'use strict';
 const M=window.MeinTag,$=id=>document.getElementById(id);
+const imTafel=(()=>{try{return parent!==window&&/tafelmodus\.html$/.test(parent.location.pathname)}catch(e){return false}})();
+if(imTafel){const st=document.querySelector('.start');st.textContent='▶ Zur Präsentation';st.onclick=e=>{e.preventDefault();sichern(true);parent.postMessage({tafel:'praes'},'*')}}
 let d=M.laden(),uhr,weg=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 try{const pl=JSON.parse(localStorage.getItem('schatz2-plan')||'[]');if(Array.isArray(pl))$('stdLink').textContent='Meine Stunde ('+pl.length+')'}catch(e){}
@@ -163,7 +166,7 @@ document.addEventListener('click',e=>{
     q.onclick=ev=>{const x=ev.target.closest('button');if(!x)return;p.icon=x.dataset.i;q.remove();sichern(true);const n=b;n.textContent=p.icon||'🖼';n.classList.toggle('ohne',!p.icon)};
     return;
   }
-  if(b.classList.contains('testen')&&p){sichern(true);location.href='tafelmodus.html?p='+encodeURIComponent(p.id);return}
+  if(b.classList.contains('testen')&&p){sichern(true);if(imTafel)parent.postMessage({tafel:'testen',id:p.id},'*');else location.href='tafelmodus.html?p='+encodeURIComponent(p.id);return}
   if(b.classList.contains('entfernen')&&p){
     const i=d.p.indexOf(p);d.p.splice(i,1);sichern(true);zeichne();
     melde('„'+M.anzeigename(p)+'“ entfernt',()=>{d.p.splice(i,0,p);sichern(true);zeichne();$('msg').hidden=true});return;

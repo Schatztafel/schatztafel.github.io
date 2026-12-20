@@ -17,6 +17,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .r.klein{flex:0 0 auto;min-height:52px;font-size:12px}
 .r.klein i{font-size:21px}
 .r.klein svg{width:22px;height:22px}
+.r.ende.scharf{background:#c8462e;color:#fff}
 #buehne{flex:1;position:relative;background:#faf9f5;min-width:0}
 #buehne.dunkel{background:#0f2a25}
 .rahmen{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden;background:#faf9f5}
@@ -97,7 +98,7 @@ function rahmen(r,src){
   if(src)f.src=src;
   return f;
 }
-function home(r){return r==='portal'?'index.html'+(portalHash?'#'+portalHash:''):r==='zul'?zuletzt:HOME[r]||''}
+function home(r){return r==='portal'?(portalHash==='#meintag'?'mein-tag.html':'index.html'+(portalHash?'#'+portalHash:'')):r==='zul'?zuletzt:HOME[r]||''}
 function ladePraes(){
   const r=aktuell?M.pruefe(aktuell.url):null;
   if(!r||r.status!=='ok'){if(F.praes){F.praes.remove();delete F.praes}return}
@@ -116,7 +117,7 @@ function zeige(r){
   for(const x of B.querySelectorAll('.rahmen'))x.classList.toggle('an',x===F[r]);
   const leer=$('leer');
   if(!F[r]){
-    leer.innerHTML=r==='praes'?'<div><h2>Noch keine Präsentation</h2><p>Hinterlegen Sie Ihre Tagespräsentationen einmal unter „Mein Tag“. Danach erscheint hier jeden Tag die passende.</p><a class="gross" href="mein-tag.html">Mein Tag einrichten</a></div>'
+    leer.innerHTML=r==='praes'?'<div><h2>Noch keine Präsentation</h2><p>Hinterlegen Sie Ihre Tagespräsentationen einmal unter „Mein Tag“. Danach erscheint hier jeden Tag die passende.</p><button class="gross" data-k="meintag">Mein Tag einrichten</button></div>'
       :'<div><h2>Noch keine Übung geöffnet</h2><p>Öffnen Sie eine Übung über Startseite, Materialien oder Favoriten. Unter „Zuletzt“ kommen Sie dann jederzeit zu ihr zurück – an genau dieselbe Stelle.</p><button class="gross" data-k="mat">Zu den Materialien</button></div>';
     leer.hidden=false;
   }else leer.hidden=true;
@@ -124,11 +125,17 @@ function zeige(r){
   markiere();
   if(F[r])setTimeout(()=>{try{F[r].focus()}catch(e){}},50);
 }
+function meinTag(){
+  if(!F.portal)rahmen('portal','mein-tag.html');else{delete F.portal.dataset.lazy;F.portal.src='mein-tag.html'}
+  portalHash='#meintag';zeige('portal');
+}
 function zeigePortal(h){
   if(!F.portal){portalHash=h;rahmen('portal',home('portal'))}
   else{
-    const w=F.portal.contentWindow;
-    try{if(GO[h]!==undefined&&typeof w.go==='function')w.go(GO[h]);else w.location.hash=h}catch(e){F.portal.src='index.html'+(h?'#'+h:'')}
+    const w=F.portal.contentWindow;let start=false;
+    try{start=/index\.html$/.test(w.location.pathname)}catch(e){}
+    if(!start||F.portal.dataset.lazy!==undefined){delete F.portal.dataset.lazy;F.portal.src='index.html'+(h?'#'+h:'')}
+    else try{if(GO[h]!==undefined&&typeof w.go==='function')w.go(GO[h]);else w.location.hash=h}catch(e){F.portal.src='index.html'+(h?'#'+h:'')}
     portalHash=h;
   }
   zeige('portal');
@@ -140,17 +147,16 @@ function geladen(f){
   const r=f.dataset.rolle;if(r==='praes')return;
   let loc;try{loc=f.contentWindow.location;if(loc.href==='about:blank')return}catch(e){return}
   const datei=decodeURIComponent(loc.pathname.split('/').pop()||'index.html'),adr=datei+loc.search+loc.hash;
-  if(datei==='mein-tag.html'){location.href=adr;return}
   if(datei==='tafelmodus.html'){f.src=home(r)||'index.html';return}
   if(datei==='index.html'){try{f.contentWindow.addEventListener('hashchange',()=>{if(f.dataset.rolle==='portal'){portalHash=f.contentWindow.location.hash.slice(1);markiere()}})}catch(e){}}
-  const ziel=datei==='index.html'?'portal':WERKZEUG[datei]&&d.reiter.includes(WERKZEUG[datei])?WERKZEUG[datei]:'zul';
+  const ziel=datei==='index.html'||datei==='mein-tag.html'?'portal':WERKZEUG[datei]&&d.reiter.includes(WERKZEUG[datei])?WERKZEUG[datei]:'zul';
   if(ziel==='zul')merke(adr,f);
-  if(ziel===r){if(r==='portal'){portalHash=loc.hash.slice(1);markiere()}return}
+  if(ziel===r){if(r==='portal'){portalHash=datei==='index.html'?loc.hash.slice(1):'#meintag';markiere()}return}
   const g=F[ziel];
   if(!g||ziel==='portal'||ziel==='zul'){
     F[ziel]=f;f.dataset.rolle=ziel;
     if(g){F[r]=g;g.dataset.rolle=r;g.dataset.lazy=home(r);g.classList.remove('an')}else delete F[r];
-    if(ziel==='portal')portalHash=loc.hash.slice(1);
+    if(ziel==='portal')portalHash=datei==='index.html'?loc.hash.slice(1):'#meintag';
     zeige(ziel);
   }else{ /* Werkzeug-Reiter ist schon offen (z. B. Schreibtafel mit Tafelbild): den behalten */
     f.dataset.lazy=home(r);f.src='about:blank';f.classList.remove('an');zeige(ziel);
@@ -169,6 +175,7 @@ function zeichne(){
   for(const r of M.REITER)if(d.reiter.includes(r.k))h+=tab(r.k,r.icon,r.name,r.k==='zul'?'rz':'');
   h+='<div class="luecke"></div><button class="r klein" data-k="wahl"><i aria-hidden="true">🗓️</i><span>Tag wählen</span></button>';
   h+='<button class="r klein" data-k="voll" id="voll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>Vollbild</span></button>';
+  h+='<button class="r klein ende" data-k="ende"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></svg><span>Beenden</span></button>';
   $('rand').innerHTML=h;
   passen();markiere();vollText();
 }
@@ -179,7 +186,8 @@ addEventListener('resize',()=>passen());
 if(document.fonts){document.fonts.ready.then(()=>passen());document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',()=>passen())}
 function markiere(){
   let k=rolle;
-  if(rolle==='portal'){const h=portalHash;k=h==='favoriten'?'fav':h==='stunde'?'std':/^(liste|alle|regal|klasse-)/.test(h)?'mat':'start';if(!d.reiter.includes(k))k=d.reiter.includes('start')?'start':''}
+  if(rolle==='portal'&&portalHash==='#meintag')k='';
+  else if(rolle==='portal'){const h=portalHash;k=h==='favoriten'?'fav':h==='stunde'?'std':/^(liste|alle|regal|klasse-)/.test(h)?'mat':'start';if(!d.reiter.includes(k))k=d.reiter.includes('start')?'start':''}
   for(const b of $('rand').querySelectorAll('.r'))b.classList.toggle('an',b.dataset.k===k);
 }
 document.addEventListener('click',e=>{
@@ -187,9 +195,17 @@ document.addEventListener('click',e=>{
   const k=b.dataset.k;
   if(k==='wahl')return oeffneWahl();
   if(k==='voll')return voll();
+  if(k==='ende')return beenden(b);
+  if(k==='meintag')return meinTag();
   if(k in PORTAL)return zeigePortal(PORTAL[k]);
   zeige(k);
 });
+let endeUhr=null;
+function beenden(b){ /* zweimal tippen, damit Kinder an der Tafel ihn nicht aus Versehen beenden */
+  if(!b.classList.contains('scharf')){b.classList.add('scharf');b.querySelector('span').textContent='Wirklich?';clearTimeout(endeUhr);endeUhr=setTimeout(()=>{b.classList.remove('scharf');b.querySelector('span').textContent='Beenden'},3000);return}
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  location.href='index.html';
+}
 function voll(){
   const el=document.documentElement;
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
@@ -205,11 +221,12 @@ function oeffneWahl(){
   dl.innerHTML='<h2>Welche Präsentation ist dran?</h2><div class="liste">'+ps.map(p=>{
     const ok=M.pruefe(p.url).status==='ok',an=aktuell&&aktuell.id===p.id;
     return `<button class="wahl${an?' an':''}" data-id="${p.id}" ${ok?'':'disabled'}><i aria-hidden="true">${p.icon||'🖥️'}</i>${esc(M.anzeigename(p))}<small>${p.tag?(p.tag===heute?'heute':M.TAGE[p.tag-1].slice(0,2)):'weitere'}${ok?'':' · kein Link'}</small></button>`}).join('')+'</div>'
-    +'<div class="unten"><a href="mein-tag.html">✏️ Präsentationen bearbeiten</a>'+(aktuell?'<a href="'+esc(M.pruefe(aktuell.url).url)+'" target="_blank" rel="noopener">↗ In neuem Tab öffnen</a>':'')+'<button class="zu">Schließen</button></div>'
+    +'<div class="unten"><button class="bearb">✏️ Präsentationen bearbeiten</button>'+(aktuell?'<a href="'+esc(M.pruefe(aktuell.url).url)+'" target="_blank" rel="noopener">↗ In neuem Tab öffnen</a>':'')+'<button class="zu">Schließen</button></div>'
     +'<details><summary>Die Präsentation bleibt leer oder zeigt einen Fehler?</summary>Dann ist das Einbetten in Canva noch nicht freigegeben oder der Link passt nicht. Unter „Mein Tag“ → „So bekommen Sie den Link aus Canva“ steht, wie es geht. Fragt die Präsentation nach einer Anmeldung, ist sie nur für Ihr Team freigegeben – dann in Canva das Einbetten für alle erlauben.</details>';
   dl.onclick=e=>{
     const w=e.target.closest('.wahl');
     if(w&&!w.disabled){aktuell=d.p.find(p=>p.id===w.dataset.id);M.waehle(aktuell.id);dl.close();ladePraes();zeichne();zeige('praes');return}
+    if(e.target.closest('.bearb')){dl.close();meinTag();return}
     if(e.target.closest('.zu')||e.target===dl)dl.close();
   };
   dl.showModal();
@@ -218,10 +235,12 @@ function oeffneWahl(){
 addEventListener('message',e=>{
   const quelle=Object.values(F).find(f=>f.contentWindow===e.source);if(!quelle||quelle.dataset.rolle==='praes')return;
   const x=e.data;
+  if(x&&x.tafel==='praes'&&quelle===F.portal){d=M.laden();aktuell=aktuell&&d.p.find(p=>p.id===aktuell.id)&&M.pruefe(d.p.find(p=>p.id===aktuell.id).url).status==='ok'?d.p.find(p=>p.id===aktuell.id):M.auswahl(d);ladePraes();zeichne();zeige('praes');return}
+  if(x&&x.tafel==='testen'&&typeof x.id==='string'&&quelle===F.portal){d=M.laden();const p=d.p.find(q=>q.id===x.id);if(p&&M.pruefe(p.url).status==='ok'){aktuell=p;M.waehle(p.id);ladePraes();zeichne();zeige('praes')}return}
   if(x&&typeof x.stnav==='string'&&/^(?:regal|liste|favoriten|stunde|alle|raum(?:-[0-9]{1,2})?|klasse-[1-4](?:-[a-z]+)?|)$/.test(x.stnav))zeigePortal(x.stnav);
   else if(x==='schatz-return')zeigePortal(portalHash);
 });
-addEventListener('storage',e=>{if(e.key===M.KEY){d=M.laden();if(aktuell)aktuell=d.p.find(p=>p.id===aktuell.id)||M.auswahl(d);zeichne()}});
+addEventListener('storage',e=>{if(e.key===M.KEY){d=M.laden();const a=aktuell&&d.p.find(p=>p.id===aktuell.id);aktuell=a&&M.pruefe(a.url).status==='ok'?a:M.auswahl(d);if(F.praes||rolle==='praes')ladePraes();zeichne()}});
 
 zeichne();
 zeige('praes');
