@@ -591,7 +591,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .lvor .lkorb::before{content:'Vorrat';font-size:20px;font-weight:700;color:var(--soft);margin-right:8px;align-self:center}
 .ld{display:inline-block;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:14px;line-height:1.15}
 .ld.zieht{position:relative;z-index:60;cursor:grabbing;will-change:transform}
-.ld.wahl{outline:4px solid var(--c);outline-offset:1px;background:color-mix(in srgb,var(--c) 16%,transparent)}
+.ld.wahl{outline:4px solid var(--c);outline-offset:1px;background:transparent;background:color-mix(in srgb,var(--c) 16%,transparent)}
 .ld.neu{animation:lpop .28s}
 @keyframes lpop{from{transform:scale(1.4)}to{transform:none}}
 .lziele{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 14px;max-width:1080px}
@@ -615,7 +615,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 /* Stellentafel */
 .lst .lziele{gap:0;flex-wrap:nowrap;border:4px solid #22252a;border-radius:18px;overflow:hidden;background:#fff}
 .lst .lspalte{gap:0;align-self:stretch}.lst .lspalte .lteller{flex:1}.lst .lspalte+.lspalte{border-left:4px solid #22252a}
-.lst .lkopf{display:block;width:100%;text-align:center;font-size:34px;background:color-mix(in srgb,var(--sk) 18%,#fff);color:var(--sk);border-bottom:4px solid #22252a;padding:2px 0}
+.lst .lkopf{display:block;width:100%;text-align:center;font-size:34px;background:#fff;background:color-mix(in srgb,var(--sk) 18%,#fff);color:var(--sk);border-bottom:4px solid #22252a;padding:2px 0}
 .lst .lteller{border:0;border-radius:0;box-shadow:none;min-width:calc(var(--lk) * 6);min-height:calc(var(--lk) * 6);display:flex;flex-wrap:wrap;align-content:flex-end;justify-content:center;gap:6px;padding:10px}
 .lst .lzahl{font-size:46px;color:#22252a;border-top:4px solid #22252a;width:100%;text-align:center;min-height:62px}
 .lfeld.lst{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:30px;row-gap:14px;align-content:safe center;justify-content:center;align-items:center}
@@ -647,7 +647,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .fpl.x::after{opacity:.45}
 .fwahl{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .fwahl .btn{height:64px;font-size:26px;display:inline-flex;align-items:center;gap:10px}
-.fwahl .btn[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 18%,#fff);box-shadow:inset 0 0 0 4px var(--c)}
+.fwahl .btn[aria-pressed="true"]{background:#fff;background:color-mix(in srgb,var(--c) 18%,#fff);box-shadow:inset 0 0 0 4px var(--c)}
 .ffarb{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;font-style:normal}
 .ffarb.rot{background:#d93b3b}.ffarb.blau{background:#2f6fd0}.ffarb.wegz{background:#22252a;color:#fff;font-size:18px}
 /* Sprung */
@@ -656,7 +656,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .ssvg .shit{cursor:pointer}
 /* Aufdecken */
 .haufdeck{display:flex;flex-direction:column;align-items:center;gap:16px;font-size:44px;font-weight:700}
-.aufd{font:inherit;min-width:96px;min-height:82px;line-height:1.15;padding:0 16px;border-radius:16px;border:4px dashed var(--c);background:color-mix(in srgb,var(--c) 8%,#fff);color:var(--c);cursor:pointer;vertical-align:middle}
+.aufd{font:inherit;min-width:96px;min-height:82px;line-height:1.15;padding:0 16px;border-radius:16px;border:4px dashed var(--c);background:#fff;background:color-mix(in srgb,var(--c) 8%,#fff);color:var(--c);cursor:pointer;vertical-align:middle}
 .aufd.offen{border-style:solid;background:#fff;color:var(--ink)}
 .lstand{font-size:28px;font-weight:700;color:var(--soft);min-height:38px;text-align:center}
 .lstand.ok{color:var(--green)}
@@ -679,7 +679,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 /* 1-Euro-Münze als Ding zum Legen */
 .lmuenze{width:1.05em;height:1.05em;vertical-align:-.18em;pointer-events:none}
 /* verdeckte Antwort in einem Schritt */
-.hantw{font:inherit;font-size:21px;font-weight:700;border:2px dashed color-mix(in srgb,var(--c) 60%,#fff);background:#fff;color:var(--c);border-radius:12px;padding:2px 12px;cursor:pointer;margin-left:6px;white-space:nowrap;touch-action:manipulation}
+.hantw{font:inherit;font-size:21px;font-weight:700;border:2px dashed var(--c);border:2px dashed color-mix(in srgb,var(--c) 60%,#fff);background:#fff;color:var(--c);border-radius:12px;padding:2px 12px;cursor:pointer;margin-left:6px;white-space:nowrap;touch-action:manipulation}
 .hfig{display:flex;flex-direction:column;align-items:center;max-width:100%}
 /* Mal- und Geteiltzeichen mittig zu den Ziffern */
 .hop{display:inline-block;position:relative;top:-.1em}.hop.hgeteilt{top:-.06em}
@@ -697,13 +697,13 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .lsteps{display:flex;flex-direction:column;gap:10px;overflow:auto;min-height:0}
 .lschritt{display:flex;gap:12px;align-items:flex-start;font-size:23px;line-height:1.28;background:var(--paper);border-radius:18px;padding:8px 14px;color:var(--soft);border:3px solid transparent}
 .lschritt>b{flex:none;width:36px;height:36px;border-radius:50%;background:#fff;color:var(--c);display:grid;place-items:center;font-size:21px}
-.lschritt.jetzt{background:color-mix(in srgb,var(--c) 10%,#fff);color:var(--ink);font-weight:700;border-color:var(--c)}
+.lschritt.jetzt{background:#fff;background:color-mix(in srgb,var(--c) 10%,#fff);color:var(--ink);font-weight:700;border-color:var(--c)}
 .lschritt.erl>b{background:var(--green);color:#fff}
 .lschritt .gl{font-size:34px;white-space:nowrap}
 .lknopf{display:flex;gap:10px}.lknopf .btn{height:64px;font-size:26px;padding:0 18px}.lknopf .prim{flex:1}
-.pcnt.anzk{cursor:pointer;border:2px solid color-mix(in srgb,var(--c) 40%,#fff);background:#fff;touch-action:manipulation;user-select:none;-webkit-user-select:none;white-space:nowrap}
+.pcnt.anzk{cursor:pointer;border:2px solid var(--c);border:2px solid color-mix(in srgb,var(--c) 40%,#fff);background:#fff;touch-action:manipulation;user-select:none;-webkit-user-select:none;white-space:nowrap}
 .pcnt.anzk .anzpf{display:inline-block;margin-left:8px;color:var(--c);font-size:.85em}
-.anzbox{position:absolute;z-index:40;background:#fff;border-radius:24px;border:2px solid color-mix(in srgb,var(--c) 35%,#fff);box-shadow:0 14px 40px #17333433;padding:18px 20px 16px;width:max-content;max-width:800px}
+.anzbox{position:absolute;z-index:40;background:#fff;border-radius:24px;border:2px solid var(--c);border:2px solid color-mix(in srgb,var(--c) 35%,#fff);box-shadow:0 14px 40px #17333433;padding:18px 20px 16px;width:max-content;max-width:800px}
 .anzt{font-size:26px;font-weight:700;color:#22403c;margin-bottom:12px}
 .anzchips{display:flex;flex-wrap:wrap;gap:10px}
 .anzc{font:inherit;font-size:32px;font-weight:700;min-width:84px;height:76px;padding:0 12px;border-radius:18px;border:2px solid #d3e2dc;background:#f5faf8;color:#22403c;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;cursor:pointer;touch-action:manipulation}
@@ -973,7 +973,7 @@ const ohneObj=x=>!x.some(([,t])=>t==='A'||t==='D');
 const pool=(o={})=>SAETZE.filter(x=>(KL4()||o.alle||ohneObj(x))&&(!o.mit||x.some(([,t])=>o.mit.includes(t))));
 const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const satzTxt=x=>cap1(x.map(([w])=>w).join(' '))+'.';
-const farbSatz=(x,nur)=>cap1(x.map(([w,t])=>(!nur||nur.includes(t))?`<span class="sg" style="--g:${SG[t][1]}">${w}</span>`:w).join(' ')).replace(/^<span class="sg" style="--g:([^"]+)">(.)/,(m,c,b)=>`<span class="sg" style="--g:${c}">${b.toUpperCase()}`)+'.';
+const farbSatz=(x,nur)=>cap1(x.map(([w,t])=>(!nur||nur.includes(t))?`<span class="sgl" style="--g:${SG[t][1]}">${w}</span>`:w).join(' ')).replace(/^<span class="sgl" style="--g:([^"]+)">(.)/,(m,c,b)=>`<span class="sgl" style="--g:${c}">${b.toUpperCase()}`)+'.';
 const toksVon=(x,hit)=>{const T0=[];x.forEach(([w,t],i)=>w.split(' ').forEach((ww,j)=>T0.push({w:i===0&&j===0?cap1(ww):ww,k:'',hit:hit(t)})));return T0;};
 /* Umstellungen: Prädikat bleibt an 2. Stelle */
 const umstell=x=>{const p=x.findIndex(([,t])=>t==='P'),rest=x.filter((s,i)=>i!==p);const out=[];
@@ -984,12 +984,15 @@ const umstell=x=>{const p=x.findIndex(([,t])=>t==='P'),rest=x.filter((s,i)=>i!==
 const anzahlAufg=()=>{const x=pool()[rnd(pool().length)],n=x.length,o=shuffle([...new Set([n,n-1,n+1,n+2].filter(v=>v>=2))].slice(0,3)).map(String);
   return {type:'choose',q:'Wie viele Satzglieder hat der Satz?',fig:`<div class="sgsatz">${satzTxt(x)}</div>`,opts:o,ok:o.indexOf(String(n)),zei:true,lob:`Richtig: ${n} Satzglieder – ${x.map(([w])=>w).join(' | ')}.`,tipp:'Stelle den Satz um. Was immer zusammenbleibt, ist ein Satzglied.'};};
 const natuerlich=U=>{const N=U.filter(u=>u[0][1]==='S'||(u[2]&&u[2][1]==='S'));return N.length?N:U;};
-const umstellWahl=()=>{const x=pool()[rnd(pool().length)],U=natuerlich(umstell(x).filter(u=>u[0][0]!==x[0][0]));const ok=satzTxt(U[rnd(U.length)]);
+const umstellWahl=(x0)=>{const x=Array.isArray(x0)?x0:pool()[rnd(pool().length)],U=natuerlich(umstell(x).filter(u=>u[0][0]!==x[0][0]));const ok=satzTxt(U[rnd(U.length)]);
   const p=x.find(([,t])=>t==='P'),rest=x.filter(s=>s!==p);const f1=satzTxt([...rest,p]);
   const ws=x.map(([w])=>w).join(' ').split(' ');const f2=cap1([ws[1],ws[0],...ws.slice(2)].join(' '))+'.';
   const o=shuffle([...new Set([ok,f1,f2])]);return {type:'choose',q:`Welcher Satz ist richtig umgestellt?<div class="sgsatz klein">${satzTxt(x)}</div>`,opts:o,ok:o.indexOf(ok),col:true,lob:`Richtig: ${ok}`,tipp:'Beim Umstellen bleiben die Satzglieder zusammen – und das Prädikat bleibt an 2. Stelle.'};};
-const umstellBau=()=>{const x=pool()[rnd(pool().length)],U=umstell(x).filter(u=>u[0][0]!==x[0][0]);
-  return {type:'build',q:`Stelle um: Fange mit einem anderen Satzglied an.<div class="sgsatz klein">${satzTxt(x)}</div>`,cards:x.map(([w])=>w),ans:U.map(satzTxt),punct:false,lob:'Richtig umgestellt!',tipp:'Das Prädikat (das Verb) bleibt an 2. Stelle.'};};
+const umstellBau=(x0)=>{const x=Array.isArray(x0)?x0:pool()[rnd(pool().length)],U=umstell(x).filter(u=>u[0][0]!==x[0][0]);
+  /* Verb nach vorn ist auch eine richtige Umstellung (dann wird es eine Frage) */
+  const pi=x.findIndex(([,t])=>t==='P'),perm=a=>a.length<=1?[a]:a.flatMap((v,i)=>perm(a.filter((_,j)=>j!==i)).map(r=>[v,...r]));
+  const V1=perm(x.filter((_,i)=>i!==pi)).map(r=>[x[pi],...r]);
+  return {type:'build',q:`Stelle um: Fange mit einem anderen Satzglied an.<div class="sgsatz klein">${satzTxt(x)}</div>`,cards:x.map(([w])=>w),ans:[...U,...V1].map(satzTxt),punct:false,lob:'Richtig umgestellt!',tipp:'Die Satzglieder bleiben zusammen. Im Aussagesatz steht das Prädikat an 2. Stelle – steht es vorne, wird es eine Frage.'};};
 const tapAufg=(t,q)=>()=>{const P0=pool({mit:[t]}),x=P0[rnd(P0.length)];return {type:'tap',q,toks:toksVon(x,tt=>tt===t),end:'.',farbe:SG[t][1],lob:`Richtig: ${x.find(([,tt])=>tt===t)[0]}.`,tipp:`Frage: ${SG[t][2]}`};};
 const zeitOrtAufg=()=>{const t=rnd(2)?'Z':'O',P0=pool({mit:[t]}),x=P0[rnd(P0.length)];return {type:'tap',q:t==='Z'?'Tippe die Zeitangabe an. <small>(Wann?)</small>':'Tippe die Ortsangabe an. <small>(Wo? Wohin?)</small>',toks:toksVon(x,tt=>tt===t),end:'.',farbe:SG[t][1],lob:`Richtig: ${x.find(([,tt])=>tt===t)[0]}.`,tipp:t==='Z'?'Frage: Wann?':'Frage: Wo? oder Wohin?'};};
 const objAufg=()=>{const t=rnd(2)?'A':'D',P0=SAETZE.filter(x=>x.some(([,tt])=>tt===t)),x=P0[rnd(P0.length)];return {type:'tap',q:t==='A'?'Tippe das Akkusativobjekt an. <small>(Wen oder was?)</small>':'Tippe das Dativobjekt an. <small>(Wem?)</small>',toks:toksVon(x,tt=>tt===t),end:'.',farbe:SG[t][1],lob:`Richtig: ${x.find(([,tt])=>tt===t)[0]}.`,tipp:t==='A'?'Frage: Wen oder was …?':'Frage: Wem …?'};};
@@ -1006,7 +1009,7 @@ const frageAufg=()=>{const x=pool()[rnd(pool().length)],cand=x.map(([,t],i)=>i).
 document.head.insertAdjacentHTML('beforeend',`<style>
 .sgsatz{font-size:54px;font-weight:700;line-height:1.6;text-align:center;background:#fff;border-radius:22px;padding:12px 28px;border:4px solid #e3e7ea}
 .sgsatz.klein{font-size:36px;margin-top:10px;font-weight:400;color:#56657a;border:0;background:none;padding:0}
-.sg{border-bottom:7px solid var(--g);padding:0 4px;border-radius:4px}
+.sgl{border-bottom:7px solid var(--g);padding:0 4px;border-radius:4px}
 .sgm{background:#fff2a8;border-bottom:7px solid #e0b100;padding:0 6px;border-radius:6px}
 .sgleg{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;font-size:28px;font-weight:700;margin-top:10px}.sgleg span{border-bottom:7px solid var(--g);padding:0 6px}
 .umst{font-size:38px;line-height:1.45;text-align:center}
@@ -1023,8 +1026,8 @@ const THEMEN=[
  mit:[{q:'Wir stellen um',fig:`<div class="sgsatz">Die Kinder spielen auf dem Schulhof.</div>`,steps:['Auf dem Schulhof spielen die Kinder.','„die Kinder“ bleibt zusammen, „auf dem Schulhof“ auch.','Der Satz hat 3 Satzglieder: die Kinder | spielen | auf dem Schulhof.']}],
  ex:[
   {b:'Wie viele Satzglieder?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:()=>[0,1,2,3,4].map(anzahlAufg)},
-  {b:'Richtig umgestellt?',type:'choose',icon:'choose',txt:'4 Aufgaben · immer neu',gen:()=>[0,1,2,3].map(umstellWahl)},
-  {b:'Selbst umstellen',type:'build',icon:'build',txt:'4 Sätze · immer neu',gen:()=>[0,1,2,3].map(umstellBau)}]},
+  {b:'Richtig umgestellt?',type:'choose',icon:'choose',txt:'4 Aufgaben · immer neu',anzKey:p=>p.q,gen:()=>take(pool(),4).map(x=>umstellWahl(x))},
+  {b:'Selbst umstellen',type:'build',icon:'build',txt:'4 Sätze · immer neu',anzKey:p=>p.q,gen:()=>take(pool(),4).map(x=>umstellBau(x))}]},
 {t:'Das Prädikat',kurz:'Was tut jemand?',c:AC[1],sym:symTxt('P',70,40),
  ziel:['Ich finde das Prädikat.'],
  impuls:{q:'Der Hund bellt im Garten.',fig:'',sub:'Was tut der Hund?'},
