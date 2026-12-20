@@ -1001,10 +1001,30 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .wrsatz2{font-size:52px}.wrl{color:#d0453b;background:#fff2a8;border-radius:8px;padding:0 8px}.wrl.wrleer{display:inline-block;min-width:1.1em;height:1.05em;vertical-align:-.15em;border:3px dashed #d0453b;padding:0}
 .bubble{display:flex;align-items:center;gap:20px;justify-content:center}.bubble .bl{position:relative;background:#fff;border:5px solid #7b4fc4;border-radius:26px;padding:8px 24px;font-size:38px;font-weight:700}
 .bubble .bl:after{content:'';position:absolute;left:-30px;top:40%;border:16px solid transparent;border-right:24px solid #7b4fc4}.bubble .pe{font-size:80px}.bubble.klein .pe{font-size:58px}.bubble.klein .bl{font-size:34px;padding:4px 20px}
+.wbzeile{gap:8px}.wbzeile .karte{font-size:34px;padding:8px 14px}.wbpool .karte{font-size:40px}.karte.wbz{min-width:72px;font-size:52px!important;font-weight:800;color:#d0453b;padding:0 16px}.wbzeile .karte.wbz{min-width:54px;font-size:44px!important;padding:0 10px}
+.wbvor{min-height:70px;margin:14px auto 4px;font-size:46px;font-weight:700;text-align:center;color:#22303d}
 .wrb{font-size:40px;line-height:1.45;text-align:center}.wrb .rz{color:#d0453b;font-weight:800}.wrb .bg{color:#2563a8}
 </style>`);
 const mark=t=>t.replace(/[„“]/g,m=>`<span class="rz">${m}</span>`).replace(/([:,])/g,'<span class="rz">$1</span>');
 const bsp1=vorne('Mia',REDE[10]),bsp2=hinten('Ben',REDE[0]),bsp3=mitte('Mia',MITTE[0]);
+
+/* ---------- Satz bauen (20.12.): Begleitsatz und Rede je eine Karte, Satzzeichen einzeln ---------- */
+const bauVorne=r=>{const s=wer();return {type:'wrbau',rede:r[0],q:'Baue den Satz: Tippe die Karten der Reihe nach an. <small>Der Begleitsatz steht vorne.</small>',karten:[`${gr(s)} ${r[2]}`,':',A,r[0],r[1],Z],ans:vorne(s,r),lob:`Richtig: ${vorne(s,r)}`,tipp:'Begleitsatz – Doppelpunkt – „wörtliche Rede mit Satzzeichen“.'};};
+const bauHinten=r=>{const s=wer();return {type:'wrbau',rede:r[0],q:'Baue den Satz: Tippe die Karten der Reihe nach an. <small>Der Begleitsatz steht hinten.</small>',karten:[A,r[0],...(r[1]==='.'?[]:[r[1]]),Z,',',`${r[2]} ${s}`,'.'],ans:hinten(s,r),lob:`Richtig: ${hinten(s,r)}`,tipp:r[1]==='.'?'Der Punkt der wörtlichen Rede fällt weg. Nach “ kommt ein Komma.':'? und ! bleiben in der wörtlichen Rede. Nach “ kommt ein Komma.'};};
+const bauMitte=m=>{const s=wer();return {type:'wrbau',rede:m[0]+' '+m[1],q:'Baue den Satz: Tippe die Karten der Reihe nach an. <small>Der Begleitsatz steht in der Mitte.</small>',karten:[A,m[0],Z,',',`${m[3]} ${s}`,',',A,m[1],m[2],Z],ans:mitte(s,m),lob:`Richtig: ${mitte(s,m)}`,tipp:'Beide Teile der Rede stehen in „ “. Der Begleitsatz steht zwischen zwei Kommas.'};};
+const wrZeichen=t=>/^[:,.!?„“]$/.test(t);
+const wrFuegen=(K,ids)=>{let o='';ids.forEach((i,k)=>{const t=K[i];if(!k){o=t;return;}o+=(/^[:,.!?“]$/.test(t)||K[ids[k-1]]==='„'?'':' ')+t;});return o;};
+Object.assign(EXTRA_T,{
+ wrbau:s=>{let line=[];const K=s.karten,order=shuffle(K.map((c,i)=>i));
+  const karte=i=>`<button class="karte${wrZeichen(K[i])?' wbz':''}" data-i="${i}">${esc(K[i])}</button>`;
+  const draw=()=>{$('wbZ').innerHTML=line.length?line.map(karte).join(''):'<span class="leer">Tippe die Karten der Reihe nach an.</span>';
+    $('wbV').innerHTML=line.length?esc(wrFuegen(K,line)):'&nbsp;';
+    $('wbP').querySelectorAll('.karte').forEach(b=>b.classList.toggle('weg',line.includes(+b.dataset.i)));
+    $('wbZ').querySelectorAll('.karte').forEach(b=>b.onclick=()=>{line=line.filter(x=>x!==+b.dataset.i);draw();say();});};
+  return {html:`<div class="prompt">${s.q}</div><div class="zeile wbzeile" id="wbZ"></div><div class="wbvor" id="wbV"></div><div class="pool wbpool" id="wbP">${order.map(karte).join('')}</div>`,
+   mount(){$('wbP').querySelectorAll('.karte').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(!line.includes(i)){line.push(i);draw();say();}});draw();},
+   check(){if(line.length<K.length)return [false,'Lege zuerst alle Karten.'];return wrFuegen(K,line)===s.ans?[true,s.lob]:[false,s.tipp];},
+   solve(){line=K.map((c,i)=>i);draw();}};}});
 
 /* ---------- Kacheln ---------- */
 const THEMEN=[
@@ -1020,19 +1040,22 @@ const THEMEN=[
  info:[kasten(AC[1],symTxt(':„',92,34),'Begleitsatz vorne','Doppelpunkt – Redezeichen',`<div class="wrb">${mark(bsp1)}</div>${merkBox('Begleitsatz – <b>Doppelpunkt</b> – „wörtliche Rede mit Satzzeichen“')}`)],
  mit:[{q:'Zeichen setzen',fig:`<div class="wrb">Tom fragt Hast du Zeit</div>`,steps:['Nach dem Begleitsatz: Doppelpunkt.','Dann unten „ – die Frage – Fragezeichen – oben “.','Tom fragt: „Hast du Zeit?“']}],
  ex:[{b:'Richtig geschrieben?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:()=>[0,1,2,3,4].map(vorneWahl)},
-  {b:'Welches Satzzeichen?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:()=>[0,1,2,3,4].map(zeichenWahl)}]},
+  {b:'Welches Satzzeichen?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:()=>[0,1,2,3,4].map(zeichenWahl)},
+  {b:'Satz bauen',type:'wrbau',icon:'build',txt:'4 Sätze · immer neu',anzKey:p=>p.rede,gen:()=>take(REDE,4).map(bauVorne)}]},
 {t:'Begleitsatz hinten',kurz:'mit Komma',c:AC[2],sym:symTxt('“,',70,30),
  ziel:['Ich setze die Zeichen, wenn der Begleitsatz hinten steht.'],
  impuls:{q:'Ich habe Hunger sagt Ben',fig:'',sub:'Wo kommen die Zeichen hin? Was passiert mit dem Punkt?'},
  info:[kasten(AC[2],symTxt('“,',92,34),'Begleitsatz hinten','Komma nach den Redezeichen',`<div class="wrb">${mark(bsp2)}</div><div class="wrb">${mark(hinten('Tom',REDE[6]))}</div>${merkBox('Der <b>Punkt</b> der wörtlichen Rede fällt weg. ? und ! bleiben.','Nach dem oberen “ kommt ein Komma.')}`)],
  mit:[{q:'Zeichen setzen',fig:`<div class="wrb">Komm schnell her ruft Mia</div>`,steps:['Die wörtliche Rede kommt in „ “ – mit dem Ausrufezeichen.','Nach “ ein Komma.','„Komm schnell her!“, ruft Mia.']}],
- ex:[{b:'Richtig geschrieben?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:()=>[0,1,2,3,4].map(hintenWahl)}]},
+ ex:[{b:'Richtig geschrieben?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:()=>[0,1,2,3,4].map(hintenWahl)},
+  {b:'Satz bauen',type:'wrbau',icon:'build',txt:'4 Sätze · immer neu',anzKey:p=>p.rede,gen:()=>take(REDE,4).map(bauHinten)}]},
 {t:'Begleitsatz in der Mitte',kurz:'zwei Teile',c:AC[3],sym:symTxt('„,“',70,26),get zusatz(){return !K4();},
  ziel:['Ich setze die Zeichen, wenn der Begleitsatz in der Mitte steht.'],
  impuls:{q:'Ich glaube sagt Mia es regnet gleich',fig:'',sub:'Wie viele Redezeichen braucht ihr?'},
  info:[kasten(AC[3],symTxt('„,“',92,28),'Begleitsatz in der Mitte','Zwei Teile wörtliche Rede',`<div class="wrb">${mark(bsp3)}</div>${merkBox('Beide Teile der wörtlichen Rede stehen in „ “. Der Begleitsatz steht zwischen zwei <b>Kommas</b>.')}`)],
  mit:[{q:'Zeichen setzen',fig:`<div class="wrb">Komm ruft Mia wir gehen nach Hause</div>`,steps:['Erster Teil: „Komm“,','Begleitsatz: ruft Mia,','Zweiter Teil: „wir gehen nach Hause!“']}],
- ex:[{b:'Richtig geschrieben?',type:'choose',icon:'choose',txt:'4 Aufgaben · immer neu',gen:()=>[0,1,2,3].map(mitteWahl)}]},
+ ex:[{b:'Richtig geschrieben?',type:'choose',icon:'choose',txt:'4 Aufgaben · immer neu',gen:()=>[0,1,2,3].map(mitteWahl)},
+  {b:'Satz bauen',type:'wrbau',icon:'build',txt:'4 Sätze · immer neu',anzKey:p=>p.rede,gen:()=>take(MITTE,4).map(bauMitte)}]},
 {t:'Statt „sagt“',kurz:'passende Wörter fürs Sprechen',c:AC[4],sym:symTxt('💬',70,30),
  ziel:['Ich wähle passende Verben statt „sagt“.'],
  impuls:{q:'„Pst, das Baby schläft“, sagt Mama.',fig:'',sub:'Welches Wort passt besser als „sagt“?'},

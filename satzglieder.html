@@ -1006,11 +1006,79 @@ const frageAufg=()=>{const x=pool()[rnd(pool().length)],cand=x.map(([,t],i)=>i).
   const sx=cap1(x.map(([w],j)=>j===i?`<span class="sgm">${w}</span>`:w).join(' ')).replace(/^<span class="sgm">(.)/,(m,b)=>`<span class="sgm">${b.toUpperCase()}`)+'.';
   return {type:'choose',q:'Mit welcher Frage findest du das markierte Satzglied?',fig:`<div class="sgsatz">${sx}</div>`,opts:o,ok:o.indexOf(ok),col:true,lob:`Richtig: ${ok} – ${x[i][0]}.`,tipp:'Setze das markierte Satzglied als Antwort ein.'};};
 
+/* ---------- Satzglieder bilden (20.12.): Wörter mit ＋ verbinden, mit ✕ trennen – wie beim Satz des Tages ---------- */
+const sgBildenAufg=x=>({type:'sgbilden',q:'Welche Wörter bilden zusammen ein Satzglied? <small>Verbinde mit ＋, trenne mit ✕.</small>',x,
+  lob:`Richtig: ${x.length} Satzglieder – ${cap1(x.map(([w])=>w).join(' | '))}.`,tipp:'Stelle den Satz um: Was zusammenbleibt, ist ein Satzglied.'});
+/* ---------- Fragen nach Satzgliedern (20.12.) ---------- */
+const P3={spielen:'spielt',besuchen:'besucht',backen:'backt',schreiben:'schreibt',schwimmen:'schwimmt',essen:'isst'};
+const subjVon=x=>{const e=x.find(([,t])=>t==='S');return e?e[0]:'';};
+const praedVon=x=>x.find(([,t])=>t==='P')[0];
+const istPlural=x=>{const s=subjVon(x);return s==='wir'||s==='ihr'||(s!=='ich'&&/en$/.test(praedVon(x)));};
+const tunVon=x=>subjVon(x)==='ich'?['tue','mache']:istPlural(x)?['tun','machen']:['tut','macht'];
+const istWohin=w=>/^(zur|zum|ins|nach|in die|in den|auf den|an den)\b/i.test(w);
+const normFrage=t=>String(t).toLowerCase().replace(/[?.!,„“"…]/g,' ').replace(/\s+/g,' ').trim();
+/* Musterfrage und alle Formen, die als richtig gelten */
+const frageNach=(x,i)=>{const t=x[i][1],p=praedVon(x),s=subjVon(x);
+  const rest=x.filter((e,j)=>j!==i&&e[1]!=='P'&&e[1]!=='S').map(([w])=>w).sort((a,b)=>/^(uns|mir|dir|ihm|ihr|euch)$/.test(b)-/^(uns|mir|dir|ihm|ihr|euch)$/.test(a));
+  let W,V=[p],mitS=true,mitRest=true;
+  if(t==='S'){W=['Wer oder was','Wer','Was'];V=[P3[p]||p];mitS=false;}
+  else if(t==='P'){W=['Was'];V=tunVon(x);mitRest=false;}
+  else if(t==='Z'){W=/jeden|oft|immer/.test(x[i][0])?['Wann','Wie oft']:['Wann'];}
+  else if(t==='O'){W=[istWohin(x[i][0])?'Wohin':'Wo'];}
+  else if(t==='A'){W=['Wen oder was','Wen','Was'];}
+  else{W=['Wem'];}
+  const bau=(fw,v,r)=>[fw,v,...(mitS&&s?[s]:[]),...(r?rest:[])].join(' ');
+  const muster=cap1(bau(W[0],V[0],mitRest))+'?';
+  const alle=[];W.forEach(fw=>V.forEach(v=>{alle.push(normFrage(bau(fw,v,true)));alle.push(normFrage(bau(fw,v,false)));}));
+  return {muster,alle:[...new Set(alle)]};};
+const markiert=(x,i)=>cap1(x.map(([w],j)=>j===i?`<span class="sgm">${w}</span>`:w).join(' ')).replace(/^<span class="sgm">(.)/,(m,b)=>`<span class="sgm">${b.toUpperCase()}`)+'.';
+/* Sätze, in denen nach t gefragt werden kann (beim Prädikat ohne „war“/„beginnt“ – „Was tut der Unterricht?“ klingt schief) */
+const mitT=(ts,alle)=>(alle?SAETZE:pool()).filter(x=>x.some(([w,t])=>ts.includes(t)&&!(t==='P'&&/^(war|beginnt|hält)$/.test(w))));
+const gutI=(x,ts)=>x.map((e,j)=>j).filter(j=>ts.includes(x[j][1])&&!(x[j][1]==='P'&&/^(war|beginnt|hält)$/.test(x[j][0])));
+const frageWahlAufg=(x,ts)=>{const I=gutI(x,ts),i=I[rnd(I.length)];const ok=frageNach(x,i).muster;
+  const andere=x.map((e,j)=>j).filter(j=>j!==i&&!(x[j][1]==='P'&&/^(war|beginnt|hält)$/.test(x[j][0]))).map(j=>frageNach(x,j).muster).filter(f=>f!==ok);
+  const o=shuffle([ok,...take(andere,2)]);
+  return {type:'choose',q:'Mit welcher Frage findest du das markierte Satzglied?',fig:`<div class="sgsatz">${markiert(x,i)}</div>`,opts:o,ok:o.indexOf(ok),col:true,lob:`Richtig: ${ok} – ${x[i][0]}.`,tipp:`Setze das markierte Satzglied als Antwort ein. ${SG[x[i][1]][2]}`};};
+const frageTippAufg=(x,ts)=>{const I=gutI(x,ts),i=I[rnd(I.length)];const f=frageNach(x,i);
+  return {type:'fragetipp',q:'Wie fragt ihr nach dem markierten Satzglied? <small>Tippt ein, was die Kinder sagen.</small>',fig:`<div class="sgsatz">${markiert(x,i)}</div>`,muster:f.muster,alle:f.alle,lob:`Richtig: ${f.muster} – ${x[i][0]}.`};};
+Object.assign(EXTRA_T,{
+ sgbilden:s=>{const W=[];s.x.forEach(([w,t],g)=>w.split(' ').forEach((ww,j)=>W.push({w:g===0&&j===0?cap1(ww):ww,g,t})));const n=W.length;let J=new Array(n-1).fill(false),fertig=false;
+  const gruppen=()=>{const G=[[0]];for(let i=1;i<n;i++){if(J[i-1])G[G.length-1].push(i);else G.push([i]);}return G;};const soll=i=>W[i].g===W[i+1].g;
+  const draw=()=>{const G=gruppen();
+    $('sgB').innerHTML=G.map((g,gi)=>(gi>0?`<button class="sgplus" data-i="${g[0]-1}" aria-label="verbinden">＋</button>`:'')+`<span class="sggr${fertig?' fertig':''}"${fertig?` style="--g:${SG[W[g[0]].t][1]}"`:''}>${g.map((i,k)=>(k>0?`<button class="sgx" data-i="${i-1}" aria-label="trennen">✕</button>`:'')+`<span class="sgw">${esc(W[i].w)}${i===n-1?'.':''}</span>`).join('')}</span>`).join('');
+    $('sgZ').innerHTML=`<b>${G.length}</b> ${G.length===1?'Satzglied':'Satzglieder'}`;
+    $('sgB').querySelectorAll('.sgplus').forEach(b=>b.onclick=()=>{J[+b.dataset.i]=true;fertig=false;draw();say();});
+    $('sgB').querySelectorAll('.sgx').forEach(b=>b.onclick=()=>{J[+b.dataset.i]=false;fertig=false;draw();say();});};
+  return {html:`<div class="prompt">${s.q}</div><div class="sgbild" id="sgB"></div><div class="sgzahl" id="sgZ"></div>`,mount:draw,
+   check(){if(J.every((v,i)=>v===soll(i))){fertig=true;draw();return [true,s.lob];}
+     return [false,J.some((v,i)=>v&&!soll(i))?'Da ist etwas verbunden, das beim Umstellen nicht zusammenbleibt.':s.tipp];},
+   solve(){J=J.map((_,i)=>soll(i));fertig=true;draw();}};},
+ fragetipp:s=>{let passt=false;
+  return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="ftwrap"><input id="ftIn" class="ftin" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Frage der Kinder …"><div class="ftmuster" id="ftM" hidden></div></div>`,
+   mount(){const i=$('ftIn');i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();const b=$('bCheck');if(b)b.click();}};i.oninput=()=>{passt=false;$('ftM').hidden=true;say();};},
+   check(){const v=normFrage($('ftIn').value);if(!v)return [false,'Tippt die Frage der Kinder ein.'];
+     if(passt||s.alle.includes(v))return [true,s.lob];
+     const m=$('ftM');m.hidden=false;m.innerHTML=`<span>Musterfrage: <b>${esc(s.muster)}</b></span><button class="btn ftok" id="ftOk" type="button">✓ Passt auch</button>`;
+     $('ftOk').onclick=()=>{passt=true;const b=$('bCheck');if(b)b.click();};
+     return [false,'Vergleicht mit der Musterfrage. Passt eure Frage auch?'];},
+   solve(){$('ftIn').value=s.muster;passt=true;$('ftM').hidden=true;}};}});
+
 document.head.insertAdjacentHTML('beforeend',`<style>
 .sgsatz{font-size:54px;font-weight:700;line-height:1.6;text-align:center;background:#fff;border-radius:22px;padding:12px 28px;border:4px solid #e3e7ea}
 .sgsatz.klein{font-size:36px;margin-top:10px;font-weight:400;color:#56657a;border:0;background:none;padding:0}
 .sgl{border-bottom:7px solid var(--g);padding:0 4px;border-radius:4px}
 .sgm{background:#fff2a8;border-bottom:7px solid #e0b100;padding:0 6px;border-radius:6px}
+.sgbild{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 6px;margin-top:26px;font-size:54px;font-weight:700}
+.sggr{display:inline-flex;align-items:center;gap:6px;background:#fff;border:4px solid #c9d1d8;border-radius:18px;padding:6px 16px}
+.sggr.fertig{border-color:var(--g);border-bottom-width:10px}
+.sgplus,.sgx{font:inherit;font-size:30px;width:56px;height:56px;border-radius:50%;border:3px solid #c9d1d8;background:#f6f8fa;color:#56657a;cursor:pointer;touch-action:manipulation;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center}
+.sgx{width:40px;height:40px;font-size:20px;border-width:2px;background:#fff}
+.sgplus:hover,.sgx:hover{border-color:var(--c)}
+.sgzahl{margin-top:22px;font-size:32px;color:#56657a;text-align:center}.sgzahl b{font-size:44px;color:#22303d}
+.ftwrap{margin-top:26px;display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
+.ftin{font:inherit;font-size:44px;width:min(1100px,92%);padding:14px 22px;border:4px solid #c9d1d8;border-radius:18px;background:#fff}
+.ftin:focus{outline:none;border-color:var(--c)}
+.ftmuster{display:flex;align-items:center;gap:20px;font-size:32px;flex-wrap:wrap;justify-content:center}.ftok{height:60px;font-size:26px}
 .sgleg{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;font-size:28px;font-weight:700;margin-top:10px}.sgleg span{border-bottom:7px solid var(--g);padding:0 6px}
 .umst{font-size:38px;line-height:1.45;text-align:center}
 </style>`);
@@ -1023,47 +1091,56 @@ const THEMEN=[
  ziel:['Ich finde Satzglieder mit der Umstellprobe.','Ich weiß: Das Prädikat bleibt an 2. Stelle.'],
  impuls:{q:'Am Morgen fährt der Bus zur Schule.',fig:'',sub:'Wie könnt ihr den Satz umstellen, ohne dass sich der Sinn ändert?'},
  info:[kasten(AC[0],symTxt('⇄',92,44),'Umstellprobe','Satzglieder bleiben zusammen',`<div class="umst">Am Morgen | fährt | der Bus | zur Schule.<br>Der Bus | fährt | am Morgen | zur Schule.<br>Zur Schule | fährt | der Bus | am Morgen.</div>${merkBox('Wörter, die beim Umstellen zusammenbleiben, bilden ein <b>Satzglied</b>.','Das Prädikat bleibt immer an 2. Stelle.')}`)],
- mit:[{q:'Wir stellen um',fig:`<div class="sgsatz">Die Kinder spielen auf dem Schulhof.</div>`,steps:['Auf dem Schulhof spielen die Kinder.','„die Kinder“ bleibt zusammen, „auf dem Schulhof“ auch.','Der Satz hat 3 Satzglieder: die Kinder | spielen | auf dem Schulhof.']}],
+ mit:[{q:'Wir stellen um',fig:`<div class="sgsatz">Die Kinder spielen auf dem Schulhof.</div>`,steps:['Wir stellen um: Auf dem Schulhof spielen die Kinder.',{f:'Welche Wörter bleiben beim Umstellen zusammen?',o:['auf dem Schulhof','spielen auf','dem Schulhof die'],ok:0,a:'„auf dem Schulhof“ – und „die Kinder“ auch.'},{f:'Wie viele Satzglieder hat der Satz?',o:['3','4','6'],ok:0,a:'3 Satzglieder: die Kinder | spielen | auf dem Schulhof.'}]}],
  ex:[
-  {b:'Wie viele Satzglieder?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:()=>[0,1,2,3,4].map(anzahlAufg)},
+  {b:'Wie viele Satzglieder?',type:'sgbilden',icon:'grenzen',txt:'verbinden und trennen · 5 Sätze',anzKey:p=>JSON.stringify(p.x),gen:()=>take(pool(),5).map(sgBildenAufg)},
   {b:'Richtig umgestellt?',type:'choose',icon:'choose',txt:'4 Aufgaben · immer neu',anzKey:p=>p.q,gen:()=>take(pool(),4).map(x=>umstellWahl(x))},
   {b:'Selbst umstellen',type:'build',icon:'build',txt:'4 Sätze · immer neu',anzKey:p=>p.q,gen:()=>take(pool(),4).map(x=>umstellBau(x))}]},
 {t:'Das Prädikat',kurz:'Was tut jemand?',c:AC[1],sym:symTxt('P',70,40),
  ziel:['Ich finde das Prädikat.'],
  impuls:{q:'Der Hund bellt im Garten.',fig:'',sub:'Was tut der Hund?'},
- info:[kasten(SG.P[1],symTxt('P',92,44),'Prädikat','Was tut jemand? Was geschieht?',`<div class="sgsatz">${farbSatz(B1,['P'])}</div>${merkBox('Das Prädikat ist das Verb im Satz. Es steht im Aussagesatz an 2. Stelle.')}`)],
- mit:[{q:'Wo ist das Prädikat?',fig:`<div class="sgsatz">Meine Schwester malt ein Bild.</div>`,steps:['Was tut meine Schwester?','Sie malt.','„malt“ ist das Prädikat.']}],
- ex:[{b:'Prädikat antippen',type:'tap',icon:'tap',txt:'5 Sätze · immer neu',gen:()=>[0,1,2,3,4].map(tapAufg('P','Tippe das Prädikat an. <small>(Was tut …?)</small>'))}]},
+ info:[kasten(SG.P[1],symTxt('P',92,44),'Prädikat','Was tut jemand? Was geschieht?',`<div class="sgsatz">${farbSatz(B1,['P'])}</div>${merkBox('Ich frage: <b>Was tut</b> der Hund? – bellt.','Das Prädikat ist das Verb im Satz. Es steht im Aussagesatz an 2. Stelle.')}`)],
+ mit:[{q:'Wo ist das Prädikat?',fig:`<div class="sgsatz">Meine Schwester malt ein Bild.</div>`,steps:[{f:'Wie fragst du nach dem Prädikat?',o:['Was tut meine Schwester?','Wer oder was malt?','Wo malt meine Schwester?'],ok:0,a:'Was tut meine Schwester?'},{f:'Was tut meine Schwester?',o:['malt','ein Bild','meine Schwester'],ok:0,a:'Sie malt. „malt“ ist das Prädikat.'},{f:'An welcher Stelle steht das Prädikat?',o:['an 1. Stelle','an 2. Stelle','am Ende'],ok:1,a:'An 2. Stelle.'}]}],
+ ex:[{b:'Prädikat antippen',type:'tap',icon:'tap',txt:'5 Sätze · immer neu',gen:()=>[0,1,2,3,4].map(tapAufg('P','Tippe das Prädikat an. <small>(Was tut …?)</small>'))},
+  {b:'Welche Frage passt?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',anzKey:p=>p.fig,gen:()=>take(mitT(['P']),5).map(x=>frageWahlAufg(x,['P']))},
+  {b:'Frag selbst',type:'fragetipp',icon:'buch',txt:'Frage eintippen · 4 Sätze',anzKey:p=>p.fig,gen:()=>take(mitT(['P']),4).map(x=>frageTippAufg(x,['P']))}]},
 {t:'Das Subjekt',kurz:'Wer oder was?',c:AC[2],sym:symTxt('S',70,40),
  ziel:['Ich finde das Subjekt mit der Frage „Wer oder was?“.'],
  impuls:{q:'Der Bus fährt zur Schule.',fig:'',sub:'Wer oder was fährt zur Schule?'},
  info:[kasten(SG.S[1],symTxt('S',92,44),'Subjekt','Wer oder was …?',`<div class="sgsatz">${farbSatz(B1,['S','P'])}</div>${merkBox('Ich frage: <b>Wer oder was</b> bellt? – der Hund.','Das Subjekt kann aus mehreren Wörtern bestehen.')}`)],
- mit:[{q:'Wer oder was?',fig:`<div class="sgsatz">Im Winter schläft der Igel.</div>`,steps:['Prädikat: schläft.','Wer oder was schläft? – der Igel.','„der Igel“ ist das Subjekt.']}],
- ex:[{b:'Subjekt antippen',type:'tap',icon:'tap',txt:'5 Sätze · immer neu',gen:()=>[0,1,2,3,4].map(tapAufg('S','Tippe das Subjekt an. <small>(Wer oder was?)</small>'))}]},
+ mit:[{q:'Wer oder was?',fig:`<div class="sgsatz">Im Winter schläft der Igel.</div>`,steps:['Zuerst das Prädikat: schläft.',{f:'Wie fragst du nach dem Subjekt?',o:['Wer oder was schläft im Winter?','Wann schläft der Igel?','Was tut der Igel?'],ok:0,a:'Wer oder was schläft im Winter?'},{f:'Wer oder was schläft im Winter?',o:['der Igel','im Winter','schläft'],ok:0,a:'Der Igel – das ist das Subjekt.'}]}],
+ ex:[{b:'Subjekt antippen',type:'tap',icon:'tap',txt:'5 Sätze · immer neu',gen:()=>[0,1,2,3,4].map(tapAufg('S','Tippe das Subjekt an. <small>(Wer oder was?)</small>'))},
+  {b:'Welche Frage passt?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',anzKey:p=>p.fig,gen:()=>take(mitT(['S']),5).map(x=>frageWahlAufg(x,['S']))},
+  {b:'Frag selbst',type:'fragetipp',icon:'buch',txt:'Frage eintippen · 4 Sätze',anzKey:p=>p.fig,gen:()=>take(mitT(['S']),4).map(x=>frageTippAufg(x,['S']))}]},
 {t:'Zeit und Ort',kurz:'Wann? Wo?',c:AC[3],sym:symTxt('⏱',70,32),
  ziel:['Ich finde Zeitangaben (Wann?) und Ortsangaben (Wo? Wohin?).'],
  impuls:{q:'Am Morgen fährt der Bus zur Schule.',fig:'',sub:'Wann? Wohin?'},
- info:[kasten(SG.Z[1],symTxt('⏱',92,40),'Zeit und Ort','Wann? Wo? Wohin?',`<div class="sgsatz">${farbSatz(B2,['Z','O'])}</div>${leg(['Z','O'])}`)],
- mit:[{q:'Wann und wo?',fig:`<div class="sgsatz">Im Sommer schwimmen die Kinder im See.</div>`,steps:['Wann schwimmen die Kinder? – im Sommer (Zeit).','Wo schwimmen die Kinder? – im See (Ort).']}],
- ex:[{b:'Zeit oder Ort antippen',type:'tap',icon:'tap',txt:'5 Sätze · immer neu',gen:()=>[0,1,2,3,4].map(zeitOrtAufg)}]},
+ info:[kasten(SG.Z[1],symTxt('⏱',92,40),'Zeit und Ort','Wann? Wo? Wohin?',`<div class="sgsatz">${farbSatz(B2,['Z','O'])}</div>${leg(['Z','O'])}${merkBox('Ich frage: <b>Wann</b> fährt der Bus? – am Morgen.','<b>Wohin</b> fährt der Bus? – zur Schule. · <b>Wo</b> bellt der Hund? – im Garten.')}`)],
+ mit:[{q:'Wann und wo?',fig:`<div class="sgsatz">Im Sommer schwimmen die Kinder im See.</div>`,steps:[{f:'Wie fragst du nach der Zeit?',o:['Wann schwimmen die Kinder?','Wo schwimmen die Kinder?','Wer oder was schwimmt?'],ok:0,a:'Wann schwimmen die Kinder im See?'},{f:'Wann schwimmen die Kinder im See?',o:['im Sommer','im See','die Kinder'],ok:0,a:'Im Sommer – das ist die Zeitangabe.'},{f:'Wie fragst du nach dem Ort?',o:['Wo schwimmen die Kinder?','Wann schwimmen die Kinder?','Was tun die Kinder?'],ok:0,a:'Wo schwimmen die Kinder im Sommer?'},{f:'Wo schwimmen die Kinder im Sommer?',o:['im See','im Sommer','schwimmen'],ok:0,a:'Im See – das ist die Ortsangabe.'}]}],
+ ex:[{b:'Zeit oder Ort antippen',type:'tap',icon:'tap',txt:'5 Sätze · immer neu',gen:()=>[0,1,2,3,4].map(zeitOrtAufg)},
+  {b:'Welche Frage passt?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',anzKey:p=>p.fig,gen:()=>take(mitT(['Z','O']),5).map(x=>frageWahlAufg(x,['Z','O']))},
+  {b:'Frag selbst',type:'fragetipp',icon:'buch',txt:'Frage eintippen · 4 Sätze',anzKey:p=>p.fig,gen:()=>take(mitT(['Z','O']),4).map(x=>frageTippAufg(x,['Z','O']))}]},
 {t:'Objekte',kurz:'Wen oder was? Wem?',c:AC[4],get zusatz(){return !KL4();},sym:symTxt('O',70,40),
  ziel:['Ich finde das Akkusativobjekt (Wen oder was?).','Ich finde das Dativobjekt (Wem?).'],
  impuls:{q:'Opa schenkt seiner Enkelin einen Ball.',fig:'',sub:'Wem schenkt Opa etwas? Was schenkt er?'},
  info:[kasten(SG.A[1],symTxt('O',92,44),'Objekte','Wen oder was? · Wem?',`<div class="sgsatz">${farbSatz(B3)}</div>${leg(['S','P','D','A'])}`)],
- mit:[{q:'Wen oder was? Wem?',fig:`<div class="sgsatz">Der Lehrer erklärt den Kindern die Aufgabe.</div>`,steps:['Wem erklärt der Lehrer? – den Kindern (Dativobjekt).','Wen oder was erklärt der Lehrer? – die Aufgabe (Akkusativobjekt).']}],
- ex:[{b:'Objekt antippen',type:'tap',icon:'tap',txt:'5 Sätze · immer neu',gen:()=>[0,1,2,3,4].map(objAufg)}]},
+ mit:[{q:'Wen oder was? Wem?',fig:`<div class="sgsatz">Der Lehrer erklärt den Kindern die Aufgabe.</div>`,steps:[{f:'Wie fragst du nach dem Dativobjekt?',o:['Wem erklärt der Lehrer die Aufgabe?','Wen oder was erklärt der Lehrer?','Wer oder was erklärt?'],ok:0,a:'Wem erklärt der Lehrer die Aufgabe?'},{f:'Wem erklärt der Lehrer die Aufgabe?',o:['den Kindern','die Aufgabe','der Lehrer'],ok:0,a:'Den Kindern – das ist das Dativobjekt.'},{f:'Wen oder was erklärt der Lehrer den Kindern?',o:['die Aufgabe','den Kindern','der Lehrer'],ok:0,a:'Die Aufgabe – das ist das Akkusativobjekt.'}]}],
+ ex:[{b:'Objekt antippen',type:'tap',icon:'tap',txt:'5 Sätze · immer neu',gen:()=>[0,1,2,3,4].map(objAufg)},
+  {b:'Welche Frage passt?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',anzKey:p=>p.fig,gen:()=>take(mitT(['A','D'],true),5).map(x=>frageWahlAufg(x,['A','D']))},
+  {b:'Frag selbst',type:'fragetipp',icon:'buch',txt:'Frage eintippen · 4 Sätze',anzKey:p=>p.fig,gen:()=>take(mitT(['A','D'],true),4).map(x=>frageTippAufg(x,['A','D']))}]},
 {t:'Satzglieder bestimmen',kurz:'Welches ist es?',c:AC[5],sym:symTxt('?',70,40),
  ziel:['Ich bestimme Satzglieder mit Fragen.'],
  impuls:{q:'Gestern war ich im Kino.',fig:'',sub:'Welche Satzglieder findet ihr?'},
  get info(){return [kasten(AC[5],symTxt('?',92,44),'Bestimmen','Mit Fragen',`<div class="sgsatz">${farbSatz(KL4()?B3:B2)}</div>${leg(KL4()?['P','S','A','D','Z','O']:['P','S','Z','O'])}`)];},
- mit:[{q:'Alle Satzglieder',fig:`<div class="sgsatz">Am Wochenende backen wir einen Kuchen.</div>`,steps:['Prädikat: backen','Subjekt: wir','Zeit: am Wochenende','Wen oder was? einen Kuchen']}],
+ mit:[{q:'Alle Satzglieder',fig:`<div class="sgsatz">Am Wochenende backen wir einen Kuchen.</div>`,steps:[{f:'Was tun wir am Wochenende?',o:['backen','wir','einen Kuchen'],ok:0,a:'backen – das Prädikat.'},{f:'Wer oder was backt einen Kuchen?',o:['wir','am Wochenende','einen Kuchen'],ok:0,a:'wir – das Subjekt.'},{f:'Wann backen wir einen Kuchen?',o:['am Wochenende','einen Kuchen','backen'],ok:0,a:'am Wochenende – die Zeitangabe.'},{f:'Wen oder was backen wir?',o:['einen Kuchen','wir','am Wochenende'],ok:0,a:'einen Kuchen – ein Objekt.'}]}],
  ex:[{b:'Welches Satzglied?',type:'choose',icon:'choose',txt:'6 Aufgaben · immer neu',gen:()=>[0,1,2,3,4,5].map(bestimmAufg)}]},
 {t:'Mit Fragen finden',kurz:'die richtige Frage stellen',c:AC[6],sym:symTxt('W?',70,30),
  ziel:['Ich stelle die passende Frage nach einem Satzglied.'],
  impuls:{q:'Die Ente schwimmt auf dem Teich.',fig:'',sub:'Welche Fragen könnt ihr stellen?'},
  get info(){return [kasten(AC[6],symTxt('W?',92,34),'Fragen','Für jedes Satzglied eine Frage',leg(KL4()?['P','S','A','D','Z','O']:['P','S','Z','O']))];},
- mit:[{q:'Fragen stellen',fig:`<div class="sgsatz">Paul wartet an der Haltestelle.</div>`,steps:['Wer oder was wartet? – Paul.','Wo wartet Paul? – an der Haltestelle.']}],
- ex:[{b:'Die passende Frage',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:()=>[0,1,2,3,4].map(frageAufg)}]}];
+ mit:[{q:'Fragen stellen',fig:`<div class="sgsatz">Paul wartet an der Haltestelle.</div>`,steps:[{f:'Mit welcher Frage findest du „Paul“?',o:['Wer oder was wartet an der Haltestelle?','Wo wartet Paul?','Was tut Paul?'],ok:0,a:'Wer oder was wartet an der Haltestelle? – Paul.'},{f:'Mit welcher Frage findest du „an der Haltestelle“?',o:['Wo wartet Paul?','Wann wartet Paul?','Wohin wartet Paul?'],ok:0,a:'Wo wartet Paul? – an der Haltestelle.'},{f:'Mit welcher Frage findest du „wartet“?',o:['Was tut Paul?','Wer oder was wartet?','Wo wartet Paul?'],ok:0,a:'Was tut Paul? – wartet.'}]}],
+ ex:[{b:'Die passende Frage',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:()=>[0,1,2,3,4].map(frageAufg)},
+  {b:'Frag selbst',type:'fragetipp',icon:'buch',txt:'Frage eintippen · 5 Sätze',anzKey:p=>p.fig,gen:()=>take(pool(),5).map(x=>frageTippAufg(x,KL4()?['S','P','Z','O','A','D']:['S','P','Z','O']))}]}];
 
 /* Kachelbilder (Auftrag an ChatGPT, 19.12.): fehlt ein Bild, zeigt die Übersicht das Symbol */
 THEMEN.forEach((t,i)=>{if(!t.bild)t.bild=`bilder/kacheln/satzglieder-${i+1}.webp`;});
