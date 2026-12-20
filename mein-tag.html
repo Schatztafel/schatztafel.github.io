@@ -1,0 +1,190 @@
+<!doctype html><html lang=de><head><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Mein Tag</title><!--VORSCHAU--><meta name="description" content="Mein Tag: eigene Tagespräsentationen (z. B. aus Canva) einmal hinterlegen und im Tafelmodus mit der Schatztafel am Rand zeigen."><meta property="og:title" content="Mein Tag"><meta property="og:description" content="Mein Tag: eigene Tagespräsentationen (z. B. aus Canva) einmal hinterlegen und im Tafelmodus mit der Schatztafel am Rand zeigen."><meta property="og:type" content="website"><meta property="og:site_name" content="Schatztafel"><meta property="og:locale" content="de_DE"><meta property="og:image" content="https://schatztafel.github.io/bilder/logo/vorschau.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/VORSCHAU-->
+<link rel="icon" type="image/png" sizes="32x32" href="bilder/logo/favicon-32.png"><link rel="apple-touch-icon" href="bilder/logo/icon-180.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#faf9f5;color:#233f3c;font:16px 'Trebuchet MS',Arial,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{border:none;background:none;cursor:pointer;font-weight:bold;padding:11px 15px;border-radius:12px;transition:.18s;touch-action:manipulation}
+button:hover{background:#e2eee8}
+a{color:#1f6b55}
+header{background:#fff;border-bottom:1px solid #e8e7de}
+nav,main,footer{width:93%;max-width:1160px;margin:auto}
+nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 0;font-size:15px}
+nav a{color:#5d716e;font-weight:bold;text-decoration:none;padding:11px 15px;border-radius:12px}
+nav a:hover{background:#e2eee8}
+nav a.logo{padding:4px 20px 4px 0}nav a.logo:hover{background:none}
+nav img{display:block;height:50px;width:auto}
+nav a.an{background:#e1f1e8;color:#23614e}
+.hero{background:#dff0ea;border-radius:24px;padding:26px 32px;margin-top:24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.hero div{flex:1 1 380px}
+h1{font-size:36px;margin:0 0 8px;letter-spacing:-1.3px}
+h2{font-size:22px;letter-spacing:-.6px;margin:30px 0 6px}
+p{margin:0;color:#586e69;line-height:1.45}
+.start{background:#235749;color:#fff;border-radius:16px;padding:18px 26px;font-size:20px;text-decoration:none;font-weight:bold;white-space:nowrap}
+.start:hover{background:#1b4a3e}
+.unter{margin-bottom:12px}
+.tage{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px}
+.karte{background:#fff;border:2px solid #e1e8e3;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:9px;position:relative}
+.karte.heute{border-color:#2f8a5f;box-shadow:0 0 0 4px #2f8a5f22}
+.kz{display:flex;align-items:center;gap:8px;min-height:44px}
+.kz small{flex:1;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:#487967;font-weight:bold}
+.bildwahl{width:48px;height:48px;padding:0;border-radius:14px;background:#eef5f1;font-size:27px;line-height:48px;flex:none}
+.bildwahl.ohne{font-size:22px;color:#7a908a}
+input.name,textarea.link{width:100%;border-radius:12px;background:#fbfcfb;border:1px solid #d7e2dc;padding:10px 11px}
+input.name{font-weight:bold;font-size:17px}
+textarea.link{font-size:13px;height:62px;resize:none;color:#46615b;word-break:break-all}
+input:focus,textarea:focus{outline:3px solid #2f8a5f55;border-color:#2f8a5f}
+.status{font-size:13px;font-weight:bold;min-height:18px;line-height:1.35}
+.status.ok{color:#2f8a5f}.status.fehler{color:#b3402c}.status.leer{color:#7a908a;font-weight:normal}
+.knoepfe{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.knoepfe button{font-size:14px;border:1px solid #d6e2dc;padding:8px 12px;border-radius:10px;color:#2a5e50;background:#fff}
+.knoepfe button:disabled{opacity:.45;cursor:default}
+.neu{border:2px dashed #b9cfc4;background:transparent;border-radius:20px;min-height:180px;font-size:18px;color:#2f6f5b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.neu span{font-size:40px;line-height:1}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.chip{background:#fff;border:2px solid #d6e2dc;border-radius:999px;padding:10px 17px;color:#46615b}
+.chip[aria-pressed=true]{background:#e1f1e8;border-color:#2f8a5f;color:#23614e}
+.chip.fest{opacity:.75;cursor:default}
+.kasten{background:#fff;border:1px solid #e3e8e2;border-radius:18px;padding:16px 20px;margin-top:8px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.kasten p{flex:1 1 360px}
+.kasten button{background:#235749;color:#fff;font-size:16px}
+.kasten button:hover{background:#1b4a3e}
+details{background:#fff;border:1px solid #e3e8e2;border-radius:18px;padding:14px 20px;margin-top:10px}
+summary{font-weight:bold;cursor:pointer;color:#23614e}
+details ol,details ul{margin:10px 0 4px;padding-left:22px;line-height:1.55;color:#46615b}
+details li{margin:3px 0}
+.pop{position:absolute;z-index:20;background:#fff;border-radius:16px;box-shadow:0 10px 30px #1b382f40;padding:10px;display:grid;grid-template-columns:repeat(5,46px);gap:6px}
+.pop button{width:46px;height:46px;padding:0;font-size:26px;border-radius:12px;background:#f3f7f4}
+.pop button.weg{grid-column:span 5;width:auto;font-size:14px;height:38px}
+#msg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#233f3c;color:#fff;border-radius:14px;padding:12px 18px;font-weight:bold;display:flex;gap:12px;align-items:center;z-index:50;box-shadow:0 6px 20px #0004}
+#msg button{color:#ffe08a;padding:4px 8px}
+footer{margin:40px auto 30px;text-align:center;font-size:14px;color:#536860}
+@media (max-width:640px){h1{font-size:30px}.hero{padding:20px}.start{width:100%;text-align:center}}
+</style></head><body><!--NOSCRIPT--><noscript><div style="font:18px/1.5 Arial,sans-serif;color:#233f3c;background:#fff;max-width:860px;margin:32px auto;padding:24px 30px;border-radius:18px;border:2px solid #dfe9e4"><h1 style="margin:0 0 8px;font-size:30px">Mein Tag</h1><p>Mein Tag: eigene Tagespräsentationen (z. B. aus Canva) einmal hinterlegen und im Tafelmodus mit der Schatztafel am Rand zeigen.</p><p><b>Diese Seite braucht JavaScript.</b> Bitte schalten Sie JavaScript im Browser ein, dann startet die Seite.</p><p><a href="index.html">Zur Schatztafel</a> · <a href="ueber.html">Über die Schatztafel</a></p></div></noscript><!--/NOSCRIPT-->
+<header><nav aria-label="Hauptmenü"><a class="logo" href="index.html"><img src="bilder/logo/logo.svg" alt="Schatztafel" width="181" height="50"></a><a href="index.html">Startseite</a><a href="index.html#liste">Materialien</a><a href="index.html#favoriten">Favoriten</a><a href="index.html#stunde" id="stdLink">Meine Stunde</a><a class="an" href="mein-tag.html" aria-current="page">Mein Tag</a><a href="index.html#raum">Klassenraum</a></nav></header>
+<main>
+<div class="hero"><div><h1>Mein Tag</h1><p id="heuteText">Hinterlegen Sie Ihre Tagespräsentationen einmal. Der Tafelmodus zeigt dann jeden Tag die passende an – und die Schatztafel ist über die Reiter am linken Rand immer einen Tipp entfernt.</p></div><a class="start" href="tafelmodus.html">▶ Tafelmodus starten</a></div>
+
+<h2>Präsentationen für die Wochentage</h2>
+<p class="unter">Der Tafelmodus wählt automatisch den heutigen Wochentag. Am Wochenende ist Montag dran.</p>
+<div class="tage" id="tage"></div>
+
+<h2>Weitere Präsentationen</h2>
+<p class="unter">Zum Beispiel für Projektwoche, Ausflug oder Vertretung. Im Tafelmodus wählen Sie sie über „Tag wählen“ aus.</p>
+<div class="tage" id="extra"></div>
+
+<h2>Reiter am Rand</h2>
+<p class="unter">Tippen Sie an, welche Reiter im Tafelmodus erscheinen. Die Präsentation ist immer dabei.</p>
+<div class="chips" id="reiter"></div>
+
+<h2>Mein-Tag-Link</h2>
+<div class="kasten"><p>Ein Link mit allen Präsentationen und Reitern. Speichern Sie ihn als Lesezeichen und zusätzlich an einem sicheren Ort (zum Beispiel in OneNote). Wenn die Browserdaten gelöscht wurden, öffnen Sie ihn einfach – dann ist alles wieder da. Nach Änderungen bitte neu kopieren. Der Link enthält Ihre Präsentationslinks: nur weitergeben, wenn andere die Präsentationen sehen dürfen.</p><button id="linkKopieren">🔗 Link kopieren</button></div>
+
+<details><summary>So bekommen Sie den Link aus Canva</summary>
+<ol>
+<li>Präsentation in Canva öffnen und oben auf <b>Teilen</b> tippen.</li>
+<li><b>Alle anzeigen</b> (oder <b>Mehr</b>) wählen, dann <b>Einbetten</b>.</li>
+<li>Bestätigen. Canva macht die Präsentation dabei öffentlich: Wer den Link kennt, kann sie ansehen.</li>
+<li>Den <b>Einbettungslink</b> oder den <b>HTML-Code</b> kopieren und hier in das Feld einfügen – beides geht.</li>
+</ol>
+<ul>
+<li>Die Bezeichnungen in Canva können je nach Version etwas anders heißen.</li>
+<li>Ein Kurzlink (canva.link/…) funktioniert hier nicht, ein Bearbeitungslink (…/edit) soll hier nicht hinein.</li>
+<li>Was Sie in Canva ändern, erscheint im Tafelmodus automatisch. Ist der Tafelmodus schon offen, laden Sie ihn einmal neu.</li>
+<li>Links von anderen Anbietern (zum Beispiel Genially) funktionieren oft auch – einfach mit „Testen“ ausprobieren.</li>
+</ul>
+</details>
+<details><summary>Datenschutz</summary>
+<ul>
+<li>Die Links speichert nur dieser Browser auf diesem Gerät – nicht die Schatztafel und nicht GitHub. Sie sind auch in der Sicherung (Menü mit dem Klassentier auf der Startseite) enthalten.</li>
+<li>Im Tafelmodus wird die Präsentation direkt von Canva (oder dem jeweiligen Anbieter) geladen. Dabei gelten dessen Datenschutzbestimmungen.</li>
+<li>Eingebettete Präsentationen kann jeder ansehen, der den Link kennt. Vollständige Namen oder Fotos von Kindern gehören deshalb nicht hinein.</li>
+</ul>
+</details>
+</main>
+<footer>© 2026 Verena – Grundschullehrerin aus Hessen · <a href="ueber.html">Über die Schatztafel</a> · <a href="ueber.html#datenschutz">Datenschutz</a></footer>
+<div id="msg" hidden></div>
+<script src="meintag.js"></script>
+<script>
+(function(){
+'use strict';
+const M=window.MeinTag,$=id=>document.getElementById(id);
+let d=M.laden(),uhr,weg=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+try{const pl=JSON.parse(localStorage.getItem('schatz2-plan')||'[]');if(Array.isArray(pl))$('stdLink').textContent='Meine Stunde ('+pl.length+')'}catch(e){}
+
+function melde(t,rueck){clearTimeout(uhr);const m=$('msg');m.innerHTML='<span>'+esc(t)+'</span>'+(rueck?'<button id="rueck">Rückgängig</button>':'');m.hidden=false;if(rueck)$('rueck').onclick=rueck;uhr=setTimeout(()=>m.hidden=true,rueck?6000:1800)}
+function sichern(still){if(!M.speichern(d))melde('Speichern im Browser nicht möglich.');else if(!still)melde('Gespeichert ✓');kopf()}
+
+function kopf(){
+  const p=M.auswahl(d),w=M.TAGE[M.wochentag()-1],wt=new Date().getDay();
+  $('heuteText').innerHTML=p?(wt>=1&&wt<=5?'Heute ist '+w:'Am Montag')+' – dran ist <b>'+esc(M.anzeigename(p))+'</b>. Die Schatztafel ist im Tafelmodus über die Reiter am linken Rand immer einen Tipp entfernt.':'Hinterlegen Sie Ihre Tagespräsentationen einmal. Der Tafelmodus zeigt dann jeden Tag die passende an – und die Schatztafel ist über die Reiter am linken Rand immer einen Tipp entfernt.';
+}
+
+function karte(p){
+  const r=M.pruefe(p.url),heute=p.tag&&p.tag===M.wochentag()&&new Date().getDay()>=1&&new Date().getDay()<=5;
+  const st=r.status==='ok'?'✓ '+(r.canva?'Canva-Link erkannt':'Link gespeichert'):r.status==='leer'?(p.tag?'Noch kein Link':'Link einfügen'):'⚠ '+r.text;
+  return `<div class="karte${heute?' heute':''}" data-id="${p.id}"><div class="kz"><small>${p.tag?M.TAGE[p.tag-1]+(heute?' · heute':''):'Weitere Präsentation'}</small><button class="bildwahl${p.icon?'':' ohne'}" title="Bild wählen" aria-label="Bild wählen">${p.icon||'🖼'}</button></div>
+  <input class="name" maxlength="60" placeholder="${p.tag?'Name (frei wählbar)':'Name, z. B. Projektwoche'}" value="${esc(p.name)}" aria-label="Name der Präsentation">
+  <textarea class="link" placeholder="Canva-Einbettungslink hier einfügen" aria-label="Link zur Präsentation" spellcheck="false">${esc(p.url)}</textarea>
+  <p class="status ${r.status}">${esc(st)}</p>
+  <div class="knoepfe"><button class="testen" ${r.status==='ok'?'':'disabled'}>▶ Testen</button>${p.tag?'':'<button class="entfernen">Entfernen</button>'}</div></div>`;
+}
+function zeichne(){
+  $('tage').innerHTML=d.p.filter(p=>p.tag).map(karte).join('');
+  $('extra').innerHTML=d.p.filter(p=>!p.tag).map(karte).join('')+'<button class="neu" id="neu"><span>＋</span>Präsentation hinzufügen</button>';
+  $('reiter').innerHTML='<button class="chip fest" aria-pressed="true" disabled>🖥️ Präsentation</button>'+M.REITER.map(r=>`<button class="chip" data-k="${r.k}" aria-pressed="${d.reiter.includes(r.k)}">${r.icon} ${esc(r.lang||r.name)}</button>`).join('');
+  kopf();
+}
+function finde(el){const k=el.closest('.karte');return k?d.p.find(p=>p.id===k.dataset.id):null}
+function status(k,p){
+  const r=M.pruefe(p.url),s=k.querySelector('.status');
+  s.className='status '+r.status;
+  s.textContent=r.status==='ok'?'✓ '+(r.canva?'Canva-Link erkannt':'Link gespeichert'):r.status==='leer'?(p.tag?'Noch kein Link':'Link einfügen'):'⚠ '+r.text;
+  k.querySelector('.testen').disabled=r.status!=='ok';
+}
+
+document.addEventListener('input',e=>{
+  const p=finde(e.target);if(!p)return;
+  if(e.target.classList.contains('name'))p.name=e.target.value.slice(0,60);
+  if(e.target.classList.contains('link')){const roh=e.target.value.trim().slice(0,600),r=M.pruefe(roh);p.url=r.status==='ok'?r.url:roh;status(e.target.closest('.karte'),p)}
+  clearTimeout(sichern.t);sichern.t=setTimeout(()=>sichern(),500);
+});
+document.addEventListener('change',e=>{if(!e.target.classList.contains('link'))return;const p=finde(e.target);if(p&&e.target.value.trim()!==p.url&&M.pruefe(p.url).status==='ok')e.target.value=p.url});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  const pop=document.querySelector('.pop');if(pop&&!e.target.closest('.pop')){pop.remove();if(b&&b.classList.contains('bildwahl'))return}
+  if(!b)return;
+  const p=finde(b);
+  if(b.classList.contains('bildwahl')&&p){
+    const q=document.createElement('div');q.className='pop';
+    q.innerHTML=M.ICONS.map(i=>`<button data-i="${i}">${i}</button>`).join('')+'<button class="weg" data-i="">Kein Bild</button>';
+    const k=b.closest('.karte');k.appendChild(q);q.style.top='62px';q.style.right='8px';
+    q.onclick=ev=>{const x=ev.target.closest('button');if(!x)return;p.icon=x.dataset.i;q.remove();sichern(true);const n=b;n.textContent=p.icon||'🖼';n.classList.toggle('ohne',!p.icon)};
+    return;
+  }
+  if(b.classList.contains('testen')&&p){sichern(true);location.href='tafelmodus.html?p='+encodeURIComponent(p.id);return}
+  if(b.classList.contains('entfernen')&&p){
+    const i=d.p.indexOf(p);d.p.splice(i,1);sichern(true);zeichne();
+    melde('„'+M.anzeigename(p)+'“ entfernt',()=>{d.p.splice(i,0,p);sichern(true);zeichne();$('msg').hidden=true});return;
+  }
+  if(b.id==='neu'){
+    d.p.push({id:'x'+Date.now().toString(36),tag:0,name:'',icon:'',url:''});sichern(true);zeichne();
+    const k=$('extra').querySelectorAll('.karte');k[k.length-1].querySelector('.name').focus();return;
+  }
+  if(b.classList.contains('chip')&&b.dataset.k){
+    const k=b.dataset.k,an=!d.reiter.includes(k);
+    d.reiter=an?M.REITER.map(r=>r.k).filter(x=>x===k||d.reiter.includes(x)):d.reiter.filter(x=>x!==k);
+    b.setAttribute('aria-pressed',an);sichern();return;
+  }
+});
+$('linkKopieren').onclick=async()=>{
+  sichern(true);const l=M.meinTagLink(d);
+  try{await navigator.clipboard.writeText(l);melde('Mein-Tag-Link kopiert – jetzt als Lesezeichen oder in OneNote speichern')}
+  catch(e){let f=document.getElementById('linkFeld');if(!f){f=document.createElement('input');f.id='linkFeld';f.readOnly=true;f.style.cssText='width:100%;border-radius:12px;border:1px solid #d7e2dc;padding:10px;font-size:13px';$('linkKopieren').parentNode.appendChild(f)}f.value=l;f.focus();f.select();melde('Bitte den markierten Link kopieren')}
+};
+addEventListener('storage',e=>{if(e.key===M.KEY){d=M.laden();zeichne()}});
+zeichne();
+})();
+</script>
+</body></html>

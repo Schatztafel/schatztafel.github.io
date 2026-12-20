@@ -1,0 +1,230 @@
+<!doctype html><html lang=de><head><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Tafelmodus</title><!--VORSCHAU--><meta name="description" content="Tafelmodus: die eigene Tagespräsentation an der Tafel, mit Reitern zu Startseite, Materialien, Tagesstart und Schreibtafel."><meta property="og:title" content="Tafelmodus"><meta property="og:description" content="Tafelmodus: die eigene Tagespräsentation an der Tafel, mit Reitern zu Startseite, Materialien, Tagesstart und Schreibtafel."><meta property="og:type" content="website"><meta property="og:site_name" content="Schatztafel"><meta property="og:locale" content="de_DE"><meta property="og:image" content="https://schatztafel.github.io/bilder/logo/vorschau.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/VORSCHAU-->
+<link rel="icon" type="image/png" sizes="32x32" href="bilder/logo/favicon-32.png"><link rel="apple-touch-icon" href="bilder/logo/icon-180.png">
+<link rel="stylesheet" href="schule.css">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;overflow:hidden;display:flex;background:#173b34;color:#233f3c;font:16px 'Trebuchet MS',Arial,sans-serif}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+#rand{flex:none;width:clamp(70px,5vw,86px);display:flex;flex-direction:column;gap:6px;padding:8px 6px 8px 0;overflow-y:auto;scrollbar-width:none;background:#173b34}
+#rand::-webkit-scrollbar{display:none}
+.r{flex:0 1 72px;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 2px;border-radius:0 14px 14px 0;background:#24544a;color:#e8f2ee;font:13px/1.05 GrundL,AndikaL,'Trebuchet MS',Arial,sans-serif;text-align:center;transition:background .15s}
+.r:hover{background:#2d6457}
+.r i{font-style:normal;font-size:26px;line-height:1.1}
+.r span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;line-height:1.32;padding:0 1px 2px}
+.r.an{background:#faf9f5;color:#1d4a40;box-shadow:inset 4px 0 0 #ffcb2e}
+.luecke{flex:1 1 0;min-height:4px}
+.r.klein{flex:0 0 auto;min-height:52px;font-size:12px}
+.r.klein i{font-size:21px}
+.r.klein svg{width:22px;height:22px}
+#buehne{flex:1;position:relative;background:#faf9f5;min-width:0}
+#buehne.dunkel{background:#0f2a25}
+.rahmen{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden;background:#faf9f5}
+.rahmen.praes{background:#0f2a25}
+.rahmen.an{visibility:visible}
+#leer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:30px}
+#leer[hidden]{display:none}
+#leer div{max-width:620px;background:#fff;border-radius:24px;padding:30px 34px;text-align:center;box-shadow:0 8px 30px #0002}
+#leer h2{margin:0 0 10px;font-size:28px}
+#leer p{margin:0 0 18px;color:#586e69;font-size:18px;line-height:1.45}
+.gross{display:inline-block;background:#235749;color:#fff;border-radius:16px;padding:14px 22px;font-size:18px;font-weight:bold;text-decoration:none;margin:4px}
+dialog{border:none;border-radius:24px;width:min(860px,94vw);max-height:90vh;color:inherit;background:#faf9f5;padding:22px 24px}
+dialog::backdrop{background:#0f2a25b0}
+dialog h2{margin:0 0 14px;font-size:26px}
+.liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.wahl{background:#fff;border:2px solid #e1e8e3;border-radius:18px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:128px;font-weight:bold;font-size:17px}
+.wahl i{font-style:normal;font-size:38px;line-height:1.1}
+.wahl small{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:#487967}
+.wahl.an{border-color:#2f8a5f;box-shadow:0 0 0 4px #2f8a5f22}
+.wahl:disabled{opacity:.45;cursor:default}
+.unten{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.unten a,.unten button{background:#e1f1e8;color:#23614e;border-radius:12px;padding:11px 15px;font-weight:bold;text-decoration:none;font-size:15px}
+.unten .zu{margin-left:auto;background:#235749;color:#fff}
+dialog details{margin-top:14px;color:#46615b;font-size:15px;line-height:1.45}
+dialog summary{cursor:pointer;font-weight:bold;color:#23614e}
+#banner{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:30;background:#fff;border-radius:16px;box-shadow:0 8px 30px #0004;padding:14px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;max-width:min(760px,90vw);font-size:16px}
+#banner[hidden]{display:none}
+#banner button{background:#e1f1e8;color:#23614e;border-radius:12px;padding:10px 14px;font-weight:bold}
+#banner button.ja{background:#235749;color:#fff}
+</style></head><body><!--NOSCRIPT--><noscript><div style="font:18px/1.5 Arial,sans-serif;color:#233f3c;background:#fff;max-width:860px;margin:32px auto;padding:24px 30px;border-radius:18px;border:2px solid #dfe9e4"><h1 style="margin:0 0 8px;font-size:30px">Tafelmodus</h1><p>Tafelmodus: die eigene Tagespräsentation an der Tafel, mit Reitern zu Startseite, Materialien, Tagesstart und Schreibtafel.</p><p><b>Diese Seite braucht JavaScript.</b> Bitte schalten Sie JavaScript im Browser ein, dann startet die Seite.</p><p><a href="index.html">Zur Schatztafel</a> · <a href="ueber.html">Über die Schatztafel</a></p></div></noscript><!--/NOSCRIPT-->
+<nav id="rand" aria-label="Reiter"></nav>
+<div id="buehne"><div id="leer" hidden></div></div>
+<div id="banner" role="status" hidden></div>
+<dialog id="wahlDialog" aria-label="Präsentation wählen"></dialog>
+<script src="meintag.js"></script>
+<script>
+(function(){
+'use strict';
+const M=window.MeinTag,$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const B=$('buehne'),F={},HOME={ts:'tagesstart.html',tafel:'tafel.html',timer:'timer.html'},WERKZEUG={'tagesstart.html':'ts','tafel.html':'tafel','timer.html':'timer'};
+const PORTAL={start:'',mat:'liste',fav:'favoriten',std:'stunde'},GO={'':0,liste:1,favoriten:2,stunde:3};
+const ZKEY='schatz2-tafel-zuletzt';
+let d=M.laden(),aktuell=null,rolle=null,portalHash='',zuletzt='';
+try{zuletzt=localStorage.getItem(ZKEY)||''}catch(e){}
+
+/* Mein-Tag-Link (#t=…) übernehmen; ?p=… kommt vom „Testen“-Knopf */
+const qp=new URLSearchParams(location.search).get('p');
+function linkPruefen(){
+  const mt=location.hash.match(/^#t=([A-Za-z0-9_-]+)/);if(!mt)return false;
+  history.replaceState(null,'',location.pathname);
+  d=M.laden();
+  const neu=M.auspacken(mt[1]);if(!neu||M.gleich(neu,d))return false;
+  if(!M.gespeichert()){d=neu;M.speichern(d);return true}
+  frage(neu);return false;
+}
+linkPruefen();
+if(qp){history.replaceState(null,'',location.pathname);if(d.p.some(p=>p.id===qp))M.waehle(qp)}
+aktuell=M.auswahl(d);
+addEventListener('hashchange',()=>{if(linkPruefen()){aktuell=M.auswahl(d);ladePraes();zeichne();zeige('praes')}});
+
+function frage(neu){
+  const b=$('banner');
+  b.innerHTML='<span>Dieser Mein-Tag-Link enthält andere Präsentationen als dieser Browser.</span><button class="ja">Link übernehmen</button><button>Behalten</button>';
+  b.hidden=false;
+  b.querySelector('.ja').onclick=()=>{d=neu;M.speichern(d);b.hidden=true;aktuell=M.auswahl(d);ladePraes();zeichne();zeige('praes')};
+  b.querySelectorAll('button')[1].onclick=()=>{b.hidden=true};
+}
+
+/* ---------- Rahmen ---------- */
+function rahmen(r,src){
+  const f=document.createElement('iframe');
+  f.className='rahmen'+(r==='praes'?' praes':'');f.dataset.rolle=r;
+  f.setAttribute('allowfullscreen','');
+  f.allow=r==='praes'?'fullscreen; autoplay; clipboard-write':'fullscreen; camera; microphone; clipboard-read; clipboard-write; autoplay';
+  f.addEventListener('load',()=>geladen(f));
+  B.appendChild(f);F[r]=f;
+  if(src)f.src=src;
+  return f;
+}
+function home(r){return r==='portal'?'index.html'+(portalHash?'#'+portalHash:''):r==='zul'?zuletzt:HOME[r]||''}
+function ladePraes(){
+  const r=aktuell?M.pruefe(aktuell.url):null;
+  if(!r||r.status!=='ok'){if(F.praes){F.praes.remove();delete F.praes}return}
+  if(!F.praes)rahmen('praes',r.url);else if(F.praes.src!==r.url)F.praes.src=r.url;
+  F.praes.title=M.anzeigename(aktuell);
+}
+
+function zeige(r){
+  rolle=r;
+  if(r==='praes')ladePraes();
+  else if(r==='portal'){if(!F.portal)rahmen('portal',home('portal'))}
+  else if(HOME[r]){if(!F[r])rahmen(r,HOME[r])}
+  else if(r==='zul'){if(!F.zul&&zuletzt)rahmen('zul',zuletzt)}
+  const f=F[r];
+  if(f&&f.dataset.lazy!==undefined){const u=f.dataset.lazy;delete f.dataset.lazy;if(u)f.src=u;else{f.remove();delete F[r]}}
+  for(const x of B.querySelectorAll('.rahmen'))x.classList.toggle('an',x===F[r]);
+  const leer=$('leer');
+  if(!F[r]){
+    leer.innerHTML=r==='praes'?'<div><h2>Noch keine Präsentation</h2><p>Hinterlegen Sie Ihre Tagespräsentationen einmal unter „Mein Tag“. Danach erscheint hier jeden Tag die passende.</p><a class="gross" href="mein-tag.html">Mein Tag einrichten</a></div>'
+      :'<div><h2>Noch keine Übung geöffnet</h2><p>Öffnen Sie eine Übung über Startseite, Materialien oder Favoriten. Unter „Zuletzt“ kommen Sie dann jederzeit zu ihr zurück – an genau dieselbe Stelle.</p><button class="gross" data-k="mat">Zu den Materialien</button></div>';
+    leer.hidden=false;
+  }else leer.hidden=true;
+  B.classList.toggle('dunkel',r==='praes');
+  markiere();
+  if(F[r])setTimeout(()=>{try{F[r].focus()}catch(e){}},50);
+}
+function zeigePortal(h){
+  if(!F.portal){portalHash=h;rahmen('portal',home('portal'))}
+  else{
+    const w=F.portal.contentWindow;
+    try{if(GO[h]!==undefined&&typeof w.go==='function')w.go(GO[h]);else w.location.hash=h}catch(e){F.portal.src='index.html'+(h?'#'+h:'')}
+    portalHash=h;
+  }
+  zeige('portal');
+}
+
+/* Nach jedem Laden: Landet eine Seite im falschen Rahmen, tauschen die Rahmen ihre Rolle.
+   So bleibt z. B. die Startseite Startseite, und die geöffnete Übung wird zu „Zuletzt“ – ohne neu zu laden. */
+function geladen(f){
+  const r=f.dataset.rolle;if(r==='praes')return;
+  let loc;try{loc=f.contentWindow.location;if(loc.href==='about:blank')return}catch(e){return}
+  const datei=decodeURIComponent(loc.pathname.split('/').pop()||'index.html'),adr=datei+loc.search+loc.hash;
+  if(datei==='mein-tag.html'){location.href=adr;return}
+  if(datei==='tafelmodus.html'){f.src=home(r)||'index.html';return}
+  if(datei==='index.html'){try{f.contentWindow.addEventListener('hashchange',()=>{if(f.dataset.rolle==='portal'){portalHash=f.contentWindow.location.hash.slice(1);markiere()}})}catch(e){}}
+  const ziel=datei==='index.html'?'portal':WERKZEUG[datei]&&d.reiter.includes(WERKZEUG[datei])?WERKZEUG[datei]:'zul';
+  if(ziel==='zul')merke(adr,f);
+  if(ziel===r){if(r==='portal'){portalHash=loc.hash.slice(1);markiere()}return}
+  const g=F[ziel];
+  if(!g||ziel==='portal'||ziel==='zul'){
+    F[ziel]=f;f.dataset.rolle=ziel;
+    if(g){F[r]=g;g.dataset.rolle=r;g.dataset.lazy=home(r);g.classList.remove('an')}else delete F[r];
+    if(ziel==='portal')portalHash=loc.hash.slice(1);
+    zeige(ziel);
+  }else{ /* Werkzeug-Reiter ist schon offen (z. B. Schreibtafel mit Tafelbild): den behalten */
+    f.dataset.lazy=home(r);f.src='about:blank';f.classList.remove('an');zeige(ziel);
+  }
+}
+function merke(adr,f){
+  zuletzt=adr;try{localStorage.setItem(ZKEY,adr)}catch(e){}
+  setTimeout(()=>{const t=$('rz');if(t)try{t.title='Zuletzt: '+(f.contentDocument.title||adr)}catch(e){}},300);
+}
+
+/* ---------- Reiter ---------- */
+function tab(k,icon,name,id){return `<button class="r" data-k="${k}"${id?' id="'+id+'"':''}><i aria-hidden="true">${icon}</i><span>${esc(name)}</span></button>`}
+function zeichne(){
+  const p=aktuell;
+  let h=tab('praes',p&&p.icon?p.icon:'🖥️',p?M.anzeigename(p):'Mein Tag','rp');
+  for(const r of M.REITER)if(d.reiter.includes(r.k))h+=tab(r.k,r.icon,r.name,r.k==='zul'?'rz':'');
+  h+='<div class="luecke"></div><button class="r klein" data-k="wahl"><i aria-hidden="true">🗓️</i><span>Tag wählen</span></button>';
+  h+='<button class="r klein" data-k="voll" id="voll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>Vollbild</span></button>';
+  $('rand').innerHTML=h;
+  passen();markiere();vollText();
+}
+function passen(){ /* lange Namen (z. B. „Delfin-Donnerstag“) etwas kleiner, damit nichts abgeschnitten wird */
+  for(const s of $('rand').querySelectorAll('.r span')){let f=s.closest('.klein')?12:13;s.style.fontSize='';while(s.scrollWidth>s.clientWidth+1&&f>9){f-=.5;s.style.fontSize=f+'px'}}
+}
+addEventListener('resize',()=>passen());
+if(document.fonts){document.fonts.ready.then(()=>passen());document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',()=>passen())}
+function markiere(){
+  let k=rolle;
+  if(rolle==='portal'){const h=portalHash;k=h==='favoriten'?'fav':h==='stunde'?'std':/^(liste|alle|regal|klasse-)/.test(h)?'mat':'start';if(!d.reiter.includes(k))k=d.reiter.includes('start')?'start':''}
+  for(const b of $('rand').querySelectorAll('.r'))b.classList.toggle('an',b.dataset.k===k);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-k]');if(!b)return;
+  const k=b.dataset.k;
+  if(k==='wahl')return oeffneWahl();
+  if(k==='voll')return voll();
+  if(k in PORTAL)return zeigePortal(PORTAL[k]);
+  zeige(k);
+});
+function voll(){
+  const el=document.documentElement;
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  else if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});
+}
+function vollText(){const b=$('voll');if(b)b.querySelector('span').textContent=document.fullscreenElement?'Fenster':'Vollbild'}
+document.addEventListener('fullscreenchange',vollText);
+
+/* ---------- Tag wählen ---------- */
+function oeffneWahl(){
+  const dl=$('wahlDialog'),wt=new Date().getDay(),heute=wt>=1&&wt<=5?wt:0;
+  const ps=d.p.filter(p=>p.tag||p.url||p.name);
+  dl.innerHTML='<h2>Welche Präsentation ist dran?</h2><div class="liste">'+ps.map(p=>{
+    const ok=M.pruefe(p.url).status==='ok',an=aktuell&&aktuell.id===p.id;
+    return `<button class="wahl${an?' an':''}" data-id="${p.id}" ${ok?'':'disabled'}><i aria-hidden="true">${p.icon||'🖥️'}</i>${esc(M.anzeigename(p))}<small>${p.tag?(p.tag===heute?'heute':M.TAGE[p.tag-1].slice(0,2)):'weitere'}${ok?'':' · kein Link'}</small></button>`}).join('')+'</div>'
+    +'<div class="unten"><a href="mein-tag.html">✏️ Präsentationen bearbeiten</a>'+(aktuell?'<a href="'+esc(M.pruefe(aktuell.url).url)+'" target="_blank" rel="noopener">↗ In neuem Tab öffnen</a>':'')+'<button class="zu">Schließen</button></div>'
+    +'<details><summary>Die Präsentation bleibt leer oder zeigt einen Fehler?</summary>Dann ist das Einbetten in Canva noch nicht freigegeben oder der Link passt nicht. Unter „Mein Tag“ → „So bekommen Sie den Link aus Canva“ steht, wie es geht. Fragt die Präsentation nach einer Anmeldung, ist sie nur für Ihr Team freigegeben – dann in Canva das Einbetten für alle erlauben.</details>';
+  dl.onclick=e=>{
+    const w=e.target.closest('.wahl');
+    if(w&&!w.disabled){aktuell=d.p.find(p=>p.id===w.dataset.id);M.waehle(aktuell.id);dl.close();ladePraes();zeichne();zeige('praes');return}
+    if(e.target.closest('.zu')||e.target===dl)dl.close();
+  };
+  dl.showModal();
+}
+
+addEventListener('message',e=>{
+  const quelle=Object.values(F).find(f=>f.contentWindow===e.source);if(!quelle||quelle.dataset.rolle==='praes')return;
+  const x=e.data;
+  if(x&&typeof x.stnav==='string'&&/^(?:regal|liste|favoriten|stunde|alle|raum(?:-[0-9]{1,2})?|klasse-[1-4](?:-[a-z]+)?|)$/.test(x.stnav))zeigePortal(x.stnav);
+  else if(x==='schatz-return')zeigePortal(portalHash);
+});
+addEventListener('storage',e=>{if(e.key===M.KEY){d=M.laden();if(aktuell)aktuell=d.p.find(p=>p.id===aktuell.id)||M.auswahl(d);zeichne()}});
+
+zeichne();
+zeige('praes');
+})();
+</script>
+</body></html>
