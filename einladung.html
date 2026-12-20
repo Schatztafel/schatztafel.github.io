@@ -991,14 +991,14 @@ const ETH=[
  ex:[
   {b:'Welche W-Frage?',type:'sort',icon:'sort',txt:'Sortieren · immer neu',gen:m=>{const I=[['am Samstag','wann'],['um 15 Uhr','wann'],['am 14. März','wann'],['von 15 bis 18 Uhr','wann'],['im Garten','wo'],['auf dem Schulhof','wo'],['in der Turnhalle','wo'],['im Birkenweg 3','wo'],['mein Geburtstag','was'],['ein Picknick','was'],['unser Klassenfest','was'],['eine Faschingsparty','was'],['Deine Mia','wer'],['Dein Ben','wer'],['Eure Klasse 2b','wer']];
     return [{q:'Auf welche W-Frage passt das?',cats:['was','wann','wo','wer'].map(k=>({k,n:WF[k].emo+' '+WF[k].n,c:WF[k].c})),items:take(I,10).map(([t,k])=>({t,k,h:'Frag dich: Ist das eine Zeit, ein Ort, ein Fest oder ein Name?'}))}];}},
-  {b:'Wann? Wo? Antippen',type:'tap',icon:'tap',n:6,gen:m=>take([
+  {b:'Wann? Wo? Antippen',type:'tap',icon:'tap',n:6,gen:m=>take([['wo', 'Wir grillen im Garten.', 'im Garten'],['wann', 'Am Montag um 9 Uhr fahren wir los.', 'Am Montag um 9 Uhr'],['wo', 'Das Fest ist im Stadtpark.', 'im Stadtpark'],['wann', 'Die Feier endet um 18 Uhr.', 'um 18 Uhr'],['wo', 'Wir treffen uns am Spielplatz.', 'am Spielplatz'],['wann', 'Im Sommer feiern wir ein Fest.', 'Im Sommer'],
     ['wann','Wir feiern am Samstag um 15 Uhr.','am Samstag um 15 Uhr'],['wann','Das Fest ist am Freitag, den 3. Juli.','am Freitag, den 3. Juli'],['wann','Die Party beginnt um 17 Uhr.','um 17 Uhr'],
     ['wo','Wir feiern auf dem Schulhof.','auf dem Schulhof'],['wo','Die Party ist bei mir zu Hause.','bei mir zu Hause'],['wo','Wir treffen uns vor der Schule.','vor der Schule'],
     ['wann','Am Sonntag gehen wir zum Picknick.','Am Sonntag'],['wo','Wir spielen in der Turnhalle.','in der Turnhalle']],6).map(([k,satz,ziel])=>{
     const ws=satz.slice(0,-1).split(' '),zw=ziel.split(' ');let st=-1;for(let i=0;i<=ws.length-zw.length;i++)if(zw.every((w,j)=>ws[i+j].replace(/,$/,'')===w.replace(/,$/,''))){st=i;break;}
     const toks=ws.map((w,i)=>({w:w.replace(/,$/,''),k:/,$/.test(w)?',':'',hit:i>=st&&i<st+zw.length}));
     return {type:'tap',q:`Tippe die Wörter an, die sagen: <b style="color:${WF[k].c}">${WF[k].emo} ${WF[k].n}</b>`,toks,end:'.',farbe:WF[k].c,lob:`Richtig: ${ziel}.`};})},
-  {b:'Welche Frage passt?',type:'choose',n:6,gen:m=>take([['Wo ist die Party?','bei mir zu Hause'],['Wann ist die Party?','um 15 Uhr'],['Was wird gefeiert?','ein Geburtstag'],['Wer lädt ein?','Deine Mia'],['Wann ist das Fest?','am Freitag'],['Wo ist das Fest?','im Stadtpark'],['Was wird gefeiert?','ein Laternenumzug'],['Wo ist das Fest?','in der Turnhalle']],6).map(([f,a])=>{const o=shuffle(['Was wird gefeiert?','Wann ist das Fest?','Wo ist das Fest?','Wer lädt ein?']);const r=f.replace('die Party','das Fest');
+  {b:'Welche Frage passt?',type:'choose',n:6,gen:m=>take([['Wer lädt ein?', 'Dein Ben'],['Wann ist das Fest?', 'am Sonntag um 11 Uhr'],['Was wird gefeiert?', 'ein Sommerfest'],['Wo ist das Fest?', 'auf dem Spielplatz'],['Was wird gefeiert?', 'eine Faschingsparty'],['Wer lädt ein?', 'die Klasse 2a'],['Wo ist die Party?','bei mir zu Hause'],['Wann ist die Party?','um 15 Uhr'],['Was wird gefeiert?','ein Geburtstag'],['Wer lädt ein?','Deine Mia'],['Wann ist das Fest?','am Freitag'],['Wo ist das Fest?','im Stadtpark'],['Was wird gefeiert?','ein Laternenumzug'],['Wo ist das Fest?','in der Turnhalle']],6).map(([f,a])=>{const o=shuffle(['Was wird gefeiert?','Wann ist das Fest?','Wo ist das Fest?','Wer lädt ein?']);const r=f.replace('die Party','das Fest');
     return {type:'choose',q:'Zu welcher Frage passt die Antwort?',fig:`<div class="einl klein" style="width:auto;text-align:center"><p style="font-size:46px;font-weight:700">${a}</p></div>`,opts:o,ok:o.indexOf(r),lob:`Richtig: ${r} – ${a}.`,tipp:'Ist das eine Zeit, ein Ort, ein Fest oder ein Name?'};})}]},
 
 /* ===== 3 Fehlt da was? ===== */
@@ -1026,10 +1026,10 @@ const ETH=[
  ex:[
   {b:'Liebe oder Lieber?',type:'choose',n:8,gen:m=>take([['Mia','Liebe'],['Ben','Lieber'],['Oma','Liebe'],['Opa','Lieber'],['Eltern','Liebe'],['Frau Schmidt','Liebe'],['Herr Krause','Lieber'],['Kinder der Klasse 1a','Liebe'],['Tante Eva','Liebe'],['Onkel Max','Lieber'],['Emil','Lieber'],['Hanna','Liebe']],8).map(([n,r])=>{const o=['Liebe','Lieber'];
     return {type:'choose',q:'Liebe oder Lieber?',fig:`<div class="einl" style="width:auto;font-size:52px"><p class="an">${gap('_',52).replace(/<\/?div[^>]*>/g,'')} ${n},</p></div>`,opts:o,ok:o.indexOf(r),lob:`Richtig: ${r} ${n},`,tipp:'Ist das ein Junge oder ein Mann? Dann: Lieber.'};})},
-  {b:'Dein oder Deine?',type:'choose',n:6,gen:m=>take([['Lea','Deine'],['Tom','Dein'],['Sophie','Deine'],['Paul','Dein'],['Jonas','Dein'],['Ella','Deine'],['Finn','Dein'],['Emma','Deine']],6).map(([n,r])=>{const o=['Dein','Deine'];
+  {b:'Dein oder Deine?',type:'choose',n:6,gen:m=>take([['Mila', 'Deine'],['Leon', 'Dein'],['Lina', 'Deine'],['Noah', 'Dein'],['Clara', 'Deine'],['Ben', 'Dein'],['Hannah', 'Deine'],['Elias', 'Dein'],['Lea','Deine'],['Tom','Dein'],['Sophie','Deine'],['Paul','Dein'],['Jonas','Dein'],['Ella','Deine'],['Finn','Dein'],['Emma','Deine']],6).map(([n,r])=>{const o=['Dein','Deine'];
     return {type:'choose',q:'Wie unterschreibt das Kind?',fig:`<div class="einl" style="width:auto;font-size:50px"><p class="gr">Viele Grüße</p><p class="nm">${gap('_',50).replace(/<\/?div[^>]*>/g,'')} ${n}</p></div>`,opts:o,ok:o.indexOf(r),lob:`Richtig: ${r} ${n}`,tipp:'Ein Mädchen schreibt: Deine … – ein Junge: Dein …'};})},
   {b:'Was kommt wohin?',type:'reihe',icon:'sort',txt:'Reihenfolge legen',gen:m=>take(ANL.filter(a=>a.du),3).map(o=>{const x=inst(o);return {type:'reihe',q:'Lege die Teile der Einladung in die richtige Reihenfolge.',cards:[x.an,klein1(x.was),x.gruss,x.name],lob:'Richtig: Anrede – Text – Gruß – Name.'};})},
-  {b:'Komma oder Punkt?',type:'choose',n:4,mehr:true,gen:m=>take([['Liebe Mia','ich lade dich zu meinem Geburtstag ein.'],['Lieber Opa','wir laden dich zu unserem Theaterstück ein.'],['Liebe Eltern','wir laden euch zu unserem Klassenfest ein.'],['Lieber Ben','ich lade dich zu meiner Party ein.']],4).map(([a,b])=>{const o=[',','.','!'];
+  {b:'Komma oder Punkt?',type:'choose',n:4,mehr:true,gen:m=>take([['Liebe Oma', 'ich lade dich zu meinem Geburtstag ein.'],['Lieber Max', 'wir feiern am Samstag eine Party.'],['Liebe Klasse 2b', 'wir laden euch zu unserem Sportfest ein.'],['Lieber Onkel Tom', 'ich lade dich zu meiner Feier ein.'],['Liebe Frau Weber', 'wir laden Sie zu unserem Sommerfest ein.'],['Liebe Lina', 'komm doch zu meiner Übernachtungsparty!'],['Liebe Mia','ich lade dich zu meinem Geburtstag ein.'],['Lieber Opa','wir laden dich zu unserem Theaterstück ein.'],['Liebe Eltern','wir laden euch zu unserem Klassenfest ein.'],['Lieber Ben','ich lade dich zu meiner Party ein.']],4).map(([a,b])=>{const o=[',','.','!'];
     return {type:'choose',q:'Welches Zeichen gehört hinter die Anrede?',fig:`<div class="einl" style="width:auto;font-size:44px"><p class="an">${a}${gap('_',44).replace(/<\/?div[^>]*>/g,'')}</p><p>${b}</p></div>`,opts:o,ok:0,lob:'Richtig: ein Komma – und danach klein weiter.',tipp:'Nach der Anrede steht ein Komma.'};})}]},
 
 /* ===== 5 Schreibplan ===== */
@@ -1059,7 +1059,7 @@ const ETH=[
  ex:[
   {b:'Was fehlt noch?',type:'choose',n:6,gen:m=>take(ANL,6).map(o=>{const x=inst(o);const K=[['an','die Anrede',['an']],['wann','die Uhrzeit',['wann']],['wo','der Ort',['wo']],['name','der Name',['name']],['gruss','der Gruß',['gruss']]];const [k,n,ohne]=pick(K);const opts=shuffle(K.map(z=>z[1])).slice(0,4);if(!opts.includes(n))opts[0]=n;
     return {type:'choose',q:'Prüfe mit der Checkliste: Was fehlt?',fig:karte(x,{klein:true,ohne}),opts,ok:opts.indexOf(n),lob:`Richtig: Es fehlt ${n}.`,tipp:'Geh die Checkliste von oben nach unten durch.'};})},
-  {b:'Fehler finden',type:'tap',icon:'tap',n:6,gen:m=>take([['Ich lade dich zu meinem geburtstag ein.',['geburtstag']],['wir feiern am Samstag.',['wir']],['Die party ist bei mir zu Hause.',['party']],['Bitte bring deinen schlafsack mit.',['schlafsack']],['wir treffen uns vor der schule.',['wir','schule']],['Ich freue mich auf das fest.',['fest']],['Es gibt kuchen und Saft.',['kuchen']],['Das Fest ist am freitag.',['freitag']]],6).map(([satz,fehl])=>{
+  {b:'Fehler finden',type:'tap',icon:'tap',n:6,gen:m=>take([['Wir feiern im garten.', ['garten']],['Am Abend gibt es eine überraschung.', ['überraschung']],['bitte komm um 15 Uhr.', ['bitte']],['Ich freue mich auf deinen besuch.', ['besuch']],['Wir machen eine schatzsuche.', ['schatzsuche']],['Bring bitte gute laune mit.', ['laune']],['Ich lade dich zu meinem geburtstag ein.',['geburtstag']],['wir feiern am Samstag.',['wir']],['Die party ist bei mir zu Hause.',['party']],['Bitte bring deinen schlafsack mit.',['schlafsack']],['wir treffen uns vor der schule.',['wir','schule']],['Ich freue mich auf das fest.',['fest']],['Es gibt kuchen und Saft.',['kuchen']],['Das Fest ist am freitag.',['freitag']]],6).map(([satz,fehl])=>{
     const ws=satz.slice(0,-1).split(' ');return {type:'tap',q:'Tippe die Wörter an, die man groß schreiben muss.',toks:ws.map(w=>({w,k:'',hit:fehl.includes(w)})),end:'.',farbe:EC[5],lob:'Richtig: '+ws.map(w=>fehl.includes(w)?w[0].toUpperCase()+w.slice(1):w).join(' ')+'.'};})}]},
 
 /* ===== 7 Zusatz: Zusage und Absage ===== */
@@ -1070,7 +1070,7 @@ const ETH=[
   merkBox('Bedanke dich für die Einladung. Wenn du nicht kommen kannst, sag freundlich, warum.')],
  ex:[
   {b:'Zusage oder Absage?',type:'sort',icon:'sort',txt:'Sortieren · immer neu',gen:m=>[{q:'Kommt das Kind – oder nicht?',cats:[{k:'z',n:'👍 Zusage',c:'#2f8a5f'},{k:'a',n:'👎 Absage',c:'#c2407e'}],items:shuffle([['Ich komme gern!','z'],['Ich freue mich schon.','z'],['Klar, ich bin dabei!','z'],['Ich bringe einen Kuchen mit.','z'],['Leider kann ich nicht kommen.','a'],['Da bin ich leider nicht da.','a'],['Schade, ich habe schon etwas vor.','a'],['Ich bin an dem Tag im Urlaub.','a']]).map(([t,k])=>({t,k,h:'Kommt das Kind zum Fest?'}))}]},
-  {b:'Was ist höflich?',type:'choose',n:4,gen:m=>shuffle([['Keine Lust.','Danke für die Einladung! Leider kann ich nicht kommen.'],['Mal sehen.','Danke! Ich komme gern.'],['Ich komme vielleicht, wenn ich Zeit habe.','Vielen Dank! Ich bin dabei.'],['Da kann ich nicht. Tschüss.','Schade, da bin ich nicht da. Viel Spaß!']]).map(([f,r])=>{const o=shuffle([f,r]);
+  {b:'Was ist höflich?',type:'choose',n:4,gen:m=>shuffle([['Nö.', 'Danke, ich komme sehr gern!'],['Ich will nicht.', 'Danke für die Einladung! Ich kann leider nicht, ich bin bei Oma.'],['Weiß nicht.', 'Danke! Ich frage meine Eltern und sage dir morgen Bescheid.'],['Ist mir egal.', 'Danke für die Einladung! Ich freue mich schon.'],['Keine Lust.','Danke für die Einladung! Leider kann ich nicht kommen.'],['Mal sehen.','Danke! Ich komme gern.'],['Ich komme vielleicht, wenn ich Zeit habe.','Vielen Dank! Ich bin dabei.'],['Da kann ich nicht. Tschüss.','Schade, da bin ich nicht da. Viel Spaß!']]).map(([f,r])=>{const o=shuffle([f,r]);
     return {type:'choose',q:'Welche Antwort ist höflich?',fig:EMO('💌',110),opts:o,ok:o.indexOf(r),lob:'Richtig – so freut sich das Geburtstagskind.',tipp:'Welche Antwort bedankt sich und ist freundlich?'};})}]}
 ];
 
@@ -1348,26 +1348,31 @@ const ANZ_WERTE=[4,6,8,10,15,20],ANZ_MAX=20;
 const anzSchl=(c,j)=>{try{return 'anz:'+PR.key+':'+slug(PR.themen[c].t)+'/'+slug(PR.themen[c].ex[j].b);}catch(e){return null;}};
 function anzGemerkt(c,j){const k=anzSchl(c,j);if(!k)return 0;try{return +localStorage.getItem(k)||0;}catch(e){return 0;}}
 function anzMerken(c,j,n){const k=anzSchl(c,j);if(!k)return;try{if(n)localStorage.setItem(k,String(n));else localStorage.removeItem(k);}catch(e){}}
-const anzNorm=v=>Array.isArray(v)?v.map(anzNorm).map(x=>JSON.stringify(x)).sort():v&&typeof v==='object'?Object.keys(v).sort().filter(k=>!['lob','tipp','hint','__c'].includes(k)&&typeof v[k]!=='function').reduce((o,k)=>(o[k]=anzNorm(v[k]),o),{}):typeof v==='string'?v.replace(/⟦\d+⟧/g,'#').replace(/ (?:data-i|id)="[^"]*"/g,''):v;
+const anzNorm=v=>Array.isArray(v)?v.map(anzNorm).map(x=>JSON.stringify(x)).sort():v&&typeof v==='object'?Object.keys(v).sort().filter(k=>!['lob','tipp','hint','__c'].includes(k)&&typeof v[k]!=='function').reduce((o,k)=>(o[k]=anzNorm(v[k]),o),{}):typeof v==='string'?v.replace(/⟦\d+⟧/g,'#').replace(/ (?:data-i|id)="[^"]*"/g,'').replace(/url\(#[^)]*\)/g,'url()').replace(/href="#[^"]*"/g,'href'):v;
 const anzSig=p=>{const c=Object.assign({},p);delete c.type;if(Array.isArray(c.opts)&&typeof c.ok==='number'){c.opts=c.opts[c.ok];delete c.ok;}try{return JSON.stringify(anzNorm(c));}catch(e){return String(Math.random());}};
-const anzZeilen=p=>Array.isArray(p.zeilen)?p.zeilen.map(z=>String(z).replace(/⟦\d+⟧/g,'').replace(/<[^>]*>/g,'').replace(/\s+/g,'')).filter(z=>/\d/.test(z)):[];
+/* Nur ganze Rechnungen zählen als eigene Aufgabe („8 + 5 = ⟦0⟧“) – Zwischenschritte wie „43 + ⟦0⟧ = 50“ nicht */
+const anzRechenzeile=z=>{const t=String(z).replace(/<[^>]*>/g,'');return /^[^⟦=]*\d[^⟦=]*=\s*⟦\d+⟧\s*$/.test(t);};
+const anzZeilen=p=>Array.isArray(p.zeilen)?p.zeilen.filter(anzRechenzeile).map(z=>String(z).replace(/⟦\d+⟧/g,'').replace(/<[^>]*>/g,'').replace(/\s+/g,'')):[];
+/* Eine Übung kann mit anzKey selbst sagen, wann zwei Aufgaben gleich sind (z. B. gleiche Rechnung, nur anderes Bild) */
+function anzOhneBild(p){const c=Object.assign({},p);delete c.fig;return anzSig(c);}
+const anzS=(a,p)=>a.key?String(a.key(p)):anzSig(p);
 /* Rechenpäckchen (eintippen mit Zeilen): einzelne Zeilen lassen sich zu neuen Päckchen zusammensetzen */
 const ANZ_FELDER=new Set(['type','q','zeilen','loes','lob','tipp','seite','hint']);
 function anzTeile(p,typ){if((p.type||typ)!=='eintippen'||!Array.isArray(p.zeilen)||!Array.isArray(p.loes)||p.zeilen.length<2)return null;
   if(Object.keys(p).some(k=>!ANZ_FELDER.has(k)))return null;let erw=0;const T=[];
-  for(const z of p.zeilen){const s=String(z),idx=[...s.matchAll(/⟦(\d+)⟧/g)].map(m=>+m[1]);if(!idx.length)return null;
+  for(const z of p.zeilen){const s=String(z),idx=[...s.matchAll(/⟦(\d+)⟧/g)].map(m=>+m[1]);if(idx.length!==1||!anzRechenzeile(s))return null;
     for(const x of idx){if(x!==erw)return null;erw++;}
     const key=s.replace(/⟦\d+⟧/g,'').replace(/<[^>]*>/g,'').replace(/\s+/g,'');if(!/\d/.test(key))return null;T.push({z:s,l:idx.map(x=>p.loes[x]),key});}
   return erw===p.loes.length?T:null;}
 function anzBau(v,teile){let k=0;return Object.assign({},v,{zeilen:teile.map(u=>u.z.replace(/⟦\d+⟧/g,()=>`⟦${k++}⟧`)),loes:teile.flatMap(u=>u.l)});}
 /* zieht bis zu n neue Aufgaben: erst ganze Aufgaben ohne Überschneidung, dann neu zusammengesetzte Päckchen aus noch freien Zeilen */
 function anzZiehen(a,n,start){const out=[],pool=[],t0=Date.now(),locker=start?Math.min(n,a.std):0,puf=new Map();let calls=0,leer=0,i=0;
-  const nimm=p=>{a.seen.add(anzSig(p));anzZeilen(p).forEach(r=>a.rows.add(r));if(!p.type)p.type=a.typ;out.push(p);
+  const nimm=p=>{a.seen.add(anzS(a,p));anzZeilen(p).forEach(r=>a.rows.add(r));if(!p.type)p.type=a.typ;out.push(p);
     puf.forEach(b=>{b.z=b.z.filter(u=>!a.rows.has(u.key));});};
-  const bauen=(b,min)=>{while(b.z.length>=min&&out.length<n){const t=b.z.splice(0,b.R);const p=anzBau(b.v,t);if(a.seen.has(anzSig(p)))continue;nimm(p);}};
+  const bauen=(b,min)=>{while(b.z.length>=min&&out.length<n){const t=b.z.splice(0,b.R);const p=anzBau(b.v,t);if(a.seen.has(anzS(a,p)))continue;nimm(p);}};
   const sammle=p=>{const t=anzTeile(p,a.typ);if(!t)return false;const q=String(p.q||'');let b=puf.get(q);if(!b){b={v:p,R:t.length,z:[]};puf.set(q,b);}
     let mehr=false;t.forEach(u=>{if(!a.rows.has(u.key)&&!b.z.some(w=>w.key===u.key)){b.z.push(u);mehr=true;}});bauen(b,b.R);return mehr;};
-  const pruefe=p=>{if(!p)return false;const s=anzSig(p);if(a.seen.has(s))return false;const z=anzZeilen(p);
+  const pruefe=p=>{if(!p)return false;const s=anzS(a,p);if(a.seen.has(s))return false;const z=anzZeilen(p);
     if(z.some(r=>a.rows.has(r)))return sammle(p);nimm(p);return true;};
   if(start)pool.push(...start);
   while(out.length<n){if(i<pool.length){pruefe(pool[i]);i++;continue;}
@@ -1376,12 +1381,12 @@ function anzZiehen(a,n,start){const out=[],pool=[],t0=Date.now(),locker=start?Ma
   /* Reste: ein kürzeres Päckchen ist besser als eine Wiederholung */
   puf.forEach(b=>bauen(b,Math.max(3,Math.ceil(b.R/2))));
   /* Nur um die gewohnte Anzahl (Standard) zu halten, darf sich eine einzelne Rechenzeile wiederholen – nie eine ganze Aufgabe */
-  for(let k=0;k<pool.length&&out.length<locker;k++)if(!out.includes(pool[k])&&!a.seen.has(anzSig(pool[k])))nimm(pool[k]);
+  for(let k=0;k<pool.length&&out.length<locker;k++)if(!out.includes(pool[k])&&!a.seen.has(anzS(a,pool[k])))nimm(pool[k]);
   return out;}
 function anzSeiten(x,g,c,j){let basis;basis=g()||[];if(!Array.isArray(basis)||x.game||x.mix||basis.length<2)return basis;
   const typen=new Set(basis.map(p=>p&&(p.type||x.type)));if(typen.size>1)return basis;const ty=[...typen][0];
   if(['bildreihe','erzaehl','versuch','info','video','steps','woerter'].includes(ty))return basis;
-  const std=basis.length,n=anzGemerkt(c,j)||std;const a={g,std,n,c,j,typ:x.type,seen:new Set(),rows:new Set(),vorrat:0};
+  const std=Math.min(basis.length,x.n>0?x.n:basis.length),n=anzGemerkt(c,j)||std;const a={g,std,n,c,j,typ:x.type,key:typeof x.anzKey==='function'?x.anzKey:null,seen:new Set(),rows:new Set(),vorrat:0};
   const pages=anzZiehen(a,n,basis);pages.__anz=a;return pages;}
 /* Wie viele verschiedene Aufgaben gibt es (bis 20)? – nur zum Anzeigen im Auswahlfeld */
 function anzVorrat(a){if(a.vorrat)return a.vorrat;const da=SET.pages.length;if(da>=ANZ_MAX)return a.vorrat=da;

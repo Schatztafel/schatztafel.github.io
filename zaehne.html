@@ -1003,6 +1003,7 @@ const KX={
  ex:[
   {b:'Unsere Zahnlücken-Liste',type:'strich',icon:'sort',txt:'Klassen-Strichliste',gen:m=>[{}]},
   {b:'Stimmt das?',type:'stimmt',icon:'daumen',n:8,gen:m=>stimmtListe([
+    ['Mit den Schneidezähnen beißen wir ab.',true,'Sie sind vorne und scharf wie ein Messer.'],['Mit den Backenzähnen zerkauen wir das Essen.',true,'Sie sind breit wie ein Mahlstein.'],['Mit den Zähnen kann man schmecken.',false,'Wir schmecken mit der Zunge.'],['Kinder haben 20 Milchzähne.',true,'10 oben und 10 unten.'],['Erwachsene haben normalerweise keine Milchzähne mehr.',true,'Bis etwa 12 Jahre sind fast alle Milchzähne ausgefallen.'],['Zähne stecken locker im Mund.',false,'Die Wurzeln halten sie fest im Kiefer.'],
     ['Babys werden meistens ohne Zähne geboren.',true,'Die ersten Milchzähne kommen mit etwa einem halben Jahr.'],['Erwachsene haben mehr Zähne als Kinder.',true,'Kinder haben 20 Milchzähne, Erwachsene bis zu 32 Zähne.'],
     ['Zähne braucht man nur zum Essen.',false,'Wir brauchen sie auch zum Sprechen und zum Lachen.'],['Wenn ein Milchzahn ausfällt, wächst ein neuer Zahn nach.',true,'Darunter wartet schon der bleibende Zahn.'],
     ['Bleibende Zähne wachsen nach, wenn sie kaputtgehen.',false,'Bleibende Zähne gibt es nur einmal. Wir müssen sie ein Leben lang pflegen.'],['Zähne haben Wurzeln.',true,'Die Wurzeln stecken im Kiefer.'],
@@ -1030,10 +1031,10 @@ const KX={
   {a:'der',w:'Oberkiefer',pl:'die Oberkiefer',bild:gebiss({h:80,kiefer:'oben',beschr:false})},{a:'der',w:'Unterkiefer',pl:'die Unterkiefer',bild:gebiss({h:80,kiefer:'unten',beschr:false})},
   {w:'oben',bild:'⬆️'},{w:'unten',bild:'⬇️'},{w:'zählen',bild:'🔢'},{w:'zwanzig',bild:'<b style="font-size:70px">20</b>'}],
  ex:[
-  {b:'Zähne zählen',type:'choose',n:6,gen:m=>take([['Wie viele Zähne hat das Milchgebiss?',20],['Wie viele Zähne sind oben?',10],['Wie viele Eckzähne hat das Milchgebiss?',4],['Wie viele Schneidezähne sind unten?',4],['Wie viele Backenzähne hat das Milchgebiss?',8],['Wie viele Schneidezähne hat das Milchgebiss?',8],['Wie viele Zähne sind unten?',10]],6).map(([q,r])=>zahlAufg(q,r,gebiss({h:400,farbe:true}),`Richtig – ${r}!`))},
+  {b:'Zähne zählen',type:'choose',n:6,gen:m=>take([['Wie viele Backenzähne sind oben?',4],['Wie viele Eckzähne sind unten?',2],['Wie viele Schneidezähne sind oben?',4],['Wie viele Backenzähne sind unten?',4],['Wie viele Eckzähne sind oben?',2],['Wie viele Zähne sind oben auf einer Seite?',5],['Wie viele Zähne sind unten auf einer Seite?',5],['Wie viele Zähne hat das Milchgebiss?',20],['Wie viele Zähne sind oben?',10],['Wie viele Eckzähne hat das Milchgebiss?',4],['Wie viele Schneidezähne sind unten?',4],['Wie viele Backenzähne hat das Milchgebiss?',8],['Wie viele Schneidezähne hat das Milchgebiss?',8],['Wie viele Zähne sind unten?',10]],6).map(([q,r])=>zahlAufg(q,r,gebiss({h:400,farbe:true}),`Richtig – ${r}!`))},
   {b:'Welcher Zahn fehlt?',type:'choose',n:6,gen:m=>{const G=gebissGeo('milch');return ohneDoppel(['S','E','B'],6).map(t=>{const z=pick(G.teeth.filter(x=>x.typ===t));
     return {type:'choose',q:'Hier fehlt ein Zahn. Welcher ist es?',fig:gebiss({h:420,fehlt:z.i}),opts:['Schneidezahn','Eckzahn','Backenzahn'],ok:['S','E','B'].indexOf(t),lob:`Richtig – ein ${ZF[t].n} fehlt!`,tipp:'Zähl von vorne: Schneidezähne, Eckzahn, Backenzähne.'};});}},
-  {b:'Rechnen mit Zähnen',type:'choose',n:6,gen:m=>take([['Oben sind 4 Schneidezähne, unten auch 4. Wie viele zusammen?',8],['Lea hat 20 Milchzähne. 2 sind schon ausgefallen. Wie viele hat sie noch?',18],
+  {b:'Rechnen mit Zähnen',type:'choose',n:6,gen:m=>take([['Ben hat 20 Milchzähne. 6 sind ausgefallen. Wie viele hat er noch?',14],['Oben 4 Backenzähne, unten 4 Backenzähne. Wie viele zusammen?',8],['Emma hat oben 2 Lücken und unten 4. Wie viele Lücken hat sie?',6],['Paul hat 20 Milchzähne. 3 sind ausgefallen. Wie viele hat er noch?',17],['In der Klasse wackeln 5 Zähne. Morgen fallen 2 aus. Wie viele wackeln dann noch?',3],['Ali hat 2 neue Zähne. Bald kommen 3 dazu. Wie viele neue Zähne sind das?',5],['Oben sind 4 Schneidezähne, unten auch 4. Wie viele zusammen?',8],['Lea hat 20 Milchzähne. 2 sind schon ausgefallen. Wie viele hat sie noch?',18],
     ['Oben 10 Zähne, unten 10 Zähne. Wie viele zusammen?',20],['Tom hat oben 3 Lücken und unten 2. Wie viele Lücken hat er?',5],['Oben 2 Eckzähne, unten 2 Eckzähne. Wie viele zusammen?',4],
     ['Mia hat 20 Milchzähne. 4 sind ausgefallen. Wie viele hat sie noch?',16],['In einem Kiefer: 4 + 2 + 4. Wie viele Zähne sind das?',10]],6).map(([q,r])=>zahlAufg(q,r,'',`Richtig – ${r}!`))},
   {b:'Warum ist das so?',type:'sprechen',icon:'mit',txt:'Erklären mit Satzanfängen',gen:m=>shuffle([
@@ -1057,6 +1058,7 @@ const KX={
   {b:'Was kommt zuerst?',type:'reihe',icon:'build',n:1,gen:m=>[{q:'Bring die Bilder in die richtige Reihenfolge.',cards:[0,1,2,3].map(i=>`${zwBild(i,64,false)}<span style="font-size:26px">${ZW_TEXT[i]}</span>`),lob:'Richtig – so kommt ein neuer Zahn!'}]},
   {b:'Welches Bild passt?',type:'choose',n:4,gen:m=>shuffle([0,1,2,3]).map(i=>({type:'choose',q:ZW_TEXT[i],opts:[0,1,2,3].map(j=>zwBild(j,180,false)),ok:i,lob:'Richtig!',tipp:tipp.zw}))},
   {b:'Stimmt das?',type:'stimmt',icon:'daumen',n:8,gen:m=>stimmtListe([
+    ['Meist wackeln zuerst die unteren Schneidezähne.',true,'Danach kommen die oberen Schneidezähne.'],['Einen Wackelzahn muss man ganz schnell herausreißen.',false,'Er fällt von allein aus, wenn er so weit ist.'],['Mit etwa 12 Jahren ist der Zahnwechsel fast fertig.',true,'Dann sind die meisten Milchzähne ausgefallen.'],['Bleibende Zähne sind größer als Milchzähne.',true,'Sie passen zum größeren Kiefer.'],['Der erste bleibende Backenzahn kommt ganz hinten dazu.',true,'Für ihn fällt kein Milchzahn aus.'],['Wenn ein Milchzahn ausfällt, blutet es manchmal ein bisschen.',true,'Das hört schnell wieder auf.'],
     ['Unter dem Milchzahn wächst schon der neue Zahn.',true,'Er schiebt sich langsam nach oben.'],['Ein Wackelzahn tut immer sehr weh.',false,'Meistens tut er kaum weh. Manchmal blutet es ein kleines bisschen.'],
     ['Der Zahnwechsel beginnt mit etwa 6 Jahren.',true,'Bei manchen Kindern etwas früher, bei anderen etwas später.'],['Wenn ein bleibender Zahn ausfällt, kommt noch ein neuer.',false,'Bleibende Zähne gibt es nur einmal.'],
     ['Der große Backenzahn hinten ist ein Milchzahn.',false,'Er ist schon ein bleibender Zahn – und kommt mit etwa 6 Jahren.'],['Die Wurzel vom Milchzahn wird kürzer, bevor er ausfällt.',true,'Darum wackelt er.'],
@@ -1084,7 +1086,7 @@ const KX={
  ex:[
   {b:'Im Gebiss finden',type:'gtap',icon:'tap',n:4,gen:m=>shuffle(['S','E','V','H']).map(t=>{const n={S:8,E:4,V:8,H:12}[t],wort=t==='V'?'<b style="color:#3b7a47">vorderen Backenzähne</b>':t==='H'?`<b style="color:${ZF.B.c}">hinteren Backenzähne</b>`:farbWort(t),pl=t==='V'?'vordere Backenzähne':t==='H'?'hintere Backenzähne':ZF[t].pl;
     return {q:`Tippe alle ${wort} an.`,ziel:t,art:'bleibend',lob:`Richtig! Das bleibende Gebiss hat ${n} ${pl}${t==='H'?' – mit den 4 Weisheitszähnen':''}.`};})},
-  {b:'Zählen und rechnen',type:'choose',n:6,gen:m=>take([['Wie viele Zähne hat das bleibende Gebiss?',32],['Wie viele Zähne sind oben?',16],['Wie viele hintere Backenzähne sind in einem Kiefer?',6],['32 Zähne und 20 Milchzähne: Wie viele mehr hat ein Erwachsener?',12],
+  {b:'Zählen und rechnen',type:'choose',n:6,gen:m=>take([['Wie viele Zähne sind unten?',16],['Wie viele Schneidezähne hat das bleibende Gebiss?',8],['Wie viele Zähne sind oben auf einer Seite?',8],['Wie viele hintere Backenzähne hat das ganze Gebiss?',12],['Wie viele Schneidezähne sind oben?',4],['Wie viele Zähne hat das bleibende Gebiss?',32],['Wie viele Zähne sind oben?',16],['Wie viele hintere Backenzähne sind in einem Kiefer?',6],['32 Zähne und 20 Milchzähne: Wie viele mehr hat ein Erwachsener?',12],
     ['Wie viele Weisheitszähne kann ein Mensch haben?',4],['Wie viele vordere Backenzähne hat das ganze Gebiss?',8],['Wie viele Eckzähne hat das bleibende Gebiss?',4]],6).map(([q,r])=>zahlAufg(q,r,gebiss({art:'bleibend',h:q.length>45?340:380,farbe:true}),`Richtig – ${r}!`))},
   {b:'Welches Gebiss ist das?',type:'zuord',icon:'sort',txt:'Wortkarten zuordnen',gen:m=>[{q:'Schiebe die Wortkarten zum passenden Gebiss.',
     ziele:[{k:'m',fig:gebiss({h:230,farbe:true,beschr:false})},{k:'b',fig:gebiss({art:'bleibend',h:250,farbe:true,beschr:false})}],
@@ -1116,6 +1118,7 @@ const KX={
   {b:'Von oben nach unten',type:'reihe',icon:'build',n:1,txt:'mit „Mehr wissen“ 2 Aufgaben',gen:m=>{const L=[{q:'Was kommt von oben nach unten?',cards:['Krone','Zahnhals','Wurzel'],lob:'Richtig: Krone, Zahnhals, Wurzel.'}];
     if(m)L.push({q:'Was kommt von außen nach innen?',cards:['Zahnschmelz','Zahnbein','Zahnmark'],lob:'Richtig: Zahnschmelz, Zahnbein, Zahnmark.'});return L;}},
   {b:'Stimmt das?',type:'stimmt',icon:'daumen',n:8,gen:m=>stimmtListe([
+    ['Das Zahnmark liegt ganz innen im Zahn.',true,'Dort sind Nerven und Blutgefäße.'],['Die Wurzel steckt im Kieferknochen.',true,'Darum sitzt der Zahn so fest.'],['Schneidezähne haben viele Wurzeln.',false,'Schneidezähne haben meist nur eine Wurzel.'],['Unter dem Zahnschmelz liegt das Zahnbein.',true,'Das Zahnbein ist etwas weicher als der Schmelz.'],['Die Krone ist mit Zahnschmelz überzogen.',true,'Der Schmelz schützt die Krone wie ein Panzer.'],['Das Zahnfleisch ist hart wie Knochen.',false,'Das Zahnfleisch ist weich.'],
     ['Die Krone ist der Teil, den wir sehen.',true,'Die Krone schaut aus dem Zahnfleisch heraus.'],['Die Wurzel sieht man, wenn man lacht.',false,'Die Wurzel steckt unsichtbar im Kiefer.'],
     ['Backenzähne können mehrere Wurzeln haben.',true,'Große Backenzähne haben zwei oder drei Wurzeln.'],['Der Zahnhals ist dort, wo das Zahnfleisch anfängt.',true,''],
     ['Zahnschmelz ist weich.',false,'Zahnschmelz ist das Härteste im Körper.'],['Die Wurzel hält den Zahn fest.',true,'So wie die Wurzel einen Baum.'],
@@ -1146,6 +1149,7 @@ const KX={
   {b:'Was kommt zuerst?',type:'reihe',icon:'build',n:1,gen:m=>[{q:'Bring die Geschichte vom Loch in die richtige Reihenfolge.',cards:[0,1,2,3].map(i=>`${zahnKaries(i,80)}<span style="font-size:25px">${KARIES_TEXT[i]}</span>`),lob:'Richtig – so entsteht ein Loch!'}]},
   {b:'Was passiert hier?',type:'choose',n:4,gen:m=>{const K=['Essensreste bleiben am Zahn','Bakterien fressen Zucker','Säure macht den Schmelz weich','Ein Loch ist entstanden'];return shuffle([0,1,2,3]).map(i=>({type:'choose',q:'Was passiert hier?',fig:`<div class="fig">${zahnKaries(i,330)}</div>`,opts:K,ok:i,lob:'Richtig!',tipp:'Schaut genau: Krümel, Bakterien, Säure-Tropfen oder ein Loch?'}));}},
   {b:'Stimmt das?',type:'stimmt',icon:'daumen',n:8,gen:m=>stimmtListe([
+    ['Zahnbelag ist ein dünner Film aus Bakterien.',true,'Man sieht ihn kaum, aber man kann ihn wegputzen.'],['Bakterien machen aus Zucker Säure.',true,'Die Säure greift den Zahnschmelz an.'],['Ein Loch im Zahn macht der Zahnarzt wieder zu.',true,'Er macht das Loch sauber und setzt eine Füllung hinein.'],['Karies sieht man am Anfang immer sofort.',false,'Am Anfang ist ein Loch oft winzig oder versteckt. Darum geht man zur Kontrolle.'],['Milchzähne muss man nicht putzen, weil sie sowieso ausfallen.',false,'Auch Milchzähne können Löcher bekommen und wehtun.'],['Gutes Putzen hilft gegen Karies.',true,'Der Belag mit den Bakterien kommt weg.'],
     ['Bakterien im Mund mögen Zucker.',true,'Sie fressen Zucker und machen daraus Säure.'],['Säure macht den Zahnschmelz härter.',false,'Säure macht den Zahnschmelz weich.'],
     ['Ein Loch im Zahn heißt Karies.',true,''],['Ein Loch im Zahn geht von allein wieder weg.',false,'Die Zahnärztin muss es behandeln.'],
     ['Zähneputzen entfernt den Zahnbelag.',true,'Mit dem Belag putzen wir auch die Bakterien weg.'],['Auch in Saft steckt Zucker.',true,'Saft hat viel Zucker – auch wenn er aus Obst ist.'],
@@ -1176,9 +1180,10 @@ const KX={
  ex:[
   {b:'Die Zahn-Ampel',type:'sort',icon:'ampel',txt:'Sortieren · immer neu',gen:m=>{const I={g:['💧 Wasser','🥕 Möhre','🧀 Käse','🍎 Apfel','🥒 Gurke','🍞 Vollkornbrot','🥛 Milch'],y:['🍊 Saft mit Wasser','🍓 Fruchtjoghurt','☕ Kakao','🍌 Bananenchips'],r:['🍬 Bonbons','🍭 Lutscher','🍫 Schokolade','🥤 Limo','🍩 Donut','🧸 Gummibärchen']};
     return [{q:'Wie oft ist das gut für die Zähne?',cats:['g','y','r'].map(k=>({k,n:ampel[k].n,c:ampel[k].c})),items:['g','y','r'].flatMap(k=>take(I[k],k==='y'?2:3).map(t=>({t,k,h:'Überlege: Wie viel Zucker ist darin?'})))}];}},
-  {b:'Was ist zahngesünder?',type:'choose',n:6,gen:m=>take([[['💧','Wasser'],['🥤','Limo']],[['🍎','Apfel'],['🍬','Bonbons']],[['🧀','Käse'],['🍩','Donut']],[['🥕','Möhre'],['🍫','Schokolade']],[['🍊','Saft mit Wasser'],['🥤','Cola']],[['🥒','Gurke'],['🍭','Lutscher']],[['🍞','Brot mit Käse'],['🍰','Kuchen']]],6)
+  {b:'Was ist zahngesünder?',type:'choose',n:6,gen:m=>take([[['🥛','Milch'],['🧃','Kakao mit Zucker']],[['🥜','Nüsse'],['🍪','Kekse']],[['🍌','Banane'],['🍦','Eis']],[['🥦','Brokkoli'],['🍟','Chips mit Ketchup']],[['🍓','Erdbeeren'],['🍮','Pudding']],[['🍵','Tee ohne Zucker'],['🧋','Eistee']],[['💧','Wasser'],['🥤','Limo']],[['🍎','Apfel'],['🍬','Bonbons']],[['🧀','Käse'],['🍩','Donut']],[['🥕','Möhre'],['🍫','Schokolade']],[['🍊','Saft mit Wasser'],['🥤','Cola']],[['🥒','Gurke'],['🍭','Lutscher']],[['🍞','Brot mit Käse'],['🍰','Kuchen']]],6)
     .map(([A,B])=>{const r=rnd(2),o=r?[B,A]:[A,B];return {type:'choose',q:'Was ist besser für die Zähne?',opts:o.map(([e,n])=>`<span class="zopt">${EMO(e,90)}${n}</span>`),ok:r?1:0,lob:`Richtig – ${A[1]}!`,tipp:'Wo ist weniger Zucker drin?'};})},
   {b:'Stimmt das?',type:'stimmt',icon:'daumen',n:8,gen:m=>stimmtListe([
+    ['Ein Apfel ist besser für die Zähne als ein Bonbon.',true,'Im Apfel ist weniger Zucker, und man muss kräftig kauen.'],['Kaugummi mit Zucker ist gut für die Zähne.',false,'Zucker im Kaugummi schadet den Zähnen.'],['Nach etwas Süßem hilft ein Schluck Wasser.',true,'Wasser spült Zuckerreste weg.'],['In Eistee steckt oft viel Zucker.',true,'Viele Eistees sind so süß wie Limo.'],['Nüsse sind schlecht für die Zähne.',false,'Nüsse haben kaum Zucker. Man muss nur gut kauen.'],['Milch ist gut für die Zähne.',true,'In Milch steckt Kalzium für starke Zähne.'],
     ['Wasser ist das beste Getränk für die Zähne.',true,'Es hat keinen Zucker.'],['Saft ist gut für die Zähne, weil er aus Obst ist.',false,'Saft hat viel Zucker und Säure. Am besten mit Wasser mischen.'],
     ['Käse ist zahngesund.',true,''],['Süßes ist verboten.',false,'Süßes darf sein – am besten selten und danach Wasser trinken oder Zähne putzen.'],
     ['Den ganzen Tag naschen ist schlecht für die Zähne.',true,'Dann machen die Bakterien immer wieder Säure.'],['Möhren kauen ist gut für die Zähne.',true,'Beim Kauen entsteht viel Spucke.'],
@@ -1208,6 +1213,7 @@ const KX={
   {b:'Was kommt zuerst?',type:'reihe',icon:'build',n:1,gen:m=>[{q:'Bring den Zahnarztbesuch in die richtige Reihenfolge.',cards:['<span class="emo">⏳</span> im Wartezimmer warten','<span class="emo">💺</span> auf den Stuhl setzen','<span class="emo">😮</span> Mund weit auf','<span class="emo">🔍</span> Zähne werden angeschaut','<span class="emo">💦</span> ausspülen'],lob:'Richtig – genau so!'}]},
   {b:'Welches Werkzeug ist das?',type:'choose',n:4,gen:m=>{const W=[['spiegel','Spiegel'],['sonde','Sonde'],['sauger','Sauger'],['lampe','Lampe']];return shuffle(W).map(([k,n])=>({type:'choose',q:'Welches Werkzeug ist das?',fig:`<div class="fig">${ZA[k].replace('width="150" height="150"','width="260" height="260"')}</div>`,opts:W.map(x=>x[1]),ok:W.findIndex(x=>x[0]===k),lob:`Richtig – ${{spiegel:'der Spiegel',sonde:'die Sonde',sauger:'der Sauger',lampe:'die Lampe'}[k]}!`,tipp:'Schau auf die Form.'}));}},
   {b:'Stimmt das?',type:'stimmt',icon:'daumen',n:7,gen:m=>stimmtListe([
+    ['Die Zahnärztin trägt Handschuhe.',true,'So bleibt alles sauber.'],['Auf einem Röntgenbild sieht man auch die Wurzeln.',true,'Man sieht, was im Kiefer versteckt ist.'],['Beim Zahnarzt bekommt man immer eine Spritze.',false,'Eine Spritze gibt es nur, wenn etwas sonst wehtun würde.'],['Eine Zahnspange trägt man nur ein paar Tage.',false,'Meist trägt man sie viele Monate oder sogar Jahre.'],['Der Zahnarztstuhl kann hoch und runter fahren.',true,'So kann die Zahnärztin gut in den Mund schauen.'],['Bei der Kontrolle schaut die Zahnärztin jeden Zahn an.',true,'Sie sucht nach Löchern und Belag.'],
     ['Kinder gehen zweimal im Jahr zur Kontrolle.',true,'So werden kleine Löcher früh entdeckt.'],['Beim Zahnarzt wird immer gebohrt.',false,'Meistens wird nur geschaut.'],
     ['Mit dem kleinen Spiegel sieht die Zahnärztin auch hinter die Zähne.',true,''],['Man geht nur zum Zahnarzt, wenn etwas wehtut.',false,'Zur Kontrolle geht man auch, wenn nichts wehtut.'],
     ['Vor dem Zahnarzt putzt man sich die Zähne.',true,'Dann sieht die Zahnärztin alles gut.'],['Du darfst Fragen stellen.',true,'Die Zahnärztin erklärt dir gern, was sie macht.'],
@@ -1237,6 +1243,7 @@ const KX={
   {b:'Wessen Zähne sind das?',type:'choose',n:4,gen:m=>{const A=[['fleisch','🦁','Löwe'],['pflanze','🐄','Kuh'],['nager','🐭','Maus'],['mensch','🧒','Mensch']];
     return shuffle(A).map(([k])=>({type:'choose',q:'Wessen Zähne sind das?',fig:`<div class="fig">${tierReihe(k,360)}</div>`,opts:A.map(([,e,n])=>`<span class="zopt">${EMO(e,70)}${n}</span>`),ok:A.findIndex(x=>x[0]===k),lob:'Richtig!',tipp:'Spitz, breit, große Nagezähne – oder von allem etwas?'}));}},
   {b:'Stimmt das?',type:'stimmt',icon:'daumen',n:8,gen:m=>stimmtListe([
+    ['Hasen haben Nagezähne, die immer weiter wachsen.',true,'Darum müssen sie viel nagen.'],['Schlangen kauen ihr Futter.',false,'Schlangen schlucken ihre Beute ganz hinunter.'],['Ein Hund hat spitze Eckzähne.',true,'Damit kann er festhalten und reißen.'],['Ein Krokodil bekommt immer wieder neue Zähne.',true,'Ausgefallene Zähne wachsen bei Krokodilen nach.'],['Eine Schildkröte hat viele spitze Zähne.',false,'Schildkröten haben keine Zähne, sondern einen harten Hornschnabel.'],['Ein Biber kann mit seinen Zähnen Bäume fällen.',true,'Seine Nagezähne sind sehr scharf.'],
     ['Ein Löwe hat lange, spitze Eckzähne.',true,'Damit hält er seine Beute fest.'],['Kühe haben breite Backenzähne zum Mahlen.',true,'Damit zermahlen sie Gras.'],
     ['Die Nagezähne von Mäusen wachsen immer weiter.',true,'Darum müssen Mäuse viel nagen.'],['Vögel haben viele Zähne.',false,'Vögel haben keine Zähne. Sie haben einen Schnabel.'],
     ['Haie bekommen immer wieder neue Zähne.',true,'Neue Zähne rücken von hinten nach.'],['Wir Menschen haben nur Backenzähne.',false,'Wir haben alle drei Zahnarten.'],
@@ -1263,8 +1270,9 @@ const KX={
   {a:'die',w:'Münze',pl:'die Münzen',bild:'💰'},{a:'das',w:'Land',pl:'die Länder',bild:'🗺️'},{a:'die',w:'Welt',bild:'🌍'},{w:'werfen',bild:'⚾'}],
  ex:[
   {b:'Wer holt den Zahn?',type:'choose',n:5,gen:m=>{const O=['eine kleine Maus','die Zahnfee','niemand – er wird geworfen'];
-    return shuffle([['In Spanien …',0],['In Deutschland …',1],['In Frankreich …',0],['In Japan …',2],['In Ägypten …',2]]).map(([q,ok])=>({type:'choose',q:`Wer holt den Zahn? ${q}`,opts:O,ok,col:true,lob:'Richtig!',tipp:'Schaut noch einmal in die Erklärung.'}));}},
+    return shuffle([['In Spanien …',0],['In Deutschland …',1],['In Frankreich …',0],['In Japan …',2],['In Ägypten …',2],['In Argentinien …',0]]).map(([q,ok])=>({type:'choose',q:`Wer holt den Zahn? ${q}`,opts:O,ok,col:true,lob:'Richtig!',tipp:'Schaut noch einmal in die Erklärung.'}));}},
   {b:'Stimmt das?',type:'stimmt',icon:'daumen',n:6,gen:m=>stimmtListe([
+    ['In England legen Kinder den Zahn unter das Kopfkissen.',true,'Nachts bringt die Zahnfee dafür eine Münze.'],['In Frankreich kommt eine kleine Maus.',true,'Sie heißt „la petite souris“ – die kleine Maus.'],['In Mexiko kommt eine Maus.',true,'Sie heißt Ratón Pérez.'],['In Korea werfen manche Kinder ihren Zahn aufs Dach.',true,'Dabei wünschen sie sich einen neuen, starken Zahn.'],['Viele Kinder heben ihre Milchzähne in einer Zahndose auf.',true,'So bleiben sie als Erinnerung.'],
     ['In Spanien kommt eine kleine Maus.',true,'Sie heißt Ratoncito Pérez.'],['In Japan werfen Kinder die unteren Zähne aufs Dach.',true,''],
     ['Die Zahnfee kommt aus Frankreich.',false,'In Frankreich kommt eine kleine Maus. Die Zahnfee kommt aus England und Amerika.'],['In Ägypten wirft man den Zahn in Richtung Sonne.',true,''],
     ['Alle Familien machen das Gleiche.',false,'Jede Familie hat ihren eigenen Brauch.'],['In Argentinien kommt der Zahn in ein Glas Wasser.',true,'Die Maus trinkt das Wasser und lässt ein Geschenk da.']],null,m,6)},
@@ -1371,7 +1379,7 @@ const ZTHEMEN=[
   ex:[
    {b:'Welche Flächen sind markiert?',type:'choose',n:6,gen:m=>ohneDoppel(['K','A','I'],6).map(k=>({q:'Welche Flächen sind gelb markiert?',fig:gebiss({h:360,hl:k,art:m&&rnd(2)?'bleibend':'milch'}),
      opts:['Kauflächen','Außenflächen','Innenflächen'],ok:['K','A','I'].indexOf(k),lob:`Richtig: ${KAI[k].n} – ${KAI[k].wie}.`,tipp:'Kauflächen sind oben auf den Backenzähnen. Außen ist bei den Lippen, innen bei der Zunge.'}))},
-   {b:'Stimmt das?',type:'stimmt',icon:'daumen',n:8,gen:m=>{const A=[['Man putzt die Zähne zweimal am Tag.',true,'Morgens und abends.'],['Eine halbe Minute putzen reicht.',false,'Man putzt 2 Minuten lang.'],['Abends vor dem Schlafen putzt man die Zähne.',true,'Dann sind sie in der Nacht sauber.'],
+   {b:'Stimmt das?',type:'stimmt',icon:'daumen',n:8,gen:m=>{const A=[['Für Kinder reicht eine erbsengroße Menge Zahnpasta.',true,'Mehr braucht man nicht.'],['Man kann mit der Zahnbürste von Mama putzen.',false,'Jeder braucht seine eigene Zahnbürste.'],['Beim Putzen kommt man auch hinten an die Backenzähne.',true,'Mund weit auf – dann geht es gut.'],['Nach dem Putzen spült man den Mund mit viel Wasser aus.',false,'Ausspucken reicht. So bleibt mehr Fluorid an den Zähnen.'],['Eine Sanduhr hilft, lange genug zu putzen.',true,'Sie zeigt, wann 2 Minuten um sind.'],['Man putzt die Zähne zweimal am Tag.',true,'Morgens und abends.'],['Eine halbe Minute putzen reicht.',false,'Man putzt 2 Minuten lang.'],['Abends vor dem Schlafen putzt man die Zähne.',true,'Dann sind sie in der Nacht sauber.'],
       ['Die Innenflächen muss man nicht putzen.',false,'K-A-I: Auch innen muss man putzen.'],['KAI heißt: Kauflächen, Außenflächen, Innenflächen.',true,'Das ist die Reihenfolge beim Putzen.'],['Milchzähne muss man nicht putzen. Sie fallen ja sowieso aus.',false,'Milchzähne braucht man viele Jahre. Sie halten den Platz für die neuen Zähne frei.'],
       ['Man putzt am besten mit ganz viel Kraft.',false,'Sanft putzen – sonst tut das Zahnfleisch weh.'],['Jeder hat seine eigene Zahnbürste.',true,'Zahnbürsten teilt man nicht.'],['Wenn die Borsten abstehen, braucht man eine neue Zahnbürste.',true,'Abstehende Borsten putzen nicht mehr gut.'],
       ['Nach dem Putzen am Abend isst man noch Süßes.',false,'Nach dem Abendputzen gibt es nur noch Wasser.'],['Zahnpasta mit Fluorid macht die Zähne stark.',true,'Fluorid macht den Zahnschmelz härter.']];
@@ -1674,26 +1682,31 @@ const ANZ_WERTE=[4,6,8,10,15,20],ANZ_MAX=20;
 const anzSchl=(c,j)=>{try{return 'anz:'+PR.key+':'+slug(PR.themen[c].t)+'/'+slug(PR.themen[c].ex[j].b);}catch(e){return null;}};
 function anzGemerkt(c,j){const k=anzSchl(c,j);if(!k)return 0;try{return +localStorage.getItem(k)||0;}catch(e){return 0;}}
 function anzMerken(c,j,n){const k=anzSchl(c,j);if(!k)return;try{if(n)localStorage.setItem(k,String(n));else localStorage.removeItem(k);}catch(e){}}
-const anzNorm=v=>Array.isArray(v)?v.map(anzNorm).map(x=>JSON.stringify(x)).sort():v&&typeof v==='object'?Object.keys(v).sort().filter(k=>!['lob','tipp','hint','__c'].includes(k)&&typeof v[k]!=='function').reduce((o,k)=>(o[k]=anzNorm(v[k]),o),{}):typeof v==='string'?v.replace(/⟦\d+⟧/g,'#').replace(/ (?:data-i|id)="[^"]*"/g,''):v;
+const anzNorm=v=>Array.isArray(v)?v.map(anzNorm).map(x=>JSON.stringify(x)).sort():v&&typeof v==='object'?Object.keys(v).sort().filter(k=>!['lob','tipp','hint','__c'].includes(k)&&typeof v[k]!=='function').reduce((o,k)=>(o[k]=anzNorm(v[k]),o),{}):typeof v==='string'?v.replace(/⟦\d+⟧/g,'#').replace(/ (?:data-i|id)="[^"]*"/g,'').replace(/url\(#[^)]*\)/g,'url()').replace(/href="#[^"]*"/g,'href'):v;
 const anzSig=p=>{const c=Object.assign({},p);delete c.type;if(Array.isArray(c.opts)&&typeof c.ok==='number'){c.opts=c.opts[c.ok];delete c.ok;}try{return JSON.stringify(anzNorm(c));}catch(e){return String(Math.random());}};
-const anzZeilen=p=>Array.isArray(p.zeilen)?p.zeilen.map(z=>String(z).replace(/⟦\d+⟧/g,'').replace(/<[^>]*>/g,'').replace(/\s+/g,'')).filter(z=>/\d/.test(z)):[];
+/* Nur ganze Rechnungen zählen als eigene Aufgabe („8 + 5 = ⟦0⟧“) – Zwischenschritte wie „43 + ⟦0⟧ = 50“ nicht */
+const anzRechenzeile=z=>{const t=String(z).replace(/<[^>]*>/g,'');return /^[^⟦=]*\d[^⟦=]*=\s*⟦\d+⟧\s*$/.test(t);};
+const anzZeilen=p=>Array.isArray(p.zeilen)?p.zeilen.filter(anzRechenzeile).map(z=>String(z).replace(/⟦\d+⟧/g,'').replace(/<[^>]*>/g,'').replace(/\s+/g,'')):[];
+/* Eine Übung kann mit anzKey selbst sagen, wann zwei Aufgaben gleich sind (z. B. gleiche Rechnung, nur anderes Bild) */
+function anzOhneBild(p){const c=Object.assign({},p);delete c.fig;return anzSig(c);}
+const anzS=(a,p)=>a.key?String(a.key(p)):anzSig(p);
 /* Rechenpäckchen (eintippen mit Zeilen): einzelne Zeilen lassen sich zu neuen Päckchen zusammensetzen */
 const ANZ_FELDER=new Set(['type','q','zeilen','loes','lob','tipp','seite','hint']);
 function anzTeile(p,typ){if((p.type||typ)!=='eintippen'||!Array.isArray(p.zeilen)||!Array.isArray(p.loes)||p.zeilen.length<2)return null;
   if(Object.keys(p).some(k=>!ANZ_FELDER.has(k)))return null;let erw=0;const T=[];
-  for(const z of p.zeilen){const s=String(z),idx=[...s.matchAll(/⟦(\d+)⟧/g)].map(m=>+m[1]);if(!idx.length)return null;
+  for(const z of p.zeilen){const s=String(z),idx=[...s.matchAll(/⟦(\d+)⟧/g)].map(m=>+m[1]);if(idx.length!==1||!anzRechenzeile(s))return null;
     for(const x of idx){if(x!==erw)return null;erw++;}
     const key=s.replace(/⟦\d+⟧/g,'').replace(/<[^>]*>/g,'').replace(/\s+/g,'');if(!/\d/.test(key))return null;T.push({z:s,l:idx.map(x=>p.loes[x]),key});}
   return erw===p.loes.length?T:null;}
 function anzBau(v,teile){let k=0;return Object.assign({},v,{zeilen:teile.map(u=>u.z.replace(/⟦\d+⟧/g,()=>`⟦${k++}⟧`)),loes:teile.flatMap(u=>u.l)});}
 /* zieht bis zu n neue Aufgaben: erst ganze Aufgaben ohne Überschneidung, dann neu zusammengesetzte Päckchen aus noch freien Zeilen */
 function anzZiehen(a,n,start){const out=[],pool=[],t0=Date.now(),locker=start?Math.min(n,a.std):0,puf=new Map();let calls=0,leer=0,i=0;
-  const nimm=p=>{a.seen.add(anzSig(p));anzZeilen(p).forEach(r=>a.rows.add(r));if(!p.type)p.type=a.typ;out.push(p);
+  const nimm=p=>{a.seen.add(anzS(a,p));anzZeilen(p).forEach(r=>a.rows.add(r));if(!p.type)p.type=a.typ;out.push(p);
     puf.forEach(b=>{b.z=b.z.filter(u=>!a.rows.has(u.key));});};
-  const bauen=(b,min)=>{while(b.z.length>=min&&out.length<n){const t=b.z.splice(0,b.R);const p=anzBau(b.v,t);if(a.seen.has(anzSig(p)))continue;nimm(p);}};
+  const bauen=(b,min)=>{while(b.z.length>=min&&out.length<n){const t=b.z.splice(0,b.R);const p=anzBau(b.v,t);if(a.seen.has(anzS(a,p)))continue;nimm(p);}};
   const sammle=p=>{const t=anzTeile(p,a.typ);if(!t)return false;const q=String(p.q||'');let b=puf.get(q);if(!b){b={v:p,R:t.length,z:[]};puf.set(q,b);}
     let mehr=false;t.forEach(u=>{if(!a.rows.has(u.key)&&!b.z.some(w=>w.key===u.key)){b.z.push(u);mehr=true;}});bauen(b,b.R);return mehr;};
-  const pruefe=p=>{if(!p)return false;const s=anzSig(p);if(a.seen.has(s))return false;const z=anzZeilen(p);
+  const pruefe=p=>{if(!p)return false;const s=anzS(a,p);if(a.seen.has(s))return false;const z=anzZeilen(p);
     if(z.some(r=>a.rows.has(r)))return sammle(p);nimm(p);return true;};
   if(start)pool.push(...start);
   while(out.length<n){if(i<pool.length){pruefe(pool[i]);i++;continue;}
@@ -1702,12 +1715,12 @@ function anzZiehen(a,n,start){const out=[],pool=[],t0=Date.now(),locker=start?Ma
   /* Reste: ein kürzeres Päckchen ist besser als eine Wiederholung */
   puf.forEach(b=>bauen(b,Math.max(3,Math.ceil(b.R/2))));
   /* Nur um die gewohnte Anzahl (Standard) zu halten, darf sich eine einzelne Rechenzeile wiederholen – nie eine ganze Aufgabe */
-  for(let k=0;k<pool.length&&out.length<locker;k++)if(!out.includes(pool[k])&&!a.seen.has(anzSig(pool[k])))nimm(pool[k]);
+  for(let k=0;k<pool.length&&out.length<locker;k++)if(!out.includes(pool[k])&&!a.seen.has(anzS(a,pool[k])))nimm(pool[k]);
   return out;}
 function anzSeiten(x,g,c,j){let basis;basis=g()||[];if(!Array.isArray(basis)||x.game||x.mix||basis.length<2)return basis;
   const typen=new Set(basis.map(p=>p&&(p.type||x.type)));if(typen.size>1)return basis;const ty=[...typen][0];
   if(['bildreihe','erzaehl','versuch','info','video','steps','woerter'].includes(ty))return basis;
-  const std=basis.length,n=anzGemerkt(c,j)||std;const a={g,std,n,c,j,typ:x.type,seen:new Set(),rows:new Set(),vorrat:0};
+  const std=Math.min(basis.length,x.n>0?x.n:basis.length),n=anzGemerkt(c,j)||std;const a={g,std,n,c,j,typ:x.type,key:typeof x.anzKey==='function'?x.anzKey:null,seen:new Set(),rows:new Set(),vorrat:0};
   const pages=anzZiehen(a,n,basis);pages.__anz=a;return pages;}
 /* Wie viele verschiedene Aufgaben gibt es (bis 20)? – nur zum Anzeigen im Auswahlfeld */
 function anzVorrat(a){if(a.vorrat)return a.vorrat;const da=SET.pages.length;if(da>=ANZ_MAX)return a.vorrat=da;

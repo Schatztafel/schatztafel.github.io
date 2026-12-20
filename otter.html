@@ -217,6 +217,8 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .pmenu{gap:16px}
 .mehrz{display:flex;align-items:center;gap:18px;background:var(--paper);border-radius:22px;padding:8px 22px;width:100%;max-width:1520px}
 .mehrz>span{font-size:26px;font-weight:700;color:var(--soft)}
+.ausw{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ausw b{font-size:24px;color:var(--soft);margin-right:4px}
+.awb{height:54px;padding:0 16px;border:4px solid #d8d3ca;background:#fff;border-radius:16px;font-size:24px;font-weight:700;cursor:pointer;font-family:inherit;color:#22252a;touch-action:manipulation}.awb[aria-pressed=true]{border-color:var(--theme);background:#fff;background:color-mix(in srgb,var(--theme) 14%,#fff)}
 .mehrz small{font-size:19px;color:var(--soft);flex:1;line-height:1.25}
 .mw{border:4px solid #d8d3ca;background:#fff;border-radius:16px;height:58px;padding:0 18px;font-size:25px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:10px;touch-action:manipulation;white-space:nowrap;--k:#7b4fc4}
 .mw i{width:24px;height:24px;border-radius:7px;border:3px solid var(--k);display:grid;place-items:center;font-style:normal;font-size:18px;color:#fff;flex:none}
@@ -1152,7 +1154,7 @@ const THEMEN=[
  impuls:{q:'Wo würdet ihr einen Otter suchen?',fig:ob('otter-bau',240,'🏞️'),sub:'Am Tag oder in der Nacht?'},
  info:[kasten(AC[3],symTxt('🏞️',92,40),'Lebensraum','Hier fühlt sich der Otter wohl',liste([[LB('otter','fluss','💧'),'saubere Flüsse, Bäche und Seen'],[LB('otter','ufer-buesche','🌳'),'Büsche und Bäume am Ufer als Versteck'],[LB('otter','otter-bau','🕳️'),'ein Bau am Ufer – der Eingang liegt oft unter Wasser'],['🌙','nachts jagen, am Tag schlafen'],[LB('otter','winter','❄️'),'kein Winterschlaf – auch im Winter unterwegs']]))],
  ex:[
-  {b:'Stimmt das?',type:'stimmt',icon:'daumen',txt:'mit Bewegung',gen:m=>shuffle([{satz:'Otter halten Winterschlaf.',ok:false,warum:'Otter sind das ganze Jahr unterwegs.'},{satz:'Otter sind vor allem nachts unterwegs.',ok:true,warum:'Am Tag schlafen sie im Versteck.'},{satz:'Otter brauchen sauberes Wasser.',ok:true,warum:'Nur dort gibt es genug Fische.'},{satz:'Der Eingang zum Otterbau kann unter Wasser liegen.',ok:true,warum:'So ist der Bau gut geschützt.'},{satz:'Otter leben in der Wüste.',ok:false,warum:'Otter brauchen Wasser.'}]).map(x=>({type:'stimmt',...x}))}]},
+  {b:'Stimmt das?',type:'stimmt',n:5,icon:'daumen',txt:'mit Bewegung',gen:m=>shuffle([{satz:'Otter können gut schwimmen und tauchen.',ok:true,warum:'Sie haben Schwimmhäute zwischen den Zehen.'},{satz:'Otter fressen vor allem Fische.',ok:true,warum:'Sie fressen auch Frösche und Krebse.'},{satz:'Im Wasser wird der Otter bis auf die Haut nass.',ok:false,warum:'Das dichte Fell hält Luft fest – die Haut bleibt trocken.'},{satz:'Mit den Tasthaaren spürt der Otter seine Beute.',ok:true,warum:'Auch im trüben Wasser.'},{satz:'Junge Otter können sofort schwimmen.',ok:false,warum:'Die Mutter bringt es ihnen nach einigen Wochen bei.'},{satz:'Straßen sind für Otter gefährlich.',ok:true,warum:'Viele Otter werden von Autos überfahren.'},{satz:'Otter halten Winterschlaf.',ok:false,warum:'Otter sind das ganze Jahr unterwegs.'},{satz:'Otter sind vor allem nachts unterwegs.',ok:true,warum:'Am Tag schlafen sie im Versteck.'},{satz:'Otter brauchen sauberes Wasser.',ok:true,warum:'Nur dort gibt es genug Fische.'},{satz:'Der Eingang zum Otterbau kann unter Wasser liegen.',ok:true,warum:'So ist der Bau gut geschützt.'},{satz:'Otter leben in der Wüste.',ok:false,warum:'Otter brauchen Wasser.'}]).map(x=>({type:'stimmt',...x}))}]},
 
 /* ===== 5 Die Otter-Familie ===== */
 {t:'Die Otter-Familie',bild:'bilder/kacheln/otter-5.webp',kurz:'Junge, spielen, lernen',c:AC[4],sym:symTxt('👪',70,32),
@@ -1208,6 +1210,15 @@ let WAHL;try{WAHL=JSON.parse(localStorage.getItem(PR.key)||'null');}catch(e){}
 if(!Array.isArray(WAHL)||!WAHL.length)WAHL=PR.wahl.map(w=>w.k);
 const gewaehlt=()=>PR.wahl.filter(w=>WAHL.includes(w.k));
 const saveWahl=()=>{try{localStorage.setItem(PR.key,JSON.stringify(WAHL));}catch(e){}};
+/* Auswahl in der Übersicht (19.12.): PR.auswahl={titel,opts:[[schlüssel,text]],std} – z. B. Zahlenraum oder Klasse.
+   auswahl() liefert den gewählten Schlüssel; Kacheln können mit „get info(){…}“ darauf reagieren. Gespeichert je Präsentation, auch im Link (&a=). */
+let AUSW=null;try{AUSW=localStorage.getItem(PR.key+'-ausw');}catch(e){}
+if(PR.auswahl&&!PR.auswahl.opts.some(o=>o[0]===AUSW))AUSW=PR.auswahl.std;
+window.auswahl=()=>AUSW;
+const auswLabel=()=>{const o=PR.auswahl&&PR.auswahl.opts.find(o=>o[0]===AUSW);return o?o[1]:'';};
+const auswSetzen=a=>{if(!PR.auswahl||!PR.auswahl.opts.some(o=>o[0]===a))return false;AUSW=a;try{localStorage.setItem(PR.key+'-ausw',a);}catch(e){}return true;};
+const auswHtml=()=>PR.auswahl?`<span class="ausw" role="group" aria-label="${esc(PR.auswahl.titel)}"><b>${PR.auswahl.titel}</b>${PR.auswahl.opts.map(([k,l])=>`<button class="awb" data-k="${k}" aria-pressed="${k===AUSW}">${l}</button>`).join('')}</span>`:'';
+const ausBind=()=>page.querySelectorAll('.awb').forEach(b=>b.onclick=()=>{auswSetzen(b.dataset.k);showMenu();});
 let ci=-1,S=null,vi=0,cur=null,SET=null;const done={};
 const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s})`;};
 addEventListener('resize',fit);fit();
@@ -1459,26 +1470,31 @@ const ANZ_WERTE=[4,6,8,10,15,20],ANZ_MAX=20;
 const anzSchl=(c,j)=>{try{return 'anz:'+PR.key+':'+slug(PR.themen[c].t)+'/'+slug(PR.themen[c].ex[j].b);}catch(e){return null;}};
 function anzGemerkt(c,j){const k=anzSchl(c,j);if(!k)return 0;try{return +localStorage.getItem(k)||0;}catch(e){return 0;}}
 function anzMerken(c,j,n){const k=anzSchl(c,j);if(!k)return;try{if(n)localStorage.setItem(k,String(n));else localStorage.removeItem(k);}catch(e){}}
-const anzNorm=v=>Array.isArray(v)?v.map(anzNorm).map(x=>JSON.stringify(x)).sort():v&&typeof v==='object'?Object.keys(v).sort().filter(k=>!['lob','tipp','hint','__c'].includes(k)&&typeof v[k]!=='function').reduce((o,k)=>(o[k]=anzNorm(v[k]),o),{}):typeof v==='string'?v.replace(/⟦\d+⟧/g,'#').replace(/ (?:data-i|id)="[^"]*"/g,''):v;
+const anzNorm=v=>Array.isArray(v)?v.map(anzNorm).map(x=>JSON.stringify(x)).sort():v&&typeof v==='object'?Object.keys(v).sort().filter(k=>!['lob','tipp','hint','__c'].includes(k)&&typeof v[k]!=='function').reduce((o,k)=>(o[k]=anzNorm(v[k]),o),{}):typeof v==='string'?v.replace(/⟦\d+⟧/g,'#').replace(/ (?:data-i|id)="[^"]*"/g,'').replace(/url\(#[^)]*\)/g,'url()').replace(/href="#[^"]*"/g,'href'):v;
 const anzSig=p=>{const c=Object.assign({},p);delete c.type;if(Array.isArray(c.opts)&&typeof c.ok==='number'){c.opts=c.opts[c.ok];delete c.ok;}try{return JSON.stringify(anzNorm(c));}catch(e){return String(Math.random());}};
-const anzZeilen=p=>Array.isArray(p.zeilen)?p.zeilen.map(z=>String(z).replace(/⟦\d+⟧/g,'').replace(/<[^>]*>/g,'').replace(/\s+/g,'')).filter(z=>/\d/.test(z)):[];
+/* Nur ganze Rechnungen zählen als eigene Aufgabe („8 + 5 = ⟦0⟧“) – Zwischenschritte wie „43 + ⟦0⟧ = 50“ nicht */
+const anzRechenzeile=z=>{const t=String(z).replace(/<[^>]*>/g,'');return /^[^⟦=]*\d[^⟦=]*=\s*⟦\d+⟧\s*$/.test(t);};
+const anzZeilen=p=>Array.isArray(p.zeilen)?p.zeilen.filter(anzRechenzeile).map(z=>String(z).replace(/⟦\d+⟧/g,'').replace(/<[^>]*>/g,'').replace(/\s+/g,'')):[];
+/* Eine Übung kann mit anzKey selbst sagen, wann zwei Aufgaben gleich sind (z. B. gleiche Rechnung, nur anderes Bild) */
+function anzOhneBild(p){const c=Object.assign({},p);delete c.fig;return anzSig(c);}
+const anzS=(a,p)=>a.key?String(a.key(p)):anzSig(p);
 /* Rechenpäckchen (eintippen mit Zeilen): einzelne Zeilen lassen sich zu neuen Päckchen zusammensetzen */
 const ANZ_FELDER=new Set(['type','q','zeilen','loes','lob','tipp','seite','hint']);
 function anzTeile(p,typ){if((p.type||typ)!=='eintippen'||!Array.isArray(p.zeilen)||!Array.isArray(p.loes)||p.zeilen.length<2)return null;
   if(Object.keys(p).some(k=>!ANZ_FELDER.has(k)))return null;let erw=0;const T=[];
-  for(const z of p.zeilen){const s=String(z),idx=[...s.matchAll(/⟦(\d+)⟧/g)].map(m=>+m[1]);if(!idx.length)return null;
+  for(const z of p.zeilen){const s=String(z),idx=[...s.matchAll(/⟦(\d+)⟧/g)].map(m=>+m[1]);if(idx.length!==1||!anzRechenzeile(s))return null;
     for(const x of idx){if(x!==erw)return null;erw++;}
     const key=s.replace(/⟦\d+⟧/g,'').replace(/<[^>]*>/g,'').replace(/\s+/g,'');if(!/\d/.test(key))return null;T.push({z:s,l:idx.map(x=>p.loes[x]),key});}
   return erw===p.loes.length?T:null;}
 function anzBau(v,teile){let k=0;return Object.assign({},v,{zeilen:teile.map(u=>u.z.replace(/⟦\d+⟧/g,()=>`⟦${k++}⟧`)),loes:teile.flatMap(u=>u.l)});}
 /* zieht bis zu n neue Aufgaben: erst ganze Aufgaben ohne Überschneidung, dann neu zusammengesetzte Päckchen aus noch freien Zeilen */
 function anzZiehen(a,n,start){const out=[],pool=[],t0=Date.now(),locker=start?Math.min(n,a.std):0,puf=new Map();let calls=0,leer=0,i=0;
-  const nimm=p=>{a.seen.add(anzSig(p));anzZeilen(p).forEach(r=>a.rows.add(r));if(!p.type)p.type=a.typ;out.push(p);
+  const nimm=p=>{a.seen.add(anzS(a,p));anzZeilen(p).forEach(r=>a.rows.add(r));if(!p.type)p.type=a.typ;out.push(p);
     puf.forEach(b=>{b.z=b.z.filter(u=>!a.rows.has(u.key));});};
-  const bauen=(b,min)=>{while(b.z.length>=min&&out.length<n){const t=b.z.splice(0,b.R);const p=anzBau(b.v,t);if(a.seen.has(anzSig(p)))continue;nimm(p);}};
+  const bauen=(b,min)=>{while(b.z.length>=min&&out.length<n){const t=b.z.splice(0,b.R);const p=anzBau(b.v,t);if(a.seen.has(anzS(a,p)))continue;nimm(p);}};
   const sammle=p=>{const t=anzTeile(p,a.typ);if(!t)return false;const q=String(p.q||'');let b=puf.get(q);if(!b){b={v:p,R:t.length,z:[]};puf.set(q,b);}
     let mehr=false;t.forEach(u=>{if(!a.rows.has(u.key)&&!b.z.some(w=>w.key===u.key)){b.z.push(u);mehr=true;}});bauen(b,b.R);return mehr;};
-  const pruefe=p=>{if(!p)return false;const s=anzSig(p);if(a.seen.has(s))return false;const z=anzZeilen(p);
+  const pruefe=p=>{if(!p)return false;const s=anzS(a,p);if(a.seen.has(s))return false;const z=anzZeilen(p);
     if(z.some(r=>a.rows.has(r)))return sammle(p);nimm(p);return true;};
   if(start)pool.push(...start);
   while(out.length<n){if(i<pool.length){pruefe(pool[i]);i++;continue;}
@@ -1487,12 +1503,12 @@ function anzZiehen(a,n,start){const out=[],pool=[],t0=Date.now(),locker=start?Ma
   /* Reste: ein kürzeres Päckchen ist besser als eine Wiederholung */
   puf.forEach(b=>bauen(b,Math.max(3,Math.ceil(b.R/2))));
   /* Nur um die gewohnte Anzahl (Standard) zu halten, darf sich eine einzelne Rechenzeile wiederholen – nie eine ganze Aufgabe */
-  for(let k=0;k<pool.length&&out.length<locker;k++)if(!out.includes(pool[k])&&!a.seen.has(anzSig(pool[k])))nimm(pool[k]);
+  for(let k=0;k<pool.length&&out.length<locker;k++)if(!out.includes(pool[k])&&!a.seen.has(anzS(a,pool[k])))nimm(pool[k]);
   return out;}
 function anzSeiten(x,g,c,j){let basis;basis=g()||[];if(!Array.isArray(basis)||x.game||x.mix||basis.length<2)return basis;
   const typen=new Set(basis.map(p=>p&&(p.type||x.type)));if(typen.size>1)return basis;const ty=[...typen][0];
   if(['bildreihe','erzaehl','versuch','info','video','steps','woerter'].includes(ty))return basis;
-  const std=basis.length,n=anzGemerkt(c,j)||std;const a={g,std,n,c,j,typ:x.type,seen:new Set(),rows:new Set(),vorrat:0};
+  const std=Math.min(basis.length,x.n>0?x.n:basis.length),n=anzGemerkt(c,j)||std;const a={g,std,n,c,j,typ:x.type,key:typeof x.anzKey==='function'?x.anzKey:null,seen:new Set(),rows:new Set(),vorrat:0};
   const pages=anzZiehen(a,n,basis);pages.__anz=a;return pages;}
 /* Wie viele verschiedene Aufgaben gibt es (bis 20)? – nur zum Anzeigen im Auswahlfeld */
 function anzVorrat(a){if(a.vorrat)return a.vorrat;const da=SET.pages.length;if(da>=ANZ_MAX)return a.vorrat=da;
@@ -1729,15 +1745,15 @@ const wzAnsicht=d=>{try{dispatchEvent(new CustomEvent('wz-ansicht',{detail:d}));
 function showMenu(){lbWeg();ci=-1;closePop(true);wzAnsicht('menu');$('chap').textContent=PR.untertitel;$('bMenu').hidden=true;page.className='pmenu';page.style.removeProperty('--c');
   const alle=PR.themen.map((t,i)=>[t,i]);
   const zus=alle.filter(([t])=>t.zusatz);
-  page.innerHTML=`<div class="mehrz"${(!PR.wahl||!PR.wahl.length)&&mwAlleLeer()?' hidden':''}><span>${PR.wahlText}</span>${mwAlleLeer()?'':`${mwHtml('mw1')}<small>${mehrMenu()||PR.mehrHinweis}</small>`}</div>
+  page.innerHTML=`<div class="mehrz"${(!PR.wahl||!PR.wahl.length)&&mwAlleLeer()&&!PR.auswahl?' hidden':''}><span>${PR.wahlText||''}</span>${auswHtml()}${mwAlleLeer()?'':`${mwHtml('mw1')}<small>${mehrMenu()||PR.mehrHinweis}</small>`}</div>
     <div class="mgrid${zus.length?'':' ohnezus'}"><div class="menu kern">${alle.filter(([t])=>!t.zusatz).map(([t,i])=>tileHtml(t,i)).join('')}</div>
     ${zus.length?`<div class="zus"><h3>Zusatz</h3>${zus.map(([t,i])=>tileHtml(t,i)).join('')}</div>`:''}</div>`;
   page.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{const i=+t.dataset.c;if(PR.themen[i].bald){t.classList.remove('wackel');void t.offsetWidth;t.classList.add('wackel');return;}showThema(i);});
-  mwBind();}
+  mwBind();ausBind();}
 /* Druckvorlagen (z. B. Schreibplan): eigener Bereich, nur beim Drucken sichtbar */
 function drucke(d){let box=document.getElementById('druckbox');if(!box){box=document.createElement('div');box.id='druckbox';document.body.appendChild(box);}box.innerHTML=d.html;setTimeout(()=>window.print(),60);}
 function showThema(i){lbWeg();ci=i;wzAnsicht('thema-'+i);const th=PR.themen[i],im=th.impuls;
-  $('chap').textContent=`${i+1} · ${th.t}`;$('bMenu').hidden=false;page.className='pthema';page.style.setProperty('--c',th.c);
+  $('chap').textContent=`${i+1} · ${th.t}`+(PR.auswahl?` · ${auswLabel()}`:'');$('bMenu').hidden=false;page.className='pthema';page.style.setProperty('--c',th.c);
   const tile=(x,j)=>{const d=done[i+'-'+j];return `<button class="xt${x.game?' game':''}" data-j="${j}">${ICON[x.icon||x.type]||ICON.choose}<span><b>${x.b}</b><small>${x.mehr?'➕ Mehr · ':''}${x.game?'Spiel':nTxt(x)}${sternTxt(i,x)?`<i class="xst"> · ${sternAn(i,x)?'⭐⭐':'⭐'}</i>`:''}</small></span>${d?`<i class="done">✓</i>`:''}</button>`;};
   const nb=d=>{let k=i+d;while(k>=0&&k<PR.themen.length&&PR.themen[k].bald)k+=d;return k>=0&&k<PR.themen.length?k:-1;};const vor=nb(-1),nach=nb(1);
   const ziele=(th.ziel||[]).concat(MEHR&&th.zielMehr?th.zielMehr:[]);
@@ -1801,9 +1817,9 @@ const basisUrl=()=>location.href.split('#')[0];
 function lbWeg(){const b=document.getElementById('linkbox');if(b)b.remove();}
 /* zu lange Übungstitel werden kleiner statt abgeschnitten (seit der Link-Knopf im Kopf sitzt) */
 function ptFit(){const t=$('ptitle');t.style.fontSize='';let f=parseFloat(getComputedStyle(t).fontSize);for(let i=0;i<9&&t.scrollWidth>t.clientWidth+1;i++){f*=.93;t.style.fontSize=f+'px';}}
-const linkThema=i=>basisUrl()+'#k='+slug(PR.themen[i].t);
+const linkThema=i=>basisUrl()+'#k='+slug(PR.themen[i].t)+(PR.auswahl?'&a='+encodeURIComponent(AUSW):'');
 const linkEx=(i,j)=>linkThema(i)+'&u='+slug(PR.themen[i].ex[j].b)+(anzGemerkt(i,j)?'&n='+anzGemerkt(i,j):'');
-const linkMix=()=>basisUrl()+'#u=gemischt';
+const linkMix=()=>basisUrl()+'#u=gemischt'+(PR.auswahl?'&a='+encodeURIComponent(AUSW):'');
 function zeigeLink(url,was){let box=$('linkbox');if(box)box.remove();box=document.createElement('div');box.id='linkbox';box.setAttribute('role','status');
   box.innerHTML=`<div>🔗 Link zu <b>${esc(was)}</b></div><div class="lz"><input id="lkIn" readonly value="${esc(url)}" aria-label="Link"><button class="btn prim" id="lkOk">OK</button></div><small id="lkTx">Wird kopiert …</small>`;
   stage.appendChild(box);const inp=$('lkIn');inp.onfocus=()=>inp.select();$('lkOk').onclick=()=>box.remove();
@@ -1816,7 +1832,7 @@ $('bPLink').onclick=()=>{if(!SET)return;if(SET.mix)zeigeLink(linkMix(),'Bunt gem
 /* ---------- Bunt gemischt (18.12. abends) ----------
    Aufgaben aus allen Kacheln, die die Klasse schon hatte, durcheinander. Die Auswahl bleibt gespeichert (PR.key-mix)
    und wird zusätzlich als „wdh:PR.key“ für die Wiederholung im Tagesstart abgelegt. */
-const MIXOHNE=['info','steps','video','woerter','versuch'];
+const MIXOHNE=['info','steps','video','woerter','versuch','erzaehl','sprechen'];
 /* Stufe für die Übung wie beim normalen Öffnen (ältere Präsentationen: Auswahl aus gewaehlt()) */
 const mixStufe=(c,x)=>typeof genStufe==='function'?genStufe(c,x):typeof gewaehlt==='function'?gewaehlt():false;
 const mixEx=th=>(th.ex||[]).filter(x=>x.gen&&!x.game&&!x.auf&&!x.keinMix&&(!x.mehr||(typeof MEHR!=='undefined'&&MEHR)));
@@ -1844,6 +1860,7 @@ $('bMix').onclick=()=>{closePop(true);mixWahl();};
 /* Adresse auswerten: #k=…&u=… öffnet Kachel/Übung, #u=gemischt startet Bunt gemischt (&n=Anzahl, &w=1 aus dem Tagesstart) */
 let HASH={};
 function oeffneHash(){const h=new URLSearchParams(location.hash.slice(1));HASH={k:h.get('k'),u:h.get('u'),n:+h.get('n')||0,w:h.get('w')==='1'};
+  if(h.get('a')&&auswSetzen(h.get('a'))&&!HASH.k&&!HASH.u){closePop(true);showMenu();return;}
   if(!HASH.k&&!HASH.u)return;const f=$('feier');if(f)f.remove();const mw=$('mixwahl');if(mw)mw.remove();
   if(HASH.u==='gemischt'&&!HASH.k){closePop(true);showMenu();if(!MIX)MIX=mixKacheln().map(([t])=>slug(t.t));openMix(HASH.n||8);return;}
   const i=PR.themen.findIndex(t=>slug(t.t)===HASH.k);if(i<0||PR.themen[i].bald)return;closePop(true);showThema(i);

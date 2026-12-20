@@ -1238,12 +1238,12 @@ const ETHEMEN=[
   kasten(MF.bild,symTxt('!',92,40),'Aufgepasst','Die Gruppen kommen zuerst',`${bild(4,2,'kirschen',600,170)}<div class="ztab"><span>4 Kirschpaare mit je 2 Kirschen</span><span class="ja">✔ 4 · 2 = 8</span><span class="nein">✘ nicht 2 · 4</span></div>${merkBox('Erst die Gruppen zählen, dann wie viele in jeder Gruppe.')}`)],
  get mit(){const K=R().filter(x=>x>=2&&x<=6),b=pick(K.length?K:[3]),a=gr(2,4),m=motFuer(b,['teller','kaefer','stifte','eier']);return [{q:`${a} ${MOT[m].g[1]} mit je ${b} ${MOT[m].i[1]}`,legen:malLegen(a,b,m),steps:[malSchritt(a,b,m),`${satz(a,b,m)}.`,`Plus: ${plus(a,b)} = ${a*b}`,`Mal: <span class="gl">${mal(a,b)} = ${a*b}</span>`]}];},
  ex:[
-  {b:'Plusaufgabe zum Bild',type:'choose',n:8,gen:m=>paare(8,{bild:true}).map(([a,b])=>plusZumBild(a,b,motFuer(b)))},
-  {b:'Malaufgabe zum Bild',type:'choose',n:8,gen:m=>paare(8,{bild:true}).map(([a,b])=>malZumBild(a,b,motFuer(b)))},
-  {b:'Plus und Mal zum Bild',type:'choose',n:6,gen:m=>paare(6,{bild:true}).map(([a,b])=>{const mt=motFuer(b),z=(p,q)=>`<span class="zwei">${plus(p,q)} = ${p*q}<br>${mal(p,q)} = ${p*q}</span>`;
+  {b:'Plusaufgabe zum Bild',anzKey:anzOhneBild,type:'choose',n:8,gen:m=>paare(8,{bild:true}).map(([a,b])=>plusZumBild(a,b,motFuer(b)))},
+  {b:'Malaufgabe zum Bild',anzKey:anzOhneBild,type:'choose',n:8,gen:m=>paare(8,{bild:true}).map(([a,b])=>malZumBild(a,b,motFuer(b)))},
+  {b:'Plus und Mal zum Bild',anzKey:anzOhneBild,type:'choose',n:6,gen:m=>paare(6,{bild:true}).map(([a,b])=>{const mt=motFuer(b),z=(p,q)=>`<span class="zwei">${plus(p,q)} = ${p*q}<br>${mal(p,q)} = ${p*q}</span>`;
     const f2=a!==b&&b<=6&&!FEST(mt)?z(b,a):`<span class="zwei">${plus(a,b)} = ${a*b}<br>${mal(a1(a),b)} = ${a1(a)*b}</span>`;const o=tOpts(z(a,b),[f2,`<span class="zwei">${plus(a,b1(b))} = ${a*b1(b)}<br>${mal(a,b1(b))} = ${a*b1(b)}</span>`]);
     return {type:'choose',q:'Welche zwei Aufgaben passen zum Bild?',fig:bild(a,b,mt,BILDW,200),...o,lob:`Richtig: ${satz(a,b,mt)}.`,tipp:'Zähle die Gruppen und wie viele in jeder Gruppe sind.'};})},
-  {b:'Bild zur Malaufgabe',type:'choose',n:6,gen:m=>paare(6,{bild:true}).map(([a,b])=>{const mt=pick(['teller','kaefer','stifte']),W=400,H=170;const kand=[a!==b&&b<=6?[b,a]:null,[a,b===10?9:b+1],[a===2?3:a-1,b],[a+1,b]].filter(Boolean);
+  {b:'Bild zur Malaufgabe',anzKey:p=>p.q,type:'choose',n:6,gen:m=>paare(6,{bild:true}).map(([a,b])=>{const mt=pick(['teller','kaefer','stifte']),W=400,H=170;const kand=[a!==b&&b<=6?[b,a]:null,[a,b===10?9:b+1],[a===2?3:a-1,b],[a+1,b]].filter(Boolean);
     const ok=bild(a,b,mt,W,H),o=tOpts(ok,kand.map(([x,y])=>bild(x,y,mt,W,H)));
     return {type:'choose',q:`Welches Bild passt zu ${mal(a,b)}?`,fig:'',...o,lob:`Richtig: ${satz(a,b,mt)}.`,tipp:`${mal(a,b)}: ${a} Gruppen mit je ${b}.`};})},
   {b:'Bild-Blitz',type:'aufblitz',icon:'stern',game:true,gen:m=>{const s={frage:'Wie heißt die Malaufgabe? Ruft sie, wenn das Bild weg ist!',start:'Ein Bild blitzt auf. Wie heißt die Malaufgabe?'};
@@ -1269,8 +1269,8 @@ const ETHEMEN=[
  info:[kasten(MF.schr,symTxt('✎',92,40),'So schreibst du','Plusaufgabe und Malaufgabe',`${bild(3,5,'hand',460,150)}<div class="ztab"><span><small>Plus</small>5 + 5 + 5 = 15</span><span><small>Mal</small>3 · 5 = 15</span></div>${merkBox('Die gleiche Zahl steht so oft da, wie es Gruppen gibt.')}`)],
  get mit(){const b=pick(R()),a=gr(2,4),m=motFuer(b);return [{type:'schreib',q:'Wir schreiben gemeinsam: Welche Aufgaben passen?',fig:bild(a,b,m,620,170),zeilen:[plusZeile(a,b),malZeile(a,b)],hinweis:tauschHinweis(a,b,a+1),lob:`Richtig: ${satz(a,b,m)}.`}];},
  ex:[
-  {b:'Plus und Mal schreiben',type:'schreib',icon:'build',n:6,gen:m=>paare(6,{amin:2,amax:5,as:[2,3,4,5]}).map(([a,b])=>{const mt=motFuer(b);return {type:'schreib',q:'Schreibe die Plusaufgabe und die Malaufgabe.',fig:bild(a,b,mt,620,170),zeilen:[plusZeile(a,b),malZeile(a,b)],hinweis:tauschHinweis(a,b,a+1),lob:`Richtig: ${satz(a,b,mt)}.`};})},
-  {b:'Malaufgabe schreiben',type:'schreib',icon:'build',n:8,gen:m=>paare(8,{bild:true}).map(([a,b])=>{const mt=motFuer(b);return {type:'schreib',q:'Schreibe die Malaufgabe zum Bild.',fig:bild(a,b,mt,760,230),zeilen:[malZeile(a,b,'')],hinweis:tauschHinweis(a,b,0),lob:`Richtig: ${mal(a,b)} = ${a*b}.`};})},
+  {b:'Plus und Mal schreiben',anzKey:anzOhneBild,type:'schreib',icon:'build',n:6,gen:m=>paare(6,{amin:2,amax:5,as:[2,3,4,5]}).map(([a,b])=>{const mt=motFuer(b);return {type:'schreib',q:'Schreibe die Plusaufgabe und die Malaufgabe.',fig:bild(a,b,mt,620,170),zeilen:[plusZeile(a,b),malZeile(a,b)],hinweis:tauschHinweis(a,b,a+1),lob:`Richtig: ${satz(a,b,mt)}.`};})},
+  {b:'Malaufgabe schreiben',anzKey:anzOhneBild,type:'schreib',icon:'build',n:8,gen:m=>paare(8,{bild:true}).map(([a,b])=>{const mt=motFuer(b);return {type:'schreib',q:'Schreibe die Malaufgabe zum Bild.',fig:bild(a,b,mt,760,230),zeilen:[malZeile(a,b,'')],hinweis:tauschHinweis(a,b,0),lob:`Richtig: ${mal(a,b)} = ${a*b}.`};})},
   {b:'Selbst legen',type:'legen',icon:'build',n:4,gen:m=>paare(4,{as:[2,3,4,5]}).map(([a,b])=>({type:'legen',a:b>=8?2:b>=6?Math.min(a,3):a,b}))},
   {b:'Bild-Detektive',type:'teamrechnen',icon:'stern',game:true,gen:m=>{const s={titel:'Bild-Detektive',text:'Die Teams sind abwechselnd dran: Welche Malaufgabe passt zum Bild?'};
     s.neu=()=>{s.items=paare(8,{bild:true}).map(([a,b])=>{const mt=motFuer(b),o=tOpts(mal(a,b),[a!==b?mal(b,a):mal(a1(a),b),mal(a,b1(b)),mal(a1(a),b)]);return {fig:bild(a,b,mt,1000,230),opts:o.opts,ok:o.ok,why:`${satz(a,b,mt)}: ${mal(a,b)} = ${a*b}.`};});};s.neu();return [s];}}]},
@@ -1770,26 +1770,31 @@ const ANZ_WERTE=[4,6,8,10,15,20],ANZ_MAX=20;
 const anzSchl=(c,j)=>{try{return 'anz:'+PR.key+':'+slug(PR.themen[c].t)+'/'+slug(PR.themen[c].ex[j].b);}catch(e){return null;}};
 function anzGemerkt(c,j){const k=anzSchl(c,j);if(!k)return 0;try{return +localStorage.getItem(k)||0;}catch(e){return 0;}}
 function anzMerken(c,j,n){const k=anzSchl(c,j);if(!k)return;try{if(n)localStorage.setItem(k,String(n));else localStorage.removeItem(k);}catch(e){}}
-const anzNorm=v=>Array.isArray(v)?v.map(anzNorm).map(x=>JSON.stringify(x)).sort():v&&typeof v==='object'?Object.keys(v).sort().filter(k=>!['lob','tipp','hint','__c'].includes(k)&&typeof v[k]!=='function').reduce((o,k)=>(o[k]=anzNorm(v[k]),o),{}):typeof v==='string'?v.replace(/⟦\d+⟧/g,'#').replace(/ (?:data-i|id)="[^"]*"/g,''):v;
+const anzNorm=v=>Array.isArray(v)?v.map(anzNorm).map(x=>JSON.stringify(x)).sort():v&&typeof v==='object'?Object.keys(v).sort().filter(k=>!['lob','tipp','hint','__c'].includes(k)&&typeof v[k]!=='function').reduce((o,k)=>(o[k]=anzNorm(v[k]),o),{}):typeof v==='string'?v.replace(/⟦\d+⟧/g,'#').replace(/ (?:data-i|id)="[^"]*"/g,'').replace(/url\(#[^)]*\)/g,'url()').replace(/href="#[^"]*"/g,'href'):v;
 const anzSig=p=>{const c=Object.assign({},p);delete c.type;if(Array.isArray(c.opts)&&typeof c.ok==='number'){c.opts=c.opts[c.ok];delete c.ok;}try{return JSON.stringify(anzNorm(c));}catch(e){return String(Math.random());}};
-const anzZeilen=p=>Array.isArray(p.zeilen)?p.zeilen.map(z=>String(z).replace(/⟦\d+⟧/g,'').replace(/<[^>]*>/g,'').replace(/\s+/g,'')).filter(z=>/\d/.test(z)):[];
+/* Nur ganze Rechnungen zählen als eigene Aufgabe („8 + 5 = ⟦0⟧“) – Zwischenschritte wie „43 + ⟦0⟧ = 50“ nicht */
+const anzRechenzeile=z=>{const t=String(z).replace(/<[^>]*>/g,'');return /^[^⟦=]*\d[^⟦=]*=\s*⟦\d+⟧\s*$/.test(t);};
+const anzZeilen=p=>Array.isArray(p.zeilen)?p.zeilen.filter(anzRechenzeile).map(z=>String(z).replace(/⟦\d+⟧/g,'').replace(/<[^>]*>/g,'').replace(/\s+/g,'')):[];
+/* Eine Übung kann mit anzKey selbst sagen, wann zwei Aufgaben gleich sind (z. B. gleiche Rechnung, nur anderes Bild) */
+function anzOhneBild(p){const c=Object.assign({},p);delete c.fig;return anzSig(c);}
+const anzS=(a,p)=>a.key?String(a.key(p)):anzSig(p);
 /* Rechenpäckchen (eintippen mit Zeilen): einzelne Zeilen lassen sich zu neuen Päckchen zusammensetzen */
 const ANZ_FELDER=new Set(['type','q','zeilen','loes','lob','tipp','seite','hint']);
 function anzTeile(p,typ){if((p.type||typ)!=='eintippen'||!Array.isArray(p.zeilen)||!Array.isArray(p.loes)||p.zeilen.length<2)return null;
   if(Object.keys(p).some(k=>!ANZ_FELDER.has(k)))return null;let erw=0;const T=[];
-  for(const z of p.zeilen){const s=String(z),idx=[...s.matchAll(/⟦(\d+)⟧/g)].map(m=>+m[1]);if(!idx.length)return null;
+  for(const z of p.zeilen){const s=String(z),idx=[...s.matchAll(/⟦(\d+)⟧/g)].map(m=>+m[1]);if(idx.length!==1||!anzRechenzeile(s))return null;
     for(const x of idx){if(x!==erw)return null;erw++;}
     const key=s.replace(/⟦\d+⟧/g,'').replace(/<[^>]*>/g,'').replace(/\s+/g,'');if(!/\d/.test(key))return null;T.push({z:s,l:idx.map(x=>p.loes[x]),key});}
   return erw===p.loes.length?T:null;}
 function anzBau(v,teile){let k=0;return Object.assign({},v,{zeilen:teile.map(u=>u.z.replace(/⟦\d+⟧/g,()=>`⟦${k++}⟧`)),loes:teile.flatMap(u=>u.l)});}
 /* zieht bis zu n neue Aufgaben: erst ganze Aufgaben ohne Überschneidung, dann neu zusammengesetzte Päckchen aus noch freien Zeilen */
 function anzZiehen(a,n,start){const out=[],pool=[],t0=Date.now(),locker=start?Math.min(n,a.std):0,puf=new Map();let calls=0,leer=0,i=0;
-  const nimm=p=>{a.seen.add(anzSig(p));anzZeilen(p).forEach(r=>a.rows.add(r));if(!p.type)p.type=a.typ;out.push(p);
+  const nimm=p=>{a.seen.add(anzS(a,p));anzZeilen(p).forEach(r=>a.rows.add(r));if(!p.type)p.type=a.typ;out.push(p);
     puf.forEach(b=>{b.z=b.z.filter(u=>!a.rows.has(u.key));});};
-  const bauen=(b,min)=>{while(b.z.length>=min&&out.length<n){const t=b.z.splice(0,b.R);const p=anzBau(b.v,t);if(a.seen.has(anzSig(p)))continue;nimm(p);}};
+  const bauen=(b,min)=>{while(b.z.length>=min&&out.length<n){const t=b.z.splice(0,b.R);const p=anzBau(b.v,t);if(a.seen.has(anzS(a,p)))continue;nimm(p);}};
   const sammle=p=>{const t=anzTeile(p,a.typ);if(!t)return false;const q=String(p.q||'');let b=puf.get(q);if(!b){b={v:p,R:t.length,z:[]};puf.set(q,b);}
     let mehr=false;t.forEach(u=>{if(!a.rows.has(u.key)&&!b.z.some(w=>w.key===u.key)){b.z.push(u);mehr=true;}});bauen(b,b.R);return mehr;};
-  const pruefe=p=>{if(!p)return false;const s=anzSig(p);if(a.seen.has(s))return false;const z=anzZeilen(p);
+  const pruefe=p=>{if(!p)return false;const s=anzS(a,p);if(a.seen.has(s))return false;const z=anzZeilen(p);
     if(z.some(r=>a.rows.has(r)))return sammle(p);nimm(p);return true;};
   if(start)pool.push(...start);
   while(out.length<n){if(i<pool.length){pruefe(pool[i]);i++;continue;}
@@ -1798,12 +1803,12 @@ function anzZiehen(a,n,start){const out=[],pool=[],t0=Date.now(),locker=start?Ma
   /* Reste: ein kürzeres Päckchen ist besser als eine Wiederholung */
   puf.forEach(b=>bauen(b,Math.max(3,Math.ceil(b.R/2))));
   /* Nur um die gewohnte Anzahl (Standard) zu halten, darf sich eine einzelne Rechenzeile wiederholen – nie eine ganze Aufgabe */
-  for(let k=0;k<pool.length&&out.length<locker;k++)if(!out.includes(pool[k])&&!a.seen.has(anzSig(pool[k])))nimm(pool[k]);
+  for(let k=0;k<pool.length&&out.length<locker;k++)if(!out.includes(pool[k])&&!a.seen.has(anzS(a,pool[k])))nimm(pool[k]);
   return out;}
 function anzSeiten(x,g,c,j){let basis;basis=g()||[];if(!Array.isArray(basis)||x.game||x.mix||basis.length<2)return basis;
   const typen=new Set(basis.map(p=>p&&(p.type||x.type)));if(typen.size>1)return basis;const ty=[...typen][0];
   if(['bildreihe','erzaehl','versuch','info','video','steps','woerter'].includes(ty))return basis;
-  const std=basis.length,n=anzGemerkt(c,j)||std;const a={g,std,n,c,j,typ:x.type,seen:new Set(),rows:new Set(),vorrat:0};
+  const std=Math.min(basis.length,x.n>0?x.n:basis.length),n=anzGemerkt(c,j)||std;const a={g,std,n,c,j,typ:x.type,key:typeof x.anzKey==='function'?x.anzKey:null,seen:new Set(),rows:new Set(),vorrat:0};
   const pages=anzZiehen(a,n,basis);pages.__anz=a;return pages;}
 /* Wie viele verschiedene Aufgaben gibt es (bis 20)? – nur zum Anzeigen im Auswahlfeld */
 function anzVorrat(a){if(a.vorrat)return a.vorrat;const da=SET.pages.length;if(da>=ANZ_MAX)return a.vorrat=da;

@@ -96,6 +96,9 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
 .liste{flex:1;background:#fff;border-radius:24px;box-shadow:0 4px 16px rgba(0,0,0,.08);padding:18px 26px;display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden}
 .liste h2{margin:0 0 6px;font-size:30px}
 .liste .w{font-size:34px;font-weight:700;display:flex;align-items:center;gap:12px}
+/* Wortliste: Wörter stehen auch nebeneinander, damit bei 8–10 Wörtern alle sichtbar sind */
+.liste .wl{display:flex;flex-wrap:wrap;gap:8px 28px;align-content:flex-start;min-height:0}
+.liste .wl.viele .w{font-size:34px}
 .liste .w.ok{color:#9a948a;text-decoration:line-through;text-decoration-thickness:4px}
 .liste .w i{width:18px;height:18px;border-radius:50%;flex:none}
 .knz{display:flex;gap:10px;flex-wrap:wrap}
@@ -263,7 +266,7 @@ function malGitter(){const n=W.n,c=Math.min(ZG,700/n),fs=c*.62;let s='';
   if(W.hinweis)s+=`<circle cx="${W.hinweis[0]*c+c/2}" cy="${W.hinweis[1]*c+c/2}" r="${c*.48}" fill="none" stroke="#e07b00" stroke-width="5"/>`;
   for(let y=0;y<n;y++)for(let x=0;x<n;x++)s+=`<text x="${x*c+c/2}" y="${y*c+c/2+fs*.36}" text-anchor="middle" font-size="${fs}" fill="#22252a">${W.G[y][x]}</text>`;
   $('gitter').innerHTML=`<svg viewBox="0 0 ${n*c} ${n*c}" id="gsvg">${s}</svg>`;}
-function malListe(){const fertig=W.platz.every(q=>q.ok);$('liste').innerHTML=`<h2>${fertig?'🎉 Alle gefunden!':`Finde ${W.platz.length} Wörter`}</h2>`+W.platz.map((q,i)=>`<div class="w${q.ok?' ok':''}"><i style="background:${q.ok?FARBEN[i%FARBEN.length]:'#e2ddd3'}"></i>${esc(q.w)}</div>`).join('');}
+function malListe(){const fertig=W.platz.every(q=>q.ok);$('liste').innerHTML=`<h2>${fertig?'🎉 Alle gefunden!':`Finde ${W.platz.length} Wörter`}</h2><div class="wl${W.platz.length>6?' viele':''}">`+W.platz.map((q,i)=>`<div class="w${q.ok?' ok':''}"><i style="background:${q.ok?FARBEN[i%FARBEN.length]:'#e2ddd3'}"></i>${esc(q.w)}</div>`).join('')+'</div>';}
 function zelle(e){const sv=$('gsvg');if(!sv)return null;const r=sv.getBoundingClientRect(),n=W.n;const x=Math.floor((e.clientX-r.left)/r.width*n),y=Math.floor((e.clientY-r.top)/r.height*n);return x>=0&&y>=0&&x<n&&y<n?[x,y]:null;}
 function gerade(a,b){let dx=b[0]-a[0],dy=b[1]-a[1];if(!dx&&!dy)return [a,a];const ad=Math.abs(dx),ay=Math.abs(dy);
   if(ad>2*ay)dy=0;else if(ay>2*ad)dx=0;else{const m=Math.max(ad,ay);dx=Math.sign(dx)*m;dy=Math.sign(dy)*m;}

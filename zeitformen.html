@@ -1341,26 +1341,31 @@ const ANZ_WERTE=[4,6,8,10,15,20],ANZ_MAX=20;
 const anzSchl=(c,j)=>{try{return 'anz:'+PR.key+':'+slug(PR.themen[c].t)+'/'+slug(PR.themen[c].ex[j].b);}catch(e){return null;}};
 function anzGemerkt(c,j){const k=anzSchl(c,j);if(!k)return 0;try{return +localStorage.getItem(k)||0;}catch(e){return 0;}}
 function anzMerken(c,j,n){const k=anzSchl(c,j);if(!k)return;try{if(n)localStorage.setItem(k,String(n));else localStorage.removeItem(k);}catch(e){}}
-const anzNorm=v=>Array.isArray(v)?v.map(anzNorm).map(x=>JSON.stringify(x)).sort():v&&typeof v==='object'?Object.keys(v).sort().filter(k=>!['lob','tipp','hint','__c'].includes(k)&&typeof v[k]!=='function').reduce((o,k)=>(o[k]=anzNorm(v[k]),o),{}):typeof v==='string'?v.replace(/⟦\d+⟧/g,'#').replace(/ (?:data-i|id)="[^"]*"/g,''):v;
+const anzNorm=v=>Array.isArray(v)?v.map(anzNorm).map(x=>JSON.stringify(x)).sort():v&&typeof v==='object'?Object.keys(v).sort().filter(k=>!['lob','tipp','hint','__c'].includes(k)&&typeof v[k]!=='function').reduce((o,k)=>(o[k]=anzNorm(v[k]),o),{}):typeof v==='string'?v.replace(/⟦\d+⟧/g,'#').replace(/ (?:data-i|id)="[^"]*"/g,'').replace(/url\(#[^)]*\)/g,'url()').replace(/href="#[^"]*"/g,'href'):v;
 const anzSig=p=>{const c=Object.assign({},p);delete c.type;if(Array.isArray(c.opts)&&typeof c.ok==='number'){c.opts=c.opts[c.ok];delete c.ok;}try{return JSON.stringify(anzNorm(c));}catch(e){return String(Math.random());}};
-const anzZeilen=p=>Array.isArray(p.zeilen)?p.zeilen.map(z=>String(z).replace(/⟦\d+⟧/g,'').replace(/<[^>]*>/g,'').replace(/\s+/g,'')).filter(z=>/\d/.test(z)):[];
+/* Nur ganze Rechnungen zählen als eigene Aufgabe („8 + 5 = ⟦0⟧“) – Zwischenschritte wie „43 + ⟦0⟧ = 50“ nicht */
+const anzRechenzeile=z=>{const t=String(z).replace(/<[^>]*>/g,'');return /^[^⟦=]*\d[^⟦=]*=\s*⟦\d+⟧\s*$/.test(t);};
+const anzZeilen=p=>Array.isArray(p.zeilen)?p.zeilen.filter(anzRechenzeile).map(z=>String(z).replace(/⟦\d+⟧/g,'').replace(/<[^>]*>/g,'').replace(/\s+/g,'')):[];
+/* Eine Übung kann mit anzKey selbst sagen, wann zwei Aufgaben gleich sind (z. B. gleiche Rechnung, nur anderes Bild) */
+function anzOhneBild(p){const c=Object.assign({},p);delete c.fig;return anzSig(c);}
+const anzS=(a,p)=>a.key?String(a.key(p)):anzSig(p);
 /* Rechenpäckchen (eintippen mit Zeilen): einzelne Zeilen lassen sich zu neuen Päckchen zusammensetzen */
 const ANZ_FELDER=new Set(['type','q','zeilen','loes','lob','tipp','seite','hint']);
 function anzTeile(p,typ){if((p.type||typ)!=='eintippen'||!Array.isArray(p.zeilen)||!Array.isArray(p.loes)||p.zeilen.length<2)return null;
   if(Object.keys(p).some(k=>!ANZ_FELDER.has(k)))return null;let erw=0;const T=[];
-  for(const z of p.zeilen){const s=String(z),idx=[...s.matchAll(/⟦(\d+)⟧/g)].map(m=>+m[1]);if(!idx.length)return null;
+  for(const z of p.zeilen){const s=String(z),idx=[...s.matchAll(/⟦(\d+)⟧/g)].map(m=>+m[1]);if(idx.length!==1||!anzRechenzeile(s))return null;
     for(const x of idx){if(x!==erw)return null;erw++;}
     const key=s.replace(/⟦\d+⟧/g,'').replace(/<[^>]*>/g,'').replace(/\s+/g,'');if(!/\d/.test(key))return null;T.push({z:s,l:idx.map(x=>p.loes[x]),key});}
   return erw===p.loes.length?T:null;}
 function anzBau(v,teile){let k=0;return Object.assign({},v,{zeilen:teile.map(u=>u.z.replace(/⟦\d+⟧/g,()=>`⟦${k++}⟧`)),loes:teile.flatMap(u=>u.l)});}
 /* zieht bis zu n neue Aufgaben: erst ganze Aufgaben ohne Überschneidung, dann neu zusammengesetzte Päckchen aus noch freien Zeilen */
 function anzZiehen(a,n,start){const out=[],pool=[],t0=Date.now(),locker=start?Math.min(n,a.std):0,puf=new Map();let calls=0,leer=0,i=0;
-  const nimm=p=>{a.seen.add(anzSig(p));anzZeilen(p).forEach(r=>a.rows.add(r));if(!p.type)p.type=a.typ;out.push(p);
+  const nimm=p=>{a.seen.add(anzS(a,p));anzZeilen(p).forEach(r=>a.rows.add(r));if(!p.type)p.type=a.typ;out.push(p);
     puf.forEach(b=>{b.z=b.z.filter(u=>!a.rows.has(u.key));});};
-  const bauen=(b,min)=>{while(b.z.length>=min&&out.length<n){const t=b.z.splice(0,b.R);const p=anzBau(b.v,t);if(a.seen.has(anzSig(p)))continue;nimm(p);}};
+  const bauen=(b,min)=>{while(b.z.length>=min&&out.length<n){const t=b.z.splice(0,b.R);const p=anzBau(b.v,t);if(a.seen.has(anzS(a,p)))continue;nimm(p);}};
   const sammle=p=>{const t=anzTeile(p,a.typ);if(!t)return false;const q=String(p.q||'');let b=puf.get(q);if(!b){b={v:p,R:t.length,z:[]};puf.set(q,b);}
     let mehr=false;t.forEach(u=>{if(!a.rows.has(u.key)&&!b.z.some(w=>w.key===u.key)){b.z.push(u);mehr=true;}});bauen(b,b.R);return mehr;};
-  const pruefe=p=>{if(!p)return false;const s=anzSig(p);if(a.seen.has(s))return false;const z=anzZeilen(p);
+  const pruefe=p=>{if(!p)return false;const s=anzS(a,p);if(a.seen.has(s))return false;const z=anzZeilen(p);
     if(z.some(r=>a.rows.has(r)))return sammle(p);nimm(p);return true;};
   if(start)pool.push(...start);
   while(out.length<n){if(i<pool.length){pruefe(pool[i]);i++;continue;}
@@ -1369,12 +1374,12 @@ function anzZiehen(a,n,start){const out=[],pool=[],t0=Date.now(),locker=start?Ma
   /* Reste: ein kürzeres Päckchen ist besser als eine Wiederholung */
   puf.forEach(b=>bauen(b,Math.max(3,Math.ceil(b.R/2))));
   /* Nur um die gewohnte Anzahl (Standard) zu halten, darf sich eine einzelne Rechenzeile wiederholen – nie eine ganze Aufgabe */
-  for(let k=0;k<pool.length&&out.length<locker;k++)if(!out.includes(pool[k])&&!a.seen.has(anzSig(pool[k])))nimm(pool[k]);
+  for(let k=0;k<pool.length&&out.length<locker;k++)if(!out.includes(pool[k])&&!a.seen.has(anzS(a,pool[k])))nimm(pool[k]);
   return out;}
 function anzSeiten(x,g,c,j){let basis;basis=g()||[];if(!Array.isArray(basis)||x.game||x.mix||basis.length<2)return basis;
   const typen=new Set(basis.map(p=>p&&(p.type||x.type)));if(typen.size>1)return basis;const ty=[...typen][0];
   if(['bildreihe','erzaehl','versuch','info','video','steps','woerter'].includes(ty))return basis;
-  const std=basis.length,n=anzGemerkt(c,j)||std;const a={g,std,n,c,j,typ:x.type,seen:new Set(),rows:new Set(),vorrat:0};
+  const std=Math.min(basis.length,x.n>0?x.n:basis.length),n=anzGemerkt(c,j)||std;const a={g,std,n,c,j,typ:x.type,key:typeof x.anzKey==='function'?x.anzKey:null,seen:new Set(),rows:new Set(),vorrat:0};
   const pages=anzZiehen(a,n,basis);pages.__anz=a;return pages;}
 /* Wie viele verschiedene Aufgaben gibt es (bis 20)? – nur zum Anzeigen im Auswahlfeld */
 function anzVorrat(a){if(a.vorrat)return a.vorrat;const da=SET.pages.length;if(da>=ANZ_MAX)return a.vorrat=da;

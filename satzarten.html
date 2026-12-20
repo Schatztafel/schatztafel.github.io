@@ -454,38 +454,38 @@ const gZeichen=(typen,n=8,frage='Welches Satzzeichen passt?')=>take(allSaetze(ty
 const gVerb=(typ,n=6,q)=>take(SB[typ],n).map(s=>Object.assign({type:'tap',q:q||'Tippe das Verb an.',farbe:'#c8362e',lob:'Richtig – das ist das Verb.'},toks(s,w=>w.tag==='V')));
 const gBild=t=>()=>[{type:'bild',typen:t}];
 /* Was ist ein Satz? */
-const SATZ_JA=['Der Hund bellt','Mia malt ein Bild','Wir spielen im Garten','Die Sonne scheint','Ben isst einen Apfel','Oma liest ein Buch','Die Katze schläft','Ich trinke Kakao'];
-const SATZ_NEIN=['Der Hund im Garten','Ball rot Hund der','Spielt ein Mia Bild','Mit dem Fahrrad zur','Apfel einen isst','Die Sonne und der','Schläft Katze Sofa die','Ich und Kakao'];
-const ORDNEN=[[['bellt','der','Hund'],['Der Hund bellt.','Bellt der Hund?']],[['malt','Mia','Bild','ein'],['Mia malt ein Bild.','Ein Bild malt Mia.','Malt Mia ein Bild?']],[['Ball','rot','ist','der'],['Der Ball ist rot.','Ist der Ball rot?']],
+const SATZ_JA=['Der Vogel singt','Wir backen Plätzchen','Lea fährt Fahrrad','Papa kocht Suppe','Das Baby lacht','Tim baut eine Burg','Es regnet','Die Kinder rennen','Der Hund bellt','Mia malt ein Bild','Wir spielen im Garten','Die Sonne scheint','Ben isst einen Apfel','Oma liest ein Buch','Die Katze schläft','Ich trinke Kakao'];
+const SATZ_NEIN=['Der Vogel auf dem','Plätzchen wir backen die','Fahrrad Lea mit','Suppe und Papa','Lacht Baby das sehr','Eine Burg aus Sand und','Im Regen unter dem','Die Kinder schnell zur','Der Hund im Garten','Ball rot Hund der','Spielt ein Mia Bild','Mit dem Fahrrad zur','Apfel einen isst','Die Sonne und der','Schläft Katze Sofa die','Ich und Kakao'];
+const ORDNEN=[[['lacht', 'Baby', 'das'], ['Das Baby lacht.', 'Lacht das Baby?']],[['regnet', 'es', 'heute'], ['Es regnet heute.', 'Heute regnet es.', 'Regnet es heute?']],[['Lea', 'Rad', 'fährt'], ['Lea fährt Rad.', 'Fährt Lea Rad?', 'Rad fährt Lea.']],[['spielen', 'wir', 'Ball'], ['Wir spielen Ball.', 'Ball spielen wir.', 'Spielen wir Ball?']],[['kocht', 'Suppe', 'Papa'], ['Papa kocht Suppe.', 'Suppe kocht Papa.', 'Kocht Papa Suppe?']],[['ist', 'groß', 'der', 'Baum'], ['Der Baum ist groß.', 'Ist der Baum groß?', 'Groß ist der Baum.']],[['mir', 'hilf', 'bitte'], ['Hilf mir bitte!', 'Bitte hilf mir!']],[['Tim', 'Burg', 'eine', 'baut'], ['Tim baut eine Burg.', 'Eine Burg baut Tim.', 'Baut Tim eine Burg?']],[['bellt','der','Hund'],['Der Hund bellt.','Bellt der Hund?']],[['malt','Mia','Bild','ein'],['Mia malt ein Bild.','Ein Bild malt Mia.','Malt Mia ein Bild?']],[['Ball','rot','ist','der'],['Der Ball ist rot.','Ist der Ball rot?']],
  [['Eis','mag','ich'],['Ich mag Eis.','Eis mag ich.','Mag ich Eis?']],[['schläft','Katze','die'],['Die Katze schläft.','Schläft die Katze?']],[['her','komm','schnell'],['Komm schnell her!']],
  [['du','Hunger','hast'],['Hast du Hunger?','Du hast Hunger.']],[['singt','Vogel','der','laut'],['Der Vogel singt laut.','Laut singt der Vogel.','Singt der Vogel laut?']]];
-const GRENZEN=[['Ben hat Hunger','er geht in die Küche','dort steht ein Kuchen'],['Heute ist Sonntag','die Sonne scheint','wir gehen in den Park'],
+const GRENZEN=[['Mia hat Geburtstag', 'sie bekommt ein Fahrrad', 'sie fährt gleich los'],['Der Hund bellt laut', 'die Katze erschrickt', 'sie springt auf den Baum'],['Wir fahren ans Meer', 'dort bauen wir eine Burg', 'dann schwimmen wir im Wasser'],['Papa kocht Nudeln', 'ich decke den Tisch', 'dann essen wir zusammen'],['Es ist schon dunkel', 'die Sterne leuchten', 'ich gehe ins Bett'],['Lena malt ein Bild', 'es zeigt einen Drachen', 'sie schenkt es Oma'],['Ben hat Hunger','er geht in die Küche','dort steht ein Kuchen'],['Heute ist Sonntag','die Sonne scheint','wir gehen in den Park'],
  ['Lea hat einen Hund','er heißt Bello','Bello spielt gern mit dem Ball'],['Es schneit','die Kinder bauen einen Schneemann','er bekommt eine Möhre als Nase'],
  ['Tom geht in die Schule','dort trifft er Mia','in der Pause spielen sie Fangen'],['Oma backt einen Kuchen','es riecht sehr gut','wir dürfen ein Stück essen']];
 /* Aussagesatz bauen (Satzglieder) */
-const BAU_A=[[['der Hund','spielt','im Garten'],['Der Hund spielt im Garten.','Im Garten spielt der Hund.']],[['Mia','malt','ein Bild'],['Mia malt ein Bild.','Ein Bild malt Mia.','Malt Mia ein Bild?']],
+const BAU_A=[[['Lea', 'füttert', 'den Hund'], ['Lea füttert den Hund.', 'Den Hund füttert Lea.']],[['der Vogel', 'baut', 'ein Nest'], ['Der Vogel baut ein Nest.', 'Ein Nest baut der Vogel.']],[['am Morgen', 'kräht', 'der Hahn'], ['Am Morgen kräht der Hahn.', 'Der Hahn kräht am Morgen.']],[['ich', 'trinke', 'einen Saft'], ['Ich trinke einen Saft.', 'Einen Saft trinke ich.']],[['die Kinder', 'singen', 'ein Lied'], ['Die Kinder singen ein Lied.', 'Ein Lied singen die Kinder.']],[['im Sommer', 'scheint', 'die Sonne'], ['Im Sommer scheint die Sonne.', 'Die Sonne scheint im Sommer.']],[['der Hund','spielt','im Garten'],['Der Hund spielt im Garten.','Im Garten spielt der Hund.']],[['Mia','malt','ein Bild'],['Mia malt ein Bild.','Ein Bild malt Mia.','Malt Mia ein Bild?']],
  [['wir','gehen','heute','in den Zoo'],['Wir gehen heute in den Zoo.','Heute gehen wir in den Zoo.','In den Zoo gehen wir heute.']],[['die Katze','schläft','auf dem Sofa'],['Die Katze schläft auf dem Sofa.','Auf dem Sofa schläft die Katze.']],
  [['Oma','backt','einen Kuchen'],['Oma backt einen Kuchen.','Einen Kuchen backt Oma.']],[['im Winter','fällt','Schnee'],['Im Winter fällt Schnee.','Schnee fällt im Winter.']],
  [['Tom','fährt','mit dem Rad'],['Tom fährt mit dem Rad.','Mit dem Rad fährt Tom.']],[['die Kinder','spielen','Fußball'],['Die Kinder spielen Fußball.','Fußball spielen die Kinder.']]];
 /* Fragen */
-const BAU_W=[[['du','wohnst','wo'],['Wo wohnst du?']],[['heißt','dein Hund','wie'],['Wie heißt dein Hund?']],[['die Pause','wann','beginnt'],['Wann beginnt die Pause?']],
+const BAU_W=[[['wohnt', 'wo', 'Oma'], ['Wo wohnt Oma?']],[['heißt', 'wie', 'deine Katze'], ['Wie heißt deine Katze?']],[['kommt', 'wer', 'mit'], ['Wer kommt mit?']],[['wann', 'du', 'Geburtstag', 'hast'], ['Wann hast du Geburtstag?']],[['was', 'du', 'malst'], ['Was malst du?']],[['gehst', 'wohin', 'du'], ['Wohin gehst du?']],[['lacht', 'warum', 'Tim'], ['Warum lacht Tim?']],[['alt', 'wie', 'bist', 'du'], ['Wie alt bist du?']],[['du','wohnst','wo'],['Wo wohnst du?']],[['heißt','dein Hund','wie'],['Wie heißt dein Hund?']],[['die Pause','wann','beginnt'],['Wann beginnt die Pause?']],
  [['isst','was','du','gern'],['Was isst du gern?','Was isst du gern?']],[['meinen Stift','hat','wer'],['Wer hat meinen Stift?']],[['fährt','wohin','der Bus'],['Wohin fährt der Bus?']],[['weint','warum','das Baby'],['Warum weint das Baby?']]];
-const ANTWORT=[['Ich heiße Ben.','Wie heißt du?'],['Ich bin sieben Jahre alt.','Wie alt bist du?'],['Ich wohne in Kassel.','Wo wohnst du?'],['Die Pause beginnt um zehn Uhr.','Wann beginnt die Pause?'],
+const ANTWORT=[['Ich habe im Mai Geburtstag.', 'Wann hast du Geburtstag?'],['Oma wohnt in Fulda.', 'Wo wohnt Oma?'],['Ich male einen Drachen.', 'Was malst du?'],['Tim lacht, weil der Clown lustig ist.', 'Warum lacht Tim?'],['Ja, ich komme mit.', 'Kommst du mit?'],['Nein, ich habe keine Katze.', 'Hast du eine Katze?'],['Lea hat den Ball.', 'Wer hat den Ball?'],['Ich heiße Ben.','Wie heißt du?'],['Ich bin sieben Jahre alt.','Wie alt bist du?'],['Ich wohne in Kassel.','Wo wohnst du?'],['Die Pause beginnt um zehn Uhr.','Wann beginnt die Pause?'],
  ['Ich esse gern Nudeln.','Was isst du gern?'],['Mein Hund heißt Bello.','Wie heißt dein Hund?'],['Der Bus fährt zum Bahnhof.','Wohin fährt der Bus?'],['Ja, ich habe einen Hund.','Hast du einen Hund?'],['Nein, ich bin nicht müde.','Bist du müde?']];
 /* Ausrufe */
-const AUSRUF=[['🎁','Du bekommst ein Geschenk.','Juhu, ein Geschenk!'],['🤕','Du stößt dir den Kopf.','Au, das tut weh!'],['🕷️','Eine Spinne krabbelt über den Tisch.','Igitt, eine Spinne!'],
+const AUSRUF=[['🎂', 'Du siehst deine Geburtstagstorte.', 'Oh, ist die schön!'],['🐝', 'Eine Biene fliegt auf dich zu.', 'Hilfe, eine Biene!'],['⚽', 'Du schießt ein Tor.', 'Tor! Ich habe getroffen!'],['🌈', 'Am Himmel ist ein Regenbogen.', 'Schau mal, ein Regenbogen!'],['🔥', 'Die Suppe ist sehr heiß.', 'Au, ist das heiß!'],['🐶', 'Dein Hund macht einen Trick.', 'Wow, toll gemacht!'],['🎁','Du bekommst ein Geschenk.','Juhu, ein Geschenk!'],['🤕','Du stößt dir den Kopf.','Au, das tut weh!'],['🕷️','Eine Spinne krabbelt über den Tisch.','Igitt, eine Spinne!'],
  ['❄️','Draußen schneit es.','Juhu, es schneit!'],['🏖️','Die Ferien beginnen.','Hurra, wir haben Ferien!'],['🍦','Dein Eis fällt herunter.','Oh nein, mein Eis!'],['🏆','Deine Mannschaft gewinnt.','Super, wir haben gewonnen!'],['🥶','Du springst in kaltes Wasser.','Brr, ist das kalt!']];
 /* Aufforderungen */
-const AUFF=[['Du räumst dein Zimmer auf.','Räum dein Zimmer auf!','Räumst du dein Zimmer auf?','Räumst dein Zimmer auf!'],['Du machst die Tür zu.','Mach die Tür zu!','Machst du die Tür zu?','Machst die Tür zu!'],
+const AUFF=[['Du putzt dir die Zähne.', 'Putz dir die Zähne!', 'Putzt du dir die Zähne?', 'Putzt dir die Zähne!'],['Du ziehst die Jacke an.', 'Zieh die Jacke an!', 'Ziehst du die Jacke an?', 'Ziehst die Jacke an!'],['Du schreibst deinen Namen auf.', 'Schreib deinen Namen auf!', 'Schreibst du deinen Namen auf?', 'Schreibst deinen Namen auf!'],['Du rufst Oma an.', 'Ruf Oma an!', 'Rufst du Oma an?', 'Rufst Oma an!'],['Du hilfst mir.', 'Hilf mir!', 'Hilfst du mir?', 'Hilfst mir!'],['Du nimmst den Schirm mit.', 'Nimm den Schirm mit!', 'Nimmst du den Schirm mit?', 'Nimmst den Schirm mit!'],['Du malst ein Bild.', 'Mal ein Bild!', 'Malst du ein Bild?', 'Malst ein Bild!'],['Du räumst dein Zimmer auf.','Räum dein Zimmer auf!','Räumst du dein Zimmer auf?','Räumst dein Zimmer auf!'],['Du machst die Tür zu.','Mach die Tür zu!','Machst du die Tür zu?','Machst die Tür zu!'],
  ['Du hörst gut zu.','Hör gut zu!','Hörst du gut zu?','Hörst gut zu!'],['Du kommst schnell her.','Komm schnell her!','Kommst du schnell her?','Kommst schnell her!'],['Du holst den Ball.','Hol den Ball!','Holst du den Ball?','Holst den Ball!'],
  ['Du wäschst dir die Hände.','Wasch dir die Hände!','Wäschst du dir die Hände?','Wäschst dir die Hände!'],['Du setzt dich hin.','Setz dich hin!','Setzt du dich hin?','Setzt dich hin!'],
  ['Du gibst mir den Kleber.','Gib mir den Kleber!','Gibst du mir den Kleber?','Gibst mir den Kleber!'],['Du liest den Satz vor.','Lies den Satz vor!','Liest du den Satz vor?','Liest den Satz vor!']];
-const HOEFLICH=[['Gib mir den Stift!','Gib mir bitte den Stift!'],['Mach das Fenster auf!','Mach bitte das Fenster auf!'],['Hilf mir!','Hilf mir bitte!'],['Sei leise!','Sei bitte leise!'],['Bring mir das Heft!','Bring mir bitte das Heft!']];
+const HOEFLICH=[['Komm her!', 'Komm bitte her!'],['Räum auf!', 'Räum bitte auf!'],['Gib mir den Ball!', 'Gib mir bitte den Ball!'],['Mach die Tür zu!', 'Mach bitte die Tür zu!'],['Lies vor!', 'Lies bitte vor!'],['Warte auf mich!', 'Warte bitte auf mich!'],['Zeig mir das Bild!', 'Zeig mir bitte das Bild!'],['Gib mir den Stift!','Gib mir bitte den Stift!'],['Mach das Fenster auf!','Mach bitte das Fenster auf!'],['Hilf mir!','Hilf mir bitte!'],['Sei leise!','Sei bitte leise!'],['Bring mir das Heft!','Bring mir bitte das Heft!']];
 /* Umstellen: Aussage -> Ja/Nein-Frage */
-const UM_F=[['Du spielst mit mir.',['du','spielst','mit mir'],['Spielst du mit mir?']],['Lea kommt heute mit.',['Lea','kommt','heute','mit'],['Kommt Lea heute mit?','Kommt heute Lea mit?']],
+const UM_F=[['Tim spielt Fußball.', ['Tim', 'spielt', 'Fußball'], ['Spielt Tim Fußball?']],['Du kommst mit.', ['du', 'kommst', 'mit'], ['Kommst du mit?']],['Die Sonne scheint.', ['die Sonne', 'scheint'], ['Scheint die Sonne?']],['Mia hat Hunger.', ['Mia', 'hat', 'Hunger'], ['Hat Mia Hunger?']],['Oma backt einen Kuchen.', ['Oma', 'backt', 'einen Kuchen'], ['Backt Oma einen Kuchen?']],['Ihr geht nach Hause.', ['ihr', 'geht', 'nach Hause'], ['Geht ihr nach Hause?']],['Du spielst mit mir.',['du','spielst','mit mir'],['Spielst du mit mir?']],['Lea kommt heute mit.',['Lea','kommt','heute','mit'],['Kommt Lea heute mit?','Kommt heute Lea mit?']],
  ['Der Hund ist müde.',['der Hund','ist','müde'],['Ist der Hund müde?']],['Du hast einen Hund.',['du','hast','einen Hund'],['Hast du einen Hund?']],['Es regnet draußen.',['es','regnet','draußen'],['Regnet es draußen?']],
  ['Wir gehen in den Park.',['wir','gehen','in den Park'],['Gehen wir in den Park?']],['Ben liest ein Buch.',['Ben','liest','ein Buch'],['Liest Ben ein Buch?']],['Die Katze schläft auf dem Sofa.',['die Katze','schläft','auf dem Sofa'],['Schläft die Katze auf dem Sofa?']]];
-const UM_W=[['Du wohnst in Kassel.','wo',['du','wohnst'],'Wo wohnst du?','in Kassel'],['Der Bus fährt zum Bahnhof.','wohin',['der Bus','fährt'],'Wohin fährt der Bus?','zum Bahnhof'],['Du isst gern Nudeln.','was',['du','isst','gern'],'Was isst du gern?','Nudeln'],
+const UM_W=[['Oma wohnt in Fulda.', 'wo', ['Oma', 'wohnt'], 'Wo wohnt Oma?', 'in Fulda'],['Du malst einen Drachen.', 'was', ['du', 'malst'], 'Was malst du?', 'einen Drachen'],['Tim kommt morgen.', 'wann', ['Tim', 'kommt'], 'Wann kommt Tim?', 'morgen'],['Lea geht in die Schule.', 'wohin', ['Lea', 'geht'], 'Wohin geht Lea?', 'in die Schule'],['Der Hund bellt, weil er spielen will.', 'warum', ['der Hund', 'bellt'], 'Warum bellt der Hund?', 'weil er spielen will'],['Ben hat den Ball.', 'wer', ['hat', 'den Ball'], 'Wer hat den Ball?', 'Ben'],['Die Katze heißt Minka.', 'wie', ['die Katze', 'heißt'], 'Wie heißt die Katze?', 'Minka'],['Das Spiel beginnt um drei Uhr.', 'wann', ['das Spiel', 'beginnt'], 'Wann beginnt das Spiel?', 'um drei Uhr'],['Du wohnst in Kassel.','wo',['du','wohnst'],'Wo wohnst du?','in Kassel'],['Der Bus fährt zum Bahnhof.','wohin',['der Bus','fährt'],'Wohin fährt der Bus?','zum Bahnhof'],['Du isst gern Nudeln.','was',['du','isst','gern'],'Was isst du gern?','Nudeln'],
  ['Die Pause beginnt um zehn Uhr.','wann',['die Pause','beginnt'],'Wann beginnt die Pause?','um zehn Uhr'],['Das Baby weint, weil es Hunger hat.','warum',['das Baby','weint'],'Warum weint das Baby?','weil es Hunger hat'],['Mein Hund heißt Bello.','wie',['dein Hund','heißt'],'Wie heißt dein Hund?','Bello']];
 const kastenSatz=teile=>teile.map(([t,v])=>v?`<span class="vb">${t}</span>`:t).join(' ');
 const PR={
@@ -829,26 +829,31 @@ const ANZ_WERTE=[4,6,8,10,15,20],ANZ_MAX=20;
 const anzSchl=(c,j)=>{try{return 'anz:'+PR.key+':'+slug(PR.themen[c].t)+'/'+slug(PR.themen[c].ex[j].b);}catch(e){return null;}};
 function anzGemerkt(c,j){const k=anzSchl(c,j);if(!k)return 0;try{return +localStorage.getItem(k)||0;}catch(e){return 0;}}
 function anzMerken(c,j,n){const k=anzSchl(c,j);if(!k)return;try{if(n)localStorage.setItem(k,String(n));else localStorage.removeItem(k);}catch(e){}}
-const anzNorm=v=>Array.isArray(v)?v.map(anzNorm).map(x=>JSON.stringify(x)).sort():v&&typeof v==='object'?Object.keys(v).sort().filter(k=>!['lob','tipp','hint','__c'].includes(k)&&typeof v[k]!=='function').reduce((o,k)=>(o[k]=anzNorm(v[k]),o),{}):typeof v==='string'?v.replace(/⟦\d+⟧/g,'#').replace(/ (?:data-i|id)="[^"]*"/g,''):v;
+const anzNorm=v=>Array.isArray(v)?v.map(anzNorm).map(x=>JSON.stringify(x)).sort():v&&typeof v==='object'?Object.keys(v).sort().filter(k=>!['lob','tipp','hint','__c'].includes(k)&&typeof v[k]!=='function').reduce((o,k)=>(o[k]=anzNorm(v[k]),o),{}):typeof v==='string'?v.replace(/⟦\d+⟧/g,'#').replace(/ (?:data-i|id)="[^"]*"/g,'').replace(/url\(#[^)]*\)/g,'url()').replace(/href="#[^"]*"/g,'href'):v;
 const anzSig=p=>{const c=Object.assign({},p);delete c.type;if(Array.isArray(c.opts)&&typeof c.ok==='number'){c.opts=c.opts[c.ok];delete c.ok;}try{return JSON.stringify(anzNorm(c));}catch(e){return String(Math.random());}};
-const anzZeilen=p=>Array.isArray(p.zeilen)?p.zeilen.map(z=>String(z).replace(/⟦\d+⟧/g,'').replace(/<[^>]*>/g,'').replace(/\s+/g,'')).filter(z=>/\d/.test(z)):[];
+/* Nur ganze Rechnungen zählen als eigene Aufgabe („8 + 5 = ⟦0⟧“) – Zwischenschritte wie „43 + ⟦0⟧ = 50“ nicht */
+const anzRechenzeile=z=>{const t=String(z).replace(/<[^>]*>/g,'');return /^[^⟦=]*\d[^⟦=]*=\s*⟦\d+⟧\s*$/.test(t);};
+const anzZeilen=p=>Array.isArray(p.zeilen)?p.zeilen.filter(anzRechenzeile).map(z=>String(z).replace(/⟦\d+⟧/g,'').replace(/<[^>]*>/g,'').replace(/\s+/g,'')):[];
+/* Eine Übung kann mit anzKey selbst sagen, wann zwei Aufgaben gleich sind (z. B. gleiche Rechnung, nur anderes Bild) */
+function anzOhneBild(p){const c=Object.assign({},p);delete c.fig;return anzSig(c);}
+const anzS=(a,p)=>a.key?String(a.key(p)):anzSig(p);
 /* Rechenpäckchen (eintippen mit Zeilen): einzelne Zeilen lassen sich zu neuen Päckchen zusammensetzen */
 const ANZ_FELDER=new Set(['type','q','zeilen','loes','lob','tipp','seite','hint']);
 function anzTeile(p,typ){if((p.type||typ)!=='eintippen'||!Array.isArray(p.zeilen)||!Array.isArray(p.loes)||p.zeilen.length<2)return null;
   if(Object.keys(p).some(k=>!ANZ_FELDER.has(k)))return null;let erw=0;const T=[];
-  for(const z of p.zeilen){const s=String(z),idx=[...s.matchAll(/⟦(\d+)⟧/g)].map(m=>+m[1]);if(!idx.length)return null;
+  for(const z of p.zeilen){const s=String(z),idx=[...s.matchAll(/⟦(\d+)⟧/g)].map(m=>+m[1]);if(idx.length!==1||!anzRechenzeile(s))return null;
     for(const x of idx){if(x!==erw)return null;erw++;}
     const key=s.replace(/⟦\d+⟧/g,'').replace(/<[^>]*>/g,'').replace(/\s+/g,'');if(!/\d/.test(key))return null;T.push({z:s,l:idx.map(x=>p.loes[x]),key});}
   return erw===p.loes.length?T:null;}
 function anzBau(v,teile){let k=0;return Object.assign({},v,{zeilen:teile.map(u=>u.z.replace(/⟦\d+⟧/g,()=>`⟦${k++}⟧`)),loes:teile.flatMap(u=>u.l)});}
 /* zieht bis zu n neue Aufgaben: erst ganze Aufgaben ohne Überschneidung, dann neu zusammengesetzte Päckchen aus noch freien Zeilen */
 function anzZiehen(a,n,start){const out=[],pool=[],t0=Date.now(),locker=start?Math.min(n,a.std):0,puf=new Map();let calls=0,leer=0,i=0;
-  const nimm=p=>{a.seen.add(anzSig(p));anzZeilen(p).forEach(r=>a.rows.add(r));if(!p.type)p.type=a.typ;out.push(p);
+  const nimm=p=>{a.seen.add(anzS(a,p));anzZeilen(p).forEach(r=>a.rows.add(r));if(!p.type)p.type=a.typ;out.push(p);
     puf.forEach(b=>{b.z=b.z.filter(u=>!a.rows.has(u.key));});};
-  const bauen=(b,min)=>{while(b.z.length>=min&&out.length<n){const t=b.z.splice(0,b.R);const p=anzBau(b.v,t);if(a.seen.has(anzSig(p)))continue;nimm(p);}};
+  const bauen=(b,min)=>{while(b.z.length>=min&&out.length<n){const t=b.z.splice(0,b.R);const p=anzBau(b.v,t);if(a.seen.has(anzS(a,p)))continue;nimm(p);}};
   const sammle=p=>{const t=anzTeile(p,a.typ);if(!t)return false;const q=String(p.q||'');let b=puf.get(q);if(!b){b={v:p,R:t.length,z:[]};puf.set(q,b);}
     let mehr=false;t.forEach(u=>{if(!a.rows.has(u.key)&&!b.z.some(w=>w.key===u.key)){b.z.push(u);mehr=true;}});bauen(b,b.R);return mehr;};
-  const pruefe=p=>{if(!p)return false;const s=anzSig(p);if(a.seen.has(s))return false;const z=anzZeilen(p);
+  const pruefe=p=>{if(!p)return false;const s=anzS(a,p);if(a.seen.has(s))return false;const z=anzZeilen(p);
     if(z.some(r=>a.rows.has(r)))return sammle(p);nimm(p);return true;};
   if(start)pool.push(...start);
   while(out.length<n){if(i<pool.length){pruefe(pool[i]);i++;continue;}
@@ -857,12 +862,12 @@ function anzZiehen(a,n,start){const out=[],pool=[],t0=Date.now(),locker=start?Ma
   /* Reste: ein kürzeres Päckchen ist besser als eine Wiederholung */
   puf.forEach(b=>bauen(b,Math.max(3,Math.ceil(b.R/2))));
   /* Nur um die gewohnte Anzahl (Standard) zu halten, darf sich eine einzelne Rechenzeile wiederholen – nie eine ganze Aufgabe */
-  for(let k=0;k<pool.length&&out.length<locker;k++)if(!out.includes(pool[k])&&!a.seen.has(anzSig(pool[k])))nimm(pool[k]);
+  for(let k=0;k<pool.length&&out.length<locker;k++)if(!out.includes(pool[k])&&!a.seen.has(anzS(a,pool[k])))nimm(pool[k]);
   return out;}
 function anzSeiten(x,g,c,j){let basis;basis=g()||[];if(!Array.isArray(basis)||x.game||x.mix||basis.length<2)return basis;
   const typen=new Set(basis.map(p=>p&&(p.type||x.type)));if(typen.size>1)return basis;const ty=[...typen][0];
   if(['bildreihe','erzaehl','versuch','info','video','steps','woerter'].includes(ty))return basis;
-  const std=basis.length,n=anzGemerkt(c,j)||std;const a={g,std,n,c,j,typ:x.type,seen:new Set(),rows:new Set(),vorrat:0};
+  const std=Math.min(basis.length,x.n>0?x.n:basis.length),n=anzGemerkt(c,j)||std;const a={g,std,n,c,j,typ:x.type,key:typeof x.anzKey==='function'?x.anzKey:null,seen:new Set(),rows:new Set(),vorrat:0};
   const pages=anzZiehen(a,n,basis);pages.__anz=a;return pages;}
 /* Wie viele verschiedene Aufgaben gibt es (bis 20)? – nur zum Anzeigen im Auswahlfeld */
 function anzVorrat(a){if(a.vorrat)return a.vorrat;const da=SET.pages.length;if(da>=ANZ_MAX)return a.vorrat=da;

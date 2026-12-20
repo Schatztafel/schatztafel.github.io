@@ -965,11 +965,13 @@ const rs=(start,spr,o={})=>{const W=o.w||1000,H=o.h||230,P=60,y=H-60;let pts=[st
   const rechts=spr.length?spr[0].d>=0:true;let xs=[0];ant.forEach(v=>xs.push(xs[xs.length-1]+v/tot*(W-2*P)));xs=xs.map(v=>rechts?P+v:W-P-v);
   const F=['#c2407e','#2563a8','#2f8a5f','#a35a1c'];
   let g=`<line x1="20" y1="${y}" x2="${W-20}" y2="${y}" stroke="#1f2328" stroke-width="5" stroke-linecap="round"/>`;
-  pts.forEach((v,i)=>{const x=xs[i],off=i===pts.length-1&&o.offen;g+=`<line x1="${x}" y1="${y-14}" x2="${x}" y2="${y+14}" stroke="#1f2328" stroke-width="4"/><text x="${x}" y="${y+50}" text-anchor="middle" font-size="36" font-weight="700" fill="${off?'#c2407e':'#1f2328'}">${off?'?':v}</text>`;});
+  pts.forEach((v,i)=>{const x=xs[i],off=i===pts.length-1&&o.offen;g+=`<line x1="${x}" y1="${y-14}" x2="${x}" y2="${y+14}" stroke="#1f2328" stroke-width="4"/><text x="${x}" y="${y+50}" text-anchor="middle" font-size="36" font-weight="700" fill="${off?'#c2407e':'#1f2328'}">${off?'?':i>0&&i<pts.length-1&&o.verdeckt?`<tspan class="rsz">${v}</tspan><tspan class="rsq">?</tspan>`:v}</text>`;});
   spr.forEach((s,i)=>{const x1=xs[i],x2=xs[i+1],mx=(x1+x2)/2,hh=Math.min(y-70,30+Math.abs(x2-x1)*.35),c=F[i%4];
     g+=`<path d="M${x1} ${y-6} Q${mx} ${y-6-hh*2} ${x2} ${y-6}" fill="none" stroke="${c}" stroke-width="5"/><path d="M${x2} ${y-6} l${x2>x1?-16:16} -12 M${x2} ${y-6} l${x2>x1?-2:2} -19" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <text x="${mx}" y="${y-hh-18}" text-anchor="middle" font-size="36" font-weight="700" fill="${c}">${s.t||(s.d>0?'+ '+s.d:'− '+(-s.d))}</text>`;});
-  return `<svg class="rstrich" viewBox="0 0 ${W} ${H}" width="${o.px||900}" style="max-width:100%;height:auto">${g}</svg>`;};
+      <text x="${mx}" y="${y-hh-18}" text-anchor="middle" font-size="36" font-weight="700" fill="${c}">${s.t||(o.verdeckt?`<tspan class="rsz">${s.d>0?'+ '+s.d:'− '+(-s.d)}</tspan><tspan class="rsq">${s.d>0?'+ ?':'− ?'}</tspan>`:(s.d>0?'+ '+s.d:'− '+(-s.d)))}</text>`;});
+  const sv=`<svg class="rstrich" viewBox="0 0 ${W} ${H}" width="${o.px||900}" style="max-width:100%;height:auto">${g}</svg>`;
+  /* verdeckt: Zahlen am Rechenstrich erst auf Knopfdruck (sonst verrät der Strich die Lösung) */
+  return o.verdeckt?`<div class="rsbox">${sv}<button type="button" class="btn rsknopf" onclick="const b=this.closest('.rsbox');b.classList.toggle('zeig');this.textContent=b.classList.contains('zeig')?'🙈 Zahlen verbergen':'👁 Zahlen am Strich zeigen';">👁 Zahlen am Strich zeigen</button></div>`:sv;};
 const L=i=>`⟦${i}⟧`;
 
 /* Lücken mit Ziffern-Tastatur. s.zeilen: HTML mit ⟦0⟧ ⟦1⟧ …; s.loes: Lösungen (Zahlen oder Ziffern) in derselben Reihenfolge.
@@ -1005,6 +1007,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .et.del{width:96px;color:#c8362e}
 .et:active{transform:scale(.95)}
 .rstrich{display:block;margin:0 auto}
+.rsbox{display:flex;flex-direction:column;align-items:center;gap:8px}.rsbox:not(.zeig) .rsz,.rsbox.zeig .rsq{display:none}
+.rsknopf{height:52px;font-size:22px;padding:0 18px}
 .ewrap.seite{display:grid;grid-template-columns:1fr auto;align-items:center;gap:40px;max-width:1300px;margin:0 auto}
 .ewrap.seite .eblock{gap:6px}.ewrap.seite .ezeile{font-size:46px}
 .ewrap.seite .etasten{display:grid;grid-template-columns:repeat(3,76px);gap:10px;margin:0}.ewrap.seite .et.del{width:76px}
@@ -1020,13 +1024,13 @@ const KL=()=>+(window.auswahl?auswahl():'2')||2;
 const komma=x=>String(x).replace('.',',');
 /* Schätzen: [Ding, richtig, falsch, falsch, ab Klasse] */
 const SCH={
- laenge:[['Ein Bleistift','18 cm','18 m','1 cm',2],['Eine Tür (Höhe)','2 m','2 cm','20 m',2],['Ein Tisch (Höhe)','75 cm','75 m','7 cm',2],['Ein Schulheft (Länge)','30 cm','3 m','3 cm',2],
+ laenge:[['Ein Radiergummi', '4 cm', '4 m', '40 m', 2],['Ein Bus (Länge)', '12 m', '12 cm', '120 m', 2],['Ein Bett (Länge)', '2 m', '2 cm', '20 m', 2],['Eine Kinderhand (Länge)', '14 cm', '14 m', '1 cm', 2],['Ein Kirchturm', '50 m', '50 cm', '5 cm', 2],['Ein Kinderschuh (Länge)', '20 cm', '20 m', '2 cm', 2],['Ein Schlüssel', '6 cm', '6 m', '60 m', 2],['Ein Auto (Länge)', '4 m', '4 cm', '40 m', 2],['Eine Wanderung an einem Tag', '15 km', '15 m', '150 cm', 3],['Ein Reiskorn', '5 mm', '5 m', '50 cm', 3],['Ein Bleistift','18 cm','18 m','1 cm',2],['Eine Tür (Höhe)','2 m','2 cm','20 m',2],['Ein Tisch (Höhe)','75 cm','75 m','7 cm',2],['Ein Schulheft (Länge)','30 cm','3 m','3 cm',2],
    ['Ein Klassenzimmer (Länge)','9 m','90 cm','90 m',2],['Ein Fingernagel (Breite)','1 cm','1 m','10 cm',2],['Ein Lineal','30 cm','30 m','3 m',2],['Ein Kind (Größe)','130 cm','13 m','13 cm',2],
    ['Eine Ameise','5 mm','5 cm','5 m',3],['Der Weg zur Nachbarstadt','8 km','8 m','80 cm',3],['Ein Fußballfeld (Länge)','100 m','100 cm','100 km',3],['Eine Büroklammer','3 cm','3 mm','3 m',3],['Ein Marathon','42 km','42 m','420 cm',4]],
- gewicht:[['Eine Tafel Schokolade','100 g','100 kg','1 g',3],['Ein voller Schulranzen','5 kg','5 g','50 kg',3],['Ein Apfel','150 g','150 kg','15 kg',3],['Ein Fahrrad','15 kg','15 g','150 kg',3],
+ gewicht:[['Ein Hund', '20 kg', '20 g', '200 kg', 3],['Ein Brot', '1 kg', '1 g', '10 kg', 3],['Ein Radiergummi', '20 g', '20 kg', '2 kg', 3],['Ein Sack Kartoffeln', '5 kg', '5 g', '500 kg', 3],['Ein Kind', '30 kg', '30 g', '300 kg', 3],['Ein Ei', '60 g', '60 kg', '6 kg', 3],['Ein Lastwagen', '20 t', '20 kg', '200 g', 4],['Ein Blauwal', '150 t', '150 kg', '15 kg', 4],['Eine Tafel Schokolade','100 g','100 kg','1 g',3],['Ein voller Schulranzen','5 kg','5 g','50 kg',3],['Ein Apfel','150 g','150 kg','15 kg',3],['Ein Fahrrad','15 kg','15 g','150 kg',3],
    ['Eine Büroklammer','1 g','1 kg','100 g',3],['Ein Liter Milch','1 kg','1 g','10 kg',3],['Ein Auto','1 t','1 kg','10 kg',4],['Ein Elefant','5 t','5 kg','500 g',4]],
- hohl:[['Eine Tasse','200 ml','200 l','2 ml',4],['Ein Eimer','10 l','10 ml','100 l',2],['Eine Badewanne','150 l','15 l','150 ml',4],['Ein Teelöffel','5 ml','5 l','50 l',4],['Eine Flasche Wasser','1 l','1 ml','10 l',2],['Eine Gießkanne','5 l','5 ml','50 l',2]],
- zeit:[['Zähne putzen','3 min','3 h','3 s',2],['Ein Schultag','5 h','5 min','50 h',2],['Einmal klatschen','1 s','1 min','1 h',3],['Eine Schulstunde','45 min','45 s','4 h',2],['Die Sommerferien','6 Wochen','6 Tage','6 h',3],['Ein Fußballspiel','90 min','90 s','9 h',2]]};
+ hohl:[['Ein Aquarium', '50 l', '50 ml', '5 ml', 2],['Ein Topf Suppe', '3 l', '3 ml', '300 l', 2],['Eine Packung Milch', '1 l', '1 ml', '100 l', 2],['Ein Planschbecken', '300 l', '3 l', '3 ml', 2],['Ein Joghurtbecher', '150 ml', '150 l', '15 l', 4],['Ein Esslöffel', '15 ml', '15 l', '1 l', 4],['Eine Tasse','200 ml','200 l','2 ml',4],['Ein Eimer','10 l','10 ml','100 l',2],['Eine Badewanne','150 l','15 l','150 ml',4],['Ein Teelöffel','5 ml','5 l','50 l',4],['Eine Flasche Wasser','1 l','1 ml','10 l',2],['Eine Gießkanne','5 l','5 ml','50 l',2]],
+ zeit:[['Schuhe anziehen', '1 min', '1 h', '1 s', 2],['Eine Nacht schlafen', '10 h', '10 min', '10 s', 2],['Ein Kinofilm', '2 h', '2 min', '20 h', 2],['Die große Pause', '20 min', '20 s', '20 h', 2],['Ein Lied', '3 min', '3 s', '3 h', 2],['Ein Wochenende', '2 Tage', '2 h', '2 Wochen', 2],['Die Weihnachtsferien', '2 Wochen', '2 Tage', '2 Jahre', 3],['Ein Wimpernschlag', '1 s', '1 min', '1 h', 3],['Zähne putzen','3 min','3 h','3 s',2],['Ein Schultag','5 h','5 min','50 h',2],['Einmal klatschen','1 s','1 min','1 h',3],['Eine Schulstunde','45 min','45 s','4 h',2],['Die Sommerferien','6 Wochen','6 Tage','6 h',3],['Ein Fußballspiel','90 min','90 s','9 h',2]]};
 const schaetz=(art,m)=>{const k=KL();const L0=SCH[art].filter(x=>x[4]<=k);return take(L0,Math.min(5,L0.length)).map(([d,r,f1,f2])=>{const o=shuffle([r,f1,f2]);
   return {type:'choose',q:`${d} – was passt?`,opts:o,ok:o.indexOf(r),lob:`Richtig: ${d.replace(/ \(.*\)/,'')} – etwa ${r}.`,tipp:'Stell dir das Ding vor. Vergleiche mit etwas, das du kennst.'};});};
 /* Lineal: von a bis b (in mm), Stift darüber */
@@ -1054,7 +1058,7 @@ const umLaenge=m=>{const k=KL(),Z=[];const add=(t,l)=>Z.push([t,l]);
     else if(r===4){const x=zz(2,9),y=zz(100,900);add(`${x} km ${y} m = ${L(0)} m`,[x*1000+y]);}
     else{const x=zz(1,9),y=zz(1,9)*(rnd(2)?10:1);const d=y>=10?`${x},${String(y).padStart(2,'0')}`:`${x},0${y}`;add(`${d} m = ${L(0)} cm`,[x*100+y]);}}
   let n=0;return {type:'eintippen',seite:true,q:'Rechne um.',zeilen:Z.map(([t,l])=>t.replace(/⟦(\d+)⟧/g,()=>L(n++))),loes:Z.flatMap(x=>x[1]),lob:'Alles richtig umgerechnet!',tipp:'1 m = 100 cm'+(k>=3?' · 1 cm = 10 mm · 1 km = 1000 m':'')};};
-const waagePaare=[['🪶','eine Feder','📕','ein Buch'],['🍎','ein Apfel','🍉','eine Wassermelone'],['🐭','eine Maus','🐈','eine Katze'],['✏️','ein Bleistift','🎒','ein Ranzen'],['🍓','eine Erdbeere','🍍','eine Ananas'],['🥚','ein Ei','🥛','eine Milchflasche']];
+const waagePaare=[['🧦', 'eine Socke', '👟', 'ein Schuh'],['🍒', 'eine Kirsche', '🎃', 'ein Kürbis'],['🐦', 'ein Vogel', '🐕', 'ein Hund'],['🪙', 'eine Münze', '📱', 'ein Handy'],['🧸', 'ein Teddy', '🚲', 'ein Fahrrad'],['🥄', 'ein Löffel', '🍳', 'eine Pfanne'],['🍋', 'eine Zitrone', '🥥', 'eine Kokosnuss'],['🐜', 'eine Ameise', '🐌', 'eine Schnecke'],['🎈', 'ein Luftballon', '⚽', 'ein Fußball'],['🪶','eine Feder','📕','ein Buch'],['🍎','ein Apfel','🍉','eine Wassermelone'],['🐭','eine Maus','🐈','eine Katze'],['✏️','ein Bleistift','🎒','ein Ranzen'],['🍓','eine Erdbeere','🍍','eine Ananas'],['🥚','ein Ei','🥛','eine Milchflasche']];
 const schwerWahl=()=>take(waagePaare,4).map(([e1,n1,e2,n2])=>{const o=shuffle([[e1,n1],[e2,n2]]);return {type:'choose',q:'Was ist schwerer?',opts:o.map(([e,n])=>`<span class="emgr">${e}</span>${n}`),ok:o.findIndex(x=>x[0]===e2),lob:`Richtig: ${n2} ist schwerer als ${n1}.`,tipp:'Stell dir vor, du hältst beides in der Hand.'};});
 const umGewicht=m=>{const k=KL(),Z=[];for(let i=0;i<4;i++){const r=rnd(k===4?5:3);
     if(r===0){const x=zz(2,9);Z.push([`${x} kg = ${L(0)} g`,[x*1000]]);}
@@ -1455,26 +1459,31 @@ const ANZ_WERTE=[4,6,8,10,15,20],ANZ_MAX=20;
 const anzSchl=(c,j)=>{try{return 'anz:'+PR.key+':'+slug(PR.themen[c].t)+'/'+slug(PR.themen[c].ex[j].b);}catch(e){return null;}};
 function anzGemerkt(c,j){const k=anzSchl(c,j);if(!k)return 0;try{return +localStorage.getItem(k)||0;}catch(e){return 0;}}
 function anzMerken(c,j,n){const k=anzSchl(c,j);if(!k)return;try{if(n)localStorage.setItem(k,String(n));else localStorage.removeItem(k);}catch(e){}}
-const anzNorm=v=>Array.isArray(v)?v.map(anzNorm).map(x=>JSON.stringify(x)).sort():v&&typeof v==='object'?Object.keys(v).sort().filter(k=>!['lob','tipp','hint','__c'].includes(k)&&typeof v[k]!=='function').reduce((o,k)=>(o[k]=anzNorm(v[k]),o),{}):typeof v==='string'?v.replace(/⟦\d+⟧/g,'#').replace(/ (?:data-i|id)="[^"]*"/g,''):v;
+const anzNorm=v=>Array.isArray(v)?v.map(anzNorm).map(x=>JSON.stringify(x)).sort():v&&typeof v==='object'?Object.keys(v).sort().filter(k=>!['lob','tipp','hint','__c'].includes(k)&&typeof v[k]!=='function').reduce((o,k)=>(o[k]=anzNorm(v[k]),o),{}):typeof v==='string'?v.replace(/⟦\d+⟧/g,'#').replace(/ (?:data-i|id)="[^"]*"/g,'').replace(/url\(#[^)]*\)/g,'url()').replace(/href="#[^"]*"/g,'href'):v;
 const anzSig=p=>{const c=Object.assign({},p);delete c.type;if(Array.isArray(c.opts)&&typeof c.ok==='number'){c.opts=c.opts[c.ok];delete c.ok;}try{return JSON.stringify(anzNorm(c));}catch(e){return String(Math.random());}};
-const anzZeilen=p=>Array.isArray(p.zeilen)?p.zeilen.map(z=>String(z).replace(/⟦\d+⟧/g,'').replace(/<[^>]*>/g,'').replace(/\s+/g,'')).filter(z=>/\d/.test(z)):[];
+/* Nur ganze Rechnungen zählen als eigene Aufgabe („8 + 5 = ⟦0⟧“) – Zwischenschritte wie „43 + ⟦0⟧ = 50“ nicht */
+const anzRechenzeile=z=>{const t=String(z).replace(/<[^>]*>/g,'');return /^[^⟦=]*\d[^⟦=]*=\s*⟦\d+⟧\s*$/.test(t);};
+const anzZeilen=p=>Array.isArray(p.zeilen)?p.zeilen.filter(anzRechenzeile).map(z=>String(z).replace(/⟦\d+⟧/g,'').replace(/<[^>]*>/g,'').replace(/\s+/g,'')):[];
+/* Eine Übung kann mit anzKey selbst sagen, wann zwei Aufgaben gleich sind (z. B. gleiche Rechnung, nur anderes Bild) */
+function anzOhneBild(p){const c=Object.assign({},p);delete c.fig;return anzSig(c);}
+const anzS=(a,p)=>a.key?String(a.key(p)):anzSig(p);
 /* Rechenpäckchen (eintippen mit Zeilen): einzelne Zeilen lassen sich zu neuen Päckchen zusammensetzen */
 const ANZ_FELDER=new Set(['type','q','zeilen','loes','lob','tipp','seite','hint']);
 function anzTeile(p,typ){if((p.type||typ)!=='eintippen'||!Array.isArray(p.zeilen)||!Array.isArray(p.loes)||p.zeilen.length<2)return null;
   if(Object.keys(p).some(k=>!ANZ_FELDER.has(k)))return null;let erw=0;const T=[];
-  for(const z of p.zeilen){const s=String(z),idx=[...s.matchAll(/⟦(\d+)⟧/g)].map(m=>+m[1]);if(!idx.length)return null;
+  for(const z of p.zeilen){const s=String(z),idx=[...s.matchAll(/⟦(\d+)⟧/g)].map(m=>+m[1]);if(idx.length!==1||!anzRechenzeile(s))return null;
     for(const x of idx){if(x!==erw)return null;erw++;}
     const key=s.replace(/⟦\d+⟧/g,'').replace(/<[^>]*>/g,'').replace(/\s+/g,'');if(!/\d/.test(key))return null;T.push({z:s,l:idx.map(x=>p.loes[x]),key});}
   return erw===p.loes.length?T:null;}
 function anzBau(v,teile){let k=0;return Object.assign({},v,{zeilen:teile.map(u=>u.z.replace(/⟦\d+⟧/g,()=>`⟦${k++}⟧`)),loes:teile.flatMap(u=>u.l)});}
 /* zieht bis zu n neue Aufgaben: erst ganze Aufgaben ohne Überschneidung, dann neu zusammengesetzte Päckchen aus noch freien Zeilen */
 function anzZiehen(a,n,start){const out=[],pool=[],t0=Date.now(),locker=start?Math.min(n,a.std):0,puf=new Map();let calls=0,leer=0,i=0;
-  const nimm=p=>{a.seen.add(anzSig(p));anzZeilen(p).forEach(r=>a.rows.add(r));if(!p.type)p.type=a.typ;out.push(p);
+  const nimm=p=>{a.seen.add(anzS(a,p));anzZeilen(p).forEach(r=>a.rows.add(r));if(!p.type)p.type=a.typ;out.push(p);
     puf.forEach(b=>{b.z=b.z.filter(u=>!a.rows.has(u.key));});};
-  const bauen=(b,min)=>{while(b.z.length>=min&&out.length<n){const t=b.z.splice(0,b.R);const p=anzBau(b.v,t);if(a.seen.has(anzSig(p)))continue;nimm(p);}};
+  const bauen=(b,min)=>{while(b.z.length>=min&&out.length<n){const t=b.z.splice(0,b.R);const p=anzBau(b.v,t);if(a.seen.has(anzS(a,p)))continue;nimm(p);}};
   const sammle=p=>{const t=anzTeile(p,a.typ);if(!t)return false;const q=String(p.q||'');let b=puf.get(q);if(!b){b={v:p,R:t.length,z:[]};puf.set(q,b);}
     let mehr=false;t.forEach(u=>{if(!a.rows.has(u.key)&&!b.z.some(w=>w.key===u.key)){b.z.push(u);mehr=true;}});bauen(b,b.R);return mehr;};
-  const pruefe=p=>{if(!p)return false;const s=anzSig(p);if(a.seen.has(s))return false;const z=anzZeilen(p);
+  const pruefe=p=>{if(!p)return false;const s=anzS(a,p);if(a.seen.has(s))return false;const z=anzZeilen(p);
     if(z.some(r=>a.rows.has(r)))return sammle(p);nimm(p);return true;};
   if(start)pool.push(...start);
   while(out.length<n){if(i<pool.length){pruefe(pool[i]);i++;continue;}
@@ -1483,12 +1492,12 @@ function anzZiehen(a,n,start){const out=[],pool=[],t0=Date.now(),locker=start?Ma
   /* Reste: ein kürzeres Päckchen ist besser als eine Wiederholung */
   puf.forEach(b=>bauen(b,Math.max(3,Math.ceil(b.R/2))));
   /* Nur um die gewohnte Anzahl (Standard) zu halten, darf sich eine einzelne Rechenzeile wiederholen – nie eine ganze Aufgabe */
-  for(let k=0;k<pool.length&&out.length<locker;k++)if(!out.includes(pool[k])&&!a.seen.has(anzSig(pool[k])))nimm(pool[k]);
+  for(let k=0;k<pool.length&&out.length<locker;k++)if(!out.includes(pool[k])&&!a.seen.has(anzS(a,pool[k])))nimm(pool[k]);
   return out;}
 function anzSeiten(x,g,c,j){let basis;basis=g()||[];if(!Array.isArray(basis)||x.game||x.mix||basis.length<2)return basis;
   const typen=new Set(basis.map(p=>p&&(p.type||x.type)));if(typen.size>1)return basis;const ty=[...typen][0];
   if(['bildreihe','erzaehl','versuch','info','video','steps','woerter'].includes(ty))return basis;
-  const std=basis.length,n=anzGemerkt(c,j)||std;const a={g,std,n,c,j,typ:x.type,seen:new Set(),rows:new Set(),vorrat:0};
+  const std=Math.min(basis.length,x.n>0?x.n:basis.length),n=anzGemerkt(c,j)||std;const a={g,std,n,c,j,typ:x.type,key:typeof x.anzKey==='function'?x.anzKey:null,seen:new Set(),rows:new Set(),vorrat:0};
   const pages=anzZiehen(a,n,basis);pages.__anz=a;return pages;}
 /* Wie viele verschiedene Aufgaben gibt es (bis 20)? – nur zum Anzeigen im Auswahlfeld */
 function anzVorrat(a){if(a.vorrat)return a.vorrat;const da=SET.pages.length;if(da>=ANZ_MAX)return a.vorrat=da;

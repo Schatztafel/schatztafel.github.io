@@ -1002,13 +1002,13 @@ const VBAU=[['Es ist dunkel. Was machst du mit dem Licht?','💡','an','machen',
  ['Der Wecker klingelt. Was machst du?','⏰','auf','stehen','räumen',['an','zu','ein']],['Dein Zimmer ist unordentlich. Was machst du?','🧸','auf','räumen','stehen',['zu','an','mit']],
  ['Der Luftballon ist schlapp. Was machst du?','🎈','auf','blasen','räumen',['aus','zu','an']],['Die Kerzen auf dem Kuchen brennen. Was machst du?','🎂','aus','blasen','packen',['auf','an','zu']],
  ['Du packst für den Ausflug. Was machst du mit dem Pausenbrot?','🍞','ein','packen','stehen',['aus','auf','zu']]];
-const VSTIMMT=[['Wenn ich friere, ziehe ich die Jacke aus.',false,'Wenn ich friere, ziehe ich die Jacke an.'],['Wenn es dunkel ist, mache ich das Licht an.',true,'Licht an – dann wird es hell.'],
+const VSTIMMT=[['Wenn ich in die Klasse komme, ziehe ich die Jacke aus.', true, 'Im Klassenraum ziehe ich die Jacke aus.'],['Wenn es regnet, mache ich den Schirm zu.', false, 'Wenn es regnet, mache ich den Schirm auf.'],['Am Abend mache ich die Augen zu.', true, 'Augen zu – Zeit zum Schlafen.'],['Wenn ich angekommen bin, steige ich aus dem Bus aus.', true, 'Aussteigen – und los geht es!'],['Wenn mir etwas runterfällt, hebe ich es auf.', true, 'Aufheben – dann ist es wieder da.'],['Nach dem Spielen räume ich nicht auf.', false, 'Nach dem Spielen räume ich auf.'],['Wenn ich Durst habe, mache ich die Flasche zu.', false, 'Wenn ich Durst habe, mache ich die Flasche auf.'],['Wenn ich friere, ziehe ich die Jacke aus.',false,'Wenn ich friere, ziehe ich die Jacke an.'],['Wenn es dunkel ist, mache ich das Licht an.',true,'Licht an – dann wird es hell.'],
  ['Ein Geschenk packe ich aus, damit ich sehe, was drin ist.',true,'Auspacken – dann sehe ich, was drin ist.'],['Wenn es zieht, mache ich das Fenster auf.',false,'Wenn es zieht, mache ich das Fenster zu.'],
  ['Morgens stehe ich auf.',true,'Aufstehen – raus aus dem Bett!'],['Wenn ich schlafen will, mache ich das Licht an.',false,'Zum Schlafen mache ich das Licht aus.'],
  ['Bevor der Bus losfährt, steige ich ein.',true,'Erst einsteigen, dann fährt der Bus los.'],['Wenn ich nach Hause komme, ziehe ich die Schuhe an.',false,'Zu Hause ziehe ich die Schuhe aus.'],
  ['Morgens packe ich meine Sachen in die Schultasche ein.',true,'Einpacken – dann ist alles dabei.'],['Wenn ich etwas Spannendes sehen will, schaue ich weg.',false,'Dann schaue ich hin oder zu.']];
 /* Die Vorsilbe wandert: [Satz, Verb, Treffer] */
-const VWANDER=[['Ich mache die Tür auf.','aufmachen',[1,4]],['Wir steigen in den Bus ein.','einsteigen',[1,5]],['Mia zieht die Jacke an.','anziehen',[1,4]],['Tom packt das Geschenk aus.','auspacken',[1,4]],
+const VWANDER=[['Wir kaufen im Supermarkt ein.', 'einkaufen', [1, 4]],['Lea ruft ihre Oma an.', 'anrufen', [1, 4]],['Das Kind schläft schnell ein.', 'einschlafen', [2, 4]],['Ben macht das Fenster zu.', 'zumachen', [1, 4]],['Der Bus fährt um acht Uhr ab.', 'abfahren', [2, 6]],['Ich hebe den Stift auf.', 'aufheben', [1, 4]],['Mama holt mich von der Schule ab.', 'abholen', [1, 6]],['Wir packen die Koffer ein.', 'einpacken', [1, 4]],['Zieh deine Schuhe aus!', 'ausziehen', [0, 3]],['Ich mache die Tür auf.','aufmachen',[1,4]],['Wir steigen in den Bus ein.','einsteigen',[1,5]],['Mia zieht die Jacke an.','anziehen',[1,4]],['Tom packt das Geschenk aus.','auspacken',[1,4]],
  ['Ich stehe morgens früh auf.','aufstehen',[1,4]],['Der Zug kommt gleich an.','ankommen',[2,4]],['Mach bitte das Licht aus!','ausmachen',[0,4]],['Wir räumen das Zimmer auf.','aufräumen',[1,4]]];
 /* Team-Quiz: nur Sätze, in denen genau eine Vorsilbe passt */
 const VTEAM=[['Es ist dunkel. Kannst du das Licht ___machen?','an'],['Es ist hell genug. Mach bitte das Licht ___.','aus'],['Mir ist kalt. Ich ziehe den Pulli ___.','an'],['Mir ist warm. Ich ziehe den Pulli ___.','aus'],
@@ -1045,7 +1045,7 @@ const FAB=[{st:'spiel',l:['','mit','vor','ab'],r:['en','er','zeug','platz','ball
  {st:'wasch',l:['','ab','aus'],r:['en','becken','lappen','maschine'],ok:['waschen','Waschbecken','Waschlappen','Waschmaschine','abwaschen','auswaschen']},
  {st:'koch',l:['','ab','vor'],r:['en','topf','buch','löffel',''],ok:['kochen','Kochtopf','Kochbuch','Kochlöffel','Koch','abkochen','vorkochen']}];
 /* Mit der Familie richtig schreiben: [Lückenwort, richtig, falsch, Familienwort, ganzes Wort] */
-const SCHR=[['B_cker','ä','e','backen','Bäcker'],['L_fer','äu','eu','laufen','Läufer'],['W_sche','ä','e','waschen','Wäsche'],['G_rtner','ä','e','der Garten','Gärtner'],['K_lte','ä','e','kalt','Kälte'],
+const SCHR=[['Gl_ser', 'ä', 'e', 'das Glas', 'Gläser'],['R_der', 'ä', 'e', 'das Rad', 'Räder'],['St_rke', 'ä', 'e', 'stark', 'Stärke'],['M_se', 'äu', 'eu', 'die Maus', 'Mäuse'],['Fa_rer', 'hr', 'r', 'fahren', 'Fahrer'],['K_fer', 'äu', 'eu', 'kaufen', 'Käufer'],['N_chte', 'ä', 'e', 'die Nacht', 'Nächte'],['W_nde', 'ä', 'e', 'die Wand', 'Wände'],['B_che', 'ä', 'e', 'der Bach', 'Bäche'],['B_cker','ä','e','backen','Bäcker'],['L_fer','äu','eu','laufen','Läufer'],['W_sche','ä','e','waschen','Wäsche'],['G_rtner','ä','e','der Garten','Gärtner'],['K_lte','ä','e','kalt','Kälte'],
  ['H_ser','äu','eu','das Haus','Häuser'],['Spi_ler','ie','i','spielen','Spieler'],['Fa_rt','hr','r','fahren','Fahrt'],['Tr_me','äu','eu','der Traum','Träume'],['B_me','äu','eu','der Baum','Bäume']];
 
 /* ---------- Nachsilben: [Begleiter, Wort, Endung, Ergebnis, Bild, Mehr, nicht zum Bauen] ---------- */
@@ -1062,7 +1062,7 @@ const vorn=x=>x.erg.slice(0,-x.end.length);
 const GK=[['Die _onne scheint hell.','S'],['Heute ist es _onnig.','s'],['Der _ind weht stark.','W'],['Draußen ist es _indig.','w'],['Mein _reund kommt heute.','F'],['Die Lehrerin ist _reundlich.','f'],
  ['Ich habe großes _lück.','G'],['Ich bin sehr _lücklich.','g'],['Der _inter kommt bald.','W'],['Es ist schon _interlich.','w'],['Der Clown ist sehr _ustig.','l'],['Ich habe _urst.','D'],['Bist du _urstig?','d'],['Mein Bruder ist _utig.','m']];
 const WETTER=[['☀','sonnig'],['💨','windig'],['🌫','neblig'],['🧊','eisig'],['☁','wolkig']];
-const BAR=[['Ein Apfel ist …','essbar','🍎',['lesbar','hörbar'],'essen'],['Wasser ist …','trinkbar','💧',['lesbar','essbar'],'trinken'],['Ein T-Shirt ist …','waschbar','👕',['essbar','trinkbar'],'waschen'],
+const BAR=[['Brot ist …', 'essbar', '🍞', ['hörbar', 'waschbar'], 'essen'],['Milch ist …', 'trinkbar', '🥛', ['lesbar', 'essbar'], 'trinken'],['Eine Jacke ist …', 'waschbar', '🧥', ['essbar', 'trinkbar'], 'waschen'],['Ein Buch ist gut …', 'lesbar', '📖', ['trinkbar', 'waschbar'], 'lesen'],['Die Glocke ist gut …', 'hörbar', '🔔', ['essbar', 'trinkbar'], 'hören'],['Eine Erdbeere ist …', 'essbar', '🍓', ['hörbar', 'lesbar'], 'essen'],['Tee ist …', 'trinkbar', '🍵', ['waschbar', 'lesbar'], 'trinken'],['Ein Kuscheltier ist …', 'waschbar', '🧸', ['trinkbar', 'essbar'], 'waschen'],['Ein Apfel ist …','essbar','🍎',['lesbar','hörbar'],'essen'],['Wasser ist …','trinkbar','💧',['lesbar','essbar'],'trinken'],['Ein T-Shirt ist …','waschbar','👕',['essbar','trinkbar'],'waschen'],
  ['Die Schrift ist gut …','lesbar','📄',['trinkbar','essbar'],'lesen'],['Die Musik ist gut …','hörbar','🎵',['essbar','waschbar'],'hören'],['Saft ist …','trinkbar','🧃',['lesbar','hörbar'],'trinken'],
  ['Eine Banane ist …','essbar','🍌',['lesbar','hörbar'],'essen'],['Eine Hose ist …','waschbar','👖',['essbar','hörbar'],'waschen']];
 
@@ -1675,26 +1675,31 @@ const ANZ_WERTE=[4,6,8,10,15,20],ANZ_MAX=20;
 const anzSchl=(c,j)=>{try{return 'anz:'+PR.key+':'+slug(PR.themen[c].t)+'/'+slug(PR.themen[c].ex[j].b);}catch(e){return null;}};
 function anzGemerkt(c,j){const k=anzSchl(c,j);if(!k)return 0;try{return +localStorage.getItem(k)||0;}catch(e){return 0;}}
 function anzMerken(c,j,n){const k=anzSchl(c,j);if(!k)return;try{if(n)localStorage.setItem(k,String(n));else localStorage.removeItem(k);}catch(e){}}
-const anzNorm=v=>Array.isArray(v)?v.map(anzNorm).map(x=>JSON.stringify(x)).sort():v&&typeof v==='object'?Object.keys(v).sort().filter(k=>!['lob','tipp','hint','__c'].includes(k)&&typeof v[k]!=='function').reduce((o,k)=>(o[k]=anzNorm(v[k]),o),{}):typeof v==='string'?v.replace(/⟦\d+⟧/g,'#').replace(/ (?:data-i|id)="[^"]*"/g,''):v;
+const anzNorm=v=>Array.isArray(v)?v.map(anzNorm).map(x=>JSON.stringify(x)).sort():v&&typeof v==='object'?Object.keys(v).sort().filter(k=>!['lob','tipp','hint','__c'].includes(k)&&typeof v[k]!=='function').reduce((o,k)=>(o[k]=anzNorm(v[k]),o),{}):typeof v==='string'?v.replace(/⟦\d+⟧/g,'#').replace(/ (?:data-i|id)="[^"]*"/g,'').replace(/url\(#[^)]*\)/g,'url()').replace(/href="#[^"]*"/g,'href'):v;
 const anzSig=p=>{const c=Object.assign({},p);delete c.type;if(Array.isArray(c.opts)&&typeof c.ok==='number'){c.opts=c.opts[c.ok];delete c.ok;}try{return JSON.stringify(anzNorm(c));}catch(e){return String(Math.random());}};
-const anzZeilen=p=>Array.isArray(p.zeilen)?p.zeilen.map(z=>String(z).replace(/⟦\d+⟧/g,'').replace(/<[^>]*>/g,'').replace(/\s+/g,'')).filter(z=>/\d/.test(z)):[];
+/* Nur ganze Rechnungen zählen als eigene Aufgabe („8 + 5 = ⟦0⟧“) – Zwischenschritte wie „43 + ⟦0⟧ = 50“ nicht */
+const anzRechenzeile=z=>{const t=String(z).replace(/<[^>]*>/g,'');return /^[^⟦=]*\d[^⟦=]*=\s*⟦\d+⟧\s*$/.test(t);};
+const anzZeilen=p=>Array.isArray(p.zeilen)?p.zeilen.filter(anzRechenzeile).map(z=>String(z).replace(/⟦\d+⟧/g,'').replace(/<[^>]*>/g,'').replace(/\s+/g,'')):[];
+/* Eine Übung kann mit anzKey selbst sagen, wann zwei Aufgaben gleich sind (z. B. gleiche Rechnung, nur anderes Bild) */
+function anzOhneBild(p){const c=Object.assign({},p);delete c.fig;return anzSig(c);}
+const anzS=(a,p)=>a.key?String(a.key(p)):anzSig(p);
 /* Rechenpäckchen (eintippen mit Zeilen): einzelne Zeilen lassen sich zu neuen Päckchen zusammensetzen */
 const ANZ_FELDER=new Set(['type','q','zeilen','loes','lob','tipp','seite','hint']);
 function anzTeile(p,typ){if((p.type||typ)!=='eintippen'||!Array.isArray(p.zeilen)||!Array.isArray(p.loes)||p.zeilen.length<2)return null;
   if(Object.keys(p).some(k=>!ANZ_FELDER.has(k)))return null;let erw=0;const T=[];
-  for(const z of p.zeilen){const s=String(z),idx=[...s.matchAll(/⟦(\d+)⟧/g)].map(m=>+m[1]);if(!idx.length)return null;
+  for(const z of p.zeilen){const s=String(z),idx=[...s.matchAll(/⟦(\d+)⟧/g)].map(m=>+m[1]);if(idx.length!==1||!anzRechenzeile(s))return null;
     for(const x of idx){if(x!==erw)return null;erw++;}
     const key=s.replace(/⟦\d+⟧/g,'').replace(/<[^>]*>/g,'').replace(/\s+/g,'');if(!/\d/.test(key))return null;T.push({z:s,l:idx.map(x=>p.loes[x]),key});}
   return erw===p.loes.length?T:null;}
 function anzBau(v,teile){let k=0;return Object.assign({},v,{zeilen:teile.map(u=>u.z.replace(/⟦\d+⟧/g,()=>`⟦${k++}⟧`)),loes:teile.flatMap(u=>u.l)});}
 /* zieht bis zu n neue Aufgaben: erst ganze Aufgaben ohne Überschneidung, dann neu zusammengesetzte Päckchen aus noch freien Zeilen */
 function anzZiehen(a,n,start){const out=[],pool=[],t0=Date.now(),locker=start?Math.min(n,a.std):0,puf=new Map();let calls=0,leer=0,i=0;
-  const nimm=p=>{a.seen.add(anzSig(p));anzZeilen(p).forEach(r=>a.rows.add(r));if(!p.type)p.type=a.typ;out.push(p);
+  const nimm=p=>{a.seen.add(anzS(a,p));anzZeilen(p).forEach(r=>a.rows.add(r));if(!p.type)p.type=a.typ;out.push(p);
     puf.forEach(b=>{b.z=b.z.filter(u=>!a.rows.has(u.key));});};
-  const bauen=(b,min)=>{while(b.z.length>=min&&out.length<n){const t=b.z.splice(0,b.R);const p=anzBau(b.v,t);if(a.seen.has(anzSig(p)))continue;nimm(p);}};
+  const bauen=(b,min)=>{while(b.z.length>=min&&out.length<n){const t=b.z.splice(0,b.R);const p=anzBau(b.v,t);if(a.seen.has(anzS(a,p)))continue;nimm(p);}};
   const sammle=p=>{const t=anzTeile(p,a.typ);if(!t)return false;const q=String(p.q||'');let b=puf.get(q);if(!b){b={v:p,R:t.length,z:[]};puf.set(q,b);}
     let mehr=false;t.forEach(u=>{if(!a.rows.has(u.key)&&!b.z.some(w=>w.key===u.key)){b.z.push(u);mehr=true;}});bauen(b,b.R);return mehr;};
-  const pruefe=p=>{if(!p)return false;const s=anzSig(p);if(a.seen.has(s))return false;const z=anzZeilen(p);
+  const pruefe=p=>{if(!p)return false;const s=anzS(a,p);if(a.seen.has(s))return false;const z=anzZeilen(p);
     if(z.some(r=>a.rows.has(r)))return sammle(p);nimm(p);return true;};
   if(start)pool.push(...start);
   while(out.length<n){if(i<pool.length){pruefe(pool[i]);i++;continue;}
@@ -1703,12 +1708,12 @@ function anzZiehen(a,n,start){const out=[],pool=[],t0=Date.now(),locker=start?Ma
   /* Reste: ein kürzeres Päckchen ist besser als eine Wiederholung */
   puf.forEach(b=>bauen(b,Math.max(3,Math.ceil(b.R/2))));
   /* Nur um die gewohnte Anzahl (Standard) zu halten, darf sich eine einzelne Rechenzeile wiederholen – nie eine ganze Aufgabe */
-  for(let k=0;k<pool.length&&out.length<locker;k++)if(!out.includes(pool[k])&&!a.seen.has(anzSig(pool[k])))nimm(pool[k]);
+  for(let k=0;k<pool.length&&out.length<locker;k++)if(!out.includes(pool[k])&&!a.seen.has(anzS(a,pool[k])))nimm(pool[k]);
   return out;}
 function anzSeiten(x,g,c,j){let basis;basis=g()||[];if(!Array.isArray(basis)||x.game||x.mix||basis.length<2)return basis;
   const typen=new Set(basis.map(p=>p&&(p.type||x.type)));if(typen.size>1)return basis;const ty=[...typen][0];
   if(['bildreihe','erzaehl','versuch','info','video','steps','woerter'].includes(ty))return basis;
-  const std=basis.length,n=anzGemerkt(c,j)||std;const a={g,std,n,c,j,typ:x.type,seen:new Set(),rows:new Set(),vorrat:0};
+  const std=Math.min(basis.length,x.n>0?x.n:basis.length),n=anzGemerkt(c,j)||std;const a={g,std,n,c,j,typ:x.type,key:typeof x.anzKey==='function'?x.anzKey:null,seen:new Set(),rows:new Set(),vorrat:0};
   const pages=anzZiehen(a,n,basis);pages.__anz=a;return pages;}
 /* Wie viele verschiedene Aufgaben gibt es (bis 20)? – nur zum Anzeigen im Auswahlfeld */
 function anzVorrat(a){if(a.vorrat)return a.vorrat;const da=SET.pages.length;if(da>=ANZ_MAX)return a.vorrat=da;
