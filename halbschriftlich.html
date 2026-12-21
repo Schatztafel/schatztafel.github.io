@@ -100,6 +100,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 #fb.ok{background:var(--greenbg);color:var(--green);opacity:1}
 #fb.no{background:var(--orangebg);color:var(--orange);opacity:1}
 #fb.info{background:var(--paper);color:var(--ink);opacity:1;font-weight:400}
+#fb.l0{line-height:1.15}#fb.l1{font-size:24px;line-height:1.15}#fb.l2{font-size:21px;line-height:1.12}#fb.l3{font-size:18px;line-height:1.1}
 /* Bausteine */
 .prompt{font-size:42px;font-weight:700;text-align:center;line-height:1.2;max-width:1400px}
 .sub{font-size:30px;color:var(--soft);text-align:center;margin-top:-12px}
@@ -1068,7 +1069,7 @@ const hilfsAufg=(op,m)=>{let a,k=zz(1,2),r;do{a=m?ohne0(110,850):ohne0(21,70);r=
    zeilen:[`${a} ${op} ${r} = ${L(0)}`,`${L(1)} ${op==='+'?'−':'+'} ${k} = ${L(2)}`],loes:[z,z,e],lob:`Richtig: ${a} ${op} ${b} = ${e}.`,tipp:op==='+'?`Du hast ${k} zu viel dazugetan – nimm ${k} wieder weg.`:`Du hast ${k} zu viel weggenommen – gib ${k} wieder dazu.`};};
 const hilfsWahl=m=>{const op=rnd(2)?'+':'−',k=zz(1,2);let a,r;do{a=ohne0(21,70);r=zz(1,4)*10+10;}while(op==='+'?a+r>100:a-r<5);const b=r-k;
   const ok=`${a} ${op} ${r} ${op==='+'?'−':'+'} ${k}`,o=shuffle([ok,`${a} ${op} ${r} ${op==='+'?'+':'−'} ${k}`,`${a} ${op} ${r-10} ${op==='+'?'−':'+'} ${k}`]);
-  return {type:'choose',q:`Welche Hilfsaufgabe passt zu ${a} ${op} ${b}?`,opts:o,ok:o.indexOf(ok),col:true,lob:`Richtig: ${op} ${b} ist dasselbe wie ${op} ${r} ${op==='+'?'−':'+'} ${k}.`,tipp:op==='+'?'Wenn du zu viel dazutust, musst du es wieder wegnehmen.':'Wenn du zu viel wegnimmst, musst du es wieder dazugeben.'};};
+  return {type:'choose',q:`Welche Hilfsaufgabe passt zu ${a} ${op} ${b}?`,opts:o,ok:o.indexOf(ok),col:true,lob:`Richtig: ${op} ${b} ist dasselbe wie ${op} ${r} ${op==='+'?'−':'+'} ${k}.`,tipps:o.map(x=>x===ok?'':x.includes(` ${r-10} `)?`Diese Hilfsaufgabe passt zu ${op} ${r-10-k}, nicht zu ${op} ${b}.`:`Mit ${op} ${r} hast du ${k} zu viel ${op==='+'?'dazugetan':'weggenommen'}. Musst du dann noch ${k} ${op==='+'?'dazutun':'wegnehmen'}?`),tipp:op==='+'?'Wenn du zu viel dazutust, musst du es wieder wegnehmen.':'Wenn du zu viel wegnimmst, musst du es wieder dazugeben.'};};
 /* ----- Halbschriftlich multiplizieren: zerlegen in (H,) Z und E ----- */
 const malZerl=m=>{const a=zz(m?2:3,m?6:9);let b;do{b=m?ohne0(112,249):ohne0(12,49);}while(m&&Math.floor(b/10)%10===0);
   const T=m?[b-b%100,b%100-b%10,b%10]:[b-b%10,b%10],P=T.map(x=>a*x);
@@ -1080,7 +1081,7 @@ const malKreuz=m=>{const a=zz(3,9),b=ohne0(12,m?89:49),T=[b-b%10,b%10],P=T.map(x
    lob:`Richtig: ${P[0]} + ${P[1]} = ${a*b}.`,tipp:`Rechne ${a} · ${T[0]} und ${a} · ${T[1]} – dann zusammenzählen.`};};
 const malWahl=()=>{const a=zz(3,9),b=ohne0(12,49),z=b-b%10,e=b%10,ok=`${a} · ${z} + ${a} · ${e}`;
   const o=shuffle([ok,`${a} · ${z/10} + ${a} · ${e}`,`${a} · ${z} + ${e}`,`${a} + ${z} · ${e}`]);
-  return {type:'choose',q:`Welche Zerlegung passt zu ${a} · ${b}?`,opts:o,ok:o.indexOf(ok),col:true,lob:`Richtig: ${a} · ${b} = ${a} · ${z} + ${a} · ${e} = ${a*b}.`,tipp:`Beide Teile von ${b} – ${z} und ${e} – werden mal ${a} gerechnet.`};};
+  return {type:'choose',q:`Welche Zerlegung passt zu ${a} · ${b}?`,opts:o,ok:o.indexOf(ok),col:true,lob:`Richtig: ${a} · ${b} = ${a} · ${z} + ${a} · ${e} = ${a*b}.`,tipps:o.map(x=>x===ok?'':x===`${a} · ${z/10} + ${a} · ${e}`?`Hier wird mit ${z/10} gerechnet – der Zehnerteil von ${b} ist aber ${z}.`:x===`${a} · ${z} + ${e}`?`Hier wird nur ${z} mal ${a} gerechnet. Auch die ${e} muss mal ${a} genommen werden.`:`Hier wird ${z} mal ${e} gerechnet. Es soll aber jeder Teil von ${b} mal ${a} gerechnet werden.`),tipp:`Beide Teile von ${b} – ${z} und ${e} – werden mal ${a} gerechnet.`};};
 /* ----- Halbschriftlich dividieren: in leichte Teile zerlegen ----- */
 const geteiltZerl=m=>{let d,q;do{d=zz(2,9);q=m?ohne0(21,99):ohne0(11,49);}while(m?(d*q>999||d*q<100):d*q>99||Math.floor(q/10)<1);
   const t=q-q%10,u=q%10,g=d*q;
@@ -1091,12 +1092,12 @@ const geteiltRest=()=>{let d,q,r;do{d=zz(3,9);q=ohne0(11,29);r=zz(1,d-1);}while(
    lob:`Richtig: ${g} : ${d} = ${q} Rest ${r}.`,tipp:`Nimm ${d*t} und ${d*u} – was bleibt übrig, ist der Rest.`};};
 const geteiltWahl=()=>{let d,q;do{d=zz(2,6);q=ohne0(11,24);}while(d*q>99);const t=q-q%10,u=q%10,g=d*q,ok=`${d*t} : ${d} + ${d*u} : ${d}`;
   const o=shuffle([ok,`${d*t} : ${d} + ${d*u}`,`${(d*t)/10} : ${d} + ${d*u} : ${d}`,`${d*t+d} : ${d} + ${d*u} : ${d}`]);
-  return {type:'choose',q:`${g} : ${d} – welche Zerlegung passt?`,opts:o,ok:o.indexOf(ok),col:true,lob:`Richtig: ${ok.replace(/ : /g,' : ')} = ${t} + ${u} = ${q}.`,tipp:`Suche zwei Teile, die man gut durch ${d} teilen kann.`};};
+  return {type:'choose',q:`${g} : ${d} – welche Zerlegung passt?`,opts:o,ok:o.indexOf(ok),col:true,lob:`Richtig: ${ok.replace(/ : /g,' : ')} = ${t} + ${u} = ${q}.`,tipps:o.map(x=>x===ok?'':x===`${d*t} : ${d} + ${d*u}`?`Hier wird ${d*u} nicht durch ${d} geteilt. Beide Teile müssen geteilt werden.`:(()=>{const [p1,p2]=x.split(' + ').map(y=>+y.split(' : ')[0]);return `${p1} + ${p2} = ${p1+p2} – nicht ${g}. Die beiden Teile müssen zusammen ${g} ergeben.`;})()),tipp:`Suche zwei Teile, die man gut durch ${d} teilen kann.`};};
 const hsRech=(kopf,teile,fuss='')=>`<table class="hsr"><tr class="hk">${kopf.map(x=>`<td>${x}</td>`).join('')}</tr>${teile.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>${fuss?`<div class="hsf">${fuss}</div>`:''}`;
 const wegErkennen=()=>{const [a,b]=zePlus(false),bz=b-b%10,be=b%10,az=a-a%10,ae=a%10,r=bz+10,k=r-b;
   const W={s:['Schrittweise',[`${a} + ${bz} = ${a+bz}`,`${a+bz} + ${be} = ${a+b}`]],t:['Stellenweise',[`${az} + ${bz} = ${az+bz}`,`${ae} + ${be} = ${ae+be}`,`${az+bz} + ${ae+be} = ${a+b}`]],h:['Hilfsaufgabe',[`${a} + ${r} = ${a+r}`,`${a+r} − ${k} = ${a+b}`]]};
   const k0=take(['s','t','h'],1)[0],o=['Schrittweise','Stellenweise','Hilfsaufgabe'];
-  return {type:'choose',q:`${a} + ${b} – welcher Rechenweg ist das?`,fig:`<div class="rechnung">${W[k0][1].join('<br>')}</div>`,opts:o,ok:o.indexOf(W[k0][0]),lob:`Richtig: ${W[k0][0]}.`,tipp:'Schrittweise: erst Zehner, dann Einer dazu. Stellenweise: Zehner und Einer getrennt. Hilfsaufgabe: erst zu viel, dann zurück.'};};
+  return {type:'choose',q:`${a} + ${b} – welcher Rechenweg ist das?`,fig:`<div class="rechnung">${W[k0][1].join('<br>')}</div>`,opts:o,ok:o.indexOf(W[k0][0]),lob:`Richtig: ${W[k0][0]}.`,tipps:o.map(x=>x===W[k0][0]?'':({Schrittweise:'Schrittweise heißt: von der ganzen Zahl aus erst die Zehner dazu, dann die Einer.',Stellenweise:'Stellenweise heißt: Zehner plus Zehner und Einer plus Einer – getrennt, dann zusammen.',Hilfsaufgabe:'Bei der Hilfsaufgabe rechnet man erst zu viel und geht dann zurück.'})[x]+' Passt das zu den Zeilen?'),tipp:'Schrittweise: erst Zehner, dann Einer dazu. Stellenweise: Zehner und Einer getrennt. Hilfsaufgabe: erst zu viel, dann zurück.'};};
 
 /* ---------- Druck ---------- */
 const DRUCK_MERK={name:'Merkblatt Rechenwege',html:`<div class="dblatt"><h2>🪜 Meine Rechenwege: 47 + 38</h2>
@@ -1123,7 +1124,7 @@ const fehlerDetektiv=()=>{const plus=rnd(2)===0;let a,b;
   const ok=richtig?ALLES:f[1],o=shuffle([ok,...take([...F.map(x=>x[1]),ALLES].filter(x=>x!==ok),2)]),k=FD_KINDER[rnd(FD_KINDER.length)];
   return {type:'choose',q:'Was ist hier passiert? <small>Erst selbst nachrechnen – dann erklären.</small>',
     fig:`<div class="fdkarte"><span class="fdwer">${k} rechnet:</span><span class="fdr">${a} ${op} ${b} = ${v}</span></div>`,opts:o,ok:o.indexOf(ok),col:true,
-    lob:richtig?`Richtig – ${a} ${op} ${b} = ${c} stimmt!`:`Gut erkannt! Richtig ist: ${a} ${op} ${b} = ${c}. Erklärt: Wie ist der Fehler entstanden?`,tipp:'Rechnet selbst nach und vergleicht mit dem Ergebnis.'};};
+    lob:richtig?`Richtig – ${a} ${op} ${b} = ${c} stimmt!`:`Gut erkannt! Richtig ist: ${a} ${op} ${b} = ${c}. Erklärt: Wie ist der Fehler entstanden?`,tipps:o.map(x=>x===ok?'':x===ALLES?`Rechnet selbst nach: ${a} ${op} ${b} = ? ${k} hat ${v} heraus.`:`Wäre das passiert, käme ${(F.find(y=>y[1]===x)||[''])[0]} heraus. ${k} hat aber ${v} heraus.`),tipp:'Rechnet selbst nach und vergleicht mit dem Ergebnis.'};};
 /* ---------- Wer hat recht? (Denkgespräch, Vorschlag 20.12.) ---------- */
 const wrKarte=(k,z)=>`<div class="fdkarte wrk"><span class="fdwer">${k}:</span>${z.map(t=>`<span class="wrz">${t}</span>`).join('')}</div>`;
 const werHatRecht=()=>{const plus=rnd(2)===0;let a,b;
@@ -1142,7 +1143,7 @@ const werHatRecht=()=>{const plus=rnd(2)===0;let a,b;
   let f1=!w1[1],f2=!w2[1];if(!f1&&!f2){const r=rnd(3);f1=r===1;f2=r===2;}
   const opts=[k1,k2,'Beide'],ok=f1?1:f2?0:2,erkl=f1?w1[3]:f2?w2[3]:'Beide Wege führen zum richtigen Ergebnis.';
   return {type:'choose',q:`Wer hat recht? <small>${a} ${plus?'+':'−'} ${b}</small>`,fig:`<div class="wrpaar">${wrKarte(k1,f1?w1[2]:w1[1])}${wrKarte(k2,f2?w2[2]:w2[1])}</div>`,opts,ok,
-    lob:`Richtig: ${a} ${plus?'+':'−'} ${b} = ${c}. ${erkl} Besprecht: Welcher Weg gefällt euch besser?`,tipp:'Rechnet jede Zeile nach.'};};
+    lob:`Richtig: ${a} ${plus?'+':'−'} ${b} = ${c}. ${erkl} Besprecht: Welcher Weg gefällt euch besser?`,tipps:opts.map((x,j)=>j===ok?'':j===2?'Nicht beide: Bei einem Kind stimmt eine Zeile nicht. Rechnet jede Zeile nach.':(j===0?f1:f2)?`Bei ${x} stimmt eine Zeile nicht. Rechnet ${x}s Zeilen nach.`:`Rechnet auch die Zeilen von ${j===0?k2:k1} nach.`),tipp:'Rechnet jede Zeile nach.'};};
 document.head.insertAdjacentHTML('beforeend',`<style>.fdkarte{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;margin-top:4px;padding:6px 30px 10px;background:#fffdf4;border:4px solid #e6d9a8;border-radius:18px;box-shadow:0 6px 0 #e6d9a8;background-image:linear-gradient(#e9eef5 2px,transparent 2px),linear-gradient(90deg,#e9eef5 2px,transparent 2px);background-size:34px 34px}
 .fdwer{font-size:26px;color:#7a6a3a}.fdr{font-size:52px;font-weight:700;color:#22303d}
 .wrpaar{display:flex;gap:34px;justify-content:center;flex-wrap:wrap}.wrk{min-width:330px}.wrk3{gap:18px}.wrk3 .wrk{min-width:0;padding:8px 20px 12px}.wrk3 .wrz{font-size:34px}.wrz{font-size:40px;font-weight:700;color:#22303d;line-height:1.25}</style>`);
@@ -1223,7 +1224,7 @@ const THEMEN=[
  ex:[
   {b:'Ergänzen',type:'eintippen',icon:'choose',txt:'5 Aufgaben · immer neu',gen:m=>[0,1,2,3,4].map(()=>ergaenzen(m))},
   {b:'Abziehen oder ergänzen?',type:'choose',icon:'choose',txt:'6 Aufgaben · immer neu',gen:m=>[0,1,2,3,4,5].map(i=>{const a=ohne0(31,99),erg=i%2===0,b=erg?a-zz(2,8):zz(2,8);const o=['abziehen','ergänzen'];
-    return {type:'choose',q:`${a} − ${b}: Was ist geschickter?`,fig:`<div class="rechnung" style="font-size:96px">${a} − ${b}</div>`,opts:o,ok:erg?1:0,lob:erg?`Richtig: ${b} und ${a} liegen nah beieinander – ergänzen: ${b} + ${a-b} = ${a}.`:`Richtig: Es ist nur wenig – abziehen: ${a} − ${b} = ${a-b}.`};})}]},
+    return {type:'choose',q:`${a} − ${b}: Was ist geschickter?`,fig:`<div class="rechnung" style="font-size:96px">${a} − ${b}</div>`,opts:o,ok:erg?1:0,lob:erg?`Richtig: ${b} und ${a} liegen nah beieinander – ergänzen: ${b} + ${a-b} = ${a}.`:`Richtig: Es ist nur wenig – abziehen: ${a} − ${b} = ${a-b}.`,tipps:erg?[`${a} und ${b} liegen nah beieinander. Wie weit ist es von ${b} bis ${a}?`,'']:['',`Es werden nur ${b} weggenommen. Von ${b} bis ${a} ist es weit.`]};})}]},
 
 /* ===== 6 Hilfsaufgabe ===== */
 {t:'Hilfsaufgabe',kurz:'geschickt rechnen',c:AC[5],sym:symTxt('💡',70,30),
@@ -1311,14 +1312,15 @@ let ci=-1,S=null,vi=0,cur=null,SET=null;const done={};
 const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s})`;};
 addEventListener('resize',fit);fit();
 document.documentElement.style.setProperty('--theme',PR.farbe);$('titel').textContent=PR.titel;
-function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';}
+function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';
+  /* lange, inhaltliche Rückmeldungen (21.12.): Schrift etwas kleiner, damit sie im Feld bleiben */
+  const st=['l0','l1','l2','l3'];for(const c of st){const s=fb.firstChild;if(!s||s.offsetHeight<=fb.clientHeight-6)break;fb.classList.remove(...st);fb.classList.add(c);}}
 /* ---------- Übungstypen ---------- */
 const T={};
 T.info=s=>({html:s.html});
 /* Video (17.12.): eingebettet über youtube-nocookie; darunter immer ein Link, falls das Einbetten gesperrt ist */
-/* Video-Hinweis (21.12.): Video lädt erst nach „Video laden“; danach in diesem Tab ohne Rückfrage */window.ytOk=window.ytOk||function(){try{return sessionStorage.getItem('yt-ok')==='1'}catch(e){return false}};window.schatzVideo=window.schatzVideo||function(b){try{sessionStorage.setItem('yt-ok','1')}catch(e){}const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(b.dataset.yt)+'?rel=0&autoplay=1';f.title=b.dataset.titel||'Video';f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');f.allowFullscreen=true;b.parentNode.replaceChildren(f)};
 T.video=s=>{const url=s.yt?`https://www.youtube.com/watch?v=${s.yt}`:`https://www.youtube.com/results?search_query=${encodeURIComponent(s.such||s.t)}`;
-  return {html:`<div class="prompt">${s.t}</div>${s.yt?`${ytOk()?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<div class="vrahmen"><button type="button" class="vlade" data-yt="${s.yt}" data-titel="${esc(s.t)}" onclick="schatzVideo(this)" style="all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:#fff;background:linear-gradient(160deg,#2b2f3a,#11141b)"><span class="vplay">▶</span><span style="font-size:30px;font-weight:700">Video laden</span><span style="font-size:20px;line-height:1.35;opacity:.85;max-width:80%">Beim Abspielen werden Daten an YouTube (Google) übertragen.</span></button></div>`}`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
+  return {html:`<div class="prompt">${s.t}</div>${s.yt?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
 /*HANDELN-JS*/
 /* Handeln (19.12.): In „Gemeinsam lösen“ macht die Klasse selbst, was in den Schritten steht.
    Bausteine: legen (verteilen, aufteilen, in Gruppen legen, Stellentafel), feld (Zehner-/Zwanzigerfeld), sprung (Zahlenstrahl), auf (Aufdecken).
@@ -1635,7 +1637,7 @@ T.steps=s=>{if(hHand(s))return handSteps(s);let k=0;const r=()=>{$('stp').innerH
 T.choose=s=>{let sel=-1;const o=()=>[...main.querySelectorAll('.opt')];
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="opts${s.col?' col':''}">${s.opts.map((x,i)=>`<button class="opt${s.zei?' zei':''}" data-i="${i}">${x}</button>`).join('')}</div>`,
     mount(){o().forEach(b=>b.onclick=()=>{sel=+b.dataset.i;o().forEach(x=>x.className='opt'+(s.zei?' zei':'')+(x===b?' sel':''));lueckeFuellen(sel);say();});},
-    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,s.tipp||'Schau noch einmal genau.'];},
+    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,(s.tipps&&s.tipps[sel])||s.tipp||'Schau noch einmal genau.'];},
     solve(){sel=s.ok;o().forEach(x=>{x.classList.remove('sel','wrong');if(+x.dataset.i===s.ok)x.classList.add('right');});lueckeFuellen(s.ok,'ok');}};
   function lueckeFuellen(i,zust){const l=main.querySelector('.lk'),x=s.opts[i];if(!l||x==null||/</.test(x)||x.length>4)return;l.textContent=x;l.className='lk voll'+(zust?' '+zust:'');}};
 T.tap=s=>{const sel=new Set();const ws=()=>[...main.querySelectorAll('.tw')];

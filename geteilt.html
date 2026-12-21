@@ -100,6 +100,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 #fb.ok{background:var(--greenbg);color:var(--green);opacity:1}
 #fb.no{background:var(--orangebg);color:var(--orange);opacity:1}
 #fb.info{background:var(--paper);color:var(--ink);opacity:1;font-weight:400}
+#fb.l0{line-height:1.15}#fb.l1{font-size:24px;line-height:1.15}#fb.l2{font-size:21px;line-height:1.12}#fb.l3{font-size:18px;line-height:1.1}
 /* Bausteine */
 .prompt{font-size:42px;font-weight:700;text-align:center;line-height:1.2;max-width:1400px}
 .sub{font-size:30px;color:var(--soft);text-align:center;margin-top:-12px}
@@ -1064,8 +1065,8 @@ const verteilLegen=m=>{const [a,k,q]=bildPaar(m),[e,pl,sg]=ding();
 const gerechtWahl=m=>{const [a,k,q]=bildPaar(m),[e,pl]=ding();let r1=q+1,r2=q-1;
   const falsch=(v)=>{const x=Array(k).fill(q);x[0]=v;x[k-1]=2*q-v;return x;};
   const bild=x=>`<div class="grp" style="--gs:28px">${x.map((n,i)=>`<div class="gk mitk"><span class="gkind">${KIND[i%KIND.length]}</span><div class="gin">${Array(Math.max(0,n)).fill(`<span>${e}</span>`).join('')}</div></div>`).join('')}</div>`;
-  const ok=bild(Array(k).fill(q)),o=shuffle([ok,bild(falsch(r1)),bild(falsch(Math.max(0,r2-(q>2?1:0))))]);
-  return {type:'choose',q:`${a} ${pl} für ${k} Kinder: Welches Bild ist gerecht verteilt?`,opts:o,ok:o.indexOf(ok),lob:`Richtig: Jedes Kind hat ${q}. ${a} : ${k} = ${q}`,tipp:'Gerecht heißt: Alle haben gleich viele.'};};
+  const vs=[r1,Math.max(0,r2-(q>2?1:0))],B=[ok0=>0,...vs].map((x,j)=>j===0?bild(Array(k).fill(q)):bild(falsch(x))),ok=B[0],o=shuffle(B.slice());
+  return {type:'choose',q:`${a} ${pl} für ${k} Kinder: Welches Bild ist gerecht verteilt?`,opts:o,ok:o.indexOf(ok),lob:`Richtig: Jedes Kind hat ${q}. ${a} : ${k} = ${q}`,tipps:o.map(x=>{const j=B.indexOf(x);return j===0?'':`Hier hat das erste Kind ${vs[j-1]} und das letzte ${2*q-vs[j-1]}. Gerecht heißt: Alle haben gleich viele.`;}),tipp:'Gerecht heißt: Alle haben gleich viele.'};};
 const aufteilAufg=m=>{const [a,g,q]=bildPaar(m),[e,pl]=ding();
   return {type:'eintippen',q:`${a} ${pl}. Immer ${g} kommen in eine Tüte. Wie viele Tüten werden voll?`,fig:`<div class="vbild">${haufen(a,e,a>20?42:52)}<div class="tuete">🛍️ <b>je ${g}</b></div></div>`,
    zeilen:[`${a} : ${g} = ${L(0)}`],loes:[q],lob:`Richtig: Es werden ${q} Tüten voll.`,tipp:`Pack immer ${g} zusammen und zähle die Tüten.`};};
@@ -1075,18 +1076,19 @@ const AUFVER=[
  ['30 Sticker: Jedes Heft bekommt 10.','a'],['16 Muffins für 4 Teller – auf jeden Teller gleich viele.','v'],['14 Socken: Immer 2 sind ein Paar.','a'],['21 Karten werden an 3 Spieler verteilt.','v']];
 const aufverWahl=()=>take(AUFVER,5).map(([t,k])=>({type:'choose',q:'Aufteilen oder verteilen?',fig:`<div class="geschichte">${t}</div>`,opts:['📦 Aufteilen','🧒 Verteilen'],ok:k==='a'?0:1,
   lob:k==='a'?'Richtig: Aufteilen – man weiß, wie viele in eine Gruppe kommen.':'Richtig: Verteilen – man weiß, wie viele Kinder (Gruppen) es gibt.',
+  tipps:k==='a'?['','Beim Verteilen weiß man, wie viele Kinder oder Gruppen es gibt. Steht das hier – oder steht da, wie viele in eine Gruppe kommen?']:['Beim Aufteilen weiß man, wie viele in eine Gruppe kommen. Steht das hier – oder steht da, wie viele Kinder oder Gruppen es gibt?',''],
   tipp:'Aufteilen: Wie viele in eine Gruppe? ist bekannt. Verteilen: Wie viele Gruppen? ist bekannt.'}));
 const bildAufg=m=>{let d,q;do{d=zz(2,m?6:5);q=zz(2,m?6:5);}while(d===q);const a=d*q,[e]=ding();const ok=`${a} : ${d} = ${q}`;
   const o=shuffle([ok,`${a} : ${q} = ${d+1}`,`${d} · ${q} = ${a+d}`].filter((x,i,l)=>l.indexOf(x)===i));
-  return {type:'choose',q:`${a} Dinge sind in ${d} gleiche Gruppen aufgeteilt. Welche Aufgabe passt?`,fig:gruppen(d,q,e,{gs:d>4?44:56}),opts:o,ok:o.indexOf(ok),lob:`Richtig: ${ok}. In jeder Gruppe sind ${q}.`,tipp:`Zähle: Wie viele Gruppen gibt es? Wie viele sind in einer Gruppe?`};};
+  return {type:'choose',q:`${a} Dinge sind in ${d} gleiche Gruppen aufgeteilt. Welche Aufgabe passt?`,fig:gruppen(d,q,e,{gs:d>4?44:56}),opts:o,ok:o.indexOf(ok),lob:`Richtig: ${ok}. In jeder Gruppe sind ${q}.`,tipps:o.map(x=>x===ok?'':x.includes(' · ')?`${d} · ${q} ist nicht ${a+d}. Zähle nach: Wie viele sind es zusammen?`:`${a} : ${q} = ${d+1} stimmt nicht: ${q} · ${d+1} = ${q*(d+1)}.`),tipp:`Zähle: Wie viele Gruppen gibt es? Wie viele sind in einer Gruppe?`};};
 const familie=m=>{const [a,d,q]=paar(m);return {type:'eintippen',q:`Eine Aufgabenfamilie: ${d}, ${q} und ${a}`,
   zeilen:[`${d} · ${q} = ${L(0)}`,`${q} · ${d} = ${L(1)}`,`${a} : ${d} = ${L(2)}`,`${a} : ${q} = ${L(3)}`],loes:[a,a,q,d],lob:`Richtig – vier Aufgaben, eine Familie: ${d}, ${q} und ${a}.`,tipp:`${d} · ${q} = ${a}. Dann ist ${a} : ${d} = ${q}.`};};
 const hilftWahl=m=>{const [a,d,q]=paar(m);const ok=`${q} · ${d} = ${a}`;const o=shuffle([ok,`${d} + ${q} = ${d+q}`,`${q+1} · ${d} = ${(q+1)*d}`]);
-  return {type:'choose',q:`Welche Malaufgabe hilft bei ${a} : ${d}?`,opts:o,ok:o.indexOf(ok),col:true,lob:`Richtig: ${ok}, also ist ${a} : ${d} = ${q}.`,tipp:`Frage dich: Wie oft passt die ${d} in die ${a}?`};};
+  return {type:'choose',q:`Welche Malaufgabe hilft bei ${a} : ${d}?`,opts:o,ok:o.indexOf(ok),col:true,lob:`Richtig: ${ok}, also ist ${a} : ${d} = ${q}.`,tipps:o.map(x=>x===ok?'':x.includes('+')?`${x.split(' = ')[0]} ist eine Plusaufgabe. Bei ${a} : ${d} hilft eine Malaufgabe mit ${d}.`:`${q+1} · ${d} = ${(q+1)*d} – das ist mehr als ${a}.`),tipp:`Frage dich: Wie oft passt die ${d} in die ${a}?`};};
 const reihe6=m=>{const L6=[];const used=new Set();while(L6.length<6){const p=paar(m);const k=p[0]+':'+p[1];if(used.has(k))continue;used.add(k);L6.push(p);}
   return {type:'eintippen',seite:true,q:'Rechne.',zeilen:L6.map(([a,d],i)=>`${a} : ${d} = ${L(i)}`),loes:L6.map(p=>p[2]),lob:'Alles richtig gerechnet!',tipp:'Denk an die passende Malaufgabe.'};};
 const blitzWahl=m=>{const [a,d,q]=paar(m);const o=shuffle([q,q+1,Math.max(1,q-1)===q?q+2:Math.max(1,q-1)].map(String).filter((x,i,l)=>l.indexOf(x)===i));
-  return {type:'choose',q:'Welches Ergebnis stimmt?',fig:`<div class="rechnung" style="font-size:120px">${a} : ${d} = ?</div>`,opts:o,ok:o.indexOf(String(q)),lob:`Richtig: ${a} : ${d} = ${q}.`,tipp:`${d} · ? = ${a}`};};
+  return {type:'choose',q:'Welches Ergebnis stimmt?',fig:`<div class="rechnung" style="font-size:120px">${a} : ${d} = ?</div>`,opts:o,ok:o.indexOf(String(q)),lob:`Richtig: ${a} : ${d} = ${q}.`,tipps:o.map(x=>x===String(q)?'':`${x} · ${d} = ${x*d} – nicht ${a}.`),tipp:`${d} · ? = ${a}`};};
 const GESCH=[
  (n,a,d,q,[e,pl])=>[`${n} hat ${a} ${pl}. ${n} verteilt sie gerecht an ${d} Freunde.`,`Wie viele ${pl} bekommt jeder?`,`${a} : ${d} = ${q}`,`Jeder bekommt ${q} ${pl}.`],
  (n,a,d,q)=>[`In der Klasse sind ${a} Kinder. Sie bilden Gruppen mit je ${d} Kindern.`,'Wie viele Gruppen gibt es?',`${a} : ${d} = ${q}`,`Es gibt ${q} Gruppen.`],
@@ -1094,14 +1096,14 @@ const GESCH=[
  (n,a,d,q)=>[`Oma backt ${a} Kekse. Sie legt immer ${d} auf einen Teller.`,'Wie viele Teller braucht sie?',`${a} : ${d} = ${q}`,`Sie braucht ${q} Teller.`]];
 const geschAufg=m=>{let a,d,q,dd;do{[a,d,q]=paar(m,true);dd=ding();}while(q<2);const n=NAMEN[rnd(NAMEN.length)],g=GESCH[rnd(GESCH.length)](n,a,d,q,dd);
   const ok=g[2],o=shuffle([ok,`${a} − ${d} = ${a-d}`,`${a} + ${d} = ${a+d}`,`${a} · ${d} = ${a*d}`]).slice(0,3);if(!o.includes(ok))o[0]=ok;const oo=shuffle(o);
-  return [{type:'choose',q:'Welche Rechnung passt?',fig:`<div class="geschichte">${g[0]}<br><b>${g[1]}</b></div>`,opts:oo,ok:oo.indexOf(ok),lob:`Richtig: ${ok}. ${g[3]}`,tipp:'Wird etwas aufgeteilt oder verteilt? Dann ist es eine Geteilt-Aufgabe.'},
+  return [{type:'choose',q:'Welche Rechnung passt?',fig:`<div class="geschichte">${g[0]}<br><b>${g[1]}</b></div>`,opts:oo,ok:oo.indexOf(ok),lob:`Richtig: ${ok}. ${g[3]}`,tipps:oo.map(x=>x===ok?'':x.includes('−')?`Mit Minus nimmst du nur einmal ${d} weg. In der Geschichte wird aber alles aufgeteilt oder verteilt.`:x.includes('+')?'Mit Plus wird es mehr. In der Geschichte wird aber etwas aufgeteilt oder verteilt.':`Mit Mal wird es viel mehr: ${a*d}. In der Geschichte wird aber etwas aufgeteilt oder verteilt.`),tipp:'Wird etwas aufgeteilt oder verteilt? Dann ist es eine Geteilt-Aufgabe.'},
    {type:'eintippen',q:g[1],fig:`<div class="geschichte">${g[0]}</div>`,zeilen:[`${a} : ${d} = ${L(0)}`,`<small class="antw">Antwort:</small> ${g[3].replace(String(q),L(1))}`],loes:[q,q],lob:`Richtig: ${g[3]}`,tipp:'Rechne und schreibe die Zahl auch in den Antwortsatz.'}];};
 const restAufg=m=>{const d=zz(2,m?9:5),q=zz(2,m?6:5),r=zz(1,d-1),a=d*q+r,[e,pl]=ding();
   return {type:'eintippen',q:`${a} ${pl} werden an ${d} Kinder verteilt. Wie viele bekommt jedes Kind? Wie viele bleiben übrig?`,fig:`<div class="vbild">${haufen(a,e,a>40?32:a>24?38:48)}${kinder(d)}</div>`,
    zeilen:[`${a} : ${d} = ${L(0)} <small class="rest">Rest</small> ${L(1)}`],loes:[q,r],lob:`Richtig: Jedes Kind bekommt ${q}, ${r} bleib${r===1?'t':'en'} übrig.`,tipp:`${d} · ${q} = ${d*q}. Wie viele fehlen noch bis ${a}?`};};
 const restWahl=m=>{const d=zz(2,m?9:5),q=zz(2,m?9:6),r=zz(0,d-1),a=d*q+r;const ok=r?`${q} Rest ${r}`:`${q}`;
   const o=shuffle([ok,r?`${q+1} Rest ${r}`:`${q} Rest 1`,`${q} Rest ${r+d}`]);
-  return {type:'choose',q:'Welches Ergebnis stimmt?',fig:`<div class="rechnung" style="font-size:120px">${a} : ${d} = ?</div>`,opts:o,ok:o.indexOf(ok),lob:`Richtig: ${a} : ${d} = ${ok}.`,tipp:`Der Rest muss immer kleiner als ${d} sein.`};};
+  return {type:'choose',q:'Welches Ergebnis stimmt?',fig:`<div class="rechnung" style="font-size:120px">${a} : ${d} = ?</div>`,opts:o,ok:o.indexOf(ok),lob:`Richtig: ${a} : ${d} = ${ok}.`,tipps:o.map(x=>x===ok?'':x===`${q} Rest ${r+d}`?`Der Rest ${r+d} ist zu groß – er muss kleiner als ${d} sein. Dann passt die ${d} noch einmal hinein.`:x===`${q+1} Rest ${r}`?`${q+1} · ${d} = ${(q+1)*d} – das ist schon mehr als ${a}.`:`${q} · ${d} = ${q*d} – da bleibt nichts übrig.`),tipp:`Der Rest muss immer kleiner als ${d} sein.`};};
 
 document.head.insertAdjacentHTML('beforeend',`<style>
 .hauf{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px;max-width:900px;line-height:1.1}
@@ -1234,14 +1236,15 @@ let ci=-1,S=null,vi=0,cur=null,SET=null;const done={};
 const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s})`;};
 addEventListener('resize',fit);fit();
 document.documentElement.style.setProperty('--theme',PR.farbe);$('titel').textContent=PR.titel;
-function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';}
+function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';
+  /* lange, inhaltliche Rückmeldungen (21.12.): Schrift etwas kleiner, damit sie im Feld bleiben */
+  const st=['l0','l1','l2','l3'];for(const c of st){const s=fb.firstChild;if(!s||s.offsetHeight<=fb.clientHeight-6)break;fb.classList.remove(...st);fb.classList.add(c);}}
 /* ---------- Übungstypen ---------- */
 const T={};
 T.info=s=>({html:s.html});
 /* Video (17.12.): eingebettet über youtube-nocookie; darunter immer ein Link, falls das Einbetten gesperrt ist */
-/* Video-Hinweis (21.12.): Video lädt erst nach „Video laden“; danach in diesem Tab ohne Rückfrage */window.ytOk=window.ytOk||function(){try{return sessionStorage.getItem('yt-ok')==='1'}catch(e){return false}};window.schatzVideo=window.schatzVideo||function(b){try{sessionStorage.setItem('yt-ok','1')}catch(e){}const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(b.dataset.yt)+'?rel=0&autoplay=1';f.title=b.dataset.titel||'Video';f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');f.allowFullscreen=true;b.parentNode.replaceChildren(f)};
 T.video=s=>{const url=s.yt?`https://www.youtube.com/watch?v=${s.yt}`:`https://www.youtube.com/results?search_query=${encodeURIComponent(s.such||s.t)}`;
-  return {html:`<div class="prompt">${s.t}</div>${s.yt?`${ytOk()?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<div class="vrahmen"><button type="button" class="vlade" data-yt="${s.yt}" data-titel="${esc(s.t)}" onclick="schatzVideo(this)" style="all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:#fff;background:linear-gradient(160deg,#2b2f3a,#11141b)"><span class="vplay">▶</span><span style="font-size:30px;font-weight:700">Video laden</span><span style="font-size:20px;line-height:1.35;opacity:.85;max-width:80%">Beim Abspielen werden Daten an YouTube (Google) übertragen.</span></button></div>`}`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
+  return {html:`<div class="prompt">${s.t}</div>${s.yt?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
 /*HANDELN-JS*/
 /* Handeln (19.12.): In „Gemeinsam lösen“ macht die Klasse selbst, was in den Schritten steht.
    Bausteine: legen (verteilen, aufteilen, in Gruppen legen, Stellentafel), feld (Zehner-/Zwanzigerfeld), sprung (Zahlenstrahl), auf (Aufdecken).
@@ -1558,7 +1561,7 @@ T.steps=s=>{if(hHand(s))return handSteps(s);let k=0;const r=()=>{$('stp').innerH
 T.choose=s=>{let sel=-1;const o=()=>[...main.querySelectorAll('.opt')];
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="opts${s.col?' col':''}">${s.opts.map((x,i)=>`<button class="opt${s.zei?' zei':''}" data-i="${i}">${x}</button>`).join('')}</div>`,
     mount(){o().forEach(b=>b.onclick=()=>{sel=+b.dataset.i;o().forEach(x=>x.className='opt'+(s.zei?' zei':'')+(x===b?' sel':''));lueckeFuellen(sel);say();});},
-    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,s.tipp||'Schau noch einmal genau.'];},
+    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,(s.tipps&&s.tipps[sel])||s.tipp||'Schau noch einmal genau.'];},
     solve(){sel=s.ok;o().forEach(x=>{x.classList.remove('sel','wrong');if(+x.dataset.i===s.ok)x.classList.add('right');});lueckeFuellen(s.ok,'ok');}};
   function lueckeFuellen(i,zust){const l=main.querySelector('.lk'),x=s.opts[i];if(!l||x==null||/</.test(x)||x.length>4)return;l.textContent=x;l.className='lk voll'+(zust?' '+zust:'');}};
 T.tap=s=>{const sel=new Set();const ws=()=>[...main.querySelectorAll('.tw')];
