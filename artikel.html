@@ -100,6 +100,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 #fb.ok{background:var(--greenbg);color:var(--green);opacity:1}
 #fb.no{background:var(--orangebg);color:var(--orange);opacity:1}
 #fb.info{background:var(--paper);color:var(--ink);opacity:1;font-weight:400}
+#fb.l0{line-height:1.15}#fb.l1{font-size:24px;line-height:1.15}#fb.l2{font-size:21px;line-height:1.12}#fb.l3{font-size:18px;line-height:1.1}
 /* Bausteine */
 .prompt{font-size:42px;font-weight:700;text-align:center;line-height:1.2;max-width:1400px}
 .sub{font-size:30px;color:var(--soft);text-align:center;margin-top:-12px}
@@ -969,6 +970,8 @@ const N=[['der','Hund','🐶','Hunde'],['der','Ball','⚽','Bälle'],['der','Apf
  ['das','Schwein','🐷','Schweine'],['das','Brot','🍞','Brote'],['das','Fahrrad','🚲','Fahrräder'],['das','Geschenk','🎁','Geschenke'],['das','Flugzeug','✈️','Flugzeuge'],['das','Boot','⛵','Boote'],['das','Kamel','🐫','Kamele']];
 const EIN={der:'ein',die:'eine',das:'ein'};
 const art=a=>`<span class="art ${a}">${a}</span>`;
+/* Rückmeldung (21.12.): ein/eine-Probe zwischen die und der/das; -chen/-lein; Endung bei der Mehrzahl */
+const artTipp=(v,a,w)=>v===a?'':a==='die'?`Sag mal: „ein ${w}“ oder „eine ${w}“? Mit „eine“ heißt der Artikel die.`:v==='die'?`Sag mal: „ein ${w}“ oder „eine ${w}“? Bei „ein“ heißt der Artikel der oder das.`:/(chen|lein)$/.test(w)&&a==='das'?`Wörter mit -${w.endsWith('chen')?'chen':'lein'} am Ende haben immer den Artikel das.`:`„ein ${w}“ passt zu der und zu das. Sprich leise: „der ${w}“ – „das ${w}“. Was hast du schon oft gehört?`;
 const artK=a=>`<span class="artk ${a}">${a}</span>`;
 const nFig=([a,w,e],g=110,mitArt=false)=>`<div class="zfig" style="align-items:center;gap:26px">${EMO(e,g)}<div class="lw" style="font-size:${g}px">${mitArt?art(a)+' ':''}${w}</div></div>`;
 const gFig=([a,w,e],vorn='___',g=110)=>`<div class="zfig" style="align-items:center;gap:26px">${EMO(e,g)}${gap(vorn+' '+w,g)}</div>`;
@@ -1001,14 +1004,14 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 const tab3=(L,g)=>`<div class="arttab">${L.map(([a,w,e])=>`<div style="--k:${AF[a]}"><span class="emo">${e}</span><h3>${a}</h3><p>${w}</p></div>`).join('')}</div>`;
 
 /* ---------- Aufgaben-Bausteine ---------- */
-const artAufg=x=>{const [a,w]=x;return {type:'choose',q:'Welcher Artikel passt?',fig:gFig(x),opts:AOPT.map(art),ok:AOPT.indexOf(a),lob:`Richtig: ${a} ${w}.`,tipp:'Sprich leise: der …, die …, das … – was klingt richtig?'};};
-const einAufg=x=>{const [a,w]=x,o=['ein','eine'];return {type:'choose',q:'Ein oder eine?',fig:gFig(x),opts:o,ok:o.indexOf(EIN[a]),lob:`Richtig: ${EIN[a]} ${w} – ${a} ${w}.`,tipp:'Denk an den Artikel: Bei die heißt es eine, bei der und das heißt es ein.'};};
+const artAufg=x=>{const [a,w]=x;return {type:'choose',q:'Welcher Artikel passt?',fig:gFig(x),opts:AOPT.map(art),ok:AOPT.indexOf(a),lob:`Richtig: ${a} ${w}.`,tipps:AOPT.map(v=>artTipp(v,a,w)),tipp:'Sprich leise: der …, die …, das … – was klingt richtig?'};};
+const einAufg=x=>{const [a,w]=x,o=['ein','eine'];return {type:'choose',q:'Ein oder eine?',fig:gFig(x),opts:o,ok:o.indexOf(EIN[a]),lob:`Richtig: ${EIN[a]} ${w} – ${a} ${w}.`,tipps:o.map(v=>v===EIN[a]?'':v==='ein'?`„ein“ passt zu der und das. Wie heißt der Artikel: der, die oder das ${w}?`:`„eine“ passt nur zu die. Heißt es „die ${w}“?`),tipp:'Denk an den Artikel: Bei die heißt es eine, bei der und das heißt es ein.'};};
 /* nur Nominativ (Wer-Fall), damit ein/eine immer stimmt – nicht „Ich sehe ein Hund“ */
 const SAETZE=x=>{const [a,w]=x,E=EIN[a];return shuffle([[`Da ist ${E} ${w}.`,`___ ${w} ist groß.`],[`Schau mal, hier ist ${E} ${w}!`,`___ ${w} ist schön.`],[`Dort ist ${E} ${w}.`,`___ ${w} ist toll.`]])[0];};
 const DEN={der:'den',die:'die',das:'das'};
 const lueckeAufg2=x=>{const [a,w,e]=x,[s1,s2]=SAETZE(x),o=shuffle(['der','die','das',EIN[a]==='ein'?'eine':'ein']);
   return {type:'choose',q:'Welches Wort passt in die Lücke?',fig:`<div class="zfig" style="flex-direction:column;gap:14px">${EMO(e,90)}<div class="satzl">${s1}<br>${s2.replace('___','<span class="lk" style="min-width:2.4em"></span>')}</div></div>`,opts:o.map(v=>AOPT.includes(v)?art(v):v),ok:o.indexOf(a),
-   lob:`Richtig: Jetzt kennen wir ${DEN[a]} ${w} schon – also ${a}.`,tipp:'Beim ersten Mal sagt man ein oder eine. Danach kennt man es schon: der, die oder das.'};};
+   lob:`Richtig: Jetzt kennen wir ${DEN[a]} ${w} schon – also ${a}.`,tipps:o.map(v=>v===a?'':!AOPT.includes(v)?`„${v}“ sagt man nur beim ersten Mal. Jetzt kennen wir das Ding schon: der, die oder das?`:EIN[a]==='eine'?`Im ersten Satz steht „eine ${w}“. Zu eine gehört der Artikel die.`:v==='die'?`Im ersten Satz steht „ein ${w}“. Zu ein gehört der oder das.`:`Im ersten Satz steht „ein ${w}“ – das passt zu der und zu das. Sprich leise: „der ${w}“ – „das ${w}“.`),tipp:'Beim ersten Mal sagt man ein oder eine. Danach kennt man es schon: der, die oder das.'};};
 
 /* ---------- Kacheln ---------- */
 const THEMEN=[
@@ -1077,7 +1080,7 @@ const THEMEN=[
   {b:'Einzahl oder Mehrzahl?',type:'sort',icon:'sort',txt:'Sortieren · immer neu',gen:m=>{const L=take(N,10);return [{q:'Ist das ein Ding oder sind es viele?',cats:[{k:'e',n:'Einzahl: eins',c:AC[5]},{k:'m',n:'Mehrzahl: viele',c:AF.die}],
     items:L.map((x,i)=>i%2?{t:`die ${x[3]}`,k:'m',h:'Bei vielen heißt der Artikel immer die.'}:{t:`${x[0]} ${x[1]}`,k:'e',h:'Ist es nur eins?'})}];}},
   {b:'Mehrzahl bilden',type:'choose',icon:'choose',txt:'6 Aufgaben · immer neu',gen:m=>take(N.filter(x=>x[3]!==x[1]),6).map(x=>{const [a,w,e,pl]=x,falsch=[w+'s',pl.endsWith('n')?pl.slice(0,-1)+'s':pl+'n'].filter(f=>f!==pl&&f!==w),o=shuffle([pl,...falsch.slice(0,2)]);
-    return {type:'choose',q:`${a} ${w} – die …?`,fig:`<div class="pfeilz">${EMO(e,90)}<span>→</span>${EMO(e,70)}${EMO(e,70)}</div>`,opts:o.map(v=>'die '+v),ok:o.indexOf(pl),lob:`Richtig: ${a} ${w} – die ${pl}.`,tipp:'Sprich beide Formen laut. Was klingt richtig?'};})}]},
+    return {type:'choose',q:`${a} ${w} – die …?`,fig:`<div class="pfeilz">${EMO(e,90)}<span>→</span>${EMO(e,70)}${EMO(e,70)}</div>`,opts:o.map(v=>'die '+v),ok:o.indexOf(pl),lob:`Richtig: ${a} ${w} – die ${pl}.`,tipps:o.map(v=>v===pl?'':v===w+'s'?`„die ${v}“ – ein -s hängt man nur bei wenigen Wörtern an, zum Beispiel „die Autos“. Wie sagt man bei vielen?`:v.endsWith('s')?`„die ${v}“ – hör genau aufs Ende: -s oder -n?`:`„die ${v}“ – hör genau aufs Ende: Gehört das -n dazu?`),tipp:'Sprich beide Formen laut. Was klingt richtig?'};})}]},
 
 /* ===== 7 Artikel-Spiele ===== */
 {t:'Artikel-Spiele',kurz:'Quiz und Memory',c:AC[6],sym:symTxt('🎲',70,30),
@@ -1127,14 +1130,15 @@ let ci=-1,S=null,vi=0,cur=null,SET=null;const done={};
 const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s})`;};
 addEventListener('resize',fit);fit();
 document.documentElement.style.setProperty('--theme',PR.farbe);$('titel').textContent=PR.titel;
-function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';}
+function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';
+  /* lange, inhaltliche Rückmeldungen (21.12.): Schrift etwas kleiner, damit sie im Feld bleiben */
+  const st=['l0','l1','l2','l3'];for(const c of st){const s=fb.firstChild;if(!s||s.offsetHeight<=fb.clientHeight-6)break;fb.classList.remove(...st);fb.classList.add(c);}}
 /* ---------- Übungstypen ---------- */
 const T={};
 T.info=s=>({html:s.html});
 /* Video (17.12.): eingebettet über youtube-nocookie; darunter immer ein Link, falls das Einbetten gesperrt ist */
-/* Video-Hinweis (21.12.): Video lädt erst nach „Video laden“; danach in diesem Tab ohne Rückfrage */window.ytOk=window.ytOk||function(){try{return sessionStorage.getItem('yt-ok')==='1'}catch(e){return false}};window.schatzVideo=window.schatzVideo||function(b){try{sessionStorage.setItem('yt-ok','1')}catch(e){}const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(b.dataset.yt)+'?rel=0&autoplay=1';f.title=b.dataset.titel||'Video';f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');f.allowFullscreen=true;b.parentNode.replaceChildren(f)};
 T.video=s=>{const url=s.yt?`https://www.youtube.com/watch?v=${s.yt}`:`https://www.youtube.com/results?search_query=${encodeURIComponent(s.such||s.t)}`;
-  return {html:`<div class="prompt">${s.t}</div>${s.yt?`${ytOk()?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<div class="vrahmen"><button type="button" class="vlade" data-yt="${s.yt}" data-titel="${esc(s.t)}" onclick="schatzVideo(this)" style="all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:#fff;background:linear-gradient(160deg,#2b2f3a,#11141b)"><span class="vplay">▶</span><span style="font-size:30px;font-weight:700">Video laden</span><span style="font-size:20px;line-height:1.35;opacity:.85;max-width:80%">Beim Abspielen werden Daten an YouTube (Google) übertragen.</span></button></div>`}`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
+  return {html:`<div class="prompt">${s.t}</div>${s.yt?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
 /*HANDELN-JS*/
 /* Handeln (19.12.): In „Gemeinsam lösen“ macht die Klasse selbst, was in den Schritten steht.
    Bausteine: legen (verteilen, aufteilen, in Gruppen legen, Stellentafel), feld (Zehner-/Zwanzigerfeld), sprung (Zahlenstrahl), auf (Aufdecken).
@@ -1451,7 +1455,7 @@ T.steps=s=>{if(hHand(s))return handSteps(s);let k=0;const r=()=>{$('stp').innerH
 T.choose=s=>{let sel=-1;const o=()=>[...main.querySelectorAll('.opt')];
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="opts${s.col?' col':''}">${s.opts.map((x,i)=>`<button class="opt${s.zei?' zei':''}" data-i="${i}">${x}</button>`).join('')}</div>`,
     mount(){o().forEach(b=>b.onclick=()=>{sel=+b.dataset.i;o().forEach(x=>x.className='opt'+(s.zei?' zei':'')+(x===b?' sel':''));lueckeFuellen(sel);say();});},
-    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,s.tipp||'Schau noch einmal genau.'];},
+    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,(s.tipps&&s.tipps[sel])||s.tipp||'Schau noch einmal genau.'];},
     solve(){sel=s.ok;o().forEach(x=>{x.classList.remove('sel','wrong');if(+x.dataset.i===s.ok)x.classList.add('right');});lueckeFuellen(s.ok,'ok');}};
   function lueckeFuellen(i,zust){const l=main.querySelector('.lk'),x=s.opts[i];if(!l||x==null||/</.test(x)||x.length>4)return;l.textContent=x;l.className='lk voll'+(zust?' '+zust:'');}};
 T.tap=s=>{const sel=new Set();const ws=()=>[...main.querySelectorAll('.tw')];

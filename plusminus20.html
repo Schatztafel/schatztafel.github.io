@@ -100,6 +100,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 #fb.ok{background:var(--greenbg);color:var(--green);opacity:1}
 #fb.no{background:var(--orangebg);color:var(--orange);opacity:1}
 #fb.info{background:var(--paper);color:var(--ink);opacity:1;font-weight:400}
+#fb.l0{line-height:1.15}#fb.l1{font-size:24px;line-height:1.15}#fb.l2{font-size:21px;line-height:1.12}#fb.l3{font-size:18px;line-height:1.1}
 /* Bausteine */
 .prompt{font-size:42px;font-weight:700;text-align:center;line-height:1.2;max-width:1400px}
 .sub{font-size:30px;color:var(--soft);text-align:center;margin-top:-12px}
@@ -1064,7 +1065,7 @@ const familie=m=>{const z=ZR();let a,b;do{a=zz(1,z-1);b=zz(1,z-a);}while(a===b);
   return {type:'eintippen',q:'Eine Aufgabenfamilie',fig:zf(a,b,{zehn:z===10,px:480}),zeilen:[`${a} + ${b} = ${L(0)}`,`${b} + ${a} = ${L(1)}`,`${c} − ${b} = ${L(2)}`,`${c} − ${a} = ${L(3)}`],loes:[c,c,a,b],
    lob:`Richtig: ${a}, ${b} und ${c} gehören zusammen.`,tipp:'Tauschaufgabe: gleiches Ergebnis. Umkehraufgabe: Minus macht das Plus rückgängig.'};};
 const tauschWahl=m=>{const z=ZR();let a,b;do{a=zz(1,z-1);b=zz(1,z-a);}while(a===b);const ok=`${b} + ${a} = ${a+b}`,o=shuffle([ok,`${a} − ${b} = ${Math.abs(a-b)}`,`${b} + ${a+1} = ${a+b+1}`]);
-  return {type:'choose',q:`Welche Aufgabe ist die Tauschaufgabe zu ${a} + ${b}?`,opts:o,ok:o.indexOf(ok),lob:`Richtig: ${ok} – das Ergebnis bleibt gleich.`,tipp:'Bei der Tauschaufgabe tauschen die Zahlen den Platz.'};};
+  return {type:'choose',q:`Welche Aufgabe ist die Tauschaufgabe zu ${a} + ${b}?`,opts:o,ok:o.indexOf(ok),lob:`Richtig: ${ok} – das Ergebnis bleibt gleich.`,tipps:o.map(x=>x===ok?'':x.includes('−')?`„${x}“ ist eine Minusaufgabe. Bei der Tauschaufgabe bleibt das Plus – nur die Zahlen tauschen den Platz.`:`Bei „${x}“ steht ${a+1} statt ${a}. Bei der Tauschaufgabe bleiben beide Zahlen gleich.`),tipp:'Bei der Tauschaufgabe tauschen die Zahlen den Platz.'};};
 const doppel6=m=>{const z=ZR(),h=z/2;const P=take([...Array(h).keys()].map(x=>x+1),6);while(P.length<6)P.push(zz(1,h));
   return {type:'eintippen',seite:true,q:'Verdopple.',zeilen:P.map((x,i)=>`${x} + ${x} = ${L(i)}`),loes:P.map(x=>2*x),lob:'Alles richtig verdoppelt!',tipp:'Verdoppeln heißt: die gleiche Zahl noch einmal dazu.'};};
 const halb6=m=>{const z=ZR();const P=take([...Array(z/2).keys()].map(x=>2*(x+1)),6);while(P.length<6)P.push(2*zz(1,z/2));
@@ -1074,7 +1075,7 @@ const ueberPlus=m=>{let a,b;do{a=zz(m?3:6,9);b=zz(2,9);}while(a+b<=10||a+b>20);c
    lob:`Richtig: ${a} + ${s1} + ${s2} = ${a+b}.`,tipp:`Erst bis 10: ${a} + ${s1} = 10. Dann den Rest dazu.`};};
 const ueberPlusWahl=m=>{let a,b;do{a=zz(m?3:6,9);b=zz(2,9);}while(a+b<=10||a+b>20);const s1=10-a,ok=`${a} + ${s1} + ${b-s1}`;
   const o=shuffle([ok,`${a} + ${s1+1} + ${b-s1-1}`,`${a} + ${b-s1} + ${s1}`].filter((x,i,l)=>l.indexOf(x)===i));
-  return {type:'choose',q:`Wie rechnest du ${a} + ${b} über die 10?`,opts:o,ok:o.indexOf(ok),col:true,lob:`Richtig: Erst ${a} + ${s1} = 10, dann + ${b-s1}.`,tipp:`Wie viel fehlt von ${a} bis 10?`};};
+  return {type:'choose',q:`Wie rechnest du ${a} + ${b} über die 10?`,opts:o,ok:o.indexOf(ok),col:true,lob:`Richtig: Erst ${a} + ${s1} = 10, dann + ${b-s1}.`,tipps:o.map(x=>{if(x===ok)return '';const z=+x.split(' + ')[1];return `${a} + ${z} = ${a+z} – ${a+z<10?'da fehlt noch etwas bis 10':'das ist schon über 10'}. Wie viel fehlt genau von ${a} bis 10?`;}),tipp:`Wie viel fehlt von ${a} bis 10?`};};
 const ueberMinus=m=>{let a,b;do{a=zz(11,m?19:15);b=zz(2,9);}while(a-b>=10||a-b<1);const s1=a-10,s2=b-s1;
   return {type:'eintippen',q:`${a} − ${b} = ?`,fig:zf(a,0,{weg:b,px:560}),zeilen:[`${a} − ${L(0)} = 10`,`10 − ${L(1)} = ${L(2)}`,`${a} − ${b} = ${L(3)}`],loes:[s1,s2,a-b,a-b],
    lob:`Richtig: ${a} − ${s1} − ${s2} = ${a-b}.`,tipp:`Erst zurück bis 10: ${a} − ${s1} = 10. Dann den Rest weg.`};};
@@ -1203,14 +1204,15 @@ let ci=-1,S=null,vi=0,cur=null,SET=null;const done={};
 const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s})`;};
 addEventListener('resize',fit);fit();
 document.documentElement.style.setProperty('--theme',PR.farbe);$('titel').textContent=PR.titel;
-function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';}
+function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';
+  /* lange, inhaltliche Rückmeldungen (21.12.): Schrift etwas kleiner, damit sie im Feld bleiben */
+  const st=['l0','l1','l2','l3'];for(const c of st){const s=fb.firstChild;if(!s||s.offsetHeight<=fb.clientHeight-6)break;fb.classList.remove(...st);fb.classList.add(c);}}
 /* ---------- Übungstypen ---------- */
 const T={};
 T.info=s=>({html:s.html});
 /* Video (17.12.): eingebettet über youtube-nocookie; darunter immer ein Link, falls das Einbetten gesperrt ist */
-/* Video-Hinweis (21.12.): Video lädt erst nach „Video laden“; danach in diesem Tab ohne Rückfrage */window.ytOk=window.ytOk||function(){try{return sessionStorage.getItem('yt-ok')==='1'}catch(e){return false}};window.schatzVideo=window.schatzVideo||function(b){try{sessionStorage.setItem('yt-ok','1')}catch(e){}const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(b.dataset.yt)+'?rel=0&autoplay=1';f.title=b.dataset.titel||'Video';f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');f.allowFullscreen=true;b.parentNode.replaceChildren(f)};
 T.video=s=>{const url=s.yt?`https://www.youtube.com/watch?v=${s.yt}`:`https://www.youtube.com/results?search_query=${encodeURIComponent(s.such||s.t)}`;
-  return {html:`<div class="prompt">${s.t}</div>${s.yt?`${ytOk()?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<div class="vrahmen"><button type="button" class="vlade" data-yt="${s.yt}" data-titel="${esc(s.t)}" onclick="schatzVideo(this)" style="all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:#fff;background:linear-gradient(160deg,#2b2f3a,#11141b)"><span class="vplay">▶</span><span style="font-size:30px;font-weight:700">Video laden</span><span style="font-size:20px;line-height:1.35;opacity:.85;max-width:80%">Beim Abspielen werden Daten an YouTube (Google) übertragen.</span></button></div>`}`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
+  return {html:`<div class="prompt">${s.t}</div>${s.yt?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
 /*HANDELN-JS*/
 /* Handeln (19.12.): In „Gemeinsam lösen“ macht die Klasse selbst, was in den Schritten steht.
    Bausteine: legen (verteilen, aufteilen, in Gruppen legen, Stellentafel), feld (Zehner-/Zwanzigerfeld), sprung (Zahlenstrahl), auf (Aufdecken).
@@ -1527,7 +1529,7 @@ T.steps=s=>{if(hHand(s))return handSteps(s);let k=0;const r=()=>{$('stp').innerH
 T.choose=s=>{let sel=-1;const o=()=>[...main.querySelectorAll('.opt')];
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="opts${s.col?' col':''}">${s.opts.map((x,i)=>`<button class="opt${s.zei?' zei':''}" data-i="${i}">${x}</button>`).join('')}</div>`,
     mount(){o().forEach(b=>b.onclick=()=>{sel=+b.dataset.i;o().forEach(x=>x.className='opt'+(s.zei?' zei':'')+(x===b?' sel':''));lueckeFuellen(sel);say();});},
-    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,s.tipp||'Schau noch einmal genau.'];},
+    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,(s.tipps&&s.tipps[sel])||s.tipp||'Schau noch einmal genau.'];},
     solve(){sel=s.ok;o().forEach(x=>{x.classList.remove('sel','wrong');if(+x.dataset.i===s.ok)x.classList.add('right');});lueckeFuellen(s.ok,'ok');}};
   function lueckeFuellen(i,zust){const l=main.querySelector('.lk'),x=s.opts[i];if(!l||x==null||/</.test(x)||x.length>4)return;l.textContent=x;l.className='lk voll'+(zust?' '+zust:'');}};
 T.tap=s=>{const sel=new Set();const ws=()=>[...main.querySelectorAll('.tw')];

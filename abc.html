@@ -100,6 +100,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 #fb.ok{background:var(--greenbg);color:var(--green);opacity:1}
 #fb.no{background:var(--orangebg);color:var(--orange);opacity:1}
 #fb.info{background:var(--paper);color:var(--ink);opacity:1;font-weight:400}
+#fb.l0{line-height:1.15}#fb.l1{font-size:24px;line-height:1.15}#fb.l2{font-size:21px;line-height:1.12}#fb.l3{font-size:18px;line-height:1.1}
 /* Bausteine */
 .prompt{font-size:42px;font-weight:700;text-align:center;line-height:1.2;max-width:1400px}
 .sub{font-size:30px;color:var(--soft);text-align:center;margin-top:-12px}
@@ -988,12 +989,12 @@ const SLW=[['B_ll','a','⚽'],['H_nd','u','🐶'],['F_sch','i','🐟'],['M_nd','
 
 /* ---------- Aufgaben-Bausteine ---------- */
 const davorAufg=()=>{const i=1+rnd(24),x=ABC[i],vor=rnd(2)===0;const ok=vor?ABC[i-1]:ABC[i+1],o=shuffle([ok,vor?ABC[i+1]:ABC[i-1],ABC[vor?Math.max(0,i-2):Math.min(25,i+2)]].filter((v,j,a)=>a.indexOf(v)===j));
-  return {type:'choose',q:`Welcher Buchstabe kommt <b>${vor?'vor':'nach'}</b> dem ${x}?`,fig:reiheFig(vor?['_',x]:[x,'_']),opts:o,ok:o.indexOf(ok),lob:`Richtig: ${ABC[i-1]} – ${x} – ${ABC[i+1]}.`,tipp:'Sag das ABC leise auf und halte beim Buchstaben an.'};};
+  return {type:'choose',q:`Welcher Buchstabe kommt <b>${vor?'vor':'nach'}</b> dem ${x}?`,fig:reiheFig(vor?['_',x]:[x,'_']),opts:o,ok:o.indexOf(ok),lob:`Richtig: ${ABC[i-1]} – ${x} – ${ABC[i+1]}.`,tipps:o.map(y=>y===ok?'':y===(vor?ABC[i+1]:ABC[i-1])?`${y} kommt ${vor?'nach':'vor'} dem ${x}. Gesucht ist der Buchstabe ${vor?'davor':'danach'}.`:`${y} ist zwei Schritte weg. Gesucht ist der Buchstabe direkt ${vor?'vor':'nach'} dem ${x}.`),tipp:'Sag das ABC leise auf und halte beim Buchstaben an.'};};
 const nachbarAufg=()=>{const i=2+rnd(22),x=ABC[i],ok=`${ABC[i-1]} ${x} ${ABC[i+1]}`;const o=shuffle([ok,`${ABC[i-2]} ${x} ${ABC[i+1]}`,`${ABC[i-1]} ${x} ${ABC[i+2]}`]);
-  return {type:'choose',q:`Welche Nachbarn hat das ${x}?`,fig:reiheFig(['_',x,'_']),opts:o,ok:o.indexOf(ok),lob:`Richtig: ${ok}.`,tipp:'Davor steht der Buchstabe links, danach der Buchstabe rechts.'};};
+  return {type:'choose',q:`Welche Nachbarn hat das ${x}?`,fig:reiheFig(['_',x,'_']),opts:o,ok:o.indexOf(ok),lob:`Richtig: ${ok}.`,tipps:o.map(y=>y===ok?'':y.startsWith(ABC[i-2])?`${ABC[i-2]} steht zwei Buchstaben vor dem ${x}. Welcher steht direkt davor?`:`${ABC[i+2]} steht zwei Buchstaben nach dem ${x}. Welcher steht direkt danach?`),tipp:'Davor steht der Buchstabe links, danach der Buchstabe rechts.'};};
 const fehltAufg=m=>{const n=m?6:4,s=rnd(26-n+1),arr=ABC.slice(s,s+n),l=1+rnd(n-2),ok=arr[l];const o=shuffle([ok,ABC[(s+l+2)%26],ABC[(s+l+24)%26]].filter((v,j,a)=>a.indexOf(v)===j));
-  return {type:'choose',q:'Welcher Buchstabe fehlt?',fig:reiheFig(arr.map((x,j)=>j===l?'_':x),m?80:96),opts:o,ok:o.indexOf(ok),lob:`Richtig: ${arr.join(' ')}.`,tipp:'Sag die Buchstaben davor leise auf.'};};
-const zuerstAufg=(L,q)=>{const o=shuffle(L),ok=sortDe(L)[0];return {type:'choose',q,fig:'',opts:o.map(x=>wk(x,54)),ok:o.indexOf(ok),col:false,lob:`Richtig: ${ok[0]} kommt zuerst.`,tipp:'Vergleiche die Buchstaben von vorne. Wo sind sie verschieden?'};};
+  return {type:'choose',q:'Welcher Buchstabe fehlt?',fig:reiheFig(arr.map((x,j)=>j===l?'_':x),m?80:96),opts:o,ok:o.indexOf(ok),lob:`Richtig: ${arr.join(' ')}.`,tipps:o.map(y=>y===ok?'':arr.includes(y)?`${y} steht schon in der Reihe. Welcher Buchstabe fehlt dazwischen?`:`${y} kommt im ABC ${ABC.indexOf(y)>ABC.indexOf(ok)?'später':'früher'}. Was kommt direkt nach dem ${arr[l-1]}?`),tipp:'Sag die Buchstaben davor leise auf.'};};
+const zuerstAufg=(L,q)=>{const o=shuffle(L),ok=sortDe(L)[0];return {type:'choose',q,fig:'',opts:o.map(x=>wk(x,54)),ok:o.indexOf(ok),col:false,lob:`Richtig: ${ok[0]} kommt zuerst.`,tipps:o.map(y=>{if(y===ok)return '';const a=y[0],b=ok[0];let p=0;while(p<a.length&&a[p].toLowerCase()===(b[p]||'').toLowerCase())p++;return p===0?`„${a}“ beginnt mit ${a[0].toUpperCase()}. Gibt es ein Wort, dessen erster Buchstabe im ABC früher kommt?`:`Bei „${a}“ ist der ${p+1}. Buchstabe ein ${a[p]}. Vergleiche den ${p+1}. Buchstaben: Welcher kommt im ABC früher?`;}),tipp:'Vergleiche die Buchstaben von vorne. Wo sind sie verschieden?'};};
 const ersteVerschieden=n=>{const bs=take([...new Set(W.map(x=>x[0][0]))],n);return bs.map(b=>take(W.filter(x=>x[0][0]===b),1)[0]);};
 const ordnenAufg=(L,q,lob)=>({type:'reihe',q,cards:sortDe(L).map(x=>wk(x)),lob});
 
@@ -1036,10 +1037,10 @@ const THEMEN=[
  mit:[{q:'Wir sagen das ABC in vier Teilen',fig:abcGitter(false,false),steps:['Alle zusammen: A B C D E F G.',gFrage('Wie geht es nach G weiter?','H I J K',['H J I K','I H K J'],'H I J K L M N O P.'),gFrage('Welcher Buchstabe kommt nach P?','Q',['O','R'],'Q R S T U V.'),gFrage('Wie viele Buchstaben hat das ABC?',26,[24,30],'W X Y Z – das sind 26 Buchstaben!')]}],
  ex:[
   {b:'Wie viele? Welcher?',type:'choose',icon:'choose',txt:'6 Aufgaben · immer neu',gen:m=>{const A=[
-    {type:'choose',q:'Wie viele Buchstaben hat das ABC?',opts:['24','26','30'],ok:1,lob:'Richtig: 26 Buchstaben.'},
-    {type:'choose',q:'Welcher Buchstabe ist der erste im ABC?',opts:['A','B','Z'],ok:0,lob:'Richtig: Das ABC beginnt mit A.'},
-    {type:'choose',q:'Welcher Buchstabe ist der letzte im ABC?',opts:['X','Y','Z'],ok:2,lob:'Richtig: Das ABC endet mit Z.'},
-    ...take(W,3).map(w=>{const ok=w[0][0],o=shuffle([ok,...take(ABC.filter(x=>x!==ok),2)]);return {type:'choose',q:'Mit welchem Buchstaben beginnt das Wort?',fig:wFig(w,110),opts:o,ok:o.indexOf(ok),lob:`Richtig: ${w[0]} beginnt mit ${ok}.`};})];
+    {type:'choose',q:'Wie viele Buchstaben hat das ABC?',opts:['24','26','30'],ok:1,lob:'Richtig: 26 Buchstaben.',tipps:['24 sind zu wenige. Sing das ABC-Lied und zähl mit.','','30 sind zu viele – nach dem Z ist das ABC schon zu Ende.']},
+    {type:'choose',q:'Welcher Buchstabe ist der erste im ABC?',opts:['A','B','Z'],ok:0,lob:'Richtig: Das ABC beginnt mit A.',tipps:['','B ist der zweite Buchstabe. Was steht davor?','Z steht ganz am Ende. Was steht ganz am Anfang?']},
+    {type:'choose',q:'Welcher Buchstabe ist der letzte im ABC?',opts:['X','Y','Z'],ok:2,lob:'Richtig: Das ABC endet mit Z.',tipps:['Nach dem X kommen noch zwei Buchstaben.','Nach dem Y kommt noch ein Buchstabe.','']},
+    ...take(W,3).map(w=>{const ok=w[0][0],o=shuffle([ok,...take(ABC.filter(x=>x!==ok),2)]);return {type:'choose',q:'Mit welchem Buchstaben beginnt das Wort?',fig:wFig(w,110),opts:o,ok:o.indexOf(ok),lob:`Richtig: ${w[0]} beginnt mit ${ok}.`,tipps:o.map(y=>y===ok?'':`Schau auf den ersten Buchstaben von „${w[0]}“. Ist das ein ${y}?`)};})];
     return A;}},
   {b:'Groß und klein',type:'zuord',icon:'sort',txt:'Zuordnen · immer neu',gen:m=>[0,1].map(()=>{const L=take(ABC,m?5:4);return {q:'Schiebe den kleinen Buchstaben zum großen.',karten:L.map((x,i)=>({t:x.toLowerCase(),k:'z'+i})),ziele:L.map((x,i)=>({k:'z'+i,txt:x})),lob:'Richtig – alle Paare stimmen!'};})},
   {b:'Buchstaben-Memory',type:'memory',icon:'stern',game:true,gen:m=>{const s={frage:'Findet die Paare: großer und kleiner Buchstabe.'};s.neu=()=>{s.paare=take(ABC,6).map(x=>({a:x,b:x.toLowerCase()}));};s.neu();return [s];}}]},
@@ -1075,7 +1076,7 @@ const THEMEN=[
  ex:[
   {b:'Selbstlaut oder Mitlaut?',type:'sort',icon:'sort',txt:'Sortieren · immer neu',gen:m=>{const L=shuffle([...take(SL,4),...take(ABC.filter(x=>!SL.includes(x)),6)]);return [{q:'Ist das ein Selbstlaut oder ein Mitlaut?',cats:[{k:'s',n:'Selbstlaut',c:'#b8730a'},{k:'m',n:'Mitlaut',c:AC[3]}],items:L.map(x=>({t:x.toLowerCase(),k:SL.includes(x)?'s':'m',h:'Selbstlaute sind a, e, i, o, u.'}))}];}},
   {b:'Welcher Selbstlaut fehlt?',type:'choose',icon:'choose',txt:'6 Aufgaben · immer neu',gen:m=>take(SLW,6).map(([w,ok,e])=>{const o=shuffle([ok,...take(['a','e','i','o','u'].filter(x=>x!==ok),2)]);
-    return {type:'choose',q:'Welcher Selbstlaut fehlt?',fig:`<div class="zfig" style="align-items:center;gap:28px">${EMO(e,110)}${gap(w,110)}</div>`,opts:o,ok:o.indexOf(ok),lob:`Richtig: ${w.replace('_',ok)}.`,tipp:'Sprich das Wort langsam. Welchen Selbstlaut hörst du?'};})}]},
+    return {type:'choose',q:'Welcher Selbstlaut fehlt?',fig:`<div class="zfig" style="align-items:center;gap:28px">${EMO(e,110)}${gap(w,110)}</div>`,opts:o,ok:o.indexOf(ok),lob:`Richtig: ${w.replace('_',ok)}.`,tipps:o.map(v=>v===ok?'':`Mit ${v} hieße es „${w.replace('_',v)}“. Sprich das Wort langsam: Klingt das richtig?`),tipp:'Sprich das Wort langsam. Welchen Selbstlaut hörst du?'};})}]},
 
 /* ===== 5 Nach dem ABC ordnen ===== */
 {t:'Nach dem ABC ordnen',kurz:'der 1. Buchstabe',c:AC[4],sym:symTxt('1.',70,30),
@@ -1106,7 +1107,7 @@ const THEMEN=[
  ex:[
   {b:'Vorne, Mitte oder hinten?',type:'bblitz',icon:'stern',game:true,gen:m=>{const L={v:{n:'vorne',c:'#2f8a5f',emo:'⬅️',bew:'Arme nach links'},m:{n:'Mitte',c:'#b8730a',emo:'🙆',bew:'Hände auf den Kopf'},h:{n:'hinten',c:'#2563a8',emo:'➡️',bew:'Arme nach rechts'}};
     const s={L,frage:'Wo steht das Wort im Wörterbuch?',items:[]};s.neu=()=>{s.items=take(W,10).map(w=>({k:teil(w[0][0]),fig:wFig(w,110)}));};s.neu();return [s];}},
-  {b:'Wo steht das Wort?',type:'choose',icon:'choose',txt:'6 Aufgaben · immer neu',gen:m=>take(W,6).map(w=>{const k=teil(w[0][0]),o=['vorne (A–G)','Mitte (H–Q)','hinten (R–Z)'];return {type:'choose',q:'Wo steht das Wort im Wörterbuch?',fig:wFig(w,110),opts:o,ok:['v','m','h'].indexOf(k),lob:`Richtig: ${w[0]} beginnt mit ${w[0][0]}.`,tipp:'Schau auf den ersten Buchstaben.'};})},
+  {b:'Wo steht das Wort?',type:'choose',icon:'choose',txt:'6 Aufgaben · immer neu',gen:m=>take(W,6).map(w=>{const k=teil(w[0][0]),o=['vorne (A–G)','Mitte (H–Q)','hinten (R–Z)'];return {type:'choose',q:'Wo steht das Wort im Wörterbuch?',fig:wFig(w,110),opts:o,ok:['v','m','h'].indexOf(k),lob:`Richtig: ${w[0]} beginnt mit ${w[0][0]}.`,tipps:o.map((x,j)=>['v','m','h'][j]===k?'':`${['Vorne','In der Mitte','Hinten'][j]} stehen die Wörter mit ${['A bis G','H bis Q','R bis Z'][j]}. Mit welchem Buchstaben beginnt „${w[0]}“?`),tipp:'Schau auf den ersten Buchstaben.'};})},
   {b:'Wörterbuch-Training öffnen',type:'choose',icon:'lupe',txt:'zum Üben mit vielen Wörtern',auf:()=>{location.href='woerterbuch.html';},gen:m=>[{type:'choose',q:'Weiter zum Wörterbuch-Training',opts:['OK'],ok:0}]}]}];
 
 const PR={titel:'Das ABC',untertitel:'Deutsch · Klasse 1–2',farbe:'#2563a8',key:'abc',wahl:[],wahlText:'Zusatz:',mehrHinweis:'„Mehr wissen“ zeigt die Umlaute.',themen:THEMEN};
@@ -1149,14 +1150,15 @@ let ci=-1,S=null,vi=0,cur=null,SET=null;const done={};
 const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s})`;};
 addEventListener('resize',fit);fit();
 document.documentElement.style.setProperty('--theme',PR.farbe);$('titel').textContent=PR.titel;
-function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';}
+function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';
+  /* lange, inhaltliche Rückmeldungen (21.12.): Schrift etwas kleiner, damit sie im Feld bleiben */
+  const st=['l0','l1','l2','l3'];for(const c of st){const s=fb.firstChild;if(!s||s.offsetHeight<=fb.clientHeight-6)break;fb.classList.remove(...st);fb.classList.add(c);}}
 /* ---------- Übungstypen ---------- */
 const T={};
 T.info=s=>({html:s.html});
 /* Video (17.12.): eingebettet über youtube-nocookie; darunter immer ein Link, falls das Einbetten gesperrt ist */
-/* Video-Hinweis (21.12.): Video lädt erst nach „Video laden“; danach in diesem Tab ohne Rückfrage */window.ytOk=window.ytOk||function(){try{return sessionStorage.getItem('yt-ok')==='1'}catch(e){return false}};window.schatzVideo=window.schatzVideo||function(b){try{sessionStorage.setItem('yt-ok','1')}catch(e){}const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(b.dataset.yt)+'?rel=0&autoplay=1';f.title=b.dataset.titel||'Video';f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');f.allowFullscreen=true;b.parentNode.replaceChildren(f)};
 T.video=s=>{const url=s.yt?`https://www.youtube.com/watch?v=${s.yt}`:`https://www.youtube.com/results?search_query=${encodeURIComponent(s.such||s.t)}`;
-  return {html:`<div class="prompt">${s.t}</div>${s.yt?`${ytOk()?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<div class="vrahmen"><button type="button" class="vlade" data-yt="${s.yt}" data-titel="${esc(s.t)}" onclick="schatzVideo(this)" style="all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:#fff;background:linear-gradient(160deg,#2b2f3a,#11141b)"><span class="vplay">▶</span><span style="font-size:30px;font-weight:700">Video laden</span><span style="font-size:20px;line-height:1.35;opacity:.85;max-width:80%">Beim Abspielen werden Daten an YouTube (Google) übertragen.</span></button></div>`}`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
+  return {html:`<div class="prompt">${s.t}</div>${s.yt?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
 /*HANDELN-JS*/
 /* Handeln (19.12.): In „Gemeinsam lösen“ macht die Klasse selbst, was in den Schritten steht.
    Bausteine: legen (verteilen, aufteilen, in Gruppen legen, Stellentafel), feld (Zehner-/Zwanzigerfeld), sprung (Zahlenstrahl), auf (Aufdecken).
@@ -1473,7 +1475,7 @@ T.steps=s=>{if(hHand(s))return handSteps(s);let k=0;const r=()=>{$('stp').innerH
 T.choose=s=>{let sel=-1;const o=()=>[...main.querySelectorAll('.opt')];
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="opts${s.col?' col':''}">${s.opts.map((x,i)=>`<button class="opt${s.zei?' zei':''}" data-i="${i}">${x}</button>`).join('')}</div>`,
     mount(){o().forEach(b=>b.onclick=()=>{sel=+b.dataset.i;o().forEach(x=>x.className='opt'+(s.zei?' zei':'')+(x===b?' sel':''));lueckeFuellen(sel);say();});},
-    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,s.tipp||'Schau noch einmal genau.'];},
+    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,(s.tipps&&s.tipps[sel])||s.tipp||'Schau noch einmal genau.'];},
     solve(){sel=s.ok;o().forEach(x=>{x.classList.remove('sel','wrong');if(+x.dataset.i===s.ok)x.classList.add('right');});lueckeFuellen(s.ok,'ok');}};
   function lueckeFuellen(i,zust){const l=main.querySelector('.lk'),x=s.opts[i];if(!l||x==null||/</.test(x)||x.length>4)return;l.textContent=x;l.className='lk voll'+(zust?' '+zust:'');}};
 T.tap=s=>{const sel=new Set();const ws=()=>[...main.querySelectorAll('.tw')];
