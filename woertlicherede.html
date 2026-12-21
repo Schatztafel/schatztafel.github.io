@@ -100,6 +100,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 #fb.ok{background:var(--greenbg);color:var(--green);opacity:1}
 #fb.no{background:var(--orangebg);color:var(--orange);opacity:1}
 #fb.info{background:var(--paper);color:var(--ink);opacity:1;font-weight:400}
+#fb.l0{line-height:1.15}#fb.l1{font-size:24px;line-height:1.15}#fb.l2{font-size:21px;line-height:1.12}#fb.l3{font-size:18px;line-height:1.1}
 /* Bausteine */
 .prompt{font-size:42px;font-weight:700;text-align:center;line-height:1.2;max-width:1400px}
 .sub{font-size:30px;color:var(--soft);text-align:center;margin-top:-12px}
@@ -979,23 +980,29 @@ const FV=[(s,r)=>`${gr(s)} ${r[2]} ${A}${r[0]}${r[1]}${Z}`,(s,r)=>`${gr(s)} ${r[
 const FH=[(s,r)=>`${A}${r[0]}${r[1]==='.'?'':r[1]}${Z} ${r[2]} ${s}.`,(s,r)=>`${A}${r[0]},${Z} ${r[2]} ${s}.`,(s,r)=>r[1]==='.'?`${A}${r[0]}.${Z}, ${r[2]} ${s}.`:`${A}${r[0]}${Z}${r[1]}, ${r[2]} ${s}.`,(s,r)=>`${r[0]}${r[1]==='.'?'':r[1]}, ${r[2]} ${s}.`];
 const FM=[(s,m)=>`${A}${m[0]}, ${m[3]} ${s}, ${m[1]}${m[2]}${Z}`,(s,m)=>`${A}${m[0]}${Z} ${m[3]} ${s} ${A}${m[1]}${m[2]}${Z}`,(s,m)=>`${A}${m[0]}${Z}, ${m[3]} ${s}. ${A}${gr(m[1])}${m[2]}${Z}`];
 const auswahl3=(ok,falsch)=>{const o=shuffle([ok,...take([...new Set(falsch)].filter(x=>x!==ok),2)]);return {opts:o,ok:o.indexOf(ok)};};
+/* Rückmeldung (21.12.): Welcher typische Fehler steckt in der gewählten Schreibweise? */
+const FV_T=['Hier fehlt der Doppelpunkt nach dem Begleitsatz.','Hier fehlen die Redezeichen „ und “ um das Gesagte.','Hier steht das Satzzeichen außerhalb der Redezeichen. Es gehört nach innen.','Hier steht auch der Begleitsatz in den Redezeichen. Nur das Gesagte gehört hinein.'];
+const FH_T=r=>['Hier fehlt das Komma nach dem schließenden Redezeichen.','Hier steht das Komma innen. Es gehört hinter das schließende Redezeichen.',r[1]==='.'?'Hier steht noch der Punkt. Beim Begleitsatz hinten fällt er weg.':'Hier steht das Satzzeichen außerhalb. Fragezeichen und Ausrufezeichen bleiben innen.','Hier fehlen die Redezeichen „ und “ um das Gesagte.'];
+const FM_T=['Hier steht der Begleitsatz in den Redezeichen. Die beiden gesagten Teile bekommen eigene Redezeichen.','Hier fehlen die Kommas vor und nach dem Begleitsatz.','Hier endet der Satz nach dem Begleitsatz mit einem Punkt. Er geht aber weiter – danach kommt ein Komma.'];
+const fehlerTipps=(opts,ok,F,T)=>opts.map(x=>x===ok?'':T[F.indexOf(x)]||'');
+const SAGEN_T={flüstert:'Flüstern ist ganz leise.',brüllt:'Brüllen ist ganz laut.',jubelt:'Jubeln tut man, wenn man sich sehr freut.',gähnt:'Gähnen tut man, wenn man müde ist.',fragt:'Fragen tut man, wenn man etwas wissen will.',ruft:'Rufen ist laut – zum Beispiel, um jemanden zu warnen.',lobt:'Loben tut man, wenn jemand etwas gut gemacht hat.',jammert:'Jammern tut man, wenn man traurig ist oder sich beklagt.',antwortet:'Antworten tut man auf eine Frage.'};
 
 /* ---------- Aufgaben ---------- */
 const tapRede=()=>{const s=wer(),r=REDE[rnd(REDE.length)],h=rnd(2);const txt=h?hinten(s,r):vorne(s,r);const ws=txt.split(' ');let drin=false;
   const toks=ws.map(w=>{const start=w.includes(A),ende=w.includes(Z);if(start)drin=true;const hit=drin;if(ende)drin=false;return {w,k:'',hit};});
   return {type:'tap',q:'Tippe die Wörter an, die jemand wirklich sagt.',toks,end:'',farbe:AC[0],lob:`Richtig: ${A}${r[0]}${r[1]}${Z}`,tipp:'Die wörtliche Rede steht zwischen den Redezeichen „ und “.'};};
 const vorneWahl=()=>{const s=wer(),r=REDE[rnd(REDE.length)],ok=vorne(s,r),{opts,ok:k}=auswahl3(ok,FV.map(f=>f(s,r)));
-  return {type:'choose',q:'Welcher Satz ist richtig geschrieben?',opts,ok:k,col:true,lob:`Richtig: ${ok}`,tipp:'Begleitsatz vorne: Doppelpunkt – dann „ … “ mit dem Satzzeichen innen.'};};
+  return {type:'choose',q:'Welcher Satz ist richtig geschrieben?',opts,ok:k,col:true,lob:`Richtig: ${ok}`,tipps:fehlerTipps(opts,ok,FV.map(f=>f(s,r)),FV_T),tipp:'Begleitsatz vorne: Doppelpunkt – dann „ … “ mit dem Satzzeichen innen.'};};
 const hintenWahl=()=>{const s=wer(),r=REDE[rnd(REDE.length)],ok=hinten(s,r),{opts,ok:k}=auswahl3(ok,FH.map(f=>f(s,r)));
-  return {type:'choose',q:'Welcher Satz ist richtig geschrieben?',opts,ok:k,col:true,lob:`Richtig: ${ok}`,tipp:r[1]==='.'?'Begleitsatz hinten: Der Punkt fällt weg, nach „ … “ kommt ein Komma.':'Fragezeichen und Ausrufezeichen bleiben – danach kommt ein Komma.'};};
+  return {type:'choose',q:'Welcher Satz ist richtig geschrieben?',opts,ok:k,col:true,lob:`Richtig: ${ok}`,tipps:fehlerTipps(opts,ok,FH.map(f=>f(s,r)),FH_T(r)),tipp:r[1]==='.'?'Begleitsatz hinten: Der Punkt fällt weg, nach „ … “ kommt ein Komma.':'Fragezeichen und Ausrufezeichen bleiben – danach kommt ein Komma.'};};
 const mitteWahl=()=>{const s=wer(),m=MITTE[rnd(MITTE.length)],ok=mitte(s,m),{opts,ok:k}=auswahl3(ok,FM.map(f=>f(s,m)));
-  return {type:'choose',q:'Welcher Satz ist richtig geschrieben?',opts,ok:k,col:true,lob:`Richtig: ${ok}`,tipp:'Begleitsatz in der Mitte: zwei Teile in „ “, der Begleitsatz steht zwischen zwei Kommas.'};};
+  return {type:'choose',q:'Welcher Satz ist richtig geschrieben?',opts,ok:k,col:true,lob:`Richtig: ${ok}`,tipps:fehlerTipps(opts,ok,FM.map(f=>f(s,m)),FM_T),tipp:'Begleitsatz in der Mitte: zwei Teile in „ “, der Begleitsatz steht zwischen zwei Kommas.'};};
 const zeichenWahl=()=>{const s=wer(),r=REDE[rnd(REDE.length)];const o=['.','?','!'];
-  return {type:'choose',q:`Welches Satzzeichen gehört in die Lücke?<div class="wrsatz">${gr(s)} ${r[2]}: ${A}${r[0]}<span class="wrl wrleer"></span>${Z}</div>`,opts:o,ok:o.indexOf(r[1]),zei:true,lob:`Richtig: ${vorne(s,r)}`,tipp:'Fragt jemand? Ruft jemand? Oder sagt er etwas ganz normal?'};};
+  return {type:'choose',q:`Welches Satzzeichen gehört in die Lücke?<div class="wrsatz">${gr(s)} ${r[2]}: ${A}${r[0]}<span class="wrl wrleer"></span>${Z}</div>`,opts:o,ok:o.indexOf(r[1]),zei:true,lob:`Richtig: ${vorne(s,r)}`,tipps:o.map(c=>c===r[1]?'':`${({'.':'Ein Punkt passt, wenn jemand etwas ganz normal sagt.','?':'Ein Fragezeichen passt nur, wenn jemand etwas fragt.','!':'Ein Ausrufezeichen passt, wenn jemand ruft oder etwas laut sagt.'})[c]} Schau auf das Verb: „${r[2]}“.`),tipp:'Fragt jemand? Ruft jemand? Oder sagt er etwas ganz normal?'};};
 const SAGEN=[['Pst, das Baby schläft','flüstert',['brüllt','jubelt']],['Hurra, wir haben gewonnen','jubelt',['flüstert','gähnt']],['Wie spät ist es','fragt',['ruft','lobt']],
  ['Ich bin so müde','gähnt',['jubelt','ruft']],['Pass auf, ein Auto','ruft',['flüstert','gähnt']],['Das hast du toll gemacht','lobt',['jammert','fragt']],['Mein Eis ist runtergefallen','jammert',['jubelt','lobt']],['Ja, ich komme mit','antwortet',['fragt','gähnt']]];
 const sagenWahl=()=>{const [t,v,f]=SAGEN[rnd(SAGEN.length)],s=wer(),p=/^(Wie|Wo|Was|Hast|Kommst|Darf)/.test(t)?'?':/(Hurra|Pass auf|toll)/.test(t)?'!':'.';const o=shuffle([v,...f]);
-  return {type:'choose',q:`Welches Wort passt am besten?<div class="wrsatz">${A}${t}${p==='.'?'':p}${Z}, <span class="wrl">___</span> ${s}.</div>`,opts:o,ok:o.indexOf(v),lob:`Richtig: ${A}${t}${p==='.'?'':p}${Z}, ${v} ${s}.`,tipp:'Wie wird das wohl gesagt – leise, laut, fröhlich, traurig?'};};
+  return {type:'choose',q:`Welches Wort passt am besten?<div class="wrsatz">${A}${t}${p==='.'?'':p}${Z}, <span class="wrl">___</span> ${s}.</div>`,opts:o,ok:o.indexOf(v),lob:`Richtig: ${A}${t}${p==='.'?'':p}${Z}, ${v} ${s}.`,tipps:o.map(w=>w===v?'':`${SAGEN_T[w]||''} Passt das zu dem, was gesagt wird?`.trim()),tipp:'Wie wird das wohl gesagt – leise, laut, fröhlich, traurig?'};};
 const richtigAufg=()=>{const s=wer(),r=REDE[rnd(REDE.length)],h=rnd(2),gut=rnd(2);const txt=gut?(h?hinten(s,r):vorne(s,r)):(h?FH[rnd(2)](s,r):FV[rnd(3)](s,r));
   return {type:'stimmt',satz:`<span class="wrsatz2">${txt}</span>`,fig:'<div class="sub">Sind alle Zeichen richtig gesetzt?</div>',ok:!!gut,warum:gut?'Alle Zeichen stimmen.':`Richtig wäre: ${h?hinten(s,r):vorne(s,r)}`};};
 
@@ -1114,14 +1121,15 @@ let ci=-1,S=null,vi=0,cur=null,SET=null;const done={};
 const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s})`;};
 addEventListener('resize',fit);fit();
 document.documentElement.style.setProperty('--theme',PR.farbe);$('titel').textContent=PR.titel;
-function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';}
+function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';
+  /* lange, inhaltliche Rückmeldungen (21.12.): Schrift etwas kleiner, damit sie im Feld bleiben */
+  const st=['l0','l1','l2','l3'];for(const c of st){const s=fb.firstChild;if(!s||s.offsetHeight<=fb.clientHeight-6)break;fb.classList.remove(...st);fb.classList.add(c);}}
 /* ---------- Übungstypen ---------- */
 const T={};
 T.info=s=>({html:s.html});
 /* Video (17.12.): eingebettet über youtube-nocookie; darunter immer ein Link, falls das Einbetten gesperrt ist */
-/* Video-Hinweis (21.12.): Video lädt erst nach „Video laden“; danach in diesem Tab ohne Rückfrage */window.ytOk=window.ytOk||function(){try{return sessionStorage.getItem('yt-ok')==='1'}catch(e){return false}};window.schatzVideo=window.schatzVideo||function(b){try{sessionStorage.setItem('yt-ok','1')}catch(e){}const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(b.dataset.yt)+'?rel=0&autoplay=1';f.title=b.dataset.titel||'Video';f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');f.allowFullscreen=true;b.parentNode.replaceChildren(f)};
 T.video=s=>{const url=s.yt?`https://www.youtube.com/watch?v=${s.yt}`:`https://www.youtube.com/results?search_query=${encodeURIComponent(s.such||s.t)}`;
-  return {html:`<div class="prompt">${s.t}</div>${s.yt?`${ytOk()?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<div class="vrahmen"><button type="button" class="vlade" data-yt="${s.yt}" data-titel="${esc(s.t)}" onclick="schatzVideo(this)" style="all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:#fff;background:linear-gradient(160deg,#2b2f3a,#11141b)"><span class="vplay">▶</span><span style="font-size:30px;font-weight:700">Video laden</span><span style="font-size:20px;line-height:1.35;opacity:.85;max-width:80%">Beim Abspielen werden Daten an YouTube (Google) übertragen.</span></button></div>`}`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
+  return {html:`<div class="prompt">${s.t}</div>${s.yt?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
 /*HANDELN-JS*/
 /* Handeln (19.12.): In „Gemeinsam lösen“ macht die Klasse selbst, was in den Schritten steht.
    Bausteine: legen (verteilen, aufteilen, in Gruppen legen, Stellentafel), feld (Zehner-/Zwanzigerfeld), sprung (Zahlenstrahl), auf (Aufdecken).
@@ -1438,7 +1446,7 @@ T.steps=s=>{if(hHand(s))return handSteps(s);let k=0;const r=()=>{$('stp').innerH
 T.choose=s=>{let sel=-1;const o=()=>[...main.querySelectorAll('.opt')];
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="opts${s.col?' col':''}">${s.opts.map((x,i)=>`<button class="opt${s.zei?' zei':''}" data-i="${i}">${x}</button>`).join('')}</div>`,
     mount(){o().forEach(b=>b.onclick=()=>{sel=+b.dataset.i;o().forEach(x=>x.className='opt'+(s.zei?' zei':'')+(x===b?' sel':''));lueckeFuellen(sel);say();});},
-    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,s.tipp||'Schau noch einmal genau.'];},
+    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,(s.tipps&&s.tipps[sel])||s.tipp||'Schau noch einmal genau.'];},
     solve(){sel=s.ok;o().forEach(x=>{x.classList.remove('sel','wrong');if(+x.dataset.i===s.ok)x.classList.add('right');});lueckeFuellen(s.ok,'ok');}};
   function lueckeFuellen(i,zust){const l=main.querySelector('.lk'),x=s.opts[i];if(!l||x==null||/</.test(x)||x.length>4)return;l.textContent=x;l.className='lk voll'+(zust?' '+zust:'');}};
 T.tap=s=>{const sel=new Set();const ws=()=>[...main.querySelectorAll('.tw')];

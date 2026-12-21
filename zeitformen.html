@@ -100,6 +100,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 #fb.ok{background:var(--greenbg);color:var(--green);opacity:1}
 #fb.no{background:var(--orangebg);color:var(--orange);opacity:1}
 #fb.info{background:var(--paper);color:var(--ink);opacity:1;font-weight:400}
+#fb.l0{line-height:1.15}#fb.l1{font-size:24px;line-height:1.15}#fb.l2{font-size:21px;line-height:1.12}#fb.l3{font-size:18px;line-height:1.1}
 /* Bausteine */
 .prompt{font-size:42px;font-weight:700;text-align:center;line-height:1.2;max-width:1400px}
 .sub{font-size:30px;color:var(--soft);text-align:center;margin-top:-12px}
@@ -978,24 +979,26 @@ const satz=(v,t,o={})=>{const S=o.pl?'die Kinder':NAM[o.n!=null?o.n:rnd(NAM.leng
   const end=t==='pf'?pa:t==='fu'?inf:'';
   const teile=o.sw?[o.sw,fin,S,erg,end]:[S,fin,erg,end];const s=teile.filter(Boolean).join(' ');return s.charAt(0).toUpperCase()+s.slice(1)+'.';};
 const verb=()=>V[rnd(V.length)];
+/* Rückmeldung (21.12.): woran man die gewählte Zeitform erkennt */
+const ZF_ERK={pr:'das passiert jetzt',pt:'ein Wort in der Vergangenheit wie spielte oder ging',pf:'mit hat oder ist und dem Partizip am Ende',fu:'mit wird und der Grundform am Ende'};
 
 /* ---------- Aufgaben ---------- */
-const wannAufg=()=>{const t=take(ZEITEN(),1)[0],v=verb(),s=satz(v,t,{pl:!rnd(3)});const o=['⏪ Vergangenheit','▶ Gegenwart','⏩ Zukunft'];const k=ZF[t][1];
-  return {type:'choose',q:'Wann passiert das?',fig:`<div class="zfsatz">${s}</div>`,opts:o,ok:o.findIndex(x=>x.includes(k)),lob:`Richtig: ${k} (${ZF[t][0]}).`,tipp:'Schau auf das Verb: Was ist gerade? Was war? Was wird sein?'};};
-const formWahl=(t)=>()=>{const v=verb(),pl=!rnd(3),n=rnd(NAM.length);const ok=satz(v,t,{pl,n});const andere=ZEITEN().filter(x=>x!==t);const o=shuffle([ok,...take(andere,2).map(x=>satz(v,x,{pl,n}))]);
-  return {type:'choose',q:`Welcher Satz steht im <b>${ZF[t][0]}</b>?`,opts:o,ok:o.indexOf(ok),col:true,lob:`Richtig: ${ok}`,tipp:{pr:'Präsens: Es passiert jetzt.',pt:'Präteritum: ein Wort – spielte, ging, las.',pf:'Perfekt: hat/ist + gespielt, gegangen …',fu:'Futur: wird + Grundform.'}[t]};};
+const wannAufg=()=>{const t=take(ZEITEN(),1)[0],v=verb(),pl=!rnd(3),n=rnd(NAM.length),s=satz(v,t,{pl,n});const o=['⏪ Vergangenheit','▶ Gegenwart','⏩ Zukunft'];const k=ZF[t][1];
+  return {type:'choose',q:'Wann passiert das?',fig:`<div class="zfsatz">${s}</div>`,opts:o,ok:o.findIndex(x=>x.includes(k)),lob:`Richtig: ${k} (${ZF[t][0]}).`,tipps:o.map((x,j)=>x.includes(k)?'':`In der ${['Vergangenheit','Gegenwart','Zukunft'][j]} hieße der Satz: „${satz(v,['pt','pr','fu'][j],{pl,n})}“ Vergleiche mit dem Satz oben.`),tipp:'Schau auf das Verb: Was ist gerade? Was war? Was wird sein?'};};
+const formWahl=(t)=>()=>{const v=verb(),pl=!rnd(3),n=rnd(NAM.length);const ok=satz(v,t,{pl,n});const andere=ZEITEN().filter(x=>x!==t);const T2=[t,...take(andere,2)],S2=T2.map(x=>satz(v,x,{pl,n})),o=shuffle(S2.slice());
+  return {type:'choose',q:`Welcher Satz steht im <b>${ZF[t][0]}</b>?`,opts:o,ok:o.indexOf(ok),col:true,lob:`Richtig: ${ok}`,tipps:o.map(x=>{const t2=T2[S2.indexOf(x)];return t2===t?'':`Dieser Satz steht im ${ZF[t2][0]} – ${ZF_ERK[t2]}. Gesucht ist das ${ZF[t][0]}.`;}),tipp:{pr:'Präsens: Es passiert jetzt.',pt:'Präteritum: ein Wort – spielte, ging, las.',pf:'Perfekt: hat/ist + gespielt, gegangen …',fu:'Futur: wird + Grundform.'}[t]};};
 const luecke=(t)=>()=>{const v=verb(),[inf,pr,pt,ptp,pa]=v,n=NAM[rnd(NAM.length)];
   if(t==='pr'||t==='pt'){const ok=t==='pr'?pr:pt;const o=shuffle([...new Set([pr,pt,pa,inf])]).slice(0,4);if(!o.includes(ok))o[0]=ok;const oo=shuffle(o);
-    return {type:'choose',q:`${t==='pr'?'Heute':'Gestern'} ___ ${n} ${v[6]}.`,opts:oo,ok:oo.indexOf(ok),lob:`Richtig: ${t==='pr'?'Heute':'Gestern'} ${ok} ${n} ${v[6]}.`,tipp:t==='pr'?'Heute → Präsens.':'Gestern → Vergangenheit, hier Präteritum.'};}
-  const o=['hat','ist'],ok=v[5]==='h'?'hat':'ist';return {type:'choose',q:`${n} ___ ${v[6]} ${pa}.`,opts:o,ok:o.indexOf(ok),lob:`Richtig: ${n} ${ok} ${v[6]} ${pa}.`,tipp:'Bei Bewegungen von einem Ort zum anderen (gehen, fahren, fliegen …) meist „ist“.'};};
+    return {type:'choose',q:`${t==='pr'?'Heute':'Gestern'} ___ ${n} ${v[6]}.`,opts:oo,ok:oo.indexOf(ok),lob:`Richtig: ${t==='pr'?'Heute':'Gestern'} ${ok} ${n} ${v[6]}.`,tipps:oo.map(w=>w===ok?'':w===inf?`„${inf}“ ist die Grundform – so steht das Verb im Wörterbuch. Wie heißt es bei ${n}?`:w===pa?`„${pa}“ ist das Partizip – davor braucht man hat oder ist.`:w===pt?`„${pt}“ ist Vergangenheit. Heute heißt es …?`:`„${pr}“ ist Gegenwart. Gestern heißt es …?`),tipp:t==='pr'?'Heute → Präsens.':'Gestern → Vergangenheit, hier Präteritum.'};}
+  const o=['hat','ist'],ok=v[5]==='h'?'hat':'ist';return {type:'choose',q:`${n} ___ ${v[6]} ${pa}.`,opts:o,ok:o.indexOf(ok),lob:`Richtig: ${n} ${ok} ${v[6]} ${pa}.`,tipps:o.map(x=>x===ok?'':ok==='ist'?`Beim ${inf.charAt(0).toUpperCase()+inf.slice(1)} bewegt sich ${n}. Dann heißt es meist nicht „hat“.`:`Beim ${inf.charAt(0).toUpperCase()+inf.slice(1)} kommt ${n} nicht von einem Ort zum anderen. Dann heißt es meist nicht „ist“.`),tipp:'Bei Bewegungen von einem Ort zum anderen (gehen, fahren, fliegen …) meist „ist“.'};};
 const partWahl=()=>{const v=verb(),[inf,pr,pt,,pa]=v,n=NAM[rnd(NAM.length)],hv=v[5]==='h'?'hat':'ist';const o=shuffle([...new Set([pa,pt,inf])]);
-  return {type:'choose',q:`${n} ${hv} ${v[6]} ___.`,opts:o,ok:o.indexOf(pa),lob:`Richtig: ${n} ${hv} ${v[6]} ${pa}.`,tipp:'Im Perfekt steht am Ende das Partizip: gespielt, gelesen, gegangen …'};};
+  return {type:'choose',q:`${n} ${hv} ${v[6]} ___.`,opts:o,ok:o.indexOf(pa),lob:`Richtig: ${n} ${hv} ${v[6]} ${pa}.`,tipps:o.map(x=>x===pa?'':x===pt?`„${pt}“ ist Präteritum – das steht allein. Nach „${hv}“ kommt am Ende das Partizip, oft mit ge- vorne.`:`„${inf}“ ist die Grundform. Nach „${hv}“ kommt am Ende das Partizip, oft mit ge- vorne.`),tipp:'Im Perfekt steht am Ende das Partizip: gespielt, gelesen, gegangen …'};};
 const praetMemo=()=>{const s={frage:'Findet die Paare: Grundform und Präteritum.'};s.neu=()=>{s.paare=take(V,6).map(v=>({a:v[0],b:'er '+v[2]}));};s.neu();return [s];};
 const sortAufg=()=>{const Z=ZEITEN();const items=shuffle(Z.flatMap(t=>[0,1].map(()=>({t:satz(verb(),t,{pl:!rnd(3)}),k:t}))));
   return {type:'sort',q:'In welcher Zeitform steht der Satz?',items,cats:Z.map(t=>({k:t,n:ZF[t][0],c:ZF[t][2]})),lob:'Alles richtig sortiert!'};};
 const SW={pr:['Heute','Jetzt','Gerade'],pt:['Gestern','Letzte Woche','Früher'],fu:['Morgen','Nächste Woche','Bald']};
 const signalAufg=()=>{const Z=K4()?['pr','pt','fu']:['pr','pt'],t=take(Z,1)[0],sw=take(SW[t],1)[0],v=verb(),n=rnd(NAM.length);const ok=satz(v,t,{sw,n});
-  const o=shuffle([ok,...Z.filter(x=>x!==t).map(x=>satz(v,x,{sw,n}))]);return {type:'choose',q:`Welcher Satz passt zum Signalwort <b>${sw}</b>?`,opts:o,ok:o.indexOf(ok),col:true,lob:`Richtig: ${ok}`,tipp:`${sw} zeigt: ${ZF[t][1]}.`};};
+  const T2=Z.slice(),S2=T2.map(x=>satz(v,x,{sw,n})),o=shuffle(S2.slice());return {type:'choose',q:`Welcher Satz passt zum Signalwort <b>${sw}</b>?`,opts:o,ok:o.indexOf(ok),col:true,lob:`Richtig: ${ok}`,tipps:o.map(x=>{const t2=T2[S2.indexOf(x)];return t2===t?'':`Dieser Satz steht in der ${ZF[t2][1]}. „${sw}“ zeigt aber: ${ZF[t][1]}.`;}),tipp:`${sw} zeigt: ${ZF[t][1]}.`};};
 
 document.head.insertAdjacentHTML('beforeend',`<style>
 .zfsatz{font-size:56px;font-weight:700;text-align:center;background:#fff;border-radius:22px;padding:14px 28px;border:4px solid #e3e7ea}
@@ -1097,14 +1100,15 @@ let ci=-1,S=null,vi=0,cur=null,SET=null;const done={};
 const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s})`;};
 addEventListener('resize',fit);fit();
 document.documentElement.style.setProperty('--theme',PR.farbe);$('titel').textContent=PR.titel;
-function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';}
+function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';
+  /* lange, inhaltliche Rückmeldungen (21.12.): Schrift etwas kleiner, damit sie im Feld bleiben */
+  const st=['l0','l1','l2','l3'];for(const c of st){const s=fb.firstChild;if(!s||s.offsetHeight<=fb.clientHeight-6)break;fb.classList.remove(...st);fb.classList.add(c);}}
 /* ---------- Übungstypen ---------- */
 const T={};
 T.info=s=>({html:s.html});
 /* Video (17.12.): eingebettet über youtube-nocookie; darunter immer ein Link, falls das Einbetten gesperrt ist */
-/* Video-Hinweis (21.12.): Video lädt erst nach „Video laden“; danach in diesem Tab ohne Rückfrage */window.ytOk=window.ytOk||function(){try{return sessionStorage.getItem('yt-ok')==='1'}catch(e){return false}};window.schatzVideo=window.schatzVideo||function(b){try{sessionStorage.setItem('yt-ok','1')}catch(e){}const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(b.dataset.yt)+'?rel=0&autoplay=1';f.title=b.dataset.titel||'Video';f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');f.allowFullscreen=true;b.parentNode.replaceChildren(f)};
 T.video=s=>{const url=s.yt?`https://www.youtube.com/watch?v=${s.yt}`:`https://www.youtube.com/results?search_query=${encodeURIComponent(s.such||s.t)}`;
-  return {html:`<div class="prompt">${s.t}</div>${s.yt?`${ytOk()?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<div class="vrahmen"><button type="button" class="vlade" data-yt="${s.yt}" data-titel="${esc(s.t)}" onclick="schatzVideo(this)" style="all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:#fff;background:linear-gradient(160deg,#2b2f3a,#11141b)"><span class="vplay">▶</span><span style="font-size:30px;font-weight:700">Video laden</span><span style="font-size:20px;line-height:1.35;opacity:.85;max-width:80%">Beim Abspielen werden Daten an YouTube (Google) übertragen.</span></button></div>`}`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
+  return {html:`<div class="prompt">${s.t}</div>${s.yt?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
 /*HANDELN-JS*/
 /* Handeln (19.12.): In „Gemeinsam lösen“ macht die Klasse selbst, was in den Schritten steht.
    Bausteine: legen (verteilen, aufteilen, in Gruppen legen, Stellentafel), feld (Zehner-/Zwanzigerfeld), sprung (Zahlenstrahl), auf (Aufdecken).
@@ -1421,7 +1425,7 @@ T.steps=s=>{if(hHand(s))return handSteps(s);let k=0;const r=()=>{$('stp').innerH
 T.choose=s=>{let sel=-1;const o=()=>[...main.querySelectorAll('.opt')];
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="opts${s.col?' col':''}">${s.opts.map((x,i)=>`<button class="opt${s.zei?' zei':''}" data-i="${i}">${x}</button>`).join('')}</div>`,
     mount(){o().forEach(b=>b.onclick=()=>{sel=+b.dataset.i;o().forEach(x=>x.className='opt'+(s.zei?' zei':'')+(x===b?' sel':''));lueckeFuellen(sel);say();});},
-    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,s.tipp||'Schau noch einmal genau.'];},
+    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,(s.tipps&&s.tipps[sel])||s.tipp||'Schau noch einmal genau.'];},
     solve(){sel=s.ok;o().forEach(x=>{x.classList.remove('sel','wrong');if(+x.dataset.i===s.ok)x.classList.add('right');});lueckeFuellen(s.ok,'ok');}};
   function lueckeFuellen(i,zust){const l=main.querySelector('.lk'),x=s.opts[i];if(!l||x==null||/</.test(x)||x.length>4)return;l.textContent=x;l.className='lk voll'+(zust?' '+zust:'');}};
 T.tap=s=>{const sel=new Set();const ws=()=>[...main.querySelectorAll('.tw')];

@@ -100,6 +100,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 #fb.ok{background:var(--greenbg);color:var(--green);opacity:1}
 #fb.no{background:var(--orangebg);color:var(--orange);opacity:1}
 #fb.info{background:var(--paper);color:var(--ink);opacity:1;font-weight:400}
+#fb.l0{line-height:1.15}#fb.l1{font-size:24px;line-height:1.15}#fb.l2{font-size:21px;line-height:1.12}#fb.l3{font-size:18px;line-height:1.1}
 /* Bausteine */
 .prompt{font-size:42px;font-weight:700;text-align:center;line-height:1.2;max-width:1400px}
 .sub{font-size:30px;color:var(--soft);text-align:center;margin-top:-12px}
@@ -985,12 +986,12 @@ const umstell=x=>{const p=x.findIndex(([,t])=>t==='P'),rest=x.filter((s,i)=>i!==
 
 /* ---------- Aufgaben ---------- */
 const anzahlAufg=()=>{const x=pool()[rnd(pool().length)],n=x.length,o=shuffle([...new Set([n,n-1,n+1,n+2].filter(v=>v>=2))].slice(0,3)).map(String);
-  return {type:'choose',q:'Wie viele Satzglieder hat der Satz?',fig:`<div class="sgsatz">${satzTxt(x)}</div>`,opts:o,ok:o.indexOf(String(n)),zei:true,lob:`Richtig: ${n} Satzglieder – ${x.map(([w])=>w).join(' | ')}.`,tipp:'Stelle den Satz um. Was immer zusammenbleibt, ist ein Satzglied.'};};
+  return {type:'choose',q:'Wie viele Satzglieder hat der Satz?',fig:`<div class="sgsatz">${satzTxt(x)}</div>`,opts:o,ok:o.indexOf(String(n)),zei:true,lob:`Richtig: ${n} Satzglieder – ${x.map(([w])=>w).join(' | ')}.`,tipps:o.map(c=>+c===n?'':+c<n?`${c} sind zu wenige – dann gehörten zwei Teile zusammen. Was kannst du beim Umstellen einzeln nach vorne holen?`:`${c} sind zu viele. Wörter, die beim Umstellen zusammenbleiben, sind ein Satzglied.`),tipp:'Stelle den Satz um. Was immer zusammenbleibt, ist ein Satzglied.'};};
 const natuerlich=U=>{const N=U.filter(u=>u[0][1]==='S'||(u[2]&&u[2][1]==='S'));return N.length?N:U;};
 const umstellWahl=(x0)=>{const x=Array.isArray(x0)?x0:pool()[rnd(pool().length)],U=natuerlich(umstell(x).filter(u=>u[0][0]!==x[0][0]));const ok=satzTxt(U[rnd(U.length)]);
   const p=x.find(([,t])=>t==='P'),rest=x.filter(s=>s!==p);const f1=satzTxt([...rest,p]);
   const ws=x.map(([w])=>w).join(' ').split(' ');const f2=cap1([ws[1],ws[0],...ws.slice(2)].join(' '))+'.';
-  const o=shuffle([...new Set([ok,f1,f2])]);return {type:'choose',q:`Welcher Satz ist richtig umgestellt?<div class="sgsatz klein">${satzTxt(x)}</div>`,opts:o,ok:o.indexOf(ok),col:true,lob:`Richtig: ${ok}`,tipp:'Beim Umstellen bleiben die Satzglieder zusammen – und das Prädikat bleibt an 2. Stelle.'};};
+  const o=shuffle([...new Set([ok,f1,f2])]);return {type:'choose',q:`Welcher Satz ist richtig umgestellt?<div class="sgsatz klein">${satzTxt(x)}</div>`,opts:o,ok:o.indexOf(ok),col:true,lob:`Richtig: ${ok}`,tipps:o.map(y=>y===ok?'':y===f1?`Hier steht das Prädikat „${p[0]}“ am Ende. Im Aussagesatz steht es an 2. Stelle.`:/ /.test(x[0][0])?`„${x[0][0]}“ ist ein Satzglied – diese Wörter bleiben beim Umstellen zusammen.`:'Steht das Prädikat vorne, wird der Satz zur Frage. Im Aussagesatz steht es an 2. Stelle.'),tipp:'Beim Umstellen bleiben die Satzglieder zusammen – und das Prädikat bleibt an 2. Stelle.'};};
 const umstellBau=(x0)=>{const x=Array.isArray(x0)?x0:pool()[rnd(pool().length)],U=umstell(x).filter(u=>u[0][0]!==x[0][0]);
   /* Verb nach vorn ist auch eine richtige Umstellung (dann wird es eine Frage) */
   const pi=x.findIndex(([,t])=>t==='P'),perm=a=>a.length<=1?[a]:a.flatMap((v,i)=>perm(a.filter((_,j)=>j!==i)).map(r=>[v,...r]));
@@ -1001,13 +1002,14 @@ const zeitOrtAufg=()=>{const t=rnd(2)?'Z':'O',P0=pool({mit:[t]}),x=P0[rnd(P0.len
 const objAufg=()=>{const t=rnd(2)?'A':'D',P0=SAETZE.filter(x=>x.some(([,tt])=>tt===t)),x=P0[rnd(P0.length)];return {type:'tap',q:t==='A'?'Tippe das Akkusativobjekt an. <small>(Wen oder was?)</small>':'Tippe das Dativobjekt an. <small>(Wem?)</small>',toks:toksVon(x,tt=>tt===t),end:'.',farbe:SG[t][1],lob:`Richtig: ${x.find(([,tt])=>tt===t)[0]}.`,tipp:t==='A'?'Frage: Wen oder was …?':'Frage: Wem …?'};};
 const bestimmAufg=()=>{const x=pool()[rnd(pool().length)],i=rnd(x.length),t=x[i][1];const arten=KL4()?['P','S','A','D','Z','O']:['P','S','Z','O'];const o=shuffle(arten.filter(a=>a!==t)).slice(0,KL4()?3:3);o.push(t);const oo=shuffle(o);
   const s=cap1(x.map(([w],j)=>j===i?`<span class="sgm">${w}</span>`:w).join(' ')).replace(/^<span class="sgm">(.)/,(m,b)=>`<span class="sgm">${b.toUpperCase()}`)+'.';
-  return {type:'choose',q:'Welches Satzglied ist markiert?',fig:`<div class="sgsatz">${s}</div>`,opts:oo.map(a=>SG[a][0]),ok:oo.indexOf(t),lob:`Richtig: ${SG[t][0]} – ${SG[t][2]}`,tipp:'Stelle die passende Frage: Wer? Was tut? Wen? Wem? Wann? Wo?'};};
+  return {type:'choose',q:'Welches Satzglied ist markiert?',fig:`<div class="sgsatz">${s}</div>`,opts:oo.map(a=>SG[a][0]),ok:oo.indexOf(t),lob:`Richtig: ${SG[t][0]} – ${SG[t][2]}`,tipps:oo.map(a=>a===t?'':`${({P:'Das Prädikat',S:'Das Subjekt',A:'Das Akkusativobjekt',D:'Das Dativobjekt',Z:'Die Zeitangabe',O:'Die Ortsangabe'})[a]} findest du mit „${SG[a][2]}“ Passt diese Frage zum markierten Satzglied?`),tipp:'Stelle die passende Frage: Wer? Was tut? Wen? Wem? Wann? Wo?'};};
 const frageAufg=()=>{const x=pool()[rnd(pool().length)],cand=x.map(([,t],i)=>i).filter(i=>x[i][1]!=='P'),i=cand[rnd(cand.length)],t=x[i][1];
   const p=x.find(([,tt])=>tt==='P')[0],s=x.find(([,tt])=>tt==='S');const subj=s?s[0]:'';
   const F={S:`Wer oder was ${p} …?`,A:`Wen oder was ${p} ${subj} …?`,D:`Wem ${p} ${subj} …?`,Z:`Wann ${p} ${subj} …?`,O:`Wo oder wohin ${p} ${subj} …?`};
   const ok=F[t].replace(/\s+/g,' '),alle=Object.entries(F).filter(([k])=>k!==t&&(KL4()||!['A','D'].includes(k))).map(([,v])=>v.replace(/\s+/g,' '));const o=shuffle([ok,...take(alle,2)]);
+  const antw=q=>{const k=Object.keys(F).find(k=>F[k].replace(/\s+/g,' ')===q),g=k&&x.find(([,tt])=>tt===k);return g?`Auf diese Frage antwortet „${g[0]}“ – nicht der markierte Teil.`:'Auf diese Frage gibt es in diesem Satz keine Antwort. Setze den markierten Teil als Antwort ein.';};
   const sx=cap1(x.map(([w],j)=>j===i?`<span class="sgm">${w}</span>`:w).join(' ')).replace(/^<span class="sgm">(.)/,(m,b)=>`<span class="sgm">${b.toUpperCase()}`)+'.';
-  return {type:'choose',q:'Mit welcher Frage findest du das markierte Satzglied?',fig:`<div class="sgsatz">${sx}</div>`,opts:o,ok:o.indexOf(ok),col:true,lob:`Richtig: ${ok} – ${x[i][0]}.`,tipp:'Setze das markierte Satzglied als Antwort ein.'};};
+  return {type:'choose',q:'Mit welcher Frage findest du das markierte Satzglied?',fig:`<div class="sgsatz">${sx}</div>`,opts:o,ok:o.indexOf(ok),col:true,lob:`Richtig: ${ok} – ${x[i][0]}.`,tipps:o.map(q=>q===ok?'':antw(q)),tipp:'Setze das markierte Satzglied als Antwort ein.'};};
 
 /* ---------- Satzglieder bilden (20.12.): Wörter mit ＋ verbinden, mit ✕ trennen – wie beim Satz des Tages ---------- */
 const sgBildenAufg=x=>({type:'sgbilden',q:'Welche Wörter bilden zusammen ein Satzglied? <small>Verbinde mit ＋, trenne mit ✕.</small>',x,
@@ -1041,7 +1043,8 @@ const gutI=(x,ts)=>x.map((e,j)=>j).filter(j=>ts.includes(x[j][1])&&!(x[j][1]==='
 const frageWahlAufg=(x,ts)=>{const I=gutI(x,ts),i=I[rnd(I.length)];const ok=frageNach(x,i).muster;
   const andere=x.map((e,j)=>j).filter(j=>j!==i&&!(x[j][1]==='P'&&/^(war|beginnt|hält)$/.test(x[j][0]))).map(j=>frageNach(x,j).muster).filter(f=>f!==ok);
   const o=shuffle([ok,...take(andere,2)]);
-  return {type:'choose',q:'Mit welcher Frage findest du das markierte Satzglied?',fig:`<div class="sgsatz">${markiert(x,i)}</div>`,opts:o,ok:o.indexOf(ok),col:true,lob:`Richtig: ${ok} – ${x[i][0]}.`,tipp:`Setze das markierte Satzglied als Antwort ein. ${SG[x[i][1]][2]}`};};
+  const antw=q=>{const j=x.findIndex((e,j)=>j!==i&&frageNach(x,j).muster===q);return j>=0?`Auf diese Frage antwortet „${x[j][0]}“ – nicht der markierte Teil.`:'';};
+  return {type:'choose',q:'Mit welcher Frage findest du das markierte Satzglied?',fig:`<div class="sgsatz">${markiert(x,i)}</div>`,opts:o,ok:o.indexOf(ok),col:true,lob:`Richtig: ${ok} – ${x[i][0]}.`,tipps:o.map(q=>q===ok?'':antw(q)),tipp:`Setze das markierte Satzglied als Antwort ein. ${SG[x[i][1]][2]}`};};
 const frageTippAufg=(x,ts)=>{const I=gutI(x,ts),i=I[rnd(I.length)];const f=frageNach(x,i);
   return {type:'fragetipp',q:'Wie fragt ihr nach dem markierten Satzglied? <small>Tippt ein, was die Kinder sagen.</small>',fig:`<div class="sgsatz">${markiert(x,i)}</div>`,muster:f.muster,alle:f.alle,lob:`Richtig: ${f.muster} – ${x[i][0]}.`};};
 Object.assign(EXTRA_T,{
@@ -1187,14 +1190,15 @@ let ci=-1,S=null,vi=0,cur=null,SET=null;const done={};
 const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s})`;};
 addEventListener('resize',fit);fit();
 document.documentElement.style.setProperty('--theme',PR.farbe);$('titel').textContent=PR.titel;
-function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';}
+function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';
+  /* lange, inhaltliche Rückmeldungen (21.12.): Schrift etwas kleiner, damit sie im Feld bleiben */
+  const st=['l0','l1','l2','l3'];for(const c of st){const s=fb.firstChild;if(!s||s.offsetHeight<=fb.clientHeight-6)break;fb.classList.remove(...st);fb.classList.add(c);}}
 /* ---------- Übungstypen ---------- */
 const T={};
 T.info=s=>({html:s.html});
 /* Video (17.12.): eingebettet über youtube-nocookie; darunter immer ein Link, falls das Einbetten gesperrt ist */
-/* Video-Hinweis (21.12.): Video lädt erst nach „Video laden“; danach in diesem Tab ohne Rückfrage */window.ytOk=window.ytOk||function(){try{return sessionStorage.getItem('yt-ok')==='1'}catch(e){return false}};window.schatzVideo=window.schatzVideo||function(b){try{sessionStorage.setItem('yt-ok','1')}catch(e){}const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(b.dataset.yt)+'?rel=0&autoplay=1';f.title=b.dataset.titel||'Video';f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');f.allowFullscreen=true;b.parentNode.replaceChildren(f)};
 T.video=s=>{const url=s.yt?`https://www.youtube.com/watch?v=${s.yt}`:`https://www.youtube.com/results?search_query=${encodeURIComponent(s.such||s.t)}`;
-  return {html:`<div class="prompt">${s.t}</div>${s.yt?`${ytOk()?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<div class="vrahmen"><button type="button" class="vlade" data-yt="${s.yt}" data-titel="${esc(s.t)}" onclick="schatzVideo(this)" style="all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:#fff;background:linear-gradient(160deg,#2b2f3a,#11141b)"><span class="vplay">▶</span><span style="font-size:30px;font-weight:700">Video laden</span><span style="font-size:20px;line-height:1.35;opacity:.85;max-width:80%">Beim Abspielen werden Daten an YouTube (Google) übertragen.</span></button></div>`}`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
+  return {html:`<div class="prompt">${s.t}</div>${s.yt?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
 /*HANDELN-JS*/
 /* Handeln (19.12.): In „Gemeinsam lösen“ macht die Klasse selbst, was in den Schritten steht.
    Bausteine: legen (verteilen, aufteilen, in Gruppen legen, Stellentafel), feld (Zehner-/Zwanzigerfeld), sprung (Zahlenstrahl), auf (Aufdecken).
@@ -1511,7 +1515,7 @@ T.steps=s=>{if(hHand(s))return handSteps(s);let k=0;const r=()=>{$('stp').innerH
 T.choose=s=>{let sel=-1;const o=()=>[...main.querySelectorAll('.opt')];
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="opts${s.col?' col':''}">${s.opts.map((x,i)=>`<button class="opt${s.zei?' zei':''}" data-i="${i}">${x}</button>`).join('')}</div>`,
     mount(){o().forEach(b=>b.onclick=()=>{sel=+b.dataset.i;o().forEach(x=>x.className='opt'+(s.zei?' zei':'')+(x===b?' sel':''));lueckeFuellen(sel);say();});},
-    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,s.tipp||'Schau noch einmal genau.'];},
+    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,(s.tipps&&s.tipps[sel])||s.tipp||'Schau noch einmal genau.'];},
     solve(){sel=s.ok;o().forEach(x=>{x.classList.remove('sel','wrong');if(+x.dataset.i===s.ok)x.classList.add('right');});lueckeFuellen(s.ok,'ok');}};
   function lueckeFuellen(i,zust){const l=main.querySelector('.lk'),x=s.opts[i];if(!l||x==null||/</.test(x)||x.length>4)return;l.textContent=x;l.className='lk voll'+(zust?' '+zust:'');}};
 T.tap=s=>{const sel=new Set();const ws=()=>[...main.querySelectorAll('.tw')];
