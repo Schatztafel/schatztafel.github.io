@@ -234,6 +234,7 @@ Formen:'<path d="M4 34L13 18l9 16Z" fill="#f7c9bd"/><circle cx="28" cy="13" r="8
 Rechenrahmen:'<rect x="3" y="6" width="34" height="28" rx="3" fill="#fbf4df"/><path d="M3 15h34M3 25h34"/><g fill="#e78970"><circle cx="10" cy="15" r="4"/><circle cx="19" cy="15" r="4"/></g><circle cx="29" cy="25" r="4" fill="#8bbadc"/>',
 Timer:'<circle cx="20" cy="20" r="16" fill="#fff5da"/><path d="M20 8a12 12 0 1 1-12 12h12Z" stroke="none" fill="#ed9a65"/><path d="M20 9v11l-6 4"/>',
 Stoppuhr:'<circle cx="20" cy="23" r="14" fill="#bee1d7"/><path d="M20 3v6M15 3h10M30 13l4-4M20 23l6-6"/>',
+Effekte:'<path d="M8 33L24 17l4 4L12 37Z" fill="#b8a0e0"/><path d="M24 17l3-3 4 4-3 3" fill="#ffd27c"/><path d="M30 4l1.5 4 4 1.5-4 1.5L30 15l-1.5-4-4-1.5 4-1.5ZM11 6l1 2.5 2.5 1-2.5 1L11 13l-1-2.5-2.5-1 2.5-1ZM34 22l1 2 2 1-2 1-1 2-1-2-2-1 2-1Z" fill="#f6c04f" stroke="none"/>',
 Arbeitsphase:'<circle cx="13" cy="13" r="6" fill="#f9ce8d"/><circle cx="28" cy="14" r="5" fill="#b8dcec"/><path d="M3 33q0-12 10-12t10 12Z" fill="#abd8be"/><path d="M23 23q13-4 14 10H27" fill="#e5b3a7"/>',
 'Werkzeuge schließen':'<path d="M10 10l20 20m-20 0L30 10" stroke-width="3.5"/>'
 }
@@ -253,6 +254,7 @@ function setup(){
  const x=bar.querySelector('[title="Werkzeuge schließen"]')
  const add=document.createElement('button');add.type='button';add.className='wz-b';add.title='Haftnotiz';add.setAttribute('aria-label',add.title);add.onclick=note;bar.insertBefore(add,bar.querySelector('[title="Schrift"]'))
  const fo=document.createElement('button');fo.type='button';fo.className='wz-b';fo.title='Formen';fo.setAttribute('aria-label',fo.title);fo.onclick=()=>window.stFormen&&stFormen.offen(fo);bar.insertBefore(fo,x)
+ const ef=document.createElement('button');ef.type='button';ef.className='wz-b';ef.title='Effekte';ef.setAttribute('aria-label',ef.title);ef.onclick=()=>window.stEffekte&&stEffekte.menue(ef);bar.insertBefore(ef,x)
  const area=document.createElement('div');area.className='st-tools'
  for(let b of [...bar.children]){
  if(icons[b.title]){let dot=b.querySelector('.wz-dot');b.innerHTML=ico(b.title);if(dot)b.append(dot)}
@@ -264,7 +266,7 @@ function setup(){
  phaseCards(area.querySelector('[title="Arbeitsphase"]'))
  bar.prepend(area);let tab=one('.wz-tab svg');if(tab)tab.outerHTML=ico('Stift')
 }
-const GRUPPEN=[['Bedienen (nicht malen)','Stift','Textmarker','Radierer','Haftnotiz','Rückgängig'],['Vorhang','Taschenlampe','Schrift','Rechenrahmen','Lineal','Geodreieck','Formen'],['Timer','Stoppuhr','Arbeitsphase']],LOESCHEN='Alles Gemalte löschen'
+const GRUPPEN=[['Bedienen (nicht malen)','Stift','Textmarker','Radierer','Haftnotiz','Rückgängig'],['Vorhang','Taschenlampe','Schrift','Rechenrahmen','Lineal','Geodreieck','Formen'],['Timer','Stoppuhr','Arbeitsphase','Effekte']],LOESCHEN='Alles Gemalte löschen'
 // Die eingebetteten Werkzeugleisten bauen die Karte bei jedem Wechsel neu auf.
 function phaseCards(button){
  if(!button)return
@@ -580,4 +582,116 @@ function ausruesten(k){if(k.__gr)return;k.__gr=1;if(k.parentNode)k.parentNode.cl
     e.addEventListener('pointermove',mv);e.addEventListener('pointerup',up);e.addEventListener('pointercancel',up)});}
 const suche=()=>document.querySelectorAll('.wz-w>.wz-karte').forEach(ausruesten);
 new MutationObserver(suche).observe(document.body,{childList:true});suche();
+}catch(e){}})();
+
+
+/* ===== Effekte (Wunsch 21.12.2026): Bühnenvorhang, Konfetti, Trommelwirbel, Seifenblasen, Pssst, Unschärfe, Applaus =====
+   Wie die Zaubertasten in Canva: über den Knopf „Effekte“ in der Werkzeugleiste oder per Taste (U, C, D, O, Q, B, A; Esc beendet).
+   Bilder gestaltet ChatGPT (bilder/effekte/…webp) – bis sie da sind, zeichnet dieses Skript die Effekte selbst. Töne entstehen im Browser. */
+;(()=>{try{
+if(window.stEffekte)return;
+const Z=2147482990,PFAD='bilder/effekte/';
+const EFF=[['vorhang','Bühnenvorhang','U','🎭'],['konfetti','Konfetti','C','🎉'],['trommel','Trommelwirbel','D','🥁'],['blasen','Seifenblasen','O','🫧'],['pssst','Pssst – leise!','Q','🤫'],['unschaerfe','Unschärfe','B','🌫️'],['applaus','Applaus','A','👏']];
+/* Bilder von ChatGPT nur verwenden, wenn sie wirklich da sind */
+const BILD={};function lade(n){if(n in BILD)return;BILD[n]=null;const i=new Image();i.onload=()=>{BILD[n]=i.src};i.src=PFAD+n+'.webp';}
+['vorhang-links','vorhang-rechts','volant','trommel','pssst','applaus','blase'].concat(EFF.map(e=>'effekt-'+e[0])).forEach(lade);
+/* ---------- Töne ---------- */
+let AC=null;const ac=()=>{try{if(!AC||AC.state==='closed'){const C=window.AudioContext||window.webkitAudioContext;AC=new C();}if(AC.state==='suspended')AC.resume();return AC;}catch(e){return null;}};
+function rauschen(a,sek){const b=a.createBuffer(1,Math.max(1,a.sampleRate*sek),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const q=a.createBufferSource();q.buffer=b;return q;}
+function geraeusch(t0,sek,{typ='bandpass',f=1000,f2=null,q=1,v=.3,an=.01,ab=null}={}){const a=ac();if(!a)return;const t=a.currentTime+t0,n=rauschen(a,sek+.05),fi=a.createBiquadFilter(),g=a.createGain();
+  fi.type=typ;fi.frequency.setValueAtTime(f,t);if(f2)fi.frequency.exponentialRampToValueAtTime(f2,t+sek);fi.Q.value=q;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+an);g.gain.exponentialRampToValueAtTime(.001,t+(ab||sek));
+  n.connect(fi);fi.connect(g);g.connect(a.destination);n.start(t);n.stop(t+sek+.05);}
+function ton(t0,sek,hz,{typ='triangle',v=.2,hz2=null}={}){const a=ac();if(!a)return;const t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();o.type=typ;o.frequency.setValueAtTime(hz,t);if(hz2)o.frequency.exponentialRampToValueAtTime(hz2,t+sek);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+sek);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+sek+.02);}
+const KLANG={
+ vorhang:()=>geraeusch(0,1.3,{typ:'lowpass',f:500,f2:2200,v:.35,an:.4,ab:1.3}),
+ konfetti:()=>{geraeusch(0,.12,{typ:'highpass',f:1500,v:.6,an:.003});[1046.5,1318.5,1568,2093].forEach((f,i)=>ton(.08+i*.07,.5,f,{v:.12}));},
+ trommel:()=>{let t=0;const L=2.2;while(t<L){const st=.06+.5*(t/L);geraeusch(t,.07,{typ:'bandpass',f:2400,q:.8,v:st,an:.002,ab:.07});t+=.045;}
+   geraeusch(L,.5,{typ:'lowpass',f:160,v:.9,an:.003,ab:.5});geraeusch(L,2.4,{typ:'highpass',f:5000,v:.35,an:.005,ab:2.4});},
+ blasen:()=>{for(let i=0;i<9;i++)ton(.2+i*.32+Math.random()*.15,.12,300+Math.random()*500,{typ:'sine',v:.18,hz2:900+Math.random()*600});},
+ pssst:()=>{geraeusch(0,.1,{typ:'bandpass',f:5500,q:2,v:.2});geraeusch(.18,1.3,{typ:'bandpass',f:4800,q:1.5,v:.35,an:.15,ab:1.3});},
+ unschaerfe:()=>ton(0,.6,600,{typ:'sine',v:.08,hz2:300}),
+ applaus:()=>{for(let i=0;i<70;i++){const t=Math.random()*3,v=.15+.35*Math.sin(Math.PI*Math.min(1,t/3));geraeusch(t,.04,{typ:'bandpass',f:1200+Math.random()*1600,q:.7,v,an:.001,ab:.04});}}};
+/* ---------- Ebene ---------- */
+const css=document.createElement('style');css.id='st-effekte-css';css.textContent=`
+.st-eff{position:fixed;inset:0;z-index:${Z};pointer-events:none;overflow:hidden}
+.st-eff.klick{pointer-events:auto;cursor:pointer}
+.st-vh{position:absolute;top:0;bottom:0;width:51%;transition:transform 1.4s cubic-bezier(.6,0,.3,1);background:repeating-linear-gradient(90deg,#8e1424 0,#b51d32 3%,#d02a40 4.5%,#a8182c 6.5%,#7c0f1d 8.5%);box-shadow:inset -18px 0 40px rgba(0,0,0,.35)}
+.st-vh.l{left:0;transform:translateX(-102%)}.st-vh.r{right:0;transform:translateX(102%);box-shadow:inset 18px 0 40px rgba(0,0,0,.35)}
+.st-eff.zu .st-vh{transform:none}
+.st-vh.bild{background-size:100% 100%;background-repeat:no-repeat;box-shadow:none}
+.st-volant{position:absolute;left:0;right:0;top:0;height:12vh;background:radial-gradient(ellipse at 50% 0,#c22437 60%,transparent 62%) 0 0/9vw 12vh repeat-x,linear-gradient(#7c0f1d,#b51d32);border-bottom:6px solid #e8b84a;transform:translateY(-100%);transition:transform .6s}
+.st-volant.bild{background:center top/100% 100% no-repeat;border:0}
+.st-eff.zu .st-volant,.st-eff.offen .st-volant{transform:none}
+.st-hin{position:absolute;bottom:3vh;left:50%;transform:translateX(-50%);font:700 22px 'Trebuchet MS',Arial,sans-serif;color:#fff;background:rgba(0,0,0,.35);padding:8px 18px;border-radius:20px;opacity:0;transition:opacity .4s}
+.st-eff.zu .st-hin{opacity:1;transition-delay:1.4s}
+.st-blase{position:absolute;bottom:-160px;border-radius:50%;background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.95) 0 8%,rgba(255,255,255,.15) 18%,rgba(170,220,255,.18) 55%,rgba(255,170,240,.35) 75%,rgba(120,200,255,.55) 92%,rgba(255,255,255,.2) 100%);box-shadow:inset 0 0 18px rgba(255,255,255,.5);animation:stBlase linear forwards}
+.st-blase.bild{background:center/contain no-repeat;box-shadow:none}
+@keyframes stBlase{to{transform:translate(var(--dx),-125vh)}}
+.st-mitte{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:10px;animation:stPlopp .5s cubic-bezier(.3,1.6,.5,1)}
+.st-mitte .em{font-size:min(34vh,300px);line-height:1;filter:drop-shadow(0 10px 24px rgba(0,0,0,.25))}
+.st-mitte img{width:min(46vh,420px);height:auto;filter:drop-shadow(0 10px 24px rgba(0,0,0,.25))}
+.st-mitte b{font:700 min(12vh,110px) 'Trebuchet MS',Arial,sans-serif;color:#fff;text-shadow:0 4px 0 #2c3e3a,0 8px 30px rgba(0,0,0,.4);-webkit-text-stroke:2px #2c3e3a}
+@keyframes stPlopp{from{transform:translate(-50%,-50%) scale(.2)}to{transform:translate(-50%,-50%) scale(1)}}
+.st-wackel{animation:stWackel .09s linear infinite}@keyframes stWackel{0%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}100%{transform:rotate(-4deg)}}
+.st-blitz{position:absolute;inset:0;background:radial-gradient(circle,#fff8d0,rgba(255,240,180,0) 70%);animation:stBlitz .7s ease-out forwards}@keyframes stBlitz{from{opacity:1}to{opacity:0}}
+.st-unsch{position:absolute;inset:0;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:rgba(255,255,255,.08);transition:opacity .5s;opacity:0}
+.st-eff.zu .st-unsch{opacity:1}
+.st-klatsch{position:absolute;font-size:min(14vh,120px);animation:stKlatsch 1.1s ease-out forwards}.st-klatsch img{width:min(16vh,140px)}
+@keyframes stKlatsch{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.1);opacity:1}100%{transform:translateY(-12vh) scale(1);opacity:0}}
+#st-effmenue{position:fixed;z-index:2147482999;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:min(430px,94vw);padding:14px;background:#fffefa;border:1px solid #bfd7ca;border-radius:18px;box-shadow:0 12px 36px #12302740;font:700 18px 'Trebuchet MS',Arial,sans-serif;color:#1f493f}
+#st-effmenue h4{grid-column:1/-1;margin:0 0 2px;font-size:20px}
+#st-effmenue button{display:flex;align-items:center;gap:10px;min-height:70px;padding:6px 12px;border:2px solid #e3ebe6;border-radius:14px;background:#fff;color:#1f493f;font:700 19px 'Trebuchet MS',Arial,sans-serif;text-align:left;cursor:pointer;touch-action:manipulation}
+#st-effmenue button .i{font-size:36px;width:48px;height:48px;display:grid;place-items:center;flex:none}#st-effmenue button .i img{width:48px;height:48px;object-fit:contain}
+#st-effmenue button kbd{margin-left:auto;font:700 15px 'Trebuchet MS',Arial,sans-serif;background:#eef3f0;border:1px solid #cfdcd5;border-radius:7px;padding:2px 8px;color:#41665a}
+#st-effmenue button[aria-pressed=true]{border-color:#42806a;background:#e4f4ed}
+#st-effmenue .tipp{grid-column:1/-1;font-size:15px;font-weight:400;color:#5a6a66;margin-top:2px}
+@media print{.st-eff,#st-effmenue{display:none!important}}`;
+document.head.append(css);
+const EB={};
+function ebene(n,klick){let e=EB[n];if(!e||!e.isConnected){e=document.createElement('div');e.className='st-eff st-eff-'+n+(klick?' klick':'');document.body.append(e);EB[n]=e;}return e;}
+const weg=(n,ms)=>setTimeout(()=>{const e=EB[n];if(e&&e.isConnected&&!e.classList.contains('zu')&&!e.classList.contains('offen'))e.remove();},ms);
+/* ---------- die Effekte ---------- */
+const AN={};
+const E={
+ vorhang(){const e=ebene('vorhang',true);if(!e.firstChild){const l=BILD['vorhang-links'],r=BILD['vorhang-rechts'],v=BILD['volant'];
+    e.innerHTML=`<div class="st-vh l${l?' bild':''}" style="${l?`background-image:url(${l})`:''}"></div><div class="st-vh r${r?' bild':''}" style="${r?`background-image:url(${r})`:''}"></div><div class="st-volant${v?' bild':''}" style="${v?`background-image:url(${v})`:''}"></div><div class="st-hin">Antippen oder U öffnet den Vorhang</div>`;
+    e.onclick=()=>E.vorhang();void e.offsetWidth;}
+  const zu=!e.classList.contains('zu');KLANG.vorhang();AN.vorhang=zu;
+  if(zu){e.classList.add('zu','klick');e.classList.remove('offen');}
+  else{e.classList.remove('zu');e.classList.add('offen');e.classList.remove('klick');setTimeout(()=>{if(!e.classList.contains('zu'))e.remove();},1500);}
+  menueZeigen();},
+ konfetti(){KLANG.konfetti();const e=ebene('konfetti');const c=document.createElement('canvas');c.width=innerWidth;c.height=innerHeight;c.style.cssText='position:absolute;inset:0;width:100%;height:100%';e.append(c);
+  const x=c.getContext('2d'),F=['#f5c542','#e2483d','#2f8a5f','#2f6fd0','#7b3fb5','#ff8fb3','#2ec4d6'],T=[];
+  for(let i=0;i<240;i++){const links=i%2===0;T.push({x:links?-10:c.width+10,y:c.height*(.55+Math.random()*.3),vx:(links?1:-1)*(6+Math.random()*12),vy:-(12+Math.random()*16),w:8+Math.random()*10,h:6+Math.random()*8,r:Math.random()*6,vr:(Math.random()-.5)*.4,f:F[i%F.length]});}
+  const t0=performance.now();(function schritt(t){const dt=Math.min(40,t-(schritt.l||t))/16.7;schritt.l=t;x.clearRect(0,0,c.width,c.height);
+    T.forEach(p=>{p.vy+=.35*dt;p.vx*=.992;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.f;x.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*2)));x.restore();});
+    if(t-t0<4200&&c.isConnected)requestAnimationFrame(schritt);else c.remove();})(t0);weg('konfetti',4400);},
+ trommel(){KLANG.trommel();const e=ebene('trommel');const b=BILD.trommel;const m=document.createElement('div');m.className='st-mitte';m.innerHTML=b?`<img src="${b}" alt="" class="st-wackel">`:`<span class="em st-wackel">🥁</span>`;e.append(m);
+  setTimeout(()=>{m.querySelector('.st-wackel')?.classList.remove('st-wackel');const f=document.createElement('div');f.className='st-blitz';e.append(f);m.insertAdjacentHTML('beforeend','<b>Tadaa!</b>');},2200);
+  setTimeout(()=>m.remove(),3600);weg('trommel',3700);},
+ blasen(){KLANG.blasen();const e=ebene('blasen'),b=BILD.blase;for(let i=0;i<26;i++){const d=document.createElement('div'),g=50+Math.random()*130;d.className='st-blase'+(b?' bild':'');
+   d.style.cssText=`left:${Math.random()*96}%;width:${g}px;height:${g}px;--dx:${(Math.random()-.5)*200}px;animation-duration:${4+Math.random()*3}s;animation-delay:${Math.random()*2.2}s;${b?`background-image:url(${b})`:''}`;e.append(d);setTimeout(()=>d.remove(),9500);}weg('blasen',9600);},
+ pssst(){KLANG.pssst();const e=ebene('pssst');const b=BILD.pssst;const m=document.createElement('div');m.className='st-mitte';m.innerHTML=(b?`<img src="${b}" alt="">`:`<span class="em">🤫</span>`)+'<b>Pssst!</b>';e.append(m);setTimeout(()=>{m.style.transition='opacity .5s';m.style.opacity=0;},2600);setTimeout(()=>m.remove(),3200);weg('pssst',3300);},
+ unschaerfe(){const e=ebene('unschaerfe',true);if(!e.firstChild){e.innerHTML='<div class="st-unsch"></div><div class="st-hin" style="opacity:1">Antippen oder B macht wieder scharf</div>';e.onclick=()=>E.unschaerfe();void e.offsetWidth;}
+  const an=!e.classList.contains('zu');AN.unschaerfe=an;KLANG.unschaerfe();if(an)e.classList.add('zu');else{e.classList.remove('zu');setTimeout(()=>{if(!e.classList.contains('zu'))e.remove();},550);}menueZeigen();},
+ applaus(){KLANG.applaus();const e=ebene('applaus'),b=BILD.applaus;for(let i=0;i<14;i++)setTimeout(()=>{const d=document.createElement('div');d.className='st-klatsch';d.style.left=(5+Math.random()*85)+'%';d.style.top=(15+Math.random()*65)+'%';d.innerHTML=b?`<img src="${b}" alt="">`:'👏';e.append(d);setTimeout(()=>d.remove(),1200);},i*200);weg('applaus',4200);}};
+function alleAus(){['vorhang','unschaerfe'].forEach(n=>{if(AN[n])E[n]();});['konfetti','trommel','blasen','pssst','applaus'].forEach(n=>{const e=EB[n];if(e&&e.isConnected)e.remove();});}
+/* ---------- Menü in der Werkzeugleiste ---------- */
+let MEN=null,MKNOPF=null;
+function menueZeigen(){if(!MEN||!MEN.isConnected)return;MEN.querySelectorAll('[data-e]').forEach(b=>b.setAttribute('aria-pressed',String(!!AN[b.dataset.e])));}
+function menue(knopf){if(MEN&&MEN.isConnected){MEN.remove();MEN=null;return;}MKNOPF=knopf;
+  MEN=document.createElement('div');MEN.id='st-effmenue';
+  MEN.innerHTML='<h4>✨ Effekte</h4>'+EFF.map(([k,n,t,em])=>{const b=BILD['effekt-'+k];return `<button type="button" data-e="${k}" aria-pressed="${!!AN[k]}"><span class="i">${b?`<img src="${b}" alt="">`:em}</span>${n}<kbd>${t}</kbd></button>`;}).join('')+'<div class="tipp">Tasten wie in Canva: U, C, D, O, Q, B, A · Esc beendet alles. Vorhang und Unschärfe bleiben, bis man sie noch einmal antippt.</div>';
+  document.body.append(MEN);const r=knopf.getBoundingClientRect(),bar=knopf.closest('.wz-bar'),br=bar?bar.getBoundingClientRect():r;
+  const w=MEN.offsetWidth,h=MEN.offsetHeight;MEN.style.left=(br.right+12+w<innerWidth?br.right+12:Math.max(8,br.left-12-w))+'px';MEN.style.top=Math.max(8,Math.min(innerHeight-h-8,r.top-h/2))+'px';
+  MEN.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const k=b.dataset.e;if(MEN){MEN.remove();MEN=null;}E[k]();});
+  setTimeout(()=>{const aus=ev=>{if(MEN&&!MEN.contains(ev.target)&&ev.target!==knopf&&!knopf.contains(ev.target)){MEN.remove();MEN=null;}if(!MEN)removeEventListener('pointerdown',aus,true);};addEventListener('pointerdown',aus,true);},0);}
+/* ---------- Tasten ---------- */
+const TASTE={u:'vorhang',c:'konfetti',d:'trommel',o:'blasen',q:'pssst',b:'unschaerfe',a:'applaus'};
+document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;
+  if(t&&(/INPUT|TEXTAREA|SELECT/.test(t.tagName)||t.isContentEditable))return;
+  if(e.key==='Escape'){if(Object.values(EB).some(x=>x&&x.isConnected))alleAus();return;}
+  const k=TASTE[(e.key||'').toLowerCase()];if(k){e.preventDefault();E[k]();}});
+window.stEffekte={menue,E,alleAus};
 }catch(e){}})();
