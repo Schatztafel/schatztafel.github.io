@@ -136,7 +136,9 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
 .geheim{display:flex;flex-direction:column;align-items:center;gap:18px}.abc{display:grid;grid-template-columns:repeat(13,1fr);gap:4px;font-size:20px}.abc span{background:#fff;border-radius:8px;padding:2px 6px;display:flex;gap:4px;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.12)}.abc b{color:#c8362e}
 .gw{display:flex;align-items:center;gap:12px;font-size:28px}.gw em{font-style:normal;font-weight:700;width:110px}.gz{width:78px;height:78px;border-radius:14px;background:#fff;border:4px solid #d9a21b;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:700}
 .wbox2{display:flex;flex-direction:column;align-items:center;gap:6px}.wreihe{display:flex;gap:8px;justify-content:center}.wfig{display:flex;flex-direction:column;align-items:center;font-size:22px;margin-top:-10px}.wfig svg{margin-bottom:-14px}
-.hinw{margin:0;padding:10px 26px 10px 46px;background:#fff;border-radius:16px;font-size:26px;line-height:1.35;box-shadow:0 3px 10px rgba(0,0,0,.1);max-width:900px}.rad.zeichen .wert{font-size:76px;line-height:64px}.rad.lang .wert{font-size:26px;min-width:150px}
+.hinw{margin:0;padding:10px 26px 10px 46px;background:#fff;border-radius:16px;font-size:26px;line-height:1.35;box-shadow:0 3px 10px rgba(0,0,0,.1);max-width:900px}.rad.zeichen .wert{font-size:76px;line-height:64px}
+/* 21.12.: große Satzzeichen ragten über die ▲-Knöpfe und schluckten das Antippen */
+.rad .wert{pointer-events:none}.rad button{position:relative;z-index:1}.rad.lang .wert{font-size:26px;min-width:150px}
 .schloss-btns{display:flex;gap:14px;margin-top:22px}
 .quer .gruppen{flex-direction:column;gap:10px}.quer .gruppe{flex-direction:row;gap:14px}.quer .glbl{min-width:80px;justify-content:flex-end}
 .quer .rad{flex-direction:row}.quer .rad button{width:56px;min-width:56px;height:64px}.quer .rad .wert{min-width:230px;font-size:32px}

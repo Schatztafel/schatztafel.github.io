@@ -1125,6 +1125,49 @@ const SCHILD={
  einbahn:{n:'Einbahnstraße',h:'Alle fahren nur in eine Richtung.',f:'h',svg:`<rect x="2" y="28" width="96" height="44" rx="5" fill="#1f5fbf" stroke="#fff" stroke-width="3"/><path d="M12 50 L68 50" stroke="#fff" stroke-width="10"/><path d="M64 35 L89 50 L64 65 Z" fill="#fff"/>`},
  zebra:{n:'Zebrastreifen',h:'Hier dürfen Fußgänger über die Straße.',f:'h',svg:`<rect x="4" y="4" width="92" height="92" rx="7" fill="#1f5fbf" stroke="#fff" stroke-width="3"/><path d="M50 13 L89 84 L11 84 Z" fill="#fff"/><path d="M28 78 L72 78" stroke="#111" stroke-width="5" stroke-dasharray="6 5"/><g transform="translate(50 30) scale(.55)">${frFuss('#111')}</g>`}};
 const schild=(k,g=120)=>`<svg class="schild" width="${g}" height="${g}" viewBox="0 0 100 100" aria-hidden="true">${SCHILD[k].svg}</svg>`;
+
+/* ---------- Weitere Verkehrszeichen für die Kachel „Alle Verkehrsschilder“ (21.12.2026), selbst gezeichnet ---------- */
+const frFig=(c,w=6)=>`<g fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">`;
+const frRing=`<circle cx="50" cy="50" r="44" fill="#fff" stroke="#d0021b" stroke-width="9"/>`;
+const frBlau=`<circle cx="50" cy="50" r="46" fill="#1f5fbf" stroke="#fff" stroke-width="3"/>`;
+Object.assign(SCHILD,{
+ kreuzung:{n:'Kreuzung – rechts vor links',h:'An der nächsten Kreuzung gilt: rechts vor links.',f:'g',svg:`${frDreieck}<path d="M50 36 V80 M30 60 H70" stroke="#111" stroke-width="9"/>`},
+ kinder:{n:'Kinder',h:'Achtung, Kinder! Hier ist oft eine Schule oder ein Spielplatz.',f:'g',svg:`${frDreieck}<g fill="#111"><circle cx="40" cy="37" r="5"/><circle cx="60" cy="49" r="4"/></g>${frFig('#111',5)}<path d="M40 44 L42 61 L34 77 M42 61 L49 75 M40 48 L30 58 M40 48 L52 60 M60 55 L61 67 L55 78 M61 67 L67 77 M60 58 L54 61 M60 58 L68 64"/></g><rect x="32" y="45" width="8" height="10" rx="2" fill="#111" transform="rotate(-12 36 50)"/>`},
+ fussg:{n:'Fußgänger',h:'Achtung, hier gehen oft Fußgänger über die Straße.',f:'g',svg:`${frDreieck}<g transform="translate(50 26) scale(.68)">${frFuss('#111')}</g>`},
+ radv:{n:'Radverkehr',h:'Achtung, hier fahren oft Radfahrer – zum Beispiel, weil ein Radweg kreuzt.',f:'g',svg:`${frDreieck}<g transform="translate(23 37) scale(.54)">${frBike('#111')}</g><g fill="#111"><circle cx="49" cy="40" r="4.5"/></g>${frFig('#111',5)}<path d="M48 46 L45 58 L52 66 M47 50 L57 53"/></g>`},
+ ampel:{n:'Ampel',h:'Achtung, gleich kommt eine Ampel.',f:'g',svg:`${frDreieck}<rect x="41" y="34" width="18" height="46" rx="6" fill="#111"/><circle cx="50" cy="43" r="5.5" fill="#e2231a"/><circle cx="50" cy="57" r="5.5" fill="#f6c200"/><circle cx="50" cy="71" r="5.5" fill="#1f9d4a"/>`},
+ baustelle:{n:'Baustelle',h:'Achtung, hier wird an der Straße gearbeitet. Fahr langsam!',f:'g',svg:`${frDreieck}<g fill="#111"><circle cx="40" cy="44" r="5"/><path d="M52 80 Q62 64 74 80Z"/></g>${frFig('#111',5)}<path d="M42 50 L47 64 L40 79 M47 64 L54 78 M43 54 L56 58 M56 58 L66 72"/></g><path d="M62 68 L71 75 L67 79Z" fill="#111"/>`},
+ verengt:{n:'Verengte Fahrbahn',h:'Achtung, die Straße wird schmaler.',f:'g',svg:`${frDreieck}${frFig('#111',6)}<path d="M33 81 V68 Q33 60 42 54 V36 M67 81 V68 Q67 60 58 54 V36"/></g>`},
+ bahn:{n:'Bahnübergang',h:'Achtung, gleich kommt ein Bahnübergang. Langsam fahren!',f:'g',svg:`${frDreieck}<g fill="#111"><rect x="30" y="58" width="34" height="14" rx="2"/><rect x="56" y="46" width="14" height="26" rx="2"/><rect x="34" y="48" width="6" height="10"/><path d="M28 72 h44 v3 h-44z"/><circle cx="38" cy="77" r="5"/><circle cx="52" cy="77" r="5"/><circle cx="64" cy="77" r="5"/></g><rect x="58" y="49" width="9" height="8" fill="#fff"/>`},
+ andreas:{n:'Andreaskreuz',h:'Hier kreuzen Schienen. Der Zug hat immer Vorrang – warten!',f:'v',svg:`<g transform="rotate(35 50 50)"><rect x="8" y="42" width="84" height="16" fill="#fff" stroke="#d0021b" stroke-width="3"/><path d="M8 42 h12 v16 h-12zM80 42 h12 v16 h-12zM44 42 h12 v16 h-12z" fill="#d0021b"/></g><g transform="rotate(-35 50 50)"><rect x="8" y="42" width="84" height="16" fill="#fff" stroke="#d0021b" stroke-width="3"/><path d="M8 42 h12 v16 h-12zM80 42 h12 v16 h-12z" fill="#d0021b"/></g>`},
+ fstrasse:{n:'Fahrradstraße',h:'Eine Straße für Radfahrer. Sie dürfen nebeneinander fahren. Autos nur, wenn ein Zusatzschild es erlaubt.',f:'b',svg:`<rect x="6" y="6" width="88" height="88" rx="8" fill="#1f5fbf" stroke="#fff" stroke-width="3"/><circle cx="50" cy="40" r="26" fill="#fff"/><g transform="translate(26 18) scale(.48)">${frBike('#1f5fbf')}</g><text x="50" y="84" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff" font-family="Arial,sans-serif">Fahrradstraße</text>`},
+ rechts:{n:'Fahrtrichtung rechts',h:'Hier musst du nach rechts fahren.',f:'b',svg:`${frBlau}<path d="M40 80 V52 Q40 40 52 40 H60" stroke="#fff" stroke-width="10" fill="none"/><path d="M58 26 L80 40 L58 54Z" fill="#fff"/>`},
+ rechtsvorbei:{n:'Rechts vorbei',h:'Fahre rechts an diesem Hindernis vorbei.',f:'b',svg:`${frBlau}<path d="M28 28 L62 62" stroke="#fff" stroke-width="10"/><path d="M76 76 L50 74 L74 50Z" fill="#fff"/>`},
+ haltestelle:{n:'Haltestelle',h:'Hier hält der Bus. Pass auf Menschen auf, die ein- und aussteigen.',f:'h',svg:`<circle cx="50" cy="50" r="44" fill="#f6c200" stroke="#1f9d4a" stroke-width="8"/><text x="50" y="66" text-anchor="middle" font-size="46" font-weight="800" fill="#1f9d4a" font-family="Arial,sans-serif">H</text>`},
+ fzverbot:{n:'Verbot für Fahrzeuge aller Art',h:'Hier darf kein Fahrzeug fahren – auch kein Fahrrad. Schieben ist erlaubt.',f:'r',svg:frRing},
+ fussverbot:{n:'Verbot für Fußgänger',h:'Hier dürfen keine Fußgänger gehen.',f:'r',svg:`${frRing}<g transform="translate(50 15) scale(.72)">${frFuss('#111')}</g>`},
+ vfende:{n:'Ende der Vorfahrtstraße',h:'Hier endet die Vorfahrtstraße. An der nächsten Kreuzung hast du nicht mehr automatisch Vorfahrt.',f:'v',svg:`<defs><clipPath id="vfeR"><path d="M50 16 L84 50 L50 84 L16 50 Z"/></clipPath></defs><path d="M50 3 L97 50 L50 97 L3 50 Z" fill="#fff" stroke="#444" stroke-width="2"/><path d="M50 16 L84 50 L50 84 L16 50 Z" fill="#f6c200"/><g clip-path="url(#vfeR)" stroke="#333" stroke-width="2.4">${[0,1,2,3,4,5,6].map(i=>`<path d="M${i*10-4} ${8} L${i*10+58} ${70}"/>`).join('')}</g>`},
+ spielstr:{n:'Verkehrsberuhigter Bereich',h:'Hier dürfen Kinder überall spielen. Autos fahren nur ganz langsam (Schritttempo).',f:'h',svg:`<rect x="3" y="20" width="94" height="60" rx="6" fill="#1f5fbf" stroke="#fff" stroke-width="3"/><g fill="#fff"><path d="M10 72 V48 L22 38 L34 48 V72Z"/><circle cx="44" cy="40" r="3.6"/><circle cx="58" cy="53" r="2.8"/><circle cx="68" cy="66" r="4"/><path d="M70 72 h22 v-8 l-4 -7 h-12 l-4 7 h-2z"/><circle cx="76" cy="73" r="3.2"/><circle cx="88" cy="73" r="3.2"/></g><rect x="17" y="56" width="10" height="16" fill="#1f5fbf"/>${frFig('#fff',3.4)}<path d="M44 45 L44 58 L40 70 M44 58 L48 70 M44 49 L38 55 M44 49 L50 54 M58 57 L58 65 L55 72 M58 65 L62 72 M58 60 L63 63"/></g>`}});
+/* Die drei Arten nach der Straßenverkehrs-Ordnung: Gefahrzeichen, Vorschriftzeichen, Richtzeichen */
+const VZ_KAT={G:['Gefahrzeichen','warnen: Achtung!','Dreieck mit rotem Rand',AC[2],'⚠️'],V:['Vorschriftzeichen','sagen, was du tun musst oder nicht darfst','meist rund',AC[1],'⛔'],R:['Richtzeichen','geben Hinweise','meist eckig und blau',AC[3],'ℹ️']};
+const VZ={G:['gefahr','kreuzung','kinder','fussg','radv','ampel','baustelle','verengt','bahn'],
+  V:['stop','vg','andreas','radweg','gehweg','gehrad','fstrasse','rechts','rechtsvorbei','haltestelle','fzverbot','radverbot','fussverbot','einfahrt'],
+  R:['vfn','vfs','vfende','einbahn','zebra','spielstr']};
+const VZ_AUSN=['stop','vg','vfn','vfs','vfende'];/* Vorfahrtschilder: Form passt nicht zur Regel */
+const vzKat=k=>Object.keys(VZ).find(c=>VZ[c].includes(k));
+const VZ_ALLE=[...VZ.G,...VZ.V,...VZ.R];
+const vzKarte=(k,g=96,w)=>`<div class="vzk"${w?` style="width:${w}px"`:''}>${schild(k,g)}<b>${SCHILD[k].n}</b><small>${SCHILD[k].h}</small></div>`;
+const vzGrid=(ks,g=86,w)=>`<div class="vzgrid">${ks.map(k=>vzKarte(k,g,w)).join('')}</div>`;
+/* Schilder-Lexikon: Kategorie wählen, Schild antippen – groß mit Name und Bedeutung */
+Object.assign(EXTRA_T,{lexikon:s=>{let kat='alle',akt=null;
+  const liste=()=>kat==='alle'?VZ_ALLE:VZ[kat];
+  const draw=()=>{main.querySelector('.lxtabs').innerHTML=[['alle','Alle'],...Object.entries(VZ_KAT).map(([k,v])=>[k,v[0]])].map(([k,t])=>`<button class="lxt ${kat===k?'an':''}" data-k="${k}" style="--k:${k==='alle'?'#56657a':VZ_KAT[k][3]}">${t}</button>`).join('');
+    main.querySelector('.lxgrid').innerHTML=liste().map(k=>`<button class="lxs ${akt===k?'an':''}" data-s="${k}" aria-label="${SCHILD[k].n}">${schild(k,kat==='alle'?78:104)}</button>`).join('');
+    const d=main.querySelector('.lxdetail');if(!akt){d.innerHTML='<div class="lxleer">👆 Tippe ein Schild an.</div>';}else{const c=vzKat(akt),K=VZ_KAT[c];
+      d.innerHTML=`${schild(akt,230)}<b>${SCHILD[akt].n}</b><p>${SCHILD[akt].h}</p><span class="lxkat" style="--k:${K[3]}">${K[4]} ${K[0]}</span>${VZ_AUSN.includes(akt)?'<small>Vorsicht: ein Vorfahrtschild – die Form passt nicht zur Regel.</small>':''}`;}
+    main.querySelectorAll('.lxt').forEach(b=>b.onclick=()=>{kat=b.dataset.k;if(akt&&kat!=='alle'&&!VZ[kat].includes(akt))akt=null;draw();});
+    main.querySelectorAll('.lxs').forEach(b=>b.onclick=()=>{akt=b.dataset.s;draw();});};
+  return {html:`<div class="prompt">${s.q}</div><div class="lxtabs"></div><div class="lxwrap"><div class="lxgrid"></div><div class="lxdetail"></div></div>`,mount(){draw();}};}});
 const FORM={g:['⚠️ Gefahr','Dreieck mit rotem Rand',AC[2]],r:['⛔ Verbot','rund mit rotem Rand','#c8362e'],b:['🔵 Gebot','rund und blau',AC[1]],h:['ℹ️ Hinweis','eckig und blau',AC[3]]};
 
 /* ---------- Kreuzung zum Fahren ---------- */
@@ -1280,6 +1323,17 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .rkemo{display:inline-flex;align-items:center;font-size:34px;flex:none}.rkemo .licon{width:46px!important;height:46px!important}.rkemo .schild{width:46px;height:46px}
 .fliste div{background:#fff;border-radius:18px;padding:9px 16px;font-size:28px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .fliste .emo{font-size:44px}.fliste.eins{grid-template-columns:1fr}.fliste.eins{gap:7px}.fliste.eins div{padding-top:5px;padding-bottom:5px}
+.vzgrid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.vzk{background:#fff;border-radius:16px;padding:10px 12px;width:262px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.vzk b{font-size:28px;line-height:1.15}.vzk small{font-size:22px;line-height:1.3;color:#5a6670}
+.vzimpuls{display:flex;flex-wrap:wrap;gap:26px;justify-content:center;max-width:1100px}
+.vzausn{display:flex;gap:30px;justify-content:center}.vzausn>div{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:flex-start;max-width:600px}.vzausn .lxkat{width:100%;text-align:center}
+.lxtabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:4px 0 10px}.lxt{font:700 24px GrundL,AndikaL,Arial,sans-serif;border:4px solid var(--k);border-radius:16px;background:#fff;color:var(--k);padding:6px 18px;cursor:pointer}.lxt.an{background:var(--k);color:#fff}
+.lxwrap{display:flex;gap:24px;align-items:stretch;justify-content:center;width:100%;max-width:1500px}
+.lxgrid{flex:1;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;justify-content:center}.lxs{background:#fff;border:3px solid #e3e8ec;border-radius:14px;padding:4px;cursor:pointer;line-height:0}.lxs.an{border-color:#a8323e;box-shadow:0 0 0 3px #a8323e55}
+.lxdetail{width:440px;flex:none;background:#fff;border-radius:24px;padding:16px 20px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.lxdetail b{font-size:32px;line-height:1.15}.lxdetail p{font-size:24px;line-height:1.35;margin:0}.lxdetail small{font-size:18px;color:#a8323e}.lxleer{font-size:28px;color:#8a949c;margin:auto}
+.lxkat{display:inline-block;background:var(--k);color:#fff;font-weight:700;font-size:20px;border-radius:12px;padding:4px 14px}
+.vzkarte{display:inline-flex;line-height:0}.vzopt{display:inline-flex;line-height:0}
 .schilder{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
 .schilder>div{background:#fff;border-radius:16px;padding:8px 10px;text-align:center;width:170px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .schilder b{display:block;font-size:20px;line-height:1.15;margin-top:4px}
@@ -1363,6 +1417,42 @@ const THEMEN=[
   {b:'Was bedeutet das Schild?',type:'choose',icon:'choose',txt:'6 Schilder · immer neu',gen:m=>take(Object.keys(SCHILD),6).map(k=>{const o=shuffle([SCHILD[k].n,...take(Object.keys(SCHILD).filter(x=>x!==k),2).map(x=>SCHILD[x].n)]);return {type:'choose',q:'Wie heißt dieses Schild?',fig:schild(k,190),opts:o,ok:o.indexOf(SCHILD[k].n),col:true,lob:`Richtig: ${SCHILD[k].n}. ${SCHILD[k].h}`};})},
   {b:'Schilder-Memory',type:'memory',icon:'stern',game:true,gen:m=>{const s={frage:'Findet die Paare: Schild und Name.'};s.neu=()=>{s.paare=take(Object.keys(SCHILD),6).map(k=>({a:SCHILD[k].n,b:schild(k,84)}));};s.neu();return [s];}},
   {b:'Form und Farbe',type:'choose',icon:'choose',txt:'6 Schilder · immer neu',mehr:true,gen:m=>take(['gefahr','radverbot','einfahrt','radweg','gehweg','gehrad','einbahn','zebra'],6).map(k=>{const f=SCHILD[k].f,o=['g','r','b','h'];return {type:'choose',q:'Was für ein Schild ist das? Schau auf Form und Farbe.',fig:schild(k,180),opts:o.map(x=>FORM[x][0]),ok:o.indexOf(f),lob:`Richtig: ${FORM[f][0].slice(2)} – ${FORM[f][1]}. Es heißt „${SCHILD[k].n}“.`};})}],
+ druck:[DRUCK_SCHILD]},
+
+/* ===== 4b Alle Verkehrsschilder (21.12.2026) ===== */
+{t:'Alle Verkehrsschilder',kurz:'Gefahr-, Vorschrift-, Richtzeichen',c:'#a8323e',sym:schild('kinder',70),
+ ziel:['Ich kenne die drei Arten von Verkehrszeichen.','Ich weiß, wie wichtige Schilder heißen und was sie bedeuten.'],
+ impuls:{q:'Welche Schilder gehören zusammen?',fig:`<div class="vzimpuls">${['kinder','radweg','zebra','ampel','einfahrt','einbahn'].map(k=>schild(k,150)).join('')}</div>`,sub:'Schaut auf Form und Farbe. Was fällt euch auf?'},
+ info:[kasten(VZ_KAT.G[3],symTxt('⚠️',92,40),'Gefahrzeichen (1)','Dreieck mit rotem Rand – sie warnen: Achtung!',vzGrid(VZ.G.slice(0,5),124,206)),
+  kasten(VZ_KAT.G[3],symTxt('⚠️',92,40),'Gefahrzeichen (2)','Dreieck mit rotem Rand – sie warnen: Achtung!',vzGrid(VZ.G.slice(5),150)),
+  kasten(VZ_KAT.V[3],symTxt('⛔',92,40),'Vorschriftzeichen: Verbote','rund mit rotem Rand – das darfst du hier nicht',vzGrid(['fzverbot','radverbot','fussverbot','einfahrt'],150)),
+  kasten(VZ_KAT.V[3],symTxt('🔵',92,40),'Vorschriftzeichen: Gebote (1)','meist rund und blau – das musst du hier tun',vzGrid(['radweg','gehweg','gehrad'],160)),
+  kasten(VZ_KAT.V[3],symTxt('🔵',92,40),'Vorschriftzeichen: Gebote (2)','meist rund und blau – das musst du hier tun',vzGrid(['fstrasse','rechts','rechtsvorbei'],160)),
+  kasten(VZ_KAT.V[3],symTxt('🛑',92,40),'Vorschriftzeichen: besondere Formen','auch diese Schilder musst du befolgen',vzGrid(['stop','vg','andreas','haltestelle'],150)),
+  kasten(VZ_KAT.R[3],symTxt('ℹ️',92,40),'Richtzeichen (1)','meist eckig und blau – sie geben Hinweise',vzGrid(VZ.R.slice(0,3),150)),
+  kasten(VZ_KAT.R[3],symTxt('ℹ️',92,40),'Richtzeichen (2)','meist eckig und blau – sie geben Hinweise',vzGrid(VZ.R.slice(3),150)),
+  {mehr:true,html:kasten('#a8323e',symTxt('❗',92,40),'Vorsicht, Ausnahmen!','Bei den Vorfahrtschildern passt die Form nicht zur Regel',`<div class="vzausn"><div><span class="lxkat" style="--k:${VZ_KAT.V[3]}">⛔ Vorschriftzeichen</span>${['stop','vg'].map(k=>vzKarte(k,100)).join('')}</div><div><span class="lxkat" style="--k:${VZ_KAT.R[3]}">ℹ️ Richtzeichen</span>${['vfn','vfs','vfende'].map(k=>vzKarte(k,100)).join('')}</div></div><div class="sub" style="margin:0">„Vorfahrt gewähren“ ist ein Dreieck – aber kein Gefahrzeichen. „Vorfahrt an der nächsten Kreuzung“ ist ein Dreieck – aber ein Richtzeichen. Diese Schilder muss man sich merken.</div>`)}],
+ mit:[{q:'Wir ordnen die Schilder in drei Gruppen',fig:`<div class="vzimpuls">${['kinder','ampel','radverbot','radweg','einbahn','zebra'].map(k=>schild(k,130)).join('')}</div>`,steps:[
+   'Schaut euch die Schilder genau an: Welche sehen sich ähnlich?',
+   gFrage('Welche Form haben Gefahrzeichen?','ein Dreieck mit rotem Rand',['ein blauer Kreis','ein blaues Rechteck'],'Gefahrzeichen sind Dreiecke mit rotem Rand. Sie warnen: Achtung!'),
+   gFrage('Was zeigt ein runder Kreis mit rotem Rand?','ein Verbot',['einen Hinweis','eine Gefahr'],'Rund mit rotem Rand heißt: Das ist hier verboten. Das ist ein Vorschriftzeichen.'),
+   gFrage('Was zeigt ein runder blauer Kreis?','ein Gebot – das musst du tun',['ein Verbot','eine Gefahr'],'Rund und blau heißt: Das musst du hier tun. Auch das ist ein Vorschriftzeichen.'),
+   gFrage('Welche Schilder geben Hinweise?','die eckigen blauen Schilder',['die Dreiecke','die roten Kreise'],'Eckig und blau sind meist Richtzeichen. Sie geben Hinweise.'),
+   'Zeigt mit den Armen: Dreieck über dem Kopf, Kreis vor dem Bauch, Rechteck in die Luft malen!']}],
+ ex:[
+  {b:'Schilder-Lexikon',type:'lexikon',icon:'stern',txt:'alle Schilder ansehen',gen:m=>[{type:'lexikon',q:'Tippe ein Schild an: Wie heißt es? Was bedeutet es?'}]},
+  {b:'Was bedeutet das Schild?',type:'choose',icon:'choose',txt:'Bedeutung wählen',anzKey:p=>p.q+p.ok,gen:m=>shuffle(VZ_ALLE).map(k=>{const o=shuffle([SCHILD[k].h,...take(VZ_ALLE.filter(x=>x!==k&&SCHILD[x].h!==SCHILD[k].h),2).map(x=>SCHILD[x].h)]);
+    return {type:'choose',q:'Was bedeutet dieses Schild?',fig:schild(k,230),opts:o,ok:o.indexOf(SCHILD[k].h),col:true,lob:`Richtig: „${SCHILD[k].n}“.`};})},
+  {b:'In die Gruppen sortieren',type:'zuord',icon:'sort',txt:'Gefahr · Vorschrift · Richt',gen:m=>{const pool=k=>m?VZ[k]:VZ[k].filter(x=>!VZ_AUSN.includes(x));
+    const runden=[];const G=shuffle(pool('G')),V=shuffle(pool('V')),R=shuffle(pool('R'));const n=Math.max(Math.ceil(G.length/3),Math.ceil(V.length/3),Math.ceil(R.length/3));
+    for(let i=0;i<n;i++){const ks=[...[G,V,R].flatMap(L=>{const t=L.slice(i*3,i*3+3);return t.length?t:take(L,Math.min(2,L.length));})];
+      runden.push({q:'Zu welcher Gruppe gehört das Schild?',karten:ks.map(k=>({t:`<span class="vzkarte">${schild(k,96)}</span>`,k:vzKat(k)})),ziele:['G','V','R'].map(k=>({k,txt:`${VZ_KAT[k][4]} ${VZ_KAT[k][0]}`})),lob:'Richtig sortiert!'});}
+    return runden;}},
+  {b:'Welches Schild ist gesucht?',type:'choose',icon:'choose',txt:'Name oder Bedeutung',anzKey:p=>p.q+p.ok,gen:m=>shuffle(VZ_ALLE).map((k,i)=>{const o=shuffle([k,...take(VZ_ALLE.filter(x=>x!==k),3)]);
+    return {type:'choose',q:i%2?`Gesucht: <b>${SCHILD[k].n}</b>`:`Gesucht: <b>${SCHILD[k].h}</b>`,opts:o.map(x=>`<span class="vzopt">${schild(x,150)}</span>`),ok:o.indexOf(k),lob:`Richtig: „${SCHILD[k].n}“.`};})},
+  {b:'Schilder-Blitz',type:'bblitz',icon:'stern',game:true,txt:'Gruppe mit dem Körper zeigen',gen:m=>{const L={G:{n:'Gefahrzeichen',c:VZ_KAT.G[3],emo:'🔺',bew:'Arme über dem Kopf zum Dreieck'},V:{n:'Vorschriftzeichen',c:VZ_KAT.V[3],emo:'⭕',bew:'Arme vor dem Bauch zum Kreis'},R:{n:'Richtzeichen',c:VZ_KAT.R[3],emo:'🟦',bew:'mit dem Finger ein Rechteck in die Luft malen'}};
+    const s={L,frage:'Zu welcher Gruppe gehört das Schild? Zeigt es mit dem Körper!',items:[]};s.neu=()=>{const pool=VZ_ALLE.filter(k=>m||!VZ_AUSN.includes(k));s.items=take(pool,12).map(k=>({k:vzKat(k),fig:schild(k,260),loes:`<div class="zfig" style="gap:30px;align-items:center">${schild(k,200)}<div style="font-size:34px;font-weight:700;max-width:420px">${SCHILD[k].n}</div></div>`}));};s.neu();return [s];}},
+  {b:'Schilder-Memory',type:'memory',icon:'stern',game:true,gen:m=>{const s={frage:'Findet die Paare: Schild und Name.'};s.neu=()=>{s.paare=take(VZ_ALLE,8).map(k=>({a:SCHILD[k].n,b:schild(k,110)}));};s.neu();return [s];}}],
  druck:[DRUCK_SCHILD]},
 
 /* ===== 5 Vorfahrt ===== */
