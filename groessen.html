@@ -100,6 +100,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 #fb.ok{background:var(--greenbg);color:var(--green);opacity:1}
 #fb.no{background:var(--orangebg);color:var(--orange);opacity:1}
 #fb.info{background:var(--paper);color:var(--ink);opacity:1;font-weight:400}
+#fb.l0{line-height:1.15}#fb.l1{font-size:24px;line-height:1.15}#fb.l2{font-size:21px;line-height:1.12}#fb.l3{font-size:18px;line-height:1.1}
 /* Bausteine */
 .prompt{font-size:42px;font-weight:700;text-align:center;line-height:1.2;max-width:1400px}
 .sub{font-size:30px;color:var(--soft);text-align:center;margin-top:-12px}
@@ -1052,8 +1053,99 @@ const SCH={
    ['Eine Büroklammer','1 g','1 kg','100 g',3],['Ein Liter Milch','1 kg','1 g','10 kg',3],['Ein Auto','1 t','1 kg','10 kg',4],['Ein Elefant','5 t','5 kg','500 g',4]],
  hohl:[['Ein Aquarium', '50 l', '50 ml', '5 ml', 2],['Ein Topf Suppe', '3 l', '3 ml', '300 l', 2],['Eine Packung Milch', '1 l', '1 ml', '100 l', 2],['Ein Planschbecken', '300 l', '3 l', '3 ml', 2],['Ein Joghurtbecher', '150 ml', '150 l', '15 l', 4],['Ein Esslöffel', '15 ml', '15 l', '1 l', 4],['Eine Tasse','200 ml','200 l','2 ml',4],['Ein Eimer','10 l','10 ml','100 l',2],['Eine Badewanne','150 l','15 l','150 ml',4],['Ein Teelöffel','5 ml','5 l','50 l',4],['Eine Flasche Wasser','1 l','1 ml','10 l',2],['Eine Gießkanne','5 l','5 ml','50 l',2]],
  zeit:[['Schuhe anziehen', '1 min', '1 h', '1 s', 2],['Eine Nacht schlafen', '10 h', '10 min', '10 s', 2],['Ein Kinofilm', '2 h', '2 min', '20 h', 2],['Die große Pause', '20 min', '20 s', '20 h', 2],['Ein Lied', '3 min', '3 s', '3 h', 2],['Ein Wochenende', '2 Tage', '2 h', '2 Wochen', 2],['Die Weihnachtsferien', '2 Wochen', '2 Tage', '2 Jahre', 3],['Ein Wimpernschlag', '1 s', '1 min', '1 h', 3],['Zähne putzen','3 min','3 h','3 s',2],['Ein Schultag','5 h','5 min','50 h',2],['Einmal klatschen','1 s','1 min','1 h',3],['Eine Schulstunde','45 min','45 s','4 h',2],['Die Sommerferien','6 Wochen','6 Tage','6 h',3],['Ein Fußballspiel','90 min','90 s','9 h',2]]};
+/* ---------- Stützpunktvorstellungen für die Rückmeldung beim Schätzen (21.12.2026) ----------
+   Falsch: Der gewählte Wert wird mit etwas Bekanntem verglichen, dazu die Richtung (viel kleiner/größer …) – ohne die Lösung zu verraten.
+   Richtig: Zum Vergleich ein Stützpunkt. Die Seite sucht zu jedem Wert selbst den passenden Vergleich. */
+const ZW=['','ein','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn'],z=n=>ZW[n]||String(n);
+const STP={
+ laenge:{e:{mm:.1,cm:1,m:100,km:100000},mehr:'länger',weniger:'kürzer',refs:[
+  [.5,'reiskorn','so lang wie ein Reiskorn','ein Reiskorn',n=>`so lang wie ${z(n)} Reiskörner hintereinander`],
+  [1,'fingernagel','so breit wie dein Fingernagel','dein Fingernagel',n=>n<=5?`so breit wie ${z(n)} Fingernägel nebeneinander`:''],
+  [4,'radiergummi','so lang wie ein Radiergummi','ein Radiergummi'],
+  [18,'bleistift','so lang wie ein Bleistift','ein Bleistift',n=>`so lang wie ${z(n)} Bleistifte hintereinander`],
+  [30,'lineal','so lang wie ein Lineal','ein Lineal',n=>`so lang wie ${z(n)} Lineale hintereinander`],
+  [30,'heft','so lang wie ein Schulheft','ein Schulheft'],
+  [75,'tisch','so hoch wie ein Tisch','ein Tisch'],
+  [100,'schritt','so lang wie ein großer Schritt','ein großer Schritt',n=>`so lang wie ${z(n)} große Schritte`],
+  [130,'kind','so groß wie ein Kind aus deiner Klasse','ein Kind aus deiner Klasse'],
+  [200,'tür','so lang, wie eine Tür hoch ist','eine Tür'],
+  [400,'auto','so lang wie ein Auto','ein Auto',n=>`so lang wie ${z(n)} Autos hintereinander`],
+  [1200,'bus','so lang wie ein Bus','ein Bus',n=>`so lang wie ${z(n)} Busse hintereinander`],
+  [5000,'turm','so hoch wie ein Kirchturm','ein Kirchturm'],
+  [10000,'fußball','so lang wie ein Fußballfeld','ein Fußballfeld',n=>`so lang wie ${z(n)} Fußballfelder hintereinander`],
+  [10000,'','so lang wie 100 große Schritte','100 große Schritte'],
+  [100000,'','so weit, wie du in einer Viertelstunde gehst – ungefähr zehn Fußballfelder','eine Viertelstunde zu Fuß'],
+  [400000,'','so weit, wie du in einer Stunde gehst','eine Stunde zu Fuß',n=>`so weit, wie du in ${z(n)} Stunden gehst`],
+  [10000000,'','so weit wie eine Stunde Fahrt auf der Autobahn','eine Stunde Autobahnfahrt']]},
+ gewicht:{e:{g:1,kg:1000,t:1000000},mehr:'schwerer',weniger:'leichter',refs:[
+  [1,'büroklammer','so schwer wie eine Büroklammer','eine Büroklammer',n=>`so schwer wie ${z(n)} Büroklammern`],
+  [20,'radiergummi','so schwer wie ein Radiergummi','ein Radiergummi'],
+  [100,'schokolade','so schwer wie eine Tafel Schokolade','eine Tafel Schokolade',n=>`so schwer wie ${z(n)} Tafeln Schokolade`],
+  [150,'apfel','so schwer wie ein Apfel','ein Apfel',n=>`so schwer wie ${z(n)} Äpfel`],
+  [1000,'milch','so schwer wie eine Packung Milch','eine Packung Milch',n=>`so schwer wie ${z(n)} Packungen Milch`],
+  [5000,'ranzen','so schwer wie ein voller Schulranzen','ein voller Schulranzen',n=>`so schwer wie ${z(n)} volle Schulranzen`],
+  [10000,'eimer','so schwer wie ein voller Wassereimer','ein voller Wassereimer',n=>`so schwer wie ${z(n)} volle Wassereimer`],
+  [30000,'kind','so schwer wie ein Kind aus deiner Klasse','ein Kind aus deiner Klasse',n=>`so schwer wie ${z(n)} Kinder aus deiner Klasse`],
+  [70000,'erwachsen','so schwer wie ein Erwachsener','ein Erwachsener',n=>`so schwer wie ${z(n)} Erwachsene`],
+  [500000,'pferd','so schwer wie ein Pferd','ein Pferd'],
+  [1000000,'auto','so schwer wie ein Auto','ein Auto',n=>`so schwer wie ${z(n)} Autos`],
+  [5000000,'elefant','so schwer wie ein Elefant','ein Elefant',n=>`so schwer wie ${z(n)} Elefanten`]]},
+ hohl:{e:{ml:1,l:1000},mehr:'mehr',weniger:'weniger',refs:[
+  [1,'','nur ein paar Tropfen','ein paar Tropfen'],
+  [5,'teelöffel','so viel wie ein Teelöffel voll','ein Teelöffel voll',n=>`so viel wie ${z(n)} Teelöffel voll`],
+  [15,'esslöffel','so viel wie ein Esslöffel voll','ein Esslöffel voll'],
+  [150,'joghurt','so viel, wie in einen Joghurtbecher passt','ein Joghurtbecher voll'],
+  [200,'tasse','so viel, wie in eine Tasse passt','eine Tasse voll',n=>`so viel wie ${z(n)} Tassen voll`],
+  [200,'glas','so viel, wie in ein Glas passt','ein Glas voll'],
+  [1000,'milch','so viel, wie in eine Packung Milch passt','eine Packung Milch',n=>`so viel wie ${z(n)} Packungen Milch`],
+  [10000,'eimer','so viel, wie in einen Eimer passt','ein Eimer voll',n=>`so viel wie ${z(n)} Eimer voll`],
+  [150000,'badewanne','so viel, wie in eine Badewanne passt','eine Badewanne voll',n=>`so viel wie ${z(n)} Badewannen voll`]]},
+ zeit:{e:{s:1,min:60,h:3600,Tage:86400,Wochen:604800,Jahre:31536000},mehr:'länger',weniger:'kürzer',refs:[
+  [1,'','so lange, wie du einmal „einundzwanzig“ sagst','einmal „einundzwanzig“ sagen',n=>`so lange, wie du ${z(n)}mal „einundzwanzig“ sagst`],
+  [60,'','so lange, wie du langsam bis 60 zählst','bis 60 zählen',n=>`so lange, wie du ${z(n)}mal bis 60 zählst`],
+  [180,'lied','so lange wie ein Lied','ein Lied',n=>n<=5?`so lange wie ${z(n)} Lieder`:''],
+  [900,'','so lange wie eine Viertelstunde','eine Viertelstunde',n=>n<=4?`so lange wie ${z(n)} Viertelstunden`:''],
+  [1200,'pause','so lange wie die große Pause','die große Pause'],
+  [2700,'schulstunde','so lange wie eine Schulstunde','eine Schulstunde',n=>`so lange wie ${z(n)} Schulstunden`],
+  [7200,'kinofilm','so lange wie ein Kinofilm','ein Kinofilm'],
+  [18000,'schultag','so lange wie ein Schultag','ein Schultag',n=>n===2?'so lange wie zwei Schultage':''],
+  [36000,'nacht','so lange wie eine Nacht','eine Nacht'],
+  [86400,'','so lange wie ein ganzer Tag','ein ganzer Tag'],
+  [172800,'wochenende','so lange wie ein Wochenende','ein Wochenende'],
+  [604800,'','so lange wie eine Woche','eine Woche',n=>`so lange wie ${z(n)} Wochen`],
+  [1209600,'weihnachtsferien','so lange wie die Weihnachtsferien','die Weihnachtsferien'],
+  [31536000,'','so lange wie ein ganzes Jahr – von einem Geburtstag bis zum nächsten','ein Jahr',n=>`so lange, dass du ${z(n)}mal Geburtstag feierst`]]}};
+const HALB={laenge:'lang',gewicht:'schwer',hohl:'viel',zeit:'lange'};
+const wertIn=(art,t)=>{const m=String(t).trim().match(/^([\d.,]+)\s*(\S+)$/);if(!m)return null;const f=STP[art].e[m[2]];return f?parseFloat(m[1].replace(',','.'))*f:null;};
+/* passender Vergleich zu einem Wert; Dinge, nach denen gefragt wird, vergleichen sich nicht mit sich selbst */
+function vergleich(art,x,ding){const S=STP[art],d=ding.toLowerCase(),R=S.refs.filter(r=>!r[1]||!d.includes(r[1]));let best=null;
+  if(art==='zeit'&&x>=5&&x<=100&&x!==60)return `so lange, wie du langsam bis ${Math.round(x)} zählst`;
+  const nimm=(sc,t)=>{if(!best||sc<best[0])best=[sc,t];};
+  R.forEach(([v,k,so,np,mehr])=>{const q=x/v;if(q>=.75&&q<=1.35)nimm(Math.abs(Math.log(q)),(Math.abs(q-1)<=.1?'':'ungefähr ')+so);
+    if(q>=.42&&q<=.6)nimm(Math.abs(Math.log(q/.5))+.16,`${Math.abs(q-.5)<=.05?'':'ungefähr '}halb so ${HALB[art]} wie ${np}`);
+    /* kleine Vielfache bevorzugen: „drei große Schritte“ statt „zehn Lineale“ */
+    if(mehr)for(let n=2;n<=10;n++){const t=Math.abs(q-n)/n<=.12&&mehr(n);if(t)nimm(Math.abs(Math.log(q/n))+.05+.02*n,(Math.abs(q-n)/n>.05?'ungefähr ':'')+t);}});
+  if(best&&best[0]<=.36)return best[1];
+  const unter=R.filter(r=>r[0]<x).pop(),ueber=R.find(r=>r[0]>x);
+  if(unter&&ueber)return `${S.mehr} als ${unter[3]}, aber ${S.weniger} als ${ueber[3]}`;
+  if(best)return best[1];
+  /* ganz oben/unten: große runde Vielfache („30 Elefanten“, „15 Eimer“) */
+  if(unter){const q=x/unter[0],n=[12,15,20,25,30,40,50,60,70,80,90,100].find(n=>Math.abs(q-n)/n<=.1);if(n&&R.find(r=>r[0]===unter[0]&&r[4]))return R.find(r=>r[0]===unter[0]&&r[4])[4](n);}
+  return unter?`${x/unter[0]<1.6?'etwas':'viel'} ${S.mehr} als ${unter[3]}`:`${x/ueber[0]>.6?'etwas':'viel'} ${S.weniger} als ${ueber[3]}`;}
+const dingName=d=>d.replace(/ \(.*\)/,'');
+function richtung(art,d,zuGross){const n=dingName(d),pl=/ferien$/i.test(n);
+  if(art==='laenge'){const [g,k]=/Größe|Ameise/.test(d)?['größer','kleiner']:/Höhe|turm/.test(d)?['höher','niedriger']:/Breite/.test(d)?['breiter','schmaler']:['länger','kürzer'];return `${n} ist viel ${zuGross?k:g}.`;}
+  if(art==='gewicht')return `${n} ist viel ${zuGross?'leichter':'schwerer'}.`;
+  if(art==='hohl')return `Da passt viel ${zuGross?'weniger':'mehr'} hinein.`;
+  return `${n} ${pl?'dauern':'dauert'} ${zuGross?'nicht so lange':'viel länger'}.`;}
+function rueckmeldung(art,d,richtig,gewaehlt){const xr=wertIn(art,richtig),xg=wertIn(art,gewaehlt);if(xr==null||xg==null)return 'Stell dir das Ding vor. Vergleiche mit etwas, das du kennst.';
+  const v=vergleich(art,xg,d);return `${gewaehlt} – das ${/^nur /.test(v)?'sind':'ist'} ${v}. ${richtung(art,d,xg>xr)}`;}
+/* Zusatz beim richtigen Ergebnis: Stützpunkt oder Umrechnung, die das Ergebnis verankert */
+const LOBX={'Ein Wochenende':'Das sind Samstag und Sonntag.','Ein Wimpernschlag':'Das geht sogar noch schneller als einmal „einundzwanzig“ sagen.','Ein Liter Milch':'Merke: 1 Liter Milch oder Wasser wiegt etwa 1 Kilogramm.','Ein Kind (Größe)':'Das ist etwas mehr als 1 Meter.'};
+function lobZusatz(art,d,r){if(LOBX[d])return LOBX[d];const m=String(r).match(/^(\d+)\s*(Wochen)$/);if(m)return `Das sind ${m[1]*7} Tage.`;
+  const x=wertIn(art,r);if(x==null)return '';const v=vergleich(art,x,d);return `Das ${/^nur /.test(v)?'sind':'ist'} ${v}.`;}
 const schaetz=(art,m)=>{const k=KL();const L0=SCH[art].filter(x=>x[4]<=k);return take(L0,Math.min(5,L0.length)).map(([d,r,f1,f2])=>{const o=shuffle([r,f1,f2]);
-  return {type:'choose',q:`${d} – was passt?`,opts:o,ok:o.indexOf(r),lob:`Richtig: ${d.replace(/ \(.*\)/,'')} – etwa ${r}.`,tipp:'Stell dir das Ding vor. Vergleiche mit etwas, das du kennst.'};});};
+  return {type:'choose',q:`${d} – was passt?`,opts:o,ok:o.indexOf(r),lob:`Richtig: ${dingName(d)} – etwa ${r}. ${lobZusatz(art,d,r)}`,tipps:o.map(x=>x===r?'':rueckmeldung(art,d,r,x)),tipp:'Stell dir das Ding vor. Vergleiche mit etwas, das du kennst.'};});};
 /* Lineal: von a bis b (in mm), Stift darüber */
 const lineal=(a,b,mm)=>{const W=1300,P=40,cm=15,px=(W-2*P)/cm/10,X=v=>P+v*px;let g=`<rect x="${P-20}" y="120" width="${W-2*P+40}" height="110" rx="10" fill="#fdf3c7" stroke="#b9a25a" stroke-width="3"/>`;
   for(let v=0;v<=cm*10;v++){const h=v%10===0?40:v%5===0?28:16;if(!mm&&v%10!==0&&v%5!==0)continue;g+=`<line x1="${X(v)}" y1="120" x2="${X(v)}" y2="${120+h}" stroke="#3a3324" stroke-width="${v%10===0?3:2}"/>`;if(v%10===0)g+=`<text x="${X(v)}" y="${120+76}" text-anchor="middle" font-size="30" font-weight="700" fill="#3a3324">${v/10}</text>`;}
@@ -1233,7 +1325,9 @@ let ci=-1,S=null,vi=0,cur=null,SET=null;const done={};
 const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s})`;};
 addEventListener('resize',fit);fit();
 document.documentElement.style.setProperty('--theme',PR.farbe);$('titel').textContent=PR.titel;
-function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';}
+function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';
+  /* lange, inhaltliche Rückmeldungen (21.12.): Schrift etwas kleiner, damit sie im Feld bleiben */
+  const st=['l0','l1','l2','l3'];for(const c of st){const s=fb.firstChild;if(!s||s.offsetHeight<=fb.clientHeight-6)break;fb.classList.remove(...st);fb.classList.add(c);}}
 /* ---------- Übungstypen ---------- */
 const T={};
 T.info=s=>({html:s.html});
@@ -1556,7 +1650,7 @@ T.steps=s=>{if(hHand(s))return handSteps(s);let k=0;const r=()=>{$('stp').innerH
 T.choose=s=>{let sel=-1;const o=()=>[...main.querySelectorAll('.opt')];
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="opts${s.col?' col':''}">${s.opts.map((x,i)=>`<button class="opt${s.zei?' zei':''}" data-i="${i}">${x}</button>`).join('')}</div>`,
     mount(){o().forEach(b=>b.onclick=()=>{sel=+b.dataset.i;o().forEach(x=>x.className='opt'+(s.zei?' zei':'')+(x===b?' sel':''));lueckeFuellen(sel);say();});},
-    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,s.tipp||'Schau noch einmal genau.'];},
+    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,(s.tipps&&s.tipps[sel])||s.tipp||'Schau noch einmal genau.'];},
     solve(){sel=s.ok;o().forEach(x=>{x.classList.remove('sel','wrong');if(+x.dataset.i===s.ok)x.classList.add('right');});lueckeFuellen(s.ok,'ok');}};
   function lueckeFuellen(i,zust){const l=main.querySelector('.lk'),x=s.opts[i];if(!l||x==null||/</.test(x)||x.length>4)return;l.textContent=x;l.className='lk voll'+(zust?' '+zust:'');}};
 T.tap=s=>{const sel=new Set();const ws=()=>[...main.querySelectorAll('.tw')];
