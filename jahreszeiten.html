@@ -100,6 +100,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 #fb.ok{background:var(--greenbg);color:var(--green);opacity:1}
 #fb.no{background:var(--orangebg);color:var(--orange);opacity:1}
 #fb.info{background:var(--paper);color:var(--ink);opacity:1;font-weight:400}
+#fb.l0{line-height:1.15}#fb.l1{font-size:24px;line-height:1.15}#fb.l2{font-size:21px;line-height:1.12}#fb.l3{font-size:18px;line-height:1.1}
 /* Bausteine */
 .prompt{font-size:42px;font-weight:700;text-align:center;line-height:1.2;max-width:1400px}
 .sub{font-size:30px;color:var(--soft);text-align:center;margin-top:-12px}
@@ -1100,6 +1101,9 @@ const AC=['#2f8a5f','#2563a8','#a35a1c','#6aa84f','#e69138','#7b4fc4','#c2407e']
 const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const TAGE=[31,28,31,30,31,30,31,31,30,31,30,31];
 const JZ={winter:['Winter','#6fa8dc','❄️'],fruehling:['Frühling','#93c47d','🌷'],sommer:['Sommer','#f1c232','☀️'],herbst:['Herbst','#e69138','🍂']};
+/* Rückmeldung (21.12.): Merkmale der gewählten Jahreszeit; Jahreszeit je Monat (Dez–Feb Winter usw.) */
+const JZ_MERK={fruehling:'Im Frühling blühen die ersten Blumen und die Bäume bekommen Blüten und kleine Blätter.',sommer:'Im Sommer ist es warm und die Bäume sind dicht und grün.',herbst:'Im Herbst werden die Blätter bunt und fallen herunter.',winter:'Im Winter sind die Laubbäume kahl und oft liegt Schnee.'};
+const JZ_MON=['winter','winter','fruehling','fruehling','fruehling','sommer','sommer','sommer','herbst','herbst','herbst','winter'];
 const jzVon=i=>[11,0,1].includes(i)?'winter':i<=4?'fruehling':i<=7?'sommer':'herbst';
 const jb=(name,emo,g=160)=>BILD('jahreszeiten',name,emo,g);
 /* Jahreskreis: Januar oben, im Uhrzeigersinn */
@@ -1143,8 +1147,8 @@ const THEMEN=[
   `<div class="prompt">Die vier Jahreszeiten</div>${jzKarten()}`,
   {mehr:true,html:kasten(AC[0],symTxt('📅',92,40),'Noch mehr Zahlen','Tage und Wochen',`<div class="merkl">1 Jahr hat <b>365 Tage</b> – alle 4 Jahre gibt es ein Schaltjahr mit <b>366 Tagen</b>.<br>1 Jahr hat <b>52 Wochen</b>. 1 Woche hat <b>7 Tage</b>.</div>`)}],
  ex:[
-  {b:'Wie viele?',type:'choose',icon:'choose',txt:'4 Aufgaben',gen:m=>[['Wie viele Monate hat ein Jahr?',['12','10','7'],'12'],['Wie viele Jahreszeiten gibt es?',['4','3','12'],'4'],['Wie viele Tage hat eine Woche?',['7','5','12'],'7'],['Welcher Monat kommt nach Dezember?',['Januar','November','Februar'],'Januar']].map(([q,o,ok])=>{const s=shuffle(o);return {type:'choose',q,opts:s,ok:s.indexOf(ok),lob:`Richtig: ${ok}.`};})},
-  {b:'Welcher Monat fehlt?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:m=>take([...Array(12).keys()],5).map(i=>{const o=shuffle([MON[i],MON[(i+1)%12],MON[(i+11)%12]]);return {type:'choose',q:'Welcher Monat fehlt im Jahreskreis?',fig:kreis({px:400,fehlt:i,kurz:true}),opts:o,ok:o.indexOf(MON[i]),col:false,lob:`Richtig: ${MON[(i+11)%12]} – ${MON[i]} – ${MON[(i+1)%12]}.`};})}]},
+  {b:'Wie viele?',type:'choose',icon:'choose',txt:'4 Aufgaben',gen:m=>[['Wie viele Monate hat ein Jahr?',['12','10','7'],'12',{'10':'Zähl im Jahreskreis nach: Von Januar bis Dezember sind es mehr als 10.','7':'7 – so viele Tage hat eine Woche. Ein Jahr hat viel mehr Monate.'}],['Wie viele Jahreszeiten gibt es?',['4','3','12'],'4',{'3':'Zähl auf: Frühling, Sommer, Herbst … – welche fehlt noch?','12':'12 – so viele Monate hat ein Jahr. Jahreszeiten gibt es weniger.'}],['Wie viele Tage hat eine Woche?',['7','5','12'],'7',{'5':'5 – so viele Schultage hat eine Woche. Dazu kommt noch das Wochenende.','12':'12 – so viele Monate hat ein Jahr. Zähl die Tage auf: Montag, Dienstag, …'}],['Welcher Monat kommt nach Dezember?',['Januar','November','Februar'],'Januar',{November:'Der November kommt vor dem Dezember. Was kommt danach?',Februar:'Der Februar ist erst der zweite Monat. Nach Dezember fängt das neue Jahr an.'}]].map(([q,o,ok,t])=>{const s=shuffle(o);return {type:'choose',q,opts:s,ok:s.indexOf(ok),lob:`Richtig: ${ok}.`,tipps:s.map(x=>t[x]||'')};})},
+  {b:'Welcher Monat fehlt?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:m=>take([...Array(12).keys()],5).map(i=>{const o=shuffle([MON[i],MON[(i+1)%12],MON[(i+11)%12]]);return {type:'choose',q:'Welcher Monat fehlt im Jahreskreis?',fig:kreis({px:400,fehlt:i,kurz:true}),opts:o,ok:o.indexOf(MON[i]),col:false,lob:`Richtig: ${MON[(i+11)%12]} – ${MON[i]} – ${MON[(i+1)%12]}.`,tipps:o.map(x=>x===MON[(i+1)%12]?`Der ${x} steht schon im Kreis – gleich nach der Lücke. Welcher Monat kommt davor?`:x===MON[(i+11)%12]?`Der ${x} steht schon im Kreis – gleich vor der Lücke. Welcher Monat kommt danach?`:'')};})}]},
 
 /* ===== 2 Die Monate ===== */
 {t:'Die Monate',kurz:'der Reihe nach',c:AC[1],sym:symTxt('📅',70,32),
@@ -1156,7 +1160,7 @@ const THEMEN=[
   {b:'Monate ordnen',type:'reihe',icon:'build',txt:'Reihenfolge legen · immer neu',gen:m=>[0,1].map(()=>{if(m){const I=take([...Array(12).keys()],6).sort((a,b)=>a-b);return {type:'reihe',q:'Lege die Monate in die richtige Reihenfolge.',cards:I.map(i=>MON[i]),lob:'Richtig – alle Monate stehen richtig!'};}
     const s=rnd(7),I=[0,1,2,3,4,5].map(k=>s+k);return {type:'reihe',q:'Lege die Monate in die richtige Reihenfolge.',cards:I.map(i=>MON[i]),lob:`Richtig: ${I.map(i=>MON[i]).join(', ')}.`};})},
   {b:'Davor oder danach?',type:'choose',icon:'choose',txt:'6 Aufgaben · immer neu',gen:m=>[0,1,2,3,4,5].map(()=>{const i=rnd(12),vor=rnd(2)===0,ok=MON[(i+(vor?11:1))%12],o=shuffle([ok,MON[(i+(vor?1:11))%12],MON[(i+6)%12]]);
-    return {type:'choose',q:`Welcher Monat kommt <b>${vor?'vor':'nach'}</b> dem ${MON[i]}?`,opts:o,ok:o.indexOf(ok),lob:`Richtig: ${ok}.`,tipp:'Sag die Monate leise auf.'};})}]},
+    return {type:'choose',q:`Welcher Monat kommt <b>${vor?'vor':'nach'}</b> dem ${MON[i]}?`,opts:o,ok:o.indexOf(ok),lob:`Richtig: ${ok}.`,tipps:o.map(x=>x===ok?'':x===MON[(i+6)%12]?`Der ${x} ist weit weg – ein halbes Jahr. Gesucht ist der Monat direkt ${vor?'davor':'danach'}.`:`Der ${x} kommt ${vor?'nach':'vor'} dem ${MON[i]}. Gesucht ist der Monat ${vor?'davor':'danach'}.`),tipp:'Sag die Monate leise auf.'};})}]},
 
 /* ===== 3 Wie viele Tage? ===== */
 {t:'Wie viele Tage?',kurz:'30 oder 31?',c:AC[2],sym:symTxt('✊',70,32),
@@ -1165,7 +1169,7 @@ const THEMEN=[
  info:[kasten(AC[2],symTxt('✊',92,40),'Faust-Regel','Knöchel und Lücken',`${faust(980)}<div class="sub" style="margin:0">Auf dem <b>Knöchel</b>: 31 Tage. In der <b>Lücke</b>: 30 Tage. Nur der Februar hat 28 Tage – im Schaltjahr 29.</div>`)],
  mit:[{q:'Wir zählen auf der Faust',fig:faust(900),steps:['Macht eine Faust und zeigt auf den ersten Knöchel: Januar.','In die Lücke: Februar. Nächster Knöchel: März …','Beim Juli seid ihr am letzten Knöchel.','Fangt wieder vorne an: August ist wieder ein Knöchel!']}],
  ex:[
-  {b:'30 oder 31?',type:'choose',icon:'choose',txt:'6 Aufgaben · immer neu',gen:m=>take([...Array(12).keys()],6).map(i=>{const o=['28 oder 29','30','31'],ok=i===1?0:TAGE[i]===30?1:2;return {type:'choose',q:`Wie viele Tage hat der ${MON[i]}?`,fig:faust(940,i<7?i:i-7),opts:o,ok,lob:`Richtig: Der ${MON[i]} hat ${o[ok]} Tage.`,tipp:'Zähle auf der Faust: Knöchel 31, Lücke 30.'};})}]},
+  {b:'30 oder 31?',type:'choose',icon:'choose',txt:'6 Aufgaben · immer neu',gen:m=>take([...Array(12).keys()],6).map(i=>{const o=['28 oder 29','30','31'],ok=i===1?0:TAGE[i]===30?1:2;return {type:'choose',q:`Wie viele Tage hat der ${MON[i]}?`,fig:faust(940,i<7?i:i-7),opts:o,ok,lob:`Richtig: Der ${MON[i]} hat ${o[ok]} Tage.`,tipps:o.map((x,k)=>k===ok?'':i===1?'Der Februar ist der kürzeste Monat – er hat weniger als 30 Tage.':k===0?'28 oder 29 Tage hat nur der Februar.':`${x} Tage haben die Monate ${k===1?'in den Lücken':'auf den Knöcheln'}. Wo liegt der ${MON[i]} auf der Faust?`),tipp:'Zähle auf der Faust: Knöchel 31, Lücke 30.'};})}]},
 
 /* ===== 4 Frühling und Sommer ===== */
 {t:'Frühling und Sommer',bild:'bilder/kacheln/jahreszeiten-4.webp',kurz:'Natur, Wetter, Kleidung',c:AC[3],sym:symTxt('🌷',70,32),
@@ -1193,7 +1197,7 @@ const THEMEN=[
  info:[`<div class="prompt">Die vier Jahreszeiten</div>${jzKarten()}`],
  ex:[
   {b:'Sortieren',type:'sort',icon:'sort',txt:'4 Jahreszeiten · immer neu',gen:m=>[{q:'Zu welcher Jahreszeit passt das?',cats:Object.entries(JZ).map(([k,[n,c,e]])=>({k,n:`${e} ${n}`,c})),items:shuffle(Object.entries(DINGE).flatMap(([k,L])=>take(L,2).map(([e,w])=>({t:`${e} ${w}`,k,h:'Wann ist das? Denk an Wetter, Natur und Feste.'}))))}]},
-  {b:'Welche Jahreszeit ist das?',type:'choose',icon:'choose',txt:'5 Bilder · immer neu',gen:m=>take(['fruehling','sommer','herbst','winter'].flatMap(k=>[['landschaft-'+k,k],['baum-'+k,k]]),5).map(([b,k])=>{const o=['fruehling','sommer','herbst','winter'];return {type:'choose',q:'Welche Jahreszeit ist das? Woran erkennst du es?',fig:jb(b,JZ[k][2],230),opts:o.map(x=>`${JZ[x][2]} ${JZ[x][0]}`),ok:o.indexOf(k),lob:`Richtig: ${JZ[k][0]}!`};})},
+  {b:'Welche Jahreszeit ist das?',type:'choose',icon:'choose',txt:'5 Bilder · immer neu',gen:m=>take(['fruehling','sommer','herbst','winter'].flatMap(k=>[['landschaft-'+k,k],['baum-'+k,k]]),5).map(([b,k])=>{const o=['fruehling','sommer','herbst','winter'];return {type:'choose',q:'Welche Jahreszeit ist das? Woran erkennst du es?',fig:jb(b,JZ[k][2],230),opts:o.map(x=>`${JZ[x][2]} ${JZ[x][0]}`),ok:o.indexOf(k),lob:`Richtig: ${JZ[k][0]}!`,tipps:o.map(x=>`${JZ_MERK[x]} Siehst du das auf dem Bild?`)};})},
   {b:'Jahreszeiten-Blitz',type:'bblitz',icon:'stern',game:true,gen:m=>{const L={fruehling:{n:'Frühling',c:JZ.fruehling[1],emo:'🌷',bew:'wie eine Blume wachsen'},sommer:{n:'Sommer',c:'#b8860b',emo:'☀️',bew:'schwimmen'},herbst:{n:'Herbst',c:JZ.herbst[1],emo:'🍂',bew:'wie ein Blatt fallen'},winter:{n:'Winter',c:'#3d85c6',emo:'❄️',bew:'frieren und zittern'}};
     const s={L,frage:'Welche Jahreszeit? Macht die Bewegung!',items:[]};s.neu=()=>{const P={};Object.keys(DINGE).forEach(k=>P[k]=shuffle(DINGE[k]));s.items=ohneDoppel(Object.keys(DINGE),12).map(k=>{const x=P[k].pop()||DINGE[k][0];return {k,fig:EMO(x[0],200),loes:`<div class="zfig" style="flex-direction:column;align-items:center">${EMO(x[0],140)}<div class="lw" style="font-size:60px">${x[1]}</div></div>`};});};s.neu();return [s];}}]},
 
@@ -1204,9 +1208,9 @@ const THEMEN=[
  info:[`<div class="prompt">Feste im Jahr</div><div class="jzk">${FESTE.map(([n,d,i,e])=>`<div style="--k:${JZ[jzVon(i)][1]}"><span class="emo" style="font-size:54px">${e}</span><b style="font-size:28px">${n}</b><span>${d}</span></div>`).join('')}</div>`,
   {mehr:true,html:kasten(AC[6],symTxt('📅',92,40),'Das Datum','So liest man ein Datum',`<div class="merkl"><b>16.12.</b> heißt: der 16. Dezember<br><b>3.5.</b> heißt: der 3. Mai<br>Die zweite Zahl ist der Monat: 1 = Januar … 12 = Dezember.</div>`)}],
  ex:[
-  {b:'In welchem Monat?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:m=>take(FESTE,5).map(([n,d,i,e])=>{const o=shuffle([MON[i],MON[(i+1)%12],MON[(i+5)%12]]);return {type:'choose',q:`In welchem Monat ist ${n}?`,fig:EMO(e,140),opts:o,ok:o.indexOf(MON[i]),lob:`Richtig: ${n} ist am ${d}.`};})},
+  {b:'In welchem Monat?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:m=>take(FESTE,5).map(([n,d,i,e])=>{const o=shuffle([MON[i],MON[(i+1)%12],MON[(i+5)%12]]);return {type:'choose',q:`In welchem Monat ist ${n}?`,fig:EMO(e,140),opts:o,ok:o.indexOf(MON[i]),lob:`Richtig: ${n} ist am ${d}.`,tipps:o.map(x=>x===MON[(i+1)%12]?`Der ${x} ist einen Monat zu spät. Welcher Monat kommt davor?`:x===MON[i]?'':`Im ${x} ist ${JZ[JZ_MON[MON.indexOf(x)]][0]}. ${n.charAt(0).toUpperCase()+n.slice(1)} ist im ${JZ[JZ_MON[i]][0]}.`)};})},
   {b:'Datum lesen',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',mehr:true,gen:m=>[0,1,2,3,4].map(()=>{const i=rnd(12),t=1+rnd(TAGE[i]),ok=`${t}. ${MON[i]}`,o=shuffle([ok,`${i+1}. ${MON[(t-1)%12]}`,`${t}. ${MON[(i+1)%12]}`].filter((v,k,a)=>a.indexOf(v)===k));
-    return {type:'choose',q:`Was bedeutet das Datum ${t}.${i+1}.?`,fig:`<div class="rechnung" style="font-size:110px">${t}.${i+1}.</div>`,opts:o,ok:o.indexOf(ok),lob:`Richtig: der ${ok}.`,tipp:'Die erste Zahl ist der Tag, die zweite der Monat.'};})}],
+    return {type:'choose',q:`Was bedeutet das Datum ${t}.${i+1}.?`,fig:`<div class="rechnung" style="font-size:110px">${t}.${i+1}.</div>`,opts:o,ok:o.indexOf(ok),lob:`Richtig: der ${ok}.`,tipps:o.map(x=>x===ok?'':x===`${t}. ${MON[(i+1)%12]}`?`Der ${MON[(i+1)%12]} ist der ${(i+1)%12+1}. Monat. Die zweite Zahl im Datum ist aber ${i+1}.`:t<=12?'Da sind Tag und Monat vertauscht. Die erste Zahl ist der Tag, die zweite der Monat.':`Der Tag ist der ${t}., nicht der ${i+1}. Die erste Zahl ist der Tag, die zweite der Monat.`),tipp:'Die erste Zahl ist der Tag, die zweite der Monat.'};})}],
  druck:[DRUCK_GEB]}];
 
 const PR={titel:'Jahreszeiten und Monate',untertitel:'Sachunterricht · Klasse 2',farbe:'#2f8a5f',key:'jahreszeiten',wahl:[],wahlText:'Zusatz:',mehrHinweis:'„Mehr wissen“ zeigt Zusatzseiten und -übungen.',themen:THEMEN};
@@ -1249,14 +1253,15 @@ let ci=-1,S=null,vi=0,cur=null,SET=null;const done={};
 const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s})`;};
 addEventListener('resize',fit);fit();
 document.documentElement.style.setProperty('--theme',PR.farbe);$('titel').textContent=PR.titel;
-function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';}
+function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';
+  /* lange, inhaltliche Rückmeldungen (21.12.): Schrift etwas kleiner, damit sie im Feld bleiben */
+  const st=['l0','l1','l2','l3'];for(const c of st){const s=fb.firstChild;if(!s||s.offsetHeight<=fb.clientHeight-6)break;fb.classList.remove(...st);fb.classList.add(c);}}
 /* ---------- Übungstypen ---------- */
 const T={};
 T.info=s=>({html:s.html});
 /* Video (17.12.): eingebettet über youtube-nocookie; darunter immer ein Link, falls das Einbetten gesperrt ist */
-/* Video-Hinweis (21.12.): Video lädt erst nach „Video laden“; danach in diesem Tab ohne Rückfrage */window.ytOk=window.ytOk||function(){try{return sessionStorage.getItem('yt-ok')==='1'}catch(e){return false}};window.schatzVideo=window.schatzVideo||function(b){try{sessionStorage.setItem('yt-ok','1')}catch(e){}const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(b.dataset.yt)+'?rel=0&autoplay=1';f.title=b.dataset.titel||'Video';f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');f.allowFullscreen=true;b.parentNode.replaceChildren(f)};
 T.video=s=>{const url=s.yt?`https://www.youtube.com/watch?v=${s.yt}`:`https://www.youtube.com/results?search_query=${encodeURIComponent(s.such||s.t)}`;
-  return {html:`<div class="prompt">${s.t}</div>${s.yt?`${ytOk()?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<div class="vrahmen"><button type="button" class="vlade" data-yt="${s.yt}" data-titel="${esc(s.t)}" onclick="schatzVideo(this)" style="all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:#fff;background:linear-gradient(160deg,#2b2f3a,#11141b)"><span class="vplay">▶</span><span style="font-size:30px;font-weight:700">Video laden</span><span style="font-size:20px;line-height:1.35;opacity:.85;max-width:80%">Beim Abspielen werden Daten an YouTube (Google) übertragen.</span></button></div>`}`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
+  return {html:`<div class="prompt">${s.t}</div>${s.yt?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
 /*HANDELN-JS*/
 /* Handeln (19.12.): In „Gemeinsam lösen“ macht die Klasse selbst, was in den Schritten steht.
    Bausteine: legen (verteilen, aufteilen, in Gruppen legen, Stellentafel), feld (Zehner-/Zwanzigerfeld), sprung (Zahlenstrahl), auf (Aufdecken).
@@ -1573,7 +1578,7 @@ T.steps=s=>{if(hHand(s))return handSteps(s);let k=0;const r=()=>{$('stp').innerH
 T.choose=s=>{let sel=-1;const o=()=>[...main.querySelectorAll('.opt')];
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="opts${s.col?' col':''}">${s.opts.map((x,i)=>`<button class="opt${s.zei?' zei':''}" data-i="${i}">${x}</button>`).join('')}</div>`,
     mount(){o().forEach(b=>b.onclick=()=>{sel=+b.dataset.i;o().forEach(x=>x.className='opt'+(s.zei?' zei':'')+(x===b?' sel':''));lueckeFuellen(sel);say();});},
-    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,s.tipp||'Schau noch einmal genau.'];},
+    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,(s.tipps&&s.tipps[sel])||s.tipp||'Schau noch einmal genau.'];},
     solve(){sel=s.ok;o().forEach(x=>{x.classList.remove('sel','wrong');if(+x.dataset.i===s.ok)x.classList.add('right');});lueckeFuellen(s.ok,'ok');}};
   function lueckeFuellen(i,zust){const l=main.querySelector('.lk'),x=s.opts[i];if(!l||x==null||/</.test(x)||x.length>4)return;l.textContent=x;l.className='lk voll'+(zust?' '+zust:'');}};
 T.tap=s=>{const sel=new Set();const ws=()=>[...main.querySelectorAll('.tw')];

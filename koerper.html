@@ -100,6 +100,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 #fb.ok{background:var(--greenbg);color:var(--green);opacity:1}
 #fb.no{background:var(--orangebg);color:var(--orange);opacity:1}
 #fb.info{background:var(--paper);color:var(--ink);opacity:1;font-weight:400}
+#fb.l0{line-height:1.15}#fb.l1{font-size:24px;line-height:1.15}#fb.l2{font-size:21px;line-height:1.12}#fb.l3{font-size:18px;line-height:1.1}
 /* Bausteine */
 .prompt{font-size:42px;font-weight:700;text-align:center;line-height:1.2;max-width:1400px}
 .sub{font-size:30px;color:var(--soft);text-align:center;margin-top:-12px}
@@ -1129,6 +1130,11 @@ const UMRISS=`<img src="bilder/koerper/umriss.webp" alt="" style="width:100%;hei
 /* Röntgenbilder */
 const RSLUG={Hand:'hand','Fuß':'fuss',Kopf:'kopf',Brustkorb:'brustkorb',Bruch:'bruch'},RART={Hand:'die Hand','Fuß':'der Fuß',Kopf:'der Kopf',Brustkorb:'der Brustkorb'};
 const ROE=(n,g=240)=>kb('roentgen-'+RSLUG[n],'🩻',g);
+/* Rückmeldung (21.12.): wozu das gewählte Körperteil da ist, woran man es im Röntgenbild erkennt, wie das Gelenk sich bewegt, was das Organ tut */
+const TEIL_WOZU={Nase:'Mit der Nase riechst du.',Ohr:'Mit den Ohren hörst du.','Fuß':'Auf den Füßen stehst und läufst du.',Hand:'Mit der Hand greifst du – sie hat fünf Finger.',Bein:'Mit den Beinen gehst und springst du.',Arm:'Der Arm geht von der Schulter bis zur Hand.',Auge:'Mit den Augen siehst du.',Mund:'Mit dem Mund isst und sprichst du.',Zahn:'Mit den Zähnen beißt und kaust du.',Zunge:'Mit der Zunge schmeckst du.'};
+const RMERK={Hand:'Bei einer Hand sieht man fünf Finger aus vielen kleinen Knochen.','Fuß':'Bei einem Fuß sieht man die Ferse und fünf kurze Zehen.',Kopf:'Beim Kopf sieht man den runden Schädel und die Zähne.',Brustkorb:'Beim Brustkorb sieht man die Rippen – wie ein Käfig.'};
+const GEL_MERK={Kugelgelenk:'Ein Kugelgelenk hast du in der Schulter. Damit kannst du den Arm im Kreis bewegen.',Scharniergelenk:'Ein Scharniergelenk hast du im Ellenbogen. Es geht nur auf und zu wie eine Tür.',Drehgelenk:'Ein Drehgelenk hast du im Hals. Damit drehst du den Kopf hin und her.',Sattelgelenk:'Ein Sattelgelenk hast du am Daumen. Es geht vor, zurück und zur Seite.',Eigelenk:'Ein Eigelenk hast du im Handgelenk. Es geht hoch, runter und zur Seite – aber nicht im Kreis.'};
+const ORG_ART={Gehirn:'Das',Herz:'Das',Lunge:'Die',Magen:'Der',Darm:'Der',Leber:'Die',Nieren:'Die',Blase:'Die'};
 const B_WIRBEL={bild:'bilder/koerper/wirbel.webp',mass:[679,634],emo:'🦴',punkte:[{n:'Wirbel',x:25,y:47},{n:'Bandscheibe',x:25,y:63},{n:'Rückenmark',x:58,y:32,tx:76,ty:3,s:1}]};
 
 const TEILE=[['👃','Nase'],['👂','Ohr'],['🦶','Fuß'],['✋','Hand'],['🦵','Bein'],['💪','Arm'],['👁️','Auge'],['👄','Mund'],['🦷','Zahn'],['👅','Zunge']];
@@ -1197,7 +1203,7 @@ const THEMEN=[
  mit:[{q:'Was ist in unserem Körper?',fig:kb('kind-vorne','🧍',230),steps:['Von außen sehen wir Haut und Haare.','Innen gibt uns das Skelett Halt.','Muskeln bewegen die Knochen.','Organe arbeiten für uns – auch wenn wir schlafen.']}],
  ex:[
   {b:'Körper beschriften',type:'beschriften',icon:'sort',txt:'Wörter an die Nummern',gen:besch('Beschrifte das Kind.',B_KIND)},
-  {b:'Wie heißt das?',type:'choose',icon:'choose',txt:'6 Aufgaben · immer neu',gen:m=>take(TEILE,6).map(([e,w])=>{const o=shuffle([w,...take(TEILE.filter(x=>x[1]!==w),2).map(x=>x[1])]);return {type:'choose',q:'Wie heißt dieses Körperteil?',fig:EMO(e,170),opts:o,ok:o.indexOf(w),lob:`Richtig: ${w}. Zeig auf dein eigenes!`};})}]},
+  {b:'Wie heißt das?',type:'choose',icon:'choose',txt:'6 Aufgaben · immer neu',gen:m=>take(TEILE,6).map(([e,w])=>{const o=shuffle([w,...take(TEILE.filter(x=>x[1]!==w),2).map(x=>x[1])]);return {type:'choose',q:'Wie heißt dieses Körperteil?',fig:EMO(e,170),opts:o,ok:o.indexOf(w),lob:`Richtig: ${w}. Zeig auf dein eigenes!`,tipps:o.map(x=>TEIL_WOZU[x]?TEIL_WOZU[x]+' Ist das hier zu sehen?':'')};})}]},
 
 /* ===== 2 Das Skelett ===== */
 {t:'Das Skelett',bild:'bilder/kacheln/koerper-2.webp',kurz:'Knochen und ihre Aufgaben',c:AC[1],sym:symTxt('🦴',70,30),
@@ -1225,7 +1231,7 @@ const THEMEN=[
   {q:'Heil oder gebrochen?',fig:ROE('Bruch',300),steps:['Schaut genau hin: Was ist mit dem Knochen passiert?','Der Knochen ist gebrochen. Man sieht einen Spalt.','Ein Gips hält den Arm ruhig. So kann der Knochen wieder zusammenwachsen.','Nach einigen Wochen ist der Knochen wieder heil.']}],
  video:[{t:'Wie funktioniert Röntgen?',von:'Stiftung Gesundheitswissen',such:'Wie funktioniert Röntgen Stiftung Gesundheitswissen'}],
  ex:[
-  {b:'Was zeigt das Röntgenbild?',type:'choose',icon:'choose',txt:'4 Aufgaben · immer neu',gen:m=>take(Object.keys(RART),4).map(n=>{const o=shuffle([n,...take(Object.keys(RART).filter(x=>x!==n),2)]);return {type:'choose',q:'Welcher Körperteil wurde hier geröntgt?',fig:ROE(n,260),opts:o,ok:o.indexOf(n),lob:`Richtig: ${RART[n]}.`};})},
+  {b:'Was zeigt das Röntgenbild?',type:'choose',icon:'choose',txt:'4 Aufgaben · immer neu',gen:m=>take(Object.keys(RART),4).map(n=>{const o=shuffle([n,...take(Object.keys(RART).filter(x=>x!==n),2)]);return {type:'choose',q:'Welcher Körperteil wurde hier geröntgt?',fig:ROE(n,260),opts:o,ok:o.indexOf(n),lob:`Richtig: ${RART[n]}.`,tipps:o.map(x=>RMERK[x]+' Siehst du das hier?')};})},
   {b:'Stimmt das?',type:'stimmt',n:6,icon:'daumen',txt:'Röntgen-Wissen',gen:m=>shuffle(ROESTIMMT).map(x=>({type:'stimmt',...x}))}]},
 
 /* ===== 4 Die Wirbelsäule ===== */
@@ -1237,7 +1243,7 @@ const THEMEN=[
   {q:'Wofür brauchen wir unsere Wirbelsäule?',fig:kb('wirbel','🦴',280),steps:['Sie hält uns aufrecht.','Sie macht uns beweglich: Wir können uns bücken und drehen.','Die Bandscheiben federn – wie kleine Kissen zwischen den Wirbeln.','Innen schützt sie das Rückenmark.']}],
  ex:[
   {b:'Wirbel und Bandscheiben',type:'beschriften',icon:'sort',txt:'Wörter an die Nummern',gen:besch('Beschrifte den Ausschnitt der Wirbelsäule.',B_WIRBEL)},
-  {b:'Welche Form hat sie?',type:'choose',icon:'choose',txt:'1 Aufgabe',gen:m=>{const o=shuffle(['gerade','s','c']);return [{type:'choose',q:'So sieht die Wirbelsäule von der Seite aus. Welche Form stimmt?',opts:o.map(k=>wsSvg(k,240)),ok:o.indexOf('s'),lob:'Richtig: ein doppeltes S. So federt die Wirbelsäule wie eine Sprungfeder.'}];}},
+  {b:'Welche Form hat sie?',type:'choose',icon:'choose',txt:'1 Aufgabe',gen:m=>{const o=shuffle(['gerade','s','c']);return [{type:'choose',q:'So sieht die Wirbelsäule von der Seite aus. Welche Form stimmt?',opts:o.map(k=>wsSvg(k,240)),ok:o.indexOf('s'),lob:'Richtig: ein doppeltes S. So federt die Wirbelsäule wie eine Sprungfeder.',tipps:o.map(k=>k==='gerade'?'Eine ganz gerade Wirbelsäule könnte nicht federn. Fühl mal deinen Rücken von oben bis unten ab.':k==='c'?'Das ist nur ein Bogen – wie ein krummer Rücken. Fühl mal am Hals und am unteren Rücken: Wohin geht es da?':'')}];}},
   {b:'Rückenfreundlich?',type:'sort',icon:'sort',txt:'Sortieren · immer neu',gen:m=>[{q:'Tut das dem Rücken gut?',cats:[{k:'j',n:'💚 gut für den Rücken',c:AC[0]},{k:'n',n:'⚠️ schlecht für den Rücken',c:'#c8362e'}],items:shuffle(take(RUECKEN.filter(x=>x[2]==='j'),3).concat(take(RUECKEN.filter(x=>x[2]==='n'),3))).map(([e,t,k])=>({t:`${e} ${t}`,k,h:'Wird der Rücken krumm oder schwer belastet?'}))}]},
   {b:'Versuch: Wirbel fühlen',type:'versuch',icon:'lupe',txt:'mit Partnerkind',gen:m=>[V_WIRBEL]},
   {b:'Versuch: Morgens größer?',type:'versuch',icon:'lupe',txt:'für zu Hause',mehr:true,gen:m=>[V_GROESSE]}]},
@@ -1252,7 +1258,7 @@ const THEMEN=[
  mit:[{q:'Spielfigur oder Mensch – wer kann mehr?',fig:kb('kind-vorne','🧍',300),steps:['Viele Spielfiguren können Arme, Beine und Kopf nur drehen.','Sie können ihre Arme und Knie nicht beugen.','Wir haben viel mehr Gelenke: Schulter, Ellenbogen, Handgelenk, Finger, Hüfte, Knie.','Darum können wir springen, malen und Schuhe binden.']}],
  ex:[
   {b:'Welches Gelenk?',type:'zuord',icon:'sort',txt:'Zuordnen',gen:m=>{const L=GELENK.filter(g=>m||!g[4]);return [{q:'Welches Gelenk sitzt hier? Bewegt es mit!',karten:L.map(([k,n])=>({t:n,k})),ziele:L.map(([k,,s])=>({k,txt:s})),lob:'Richtig – und jetzt alle Gelenke einmal bewegen!'}];}},
-  {b:'Wie heißt das Gelenk?',type:'choose',icon:'choose',txt:'4 Aufgaben · immer neu',gen:m=>take(GELENK.filter(g=>m||!g[4]),4).map(([k,n,s,b,st,q])=>{const o=shuffle([n,...take(GELENK.filter(x=>x[1]!==n&&(m||!x[4])),2).map(x=>x[1])]);return {type:'choose',q:`Wie heißt das Gelenk? ${q}`,fig:kb('gelenk-'+k,'🦴',200),opts:o,ok:o.indexOf(n),lob:`Richtig: ${n}. Bewegt es mit!`};})},
+  {b:'Wie heißt das Gelenk?',type:'choose',icon:'choose',txt:'4 Aufgaben · immer neu',gen:m=>take(GELENK.filter(g=>m||!g[4]),4).map(([k,n,s,b,st,q])=>{const o=shuffle([n,...take(GELENK.filter(x=>x[1]!==n&&(m||!x[4])),2).map(x=>x[1])]);return {type:'choose',q:`Wie heißt das Gelenk? ${q}`,fig:kb('gelenk-'+k,'🦴',200),opts:o,ok:o.indexOf(n),lob:`Richtig: ${n}. Bewegt es mit!`,tipps:o.map(x=>GEL_MERK[x]?GEL_MERK[x]+' Passt das?':'')};})},
   {b:'Versuch: Spielfigur',type:'versuch',icon:'lupe',txt:'Welche Gelenke hat sie?',gen:m=>[V_FIGUR]},
   {b:'Versuch: Muskel fühlen',type:'versuch',icon:'lupe',txt:'am eigenen Arm',gen:m=>[V_MUSKEL]}]},
 
@@ -1266,7 +1272,7 @@ const THEMEN=[
  ex:[
   {b:'Organe in den Körper legen',type:'einlegen',icon:'sort',txt:'Bildkarten legen',gen:m=>{const L=EINL.filter(o=>m||!o.s);return [{type:'einlegen',q:'Wo liegt welches Organ? Lege die Karten auf die grauen Formen.',bild:UMRISS,ar:'846/1242',h:620,ziele:L.map(o=>({n:o.n,fig:ORG(o.n,58),figDrin:ORGF(o.n),sch:ORGF(o.n),...einRect(o),z:o.z})),lob:'Richtig – jetzt weißt du, wo die Organe liegen!'}];}},
   {b:'Organe beschriften',type:'beschriften',icon:'sort',txt:'Wörter an die Nummern',gen:besch('Beschrifte die Organe.',B_ORGANE)},
-  {b:'Welches Organ macht das?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:m=>{const P=ORGAN.filter(o=>m||!o[2]);return take(P,5).map(([n,a])=>{const o=shuffle([n,...take(P.filter(x=>x[0]!==n),2).map(x=>x[0])]);return {type:'choose',q:`Welches Organ ${a}?`,opts:o,ok:o.indexOf(n),lob:`Richtig: ${n}.`};});}},
+  {b:'Welches Organ macht das?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:m=>{const P=ORGAN.filter(o=>m||!o[2]);return take(P,5).map(([n,a])=>{const o=shuffle([n,...take(P.filter(x=>x[0]!==n),2).map(x=>x[0])]);return {type:'choose',q:`Welches Organ ${a}?`,opts:o,ok:o.indexOf(n),lob:`Richtig: ${n}.`,tipps:o.map(x=>{const g=ORGAN.find(y=>y[0]===x);return x===n||!g?'':`${ORG_ART[x]} ${x} ${g[1]}.`;})};});}},
   {b:'Organ und Aufgabe',type:'zuord',icon:'sort',txt:'Zuordnen',gen:m=>{const L=take(ORGAN.filter(o=>m||!o[2]),m?5:4);return [{q:'Was macht dieses Organ? Schiebe die Karten.',karten:L.map(([n])=>({t:n,k:n})),ziele:L.map(([n,a])=>({k:n,txt:a})),lob:'Richtig – alle Organe arbeiten zusammen!'}];}}]},
 
 /* ===== 7 Die Atmung ===== */
@@ -1353,14 +1359,15 @@ let ci=-1,S=null,vi=0,cur=null,SET=null;const done={};
 const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s})`;};
 addEventListener('resize',fit);fit();
 document.documentElement.style.setProperty('--theme',PR.farbe);$('titel').textContent=PR.titel;
-function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';}
+function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';
+  /* lange, inhaltliche Rückmeldungen (21.12.): Schrift etwas kleiner, damit sie im Feld bleiben */
+  const st=['l0','l1','l2','l3'];for(const c of st){const s=fb.firstChild;if(!s||s.offsetHeight<=fb.clientHeight-6)break;fb.classList.remove(...st);fb.classList.add(c);}}
 /* ---------- Übungstypen ---------- */
 const T={};
 T.info=s=>({html:s.html});
 /* Video (17.12.): eingebettet über youtube-nocookie; darunter immer ein Link, falls das Einbetten gesperrt ist */
-/* Video-Hinweis (21.12.): Video lädt erst nach „Video laden“; danach in diesem Tab ohne Rückfrage */window.ytOk=window.ytOk||function(){try{return sessionStorage.getItem('yt-ok')==='1'}catch(e){return false}};window.schatzVideo=window.schatzVideo||function(b){try{sessionStorage.setItem('yt-ok','1')}catch(e){}const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(b.dataset.yt)+'?rel=0&autoplay=1';f.title=b.dataset.titel||'Video';f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');f.allowFullscreen=true;b.parentNode.replaceChildren(f)};
 T.video=s=>{const url=s.yt?`https://www.youtube.com/watch?v=${s.yt}`:`https://www.youtube.com/results?search_query=${encodeURIComponent(s.such||s.t)}`;
-  return {html:`<div class="prompt">${s.t}</div>${s.yt?`${ytOk()?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<div class="vrahmen"><button type="button" class="vlade" data-yt="${s.yt}" data-titel="${esc(s.t)}" onclick="schatzVideo(this)" style="all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:#fff;background:linear-gradient(160deg,#2b2f3a,#11141b)"><span class="vplay">▶</span><span style="font-size:30px;font-weight:700">Video laden</span><span style="font-size:20px;line-height:1.35;opacity:.85;max-width:80%">Beim Abspielen werden Daten an YouTube (Google) übertragen.</span></button></div>`}`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
+  return {html:`<div class="prompt">${s.t}</div>${s.yt?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
 /*HANDELN-JS*/
 /* Handeln (19.12.): In „Gemeinsam lösen“ macht die Klasse selbst, was in den Schritten steht.
    Bausteine: legen (verteilen, aufteilen, in Gruppen legen, Stellentafel), feld (Zehner-/Zwanzigerfeld), sprung (Zahlenstrahl), auf (Aufdecken).
@@ -1677,7 +1684,7 @@ T.steps=s=>{if(hHand(s))return handSteps(s);let k=0;const r=()=>{$('stp').innerH
 T.choose=s=>{let sel=-1;const o=()=>[...main.querySelectorAll('.opt')];
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="opts${s.col?' col':''}">${s.opts.map((x,i)=>`<button class="opt${s.zei?' zei':''}" data-i="${i}">${x}</button>`).join('')}</div>`,
     mount(){o().forEach(b=>b.onclick=()=>{sel=+b.dataset.i;o().forEach(x=>x.className='opt'+(s.zei?' zei':'')+(x===b?' sel':''));lueckeFuellen(sel);say();});},
-    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,s.tipp||'Schau noch einmal genau.'];},
+    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,(s.tipps&&s.tipps[sel])||s.tipp||'Schau noch einmal genau.'];},
     solve(){sel=s.ok;o().forEach(x=>{x.classList.remove('sel','wrong');if(+x.dataset.i===s.ok)x.classList.add('right');});lueckeFuellen(s.ok,'ok');}};
   function lueckeFuellen(i,zust){const l=main.querySelector('.lk'),x=s.opts[i];if(!l||x==null||/</.test(x)||x.length>4)return;l.textContent=x;l.className='lk voll'+(zust?' '+zust:'');}};
 T.tap=s=>{const sel=new Set();const ws=()=>[...main.querySelectorAll('.tw')];

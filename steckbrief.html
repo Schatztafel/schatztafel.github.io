@@ -100,6 +100,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 #fb.ok{background:var(--greenbg);color:var(--green);opacity:1}
 #fb.no{background:var(--orangebg);color:var(--orange);opacity:1}
 #fb.info{background:var(--paper);color:var(--ink);opacity:1;font-weight:400}
+#fb.l0{line-height:1.15}#fb.l1{font-size:24px;line-height:1.15}#fb.l2{font-size:21px;line-height:1.12}#fb.l3{font-size:18px;line-height:1.1}
 /* Bausteine */
 .prompt{font-size:42px;font-weight:700;text-align:center;line-height:1.2;max-width:1400px}
 .sub{font-size:30px;color:var(--soft);text-align:center;margin-top:-12px}
@@ -1160,7 +1161,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 
 /* ---------- Aufgaben-Bausteine ---------- */
 const fehltAufg=()=>{const k=take(TK,1)[0],r=take(RUB,1)[0],o=shuffle([r,...take(RUB.filter(x=>x!==r),2)]);
-  return {type:'choose',q:'Was fehlt im Steckbrief?',fig:sbKarte(k,{klein:true,rub:RUB.filter(x=>x!==r)}),opts:o,ok:o.indexOf(r),lob:`Richtig: Die Rubrik „${r}“ fehlt: ${TIERE[k][r]}.`,tipp:'Ein Steckbrief hat: Aussehen, Größe, Nahrung, Lebensraum, Besonderes.'};};
+  return {type:'choose',q:'Was fehlt im Steckbrief?',fig:sbKarte(k,{klein:true,rub:RUB.filter(x=>x!==r)}),opts:o,ok:o.indexOf(r),lob:`Richtig: Die Rubrik „${r}“ fehlt: ${TIERE[k][r]}.`,tipps:o.map(x=>x===r?'':`„${x}“ steht schon im Steckbrief. Welche Rubrik fehlt noch?`),tipp:'Ein Steckbrief hat: Aussehen, Größe, Nahrung, Lebensraum, Besonderes.'};};
 const raetselItem=k=>({fig:sbKarte(k,{ohneName:true,ohneBild:true,klein:true,rub:['Aussehen','Nahrung','Lebensraum','Besonderes']}),ok:k,why:`Das ist der ${TIERE[k].n==='Biene'||TIERE[k].n==='Weinbergschnecke'?'':''}${TIERE[k].n}.`});
 
 /* ---------- Kacheln ---------- */
@@ -1171,7 +1172,7 @@ const THEMEN=[
  impuls:{q:'Was ist das für ein Text?',fig:`<div class="zfig" style="gap:20px;align-items:stretch">${TEXTSORTE.sb}${TEXTSORTE.gs}${TEXTSORTE.ei}</div>`,sub:'Steckbrief, Geschichte oder Einladung?'},
  info:[kasten(AC[0],symTxt('📋',92,40),'Steckbrief','Kurz und knapp informieren',`${sowie(['Ein Steckbrief informiert über ein Tier, eine Pflanze oder einen Menschen.','Er hat eine Überschrift und oft ein Bild.','Die Infos stehen in Rubriken – in Stichpunkten, nicht in langen Sätzen.'])}`)],
  ex:[
-  {b:'Welcher Text ist ein Steckbrief?',type:'choose',icon:'choose',txt:'3 Aufgaben',gen:m=>[0,1,2].map(()=>{const o=shuffle(['sb','gs','ei']);return {type:'choose',q:'Welcher Text ist ein Steckbrief?',opts:o.map(k=>TEXTSORTE[k]),ok:o.indexOf('sb'),lob:'Richtig: Stichpunkte und Rubriken – das ist ein Steckbrief.',tipp:'Ein Steckbrief hat Stichpunkte, keine Geschichte.'};})},
+  {b:'Welcher Text ist ein Steckbrief?',type:'choose',icon:'choose',txt:'3 Aufgaben',gen:m=>[0,1,2].map(()=>{const o=shuffle(['sb','gs','ei']);return {type:'choose',q:'Welcher Text ist ein Steckbrief?',opts:o.map(k=>TEXTSORTE[k]),ok:o.indexOf('sb'),lob:'Richtig: Stichpunkte und Rubriken – das ist ein Steckbrief.',tipps:o.map(k=>({gs:'Das ist eine Geschichte: Sie erzählt in ganzen Sätzen, was passiert.',ei:'Das ist eine Einladung: Sie lädt jemanden zu einem Fest ein.'})[k]?({gs:'Das ist eine Geschichte: Sie erzählt in ganzen Sätzen, was passiert.',ei:'Das ist eine Einladung: Sie lädt jemanden zu einem Fest ein.'})[k]+' Ein Steckbrief hat Rubriken und Stichpunkte.':''),tipp:'Ein Steckbrief hat Stichpunkte, keine Geschichte.'};})},
   {b:'Passt das zum Steckbrief?',type:'sort',icon:'sort',txt:'Sortieren · immer neu',gen:m=>[{q:'Passt das zu einem Steckbrief?',cats:[{k:'j',n:'passt zum Steckbrief',c:AC[0]},{k:'n',n:'passt nicht',c:'#56657a'}],items:take(MERKMALE,8).map(([t,k])=>({t,k,h:'Ein Steckbrief ist kurz und knapp – keine Geschichte, kein Brief.'}))}]}]},
 
 /* ===== 2 So ist er aufgebaut ===== */
@@ -1191,7 +1192,7 @@ const THEMEN=[
  info:[kasten(AC[2],symTxt('✂️',92,40),'Stichpunkte','Nur die wichtigen Wörter',`${sowie(['Lies den Satz.','Was ist die Info? Unterstreiche sie.','Schreibe nur diese Wörter auf.'])}<div class="satzk" style="font-size:34px">Der Fuchs lebt im Wald. → <b>Wald</b></div>`)],
  mit:[{q:'Wir kürzen gemeinsam',fig:`<div class="satzk">Das Eichhörnchen versteckt im Herbst Nüsse.</div>`,steps:[gFrage('Was ist hier die wichtige Info?','Es versteckt Nüsse im Herbst.',['Das Eichhörnchen ist ein Tier.','Der Satz ist lang.'],'Wichtig: Nüsse verstecken – im Herbst.'),gFrage('Welche Wörter können weg?','Das Eichhörnchen',['Nüsse','im Herbst'],'Im Steckbrief steht schon, um welches Tier es geht.'),gFrage('Welcher Stichpunkt passt?','versteckt Nüsse im Herbst',['Das Eichhörnchen versteckt im Herbst Nüsse.','Nüsse'],'Ein Stichpunkt ist kurz – kein ganzer Satz.')]}],
  ex:[
-  {b:'Welcher Stichpunkt passt?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:m=>take(SATZSP,5).map(([s,ok,f])=>{const o=shuffle([ok,...f]);return {type:'choose',q:'Welcher Stichpunkt passt zum Satz?',fig:`<div class="satzk">${s}</div>`,opts:o,ok:o.indexOf(ok),lob:`Richtig: ${ok}.`,tipp:'Ein Stichpunkt enthält die Info – nicht den Anfang des Satzes.'};})},
+  {b:'Welcher Stichpunkt passt?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:m=>take(SATZSP,5).map(([s,ok,f])=>{const o=shuffle([ok,...f]);return {type:'choose',q:'Welcher Stichpunkt passt zum Satz?',fig:`<div class="satzk">${s}</div>`,opts:o,ok:o.indexOf(ok),lob:`Richtig: ${ok}.`,tipps:o.map(x=>x===ok?'':`„${x}“ – ${/^(Der|Die|Das)\b/.test(x)?'damit weißt du nur, um welches Tier es geht':'das allein sagt noch nichts über das Tier'}. Welche Info steckt im Satz?`),tipp:'Ein Stichpunkt enthält die Info – nicht den Anfang des Satzes.'};})},
   {b:'Satz oder Stichpunkt?',type:'sort',icon:'sort',txt:'Sortieren · immer neu',gen:m=>{const L=take(SATZSP,4);return [{q:'Ist das ein ganzer Satz oder ein Stichpunkt?',cats:[{k:'s',n:'ganzer Satz',c:'#56657a'},{k:'p',n:'Stichpunkt',c:AC[2]}],
     items:shuffle([...L.slice(0,2).map(x=>({t:x[0],k:'s'})),...L.slice(2).map(x=>({t:x[1],k:'p'}))]).map(x=>({...x,h:'Ein ganzer Satz beginnt groß und endet mit einem Punkt.'}))}];}}]},
 
@@ -1203,7 +1204,7 @@ const THEMEN=[
  ex:[
   {b:'Infos finden',type:'choose',icon:'choose',txt:'4 Aufgaben · immer neu',gen:m=>take(TK,4).map(k=>{const t=TIERE[k],r=take(['Nahrung','Lebensraum','Aussehen'],1)[0],andere=take(TK.filter(x=>x!==k),2).map(x=>TIERE[x][r]),o=shuffle([t[r],...andere]);
     const frage={Nahrung:`Was frisst ${['biene','schnecke'].includes(k)?'die':['eichhoernchen'].includes(k)?'das':'der'} ${t.n}?`,Lebensraum:`Wo lebt ${['biene','schnecke'].includes(k)?'die':['eichhoernchen'].includes(k)?'das':'der'} ${t.n}?`,Aussehen:`Wie sieht ${['biene','schnecke'].includes(k)?'die':['eichhoernchen'].includes(k)?'das':'der'} ${t.n} aus?`}[r];
-    return {type:'choose',q:frage+' Lies im Text nach.',fig:`<div class="sbtext" style="font-size:25px">${t.text}</div>`,opts:o,ok:o.indexOf(t[r]),col:false,lob:`Richtig: ${t[r]}.`,tipp:'Suche die Stelle im Text.'};})},
+    return {type:'choose',q:frage+' Lies im Text nach.',fig:`<div class="sbtext" style="font-size:25px">${t.text}</div>`,opts:o,ok:o.indexOf(t[r]),col:false,lob:`Richtig: ${t[r]}.`,tipps:o.map(x=>{const a=TK.find(y=>y!==k&&TIERE[y][r]===x);return a?`Das steht im Steckbrief vom Tier „${TIERE[a].n}“. Suche im Text die Stelle über ${({Nahrung:'das Fressen',Lebensraum:'den Wohnort',Aussehen:'das Aussehen'})[r]}.`:'';}),tipp:'Suche die Stelle im Text.'};})},
   {b:'Steckbrief füllen',type:'zuord',icon:'sort',txt:'Stichpunkte zuordnen',gen:m=>take(TK,2).map(k=>{const t=TIERE[k],R=m?RUB:['Aussehen','Nahrung','Lebensraum','Besonderes'];
     return {q:`Steckbrief ${t.n}: Schiebe die Stichpunkte zur richtigen Rubrik.`,karten:R.map((r,i)=>({t:t[r],k:'r'+i})),ziele:R.map((r,i)=>({k:'r'+i,txt:r})),lob:`Richtig – der Steckbrief ${t.n} ist fertig!`};})}]},
 
@@ -1213,7 +1214,7 @@ const THEMEN=[
  impuls:{q:'Wer bin ich?',fig:sbKarte('igel',{ohneName:true,ohneBild:true,klein:true,rub:['Aussehen','Nahrung','Besonderes']}),sub:'Lest den Steckbrief – welches Tier ist es?'},
  ex:[
   {b:'Tier-Rätsel',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:m=>take(TK,5).map(k=>{const o=shuffle([k,...take(TK.filter(x=>x!==k),2)]);
-    return {type:'choose',q:'Wer bin ich?',fig:sbKarte(k,{ohneName:true,ohneBild:true,klein:true,rub:['Aussehen','Nahrung','Besonderes']}),opts:o.map(x=>`${LB('steckbrief',x,TIERE[x].e,72)} ${TIERE[x].n}`),ok:o.indexOf(k),lob:`Richtig: ${TIERE[k].n}!`};})},
+    return {type:'choose',q:'Wer bin ich?',fig:sbKarte(k,{ohneName:true,ohneBild:true,klein:true,rub:['Aussehen','Nahrung','Besonderes']}),opts:o.map(x=>`${LB('steckbrief',x,TIERE[x].e,72)} ${TIERE[x].n}`),ok:o.indexOf(k),lob:`Richtig: ${TIERE[k].n}!`,tipps:o.map(x=>x===k?'':`${TIERE[x].n}: ${TIERE[x].Aussehen}. Steht das im Steckbrief?`)};})},
   {b:'Team-Quiz',type:'teamquiz',icon:'stern',game:true,gen:m=>{const s={titel:'🏆 Steckbrief-Rätsel',text:'Jedes Team ist abwechselnd dran: Welches Tier ist das?',opts:TK.map(k=>({k,n:TIERE[k].n,emo:TIERE[k].e}))};
     s.neu=()=>{s.items=take(TK,8).map(raetselItem);};s.neu();return [s];}}]},
 
@@ -1277,14 +1278,15 @@ let ci=-1,S=null,vi=0,cur=null,SET=null;const done={};
 const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s})`;};
 addEventListener('resize',fit);fit();
 document.documentElement.style.setProperty('--theme',PR.farbe);$('titel').textContent=PR.titel;
-function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';}
+function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';
+  /* lange, inhaltliche Rückmeldungen (21.12.): Schrift etwas kleiner, damit sie im Feld bleiben */
+  const st=['l0','l1','l2','l3'];for(const c of st){const s=fb.firstChild;if(!s||s.offsetHeight<=fb.clientHeight-6)break;fb.classList.remove(...st);fb.classList.add(c);}}
 /* ---------- Übungstypen ---------- */
 const T={};
 T.info=s=>({html:s.html});
 /* Video (17.12.): eingebettet über youtube-nocookie; darunter immer ein Link, falls das Einbetten gesperrt ist */
-/* Video-Hinweis (21.12.): Video lädt erst nach „Video laden“; danach in diesem Tab ohne Rückfrage */window.ytOk=window.ytOk||function(){try{return sessionStorage.getItem('yt-ok')==='1'}catch(e){return false}};window.schatzVideo=window.schatzVideo||function(b){try{sessionStorage.setItem('yt-ok','1')}catch(e){}const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(b.dataset.yt)+'?rel=0&autoplay=1';f.title=b.dataset.titel||'Video';f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');f.allowFullscreen=true;b.parentNode.replaceChildren(f)};
 T.video=s=>{const url=s.yt?`https://www.youtube.com/watch?v=${s.yt}`:`https://www.youtube.com/results?search_query=${encodeURIComponent(s.such||s.t)}`;
-  return {html:`<div class="prompt">${s.t}</div>${s.yt?`${ytOk()?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<div class="vrahmen"><button type="button" class="vlade" data-yt="${s.yt}" data-titel="${esc(s.t)}" onclick="schatzVideo(this)" style="all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:#fff;background:linear-gradient(160deg,#2b2f3a,#11141b)"><span class="vplay">▶</span><span style="font-size:30px;font-weight:700">Video laden</span><span style="font-size:20px;line-height:1.35;opacity:.85;max-width:80%">Beim Abspielen werden Daten an YouTube (Google) übertragen.</span></button></div>`}`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
+  return {html:`<div class="prompt">${s.t}</div>${s.yt?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
 /*HANDELN-JS*/
 /* Handeln (19.12.): In „Gemeinsam lösen“ macht die Klasse selbst, was in den Schritten steht.
    Bausteine: legen (verteilen, aufteilen, in Gruppen legen, Stellentafel), feld (Zehner-/Zwanzigerfeld), sprung (Zahlenstrahl), auf (Aufdecken).
@@ -1601,7 +1603,7 @@ T.steps=s=>{if(hHand(s))return handSteps(s);let k=0;const r=()=>{$('stp').innerH
 T.choose=s=>{let sel=-1;const o=()=>[...main.querySelectorAll('.opt')];
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="opts${s.col?' col':''}">${s.opts.map((x,i)=>`<button class="opt${s.zei?' zei':''}" data-i="${i}">${x}</button>`).join('')}</div>`,
     mount(){o().forEach(b=>b.onclick=()=>{sel=+b.dataset.i;o().forEach(x=>x.className='opt'+(s.zei?' zei':'')+(x===b?' sel':''));lueckeFuellen(sel);say();});},
-    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,s.tipp||'Schau noch einmal genau.'];},
+    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,(s.tipps&&s.tipps[sel])||s.tipp||'Schau noch einmal genau.'];},
     solve(){sel=s.ok;o().forEach(x=>{x.classList.remove('sel','wrong');if(+x.dataset.i===s.ok)x.classList.add('right');});lueckeFuellen(s.ok,'ok');}};
   function lueckeFuellen(i,zust){const l=main.querySelector('.lk'),x=s.opts[i];if(!l||x==null||/</.test(x)||x.length>4)return;l.textContent=x;l.className='lk voll'+(zust?' '+zust:'');}};
 T.tap=s=>{const sel=new Set();const ws=()=>[...main.querySelectorAll('.tw')];

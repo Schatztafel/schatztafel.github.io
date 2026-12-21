@@ -100,6 +100,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 #fb.ok{background:var(--greenbg);color:var(--green);opacity:1}
 #fb.no{background:var(--orangebg);color:var(--orange);opacity:1}
 #fb.info{background:var(--paper);color:var(--ink);opacity:1;font-weight:400}
+#fb.l0{line-height:1.15}#fb.l1{font-size:24px;line-height:1.15}#fb.l2{font-size:21px;line-height:1.12}#fb.l3{font-size:18px;line-height:1.1}
 /* Bausteine */
 .prompt{font-size:42px;font-weight:700;text-align:center;line-height:1.2;max-width:1400px}
 .sub{font-size:30px;color:var(--soft);text-align:center;margin-top:-12px}
@@ -1102,6 +1103,10 @@ const AC=['#2f8a5f','#2563a8','#a35a1c','#0f7c8a','#c2407e','#7b4fc4','#56657a',
 const sb=(name,emo,g=170)=>BILD('sinne',name,emo,g);
 const SI={sehen:{n:'sehen',o:'Auge',emo:'👁️',c:AC[1]},hoeren:{n:'hören',o:'Ohr',emo:'👂',c:AC[2]},riechen:{n:'riechen',o:'Nase',emo:'👃',c:AC[3]},schmecken:{n:'schmecken',o:'Zunge',emo:'👅',c:AC[4]},fuehlen:{n:'fühlen',o:'Haut',emo:'✋',c:AC[0]}};
 const SK=Object.keys(SI);
+/* Rückmeldung (21.12.): Wozu ist der gewählte Sinn da? Zu welchem Sinn gehört das gewählte Wort? */
+const SI_ORG={sehen:'Mit den Augen siehst du Farben und Formen.',hoeren:'Mit den Ohren hörst du Töne und Geräusche.',riechen:'Mit der Nase riechst du, wie etwas duftet oder stinkt.',schmecken:'Mit der Zunge schmeckst du süß, sauer und salzig.',fuehlen:'Mit der Haut fühlst du weich, rau, warm und kalt.'};
+const SI_VERB={sehen:'sieht',hoeren:'hört',riechen:'riecht',schmecken:'schmeckt',fuehlen:'fühlt'};
+const WORT_SINN={laut:'hört man',schrill:'hört man',piepsig:'hört man',salzig:'schmeckt man',süß:'schmeckt man',sauer:'schmeckt man',stinkig:'riecht man',duftend:'riecht man',glatt:'fühlt man',rau:'fühlt man',weich:'fühlt man',warm:'fühlt man',bunt:'sieht man'};
 const SITU=[['sinn-musik','🎧','hoeren','Das Kind hört Musik.'],['sinn-blume','🌷','riechen','Das Kind riecht an der Blume.'],['sinn-eis','🍦','schmecken','Das Kind schmeckt das Eis.'],['sinn-katze','🐈','fuehlen','Das Kind fühlt das weiche Fell.'],
  ['sinn-buch','📖','sehen','Das Kind sieht die Bilder und Buchstaben.'],['sinn-kuchen','🎂','riechen','Das Kind riecht den Kuchen.'],['sinn-sand','🏖️','fuehlen','Die Füße fühlen den warmen Sand.'],['sinn-gewitter','⛈️','hoeren','Das Kind hört den lauten Donner.']];
 const AUGE_AUS=(r,e)=>AUS('sinne','auge',[873,546],r,e);
@@ -1154,7 +1159,7 @@ const THEMEN=[
  impuls:{q:'Welcher Sinn wird hier gebraucht?',fig:sb('sinn-eis','🍦',230),sub:'sehen, hören, riechen, schmecken, fühlen'},
  info:[kasten(AC[0],symTxt('🖐️',92,40),'Die fünf Sinne','Damit merken wir, was um uns passiert',`${fuenf()}<div class="sub" style="margin:0">Augen, Ohren, Nase, Zunge und Haut heißen <b>Sinnesorgane</b>. Sie schicken Nachrichten an das Gehirn.</div>`)],
  ex:[
-  {b:'Welcher Sinn wird gebraucht?',type:'choose',icon:'choose',txt:'6 Bilder · immer neu',gen:m=>take(SITU,6).map(([b,e,k,lob])=>({type:'choose',q:'Welcher Sinn wird hier vor allem gebraucht?',fig:sb(b,e,230),opts:SK.map(x=>`${SI[x].emo} ${SI[x].n}`),ok:SK.indexOf(k),lob:`Richtig: ${SI[k].n}. ${lob}`}))},
+  {b:'Welcher Sinn wird gebraucht?',type:'choose',icon:'choose',txt:'6 Bilder · immer neu',gen:m=>take(SITU,6).map(([b,e,k,lob])=>({type:'choose',q:'Welcher Sinn wird hier vor allem gebraucht?',fig:sb(b,e,230),opts:SK.map(x=>`${SI[x].emo} ${SI[x].n}`),ok:SK.indexOf(k),lob:`Richtig: ${SI[k].n}. ${lob}`,tipps:SK.map(x=>`${SI_ORG[x]} Ist das hier am wichtigsten?`)}))},
   {b:'Sinn und Sinnesorgan',type:'zuord',icon:'sort',txt:'Zuordnen',gen:m=>[{q:'Womit machen wir das? Schiebe die Karten.',karten:SK.map(k=>({t:`${SI[k].emo} ${SI[k].o}`,k})),ziele:SK.map(k=>({k,txt:SI[k].n})),lob:'Richtig – fünf Sinne, fünf Sinnesorgane!'}]}]},
 
 /* ===== 2 Sehen ===== */
@@ -1219,7 +1224,7 @@ const THEMEN=[
  info:[kasten(AC[5],symTxt('🔤',92,40),'Wiewörter','Damit beschreiben wir, was wir merken',`<div class="fuenf">${SK.map(k=>`<div style="--k:${SI[k].c};min-width:200px"><span class="emo">${SI[k].emo}</span><b>${SI[k].n}</b><span>${WW[k].slice(0,3).join(', ')}</span></div>`).join('')}</div>`)],
  ex:[
   {b:'Wiewörter sortieren',type:'sort',icon:'sort',txt:'Sortieren · immer neu',gen:m=>{const ks=m?SK:take(SK,3);return [{q:'Mit welchem Sinn merkt man das?',cats:ks.map(k=>({k,n:`${SI[k].emo} ${SI[k].n}`,c:SI[k].c})),items:shuffle(ks.flatMap(k=>take(WW[k],m?2:3).map(w=>({t:w,k,h:'Sehen, hören, riechen, schmecken oder fühlen?'}))))}];}},
-  {b:'Welches Wort passt?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:m=>take(SITU,5).map(([b,e,k])=>{const [ok,...f]=PASST[b],o=shuffle([ok,...take(f,2)]);return {type:'choose',q:'Welches Wort passt zum Bild?',fig:sb(b,e,200),opts:o,ok:o.indexOf(ok),lob:`Richtig: „${ok}“ – das merkt man beim ${SI[k].n.replace(/^./,c=>c.toUpperCase())}.`};})}]},
+  {b:'Welches Wort passt?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:m=>take(SITU,5).map(([b,e,k])=>{const [ok,...f]=PASST[b],o=shuffle([ok,...take(f,2)]);return {type:'choose',q:'Welches Wort passt zum Bild?',fig:sb(b,e,200),opts:o,ok:o.indexOf(ok),lob:`Richtig: „${ok}“ – das merkt man beim ${SI[k].n.replace(/^./,c=>c.toUpperCase())}.`,tipps:o.map(w=>WORT_SINN[w]?`„${w}“ – das ${WORT_SINN[w]}. Was ${SI_VERB[k]} das Kind hier?`:'')};})}]},
 
 /* ===== 8 Sinne schützen ===== */
 {t:'Sinne schützen',bild:'bilder/kacheln/sinne-8.webp',kurz:'und Hilfen',c:AC[6],sym:symTxt('🕶️',70,30),
@@ -1280,14 +1285,15 @@ let ci=-1,S=null,vi=0,cur=null,SET=null;const done={};
 const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s})`;};
 addEventListener('resize',fit);fit();
 document.documentElement.style.setProperty('--theme',PR.farbe);$('titel').textContent=PR.titel;
-function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';}
+function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';
+  /* lange, inhaltliche Rückmeldungen (21.12.): Schrift etwas kleiner, damit sie im Feld bleiben */
+  const st=['l0','l1','l2','l3'];for(const c of st){const s=fb.firstChild;if(!s||s.offsetHeight<=fb.clientHeight-6)break;fb.classList.remove(...st);fb.classList.add(c);}}
 /* ---------- Übungstypen ---------- */
 const T={};
 T.info=s=>({html:s.html});
 /* Video (17.12.): eingebettet über youtube-nocookie; darunter immer ein Link, falls das Einbetten gesperrt ist */
-/* Video-Hinweis (21.12.): Video lädt erst nach „Video laden“; danach in diesem Tab ohne Rückfrage */window.ytOk=window.ytOk||function(){try{return sessionStorage.getItem('yt-ok')==='1'}catch(e){return false}};window.schatzVideo=window.schatzVideo||function(b){try{sessionStorage.setItem('yt-ok','1')}catch(e){}const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(b.dataset.yt)+'?rel=0&autoplay=1';f.title=b.dataset.titel||'Video';f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');f.allowFullscreen=true;b.parentNode.replaceChildren(f)};
 T.video=s=>{const url=s.yt?`https://www.youtube.com/watch?v=${s.yt}`:`https://www.youtube.com/results?search_query=${encodeURIComponent(s.such||s.t)}`;
-  return {html:`<div class="prompt">${s.t}</div>${s.yt?`${ytOk()?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<div class="vrahmen"><button type="button" class="vlade" data-yt="${s.yt}" data-titel="${esc(s.t)}" onclick="schatzVideo(this)" style="all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:#fff;background:linear-gradient(160deg,#2b2f3a,#11141b)"><span class="vplay">▶</span><span style="font-size:30px;font-weight:700">Video laden</span><span style="font-size:20px;line-height:1.35;opacity:.85;max-width:80%">Beim Abspielen werden Daten an YouTube (Google) übertragen.</span></button></div>`}`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
+  return {html:`<div class="prompt">${s.t}</div>${s.yt?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
 /*HANDELN-JS*/
 /* Handeln (19.12.): In „Gemeinsam lösen“ macht die Klasse selbst, was in den Schritten steht.
    Bausteine: legen (verteilen, aufteilen, in Gruppen legen, Stellentafel), feld (Zehner-/Zwanzigerfeld), sprung (Zahlenstrahl), auf (Aufdecken).
@@ -1604,7 +1610,7 @@ T.steps=s=>{if(hHand(s))return handSteps(s);let k=0;const r=()=>{$('stp').innerH
 T.choose=s=>{let sel=-1;const o=()=>[...main.querySelectorAll('.opt')];
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="opts${s.col?' col':''}">${s.opts.map((x,i)=>`<button class="opt${s.zei?' zei':''}" data-i="${i}">${x}</button>`).join('')}</div>`,
     mount(){o().forEach(b=>b.onclick=()=>{sel=+b.dataset.i;o().forEach(x=>x.className='opt'+(s.zei?' zei':'')+(x===b?' sel':''));lueckeFuellen(sel);say();});},
-    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,s.tipp||'Schau noch einmal genau.'];},
+    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,(s.tipps&&s.tipps[sel])||s.tipp||'Schau noch einmal genau.'];},
     solve(){sel=s.ok;o().forEach(x=>{x.classList.remove('sel','wrong');if(+x.dataset.i===s.ok)x.classList.add('right');});lueckeFuellen(s.ok,'ok');}};
   function lueckeFuellen(i,zust){const l=main.querySelector('.lk'),x=s.opts[i];if(!l||x==null||/</.test(x)||x.length>4)return;l.textContent=x;l.className='lk voll'+(zust?' '+zust:'');}};
 T.tap=s=>{const sel=new Set();const ws=()=>[...main.querySelectorAll('.tw')];

@@ -100,6 +100,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 #fb.ok{background:var(--greenbg);color:var(--green);opacity:1}
 #fb.no{background:var(--orangebg);color:var(--orange);opacity:1}
 #fb.info{background:var(--paper);color:var(--ink);opacity:1;font-weight:400}
+#fb.l0{line-height:1.15}#fb.l1{font-size:24px;line-height:1.15}#fb.l2{font-size:21px;line-height:1.12}#fb.l3{font-size:18px;line-height:1.1}
 /* Bausteine */
 .prompt{font-size:42px;font-weight:700;text-align:center;line-height:1.2;max-width:1400px}
 .sub{font-size:30px;color:var(--soft);text-align:center;margin-top:-12px}
@@ -1129,7 +1130,7 @@ const THEMEN=[
   {b:'Otter oder nicht?',type:'bblitz',icon:'stern',game:true,gen:m=>{const L={j:{n:'Otter',c:AC[0],emo:'🦦',bew:'Schwimmbewegung'},n:{n:'kein Otter',c:'#56657a',emo:'🙅',bew:'Arme verschränken'}};
     const J=['otter','otter-schwimmt','otter-frisst','otter-familie','otter-spielen'],N=[['biber','🦫'],[null,'🦭'],[null,'🦆'],[null,'🐟'],[null,'🦔'],[null,'🐿️']];
     const s={L,frage:'Ist das ein Otter? Macht die Bewegung!',items:[]};s.neu=()=>{const a=shuffle(J),b=shuffle(N);s.items=ohneDoppel(['j','n'],10).map(k=>{if(k==='j')return {k,fig:ob(a.pop()||'otter',230)};const [f,e]=b.pop()||N[1];return {k,fig:f?ob(f,230,e):EMO(e,190)};});};s.neu();return [s];}},
-  {b:'Wo lebt der Fischotter?',type:'choose',icon:'choose',txt:'1 Aufgabe',gen:m=>{const o=shuffle(['am Fluss und am See','in der Wüste','im Hochhaus']);return [{type:'choose',q:'Wo lebt der Fischotter?',fig:ob('otter-schwimmt',200),opts:o,ok:o.indexOf('am Fluss und am See'),lob:'Richtig: an Flüssen, Bächen und Seen.'}];}}]},
+  {b:'Wo lebt der Fischotter?',type:'choose',icon:'choose',txt:'1 Aufgabe',gen:m=>{const o=shuffle(['am Fluss und am See','in der Wüste','im Hochhaus']);return [{type:'choose',q:'Wo lebt der Fischotter?',fig:ob('otter-schwimmt',200),opts:o,ok:o.indexOf('am Fluss und am See'),lob:'Richtig: an Flüssen, Bächen und Seen.',tipps:o.map(x=>({'in der Wüste':'In der Wüste gibt es kaum Wasser. Schau aufs Bild: Was macht der Otter da?','im Hochhaus':'Im Hochhaus wohnen Menschen. Der Otter ist ein wildes Tier. Schau aufs Bild: Wo ist er?'})[x]||'')}];}}]},
 
 /* ===== 2 Gebaut fürs Wasser ===== */
 {t:'Gebaut fürs Wasser',bild:'bilder/kacheln/otter-2.webp',kurz:'Fell, Schwimmhäute, Tasthaare',c:AC[1],sym:symTxt('💧',70,32),
@@ -1149,7 +1150,7 @@ const THEMEN=[
  info:[kasten(AC[2],symTxt('🐟',92,40),'Nahrung','Der Otter ist ein Jäger',`${liste([[LB('otter','futter-fisch','🐟'),'vor allem Fische'],[LB('otter','futter-frosch','🐸'),'Frösche'],[LB('otter','futter-krebs','🦀'),'Krebse'],[LB('otter','futter-ente','🦆'),'Wasservögel und kleine Tiere']])}<div class="sub" style="margin:0">Ein Otter frisst etwa ein halbes bis ein Kilo am Tag. Oft fängt er alte und schwache Fische.</div>`)],
  ex:[
   {b:'Frisst er das?',type:'sort',icon:'sort',txt:'Sortieren · immer neu',gen:m=>[{q:'Frisst der Otter das?',cats:[{k:'j',n:'🦦 frisst er',c:AC[2]},{k:'n',n:'frisst er nicht',c:'#56657a'}],items:shuffle([...take(FRISST.filter(x=>x[2]==='j'),4),...take(FRISST.filter(x=>x[2]==='n'),4)]).map(([e,w,k])=>({t:`${e} ${w}`,k,h:'Der Otter ist ein Jäger im Wasser.'}))}]},
-  {b:'Wie viel frisst er?',type:'choose',icon:'choose',txt:'1 Aufgabe',gen:m=>{const o=shuffle(['etwa 1 Kilo – so viel wie 4 Päckchen Butter','nur einen Löffel voll','einen ganzen Eimer voll']);return [{type:'choose',q:'Wie viel frisst ein Otter ungefähr am Tag?',opts:o,ok:o.indexOf('etwa 1 Kilo – so viel wie 4 Päckchen Butter'),col:true,lob:'Richtig: ein halbes bis ein Kilo am Tag.'}];}}]},
+  {b:'Wie viel frisst er?',type:'choose',icon:'choose',txt:'1 Aufgabe',gen:m=>{const o=shuffle(['etwa 1 Kilo – so viel wie 4 Päckchen Butter','nur einen Löffel voll','einen ganzen Eimer voll']);return [{type:'choose',q:'Wie viel frisst ein Otter ungefähr am Tag?',opts:o,ok:o.indexOf('etwa 1 Kilo – so viel wie 4 Päckchen Butter'),col:true,lob:'Richtig: ein halbes bis ein Kilo am Tag.',tipps:o.map(x=>({'nur einen Löffel voll':'Ein Löffel voll ist viel zu wenig. Der Otter ist so groß wie ein Hund und schwimmt den ganzen Tag.','einen ganzen Eimer voll':'Ein voller Eimer wiegt so viel wie ein kleiner Hund – so viel schafft der Otter nicht.'})[x]||'')}];}}]},
 
 /* ===== 4 Wo lebt der Otter? ===== */
 {t:'Wo lebt der Otter?',bild:'bilder/kacheln/otter-4.webp',kurz:'Fluss, Bach und See',c:AC[3],sym:symTxt('🏞️',70,32),
@@ -1226,14 +1227,15 @@ let ci=-1,S=null,vi=0,cur=null,SET=null;const done={};
 const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s})`;};
 addEventListener('resize',fit);fit();
 document.documentElement.style.setProperty('--theme',PR.farbe);$('titel').textContent=PR.titel;
-function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';}
+function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';
+  /* lange, inhaltliche Rückmeldungen (21.12.): Schrift etwas kleiner, damit sie im Feld bleiben */
+  const st=['l0','l1','l2','l3'];for(const c of st){const s=fb.firstChild;if(!s||s.offsetHeight<=fb.clientHeight-6)break;fb.classList.remove(...st);fb.classList.add(c);}}
 /* ---------- Übungstypen ---------- */
 const T={};
 T.info=s=>({html:s.html});
 /* Video (17.12.): eingebettet über youtube-nocookie; darunter immer ein Link, falls das Einbetten gesperrt ist */
-/* Video-Hinweis (21.12.): Video lädt erst nach „Video laden“; danach in diesem Tab ohne Rückfrage */window.ytOk=window.ytOk||function(){try{return sessionStorage.getItem('yt-ok')==='1'}catch(e){return false}};window.schatzVideo=window.schatzVideo||function(b){try{sessionStorage.setItem('yt-ok','1')}catch(e){}const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(b.dataset.yt)+'?rel=0&autoplay=1';f.title=b.dataset.titel||'Video';f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');f.allowFullscreen=true;b.parentNode.replaceChildren(f)};
 T.video=s=>{const url=s.yt?`https://www.youtube.com/watch?v=${s.yt}`:`https://www.youtube.com/results?search_query=${encodeURIComponent(s.such||s.t)}`;
-  return {html:`<div class="prompt">${s.t}</div>${s.yt?`${ytOk()?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<div class="vrahmen"><button type="button" class="vlade" data-yt="${s.yt}" data-titel="${esc(s.t)}" onclick="schatzVideo(this)" style="all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:#fff;background:linear-gradient(160deg,#2b2f3a,#11141b)"><span class="vplay">▶</span><span style="font-size:30px;font-weight:700">Video laden</span><span style="font-size:20px;line-height:1.35;opacity:.85;max-width:80%">Beim Abspielen werden Daten an YouTube (Google) übertragen.</span></button></div>`}`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
+  return {html:`<div class="prompt">${s.t}</div>${s.yt?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
 /*HANDELN-JS*/
 /* Handeln (19.12.): In „Gemeinsam lösen“ macht die Klasse selbst, was in den Schritten steht.
    Bausteine: legen (verteilen, aufteilen, in Gruppen legen, Stellentafel), feld (Zehner-/Zwanzigerfeld), sprung (Zahlenstrahl), auf (Aufdecken).
@@ -1550,7 +1552,7 @@ T.steps=s=>{if(hHand(s))return handSteps(s);let k=0;const r=()=>{$('stp').innerH
 T.choose=s=>{let sel=-1;const o=()=>[...main.querySelectorAll('.opt')];
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="opts${s.col?' col':''}">${s.opts.map((x,i)=>`<button class="opt${s.zei?' zei':''}" data-i="${i}">${x}</button>`).join('')}</div>`,
     mount(){o().forEach(b=>b.onclick=()=>{sel=+b.dataset.i;o().forEach(x=>x.className='opt'+(s.zei?' zei':'')+(x===b?' sel':''));lueckeFuellen(sel);say();});},
-    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,s.tipp||'Schau noch einmal genau.'];},
+    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,(s.tipps&&s.tipps[sel])||s.tipp||'Schau noch einmal genau.'];},
     solve(){sel=s.ok;o().forEach(x=>{x.classList.remove('sel','wrong');if(+x.dataset.i===s.ok)x.classList.add('right');});lueckeFuellen(s.ok,'ok');}};
   function lueckeFuellen(i,zust){const l=main.querySelector('.lk'),x=s.opts[i];if(!l||x==null||/</.test(x)||x.length>4)return;l.textContent=x;l.className='lk voll'+(zust?' '+zust:'');}};
 T.tap=s=>{const sel=new Set();const ws=()=>[...main.querySelectorAll('.tw')];
