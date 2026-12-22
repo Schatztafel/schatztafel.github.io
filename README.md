@@ -52,6 +52,7 @@ Jede Präsentation startet mit **nummerierten Kacheln** – man wählt, was heut
 | Nomen mit Endungen | Für alle · Deutsch | -chen und -lein mit dem Spiel „Riese und Zwerg“ |
 | Wortbaukasten | Für alle · Deutsch | Zusammengesetzte Nomen, Wörter-Werkstatt mit freiem Baukasten, Quatschwort-Maschine und Wort-Domino, Vorsilben mit Vorsilben-Würfel, Wortfamilien mit Wörterfabrik, Nachsilben -ig, -lich, -bar, Das kann ich – Start für Klasse 2, „Mehr wissen“ für Klasse 3–4 |
 | Deutsch lernen (DaZ) | Für alle · Deutsch | Für Kinder mit Deutsch als Zweitsprache: Hallo, Anweisungen im Unterricht, Schulsachen mit der/die/das, wichtige Sätze, Zahlen und Farben – Deutsch steht im Mittelpunkt, ein Hilfe-Wort in 12 Sprachen erscheint nur auf Antippen 🌍, Wortkarten zum Drucken |
+| Plus und Minus bis 10 und 20 | Klasse 1 · Mathe | 7 Kacheln: Plus mit Bildern, Minus mit Bildern, Tauschen und Umkehren, Verdoppeln und Halbieren, über die 10 plus, über die 10 minus, Rechenmauern · Zahlenraum 10/20 wählbar |
 | Sicher im Verkehr | Klasse 1 · Sachunterricht | 10 Kacheln ohne Lesen: Schulweg, Wörter, Verhalten, links/rechts, Zebrastreifen, Ampel, Schilder, Kleidung, Notruf, Quiz · Fußgänger-Führerschein |
 | Tafel-Montagsmaler | Klasse 1–4 · Spiele | Montagsmaler: zwei Malflächen, Punktetafel, Runden-Timer, Wörter von der Lehrkraft |
 | Kim-Spiel: Was fehlt? | Klasse 1–4 · Spiele | Kim-Spiel: Was fehlt / neu / vertauscht, 7 Bildersets mit Artikel, 4–12 Bilder, Merkzeit, drei Stufen |
@@ -63,7 +64,6 @@ Jede Präsentation startet mit **nummerierten Kacheln** – man wählt, was heut
 | Größen | Klasse 2–4 · Mathe | 7 Kacheln: Längen schätzen, Messen mit dem Lineal, Längen umrechnen, Gewichte, Zeit und Zeitspannen, Hohlmaße, Vergleichen · Klasse 2/3/4 wählbar |
 | Sachaufgaben lösen mit LUFRA | Klasse 1–4 · Mathe | 7 Kacheln: LUFRA kennenlernen, Lesen, Unterstreichen, Frage, Rechnung, Antwort, Alles zusammen · Klasse 1–4 wählbar |
 | Zahlen verstehen | Klasse 1–4 · Mathe | 7 Kacheln: Bündeln, Stellenwerte, Zahlen lesen und schreiben, Zahlenstrahl, Nachbarzahlen, Vergleichen und ordnen, Runden · Zahlenraum 20/100/1000/1 Million wählbar |
-| Plus und Minus bis 20 | Klasse 1 · Mathe | 7 Kacheln: Plus mit Bildern, Minus mit Bildern, Tauschen und Umkehren, Verdoppeln und Halbieren, über die 10 plus, über die 10 minus, Rechenmauern · Zahlenraum 10/20 wählbar |
 | Geteilt: Aufteilen und Verteilen | Klasse 2 · Mathe | 7 Kacheln: Verteilen, Aufteilen, Bild und Aufgabe, Mal hilft beim Teilen, Geteilt-Aufgaben, Rechengeschichten, Mit Rest |
 | Mit dem Fahrrad unterwegs | Klasse 4 · Sachunterricht | 8 Kacheln: sicheres Fahrrad, Helm, Wo darf ich fahren?, Verkehrszeichen, Vorfahrt (Kreuzung zum Fahren), Abbiegen (Linksabbiegen in 8 Schritten), Anfahren und Hindernis, Gefahren |
 | Mein Körper | Klasse 2 · Sachunterricht | 9 Kacheln: Körperteile, Skelett, Röntgen, Wirbelsäule, Gelenke, Organe, Atmung, Verdauung, Herz und Blutkreislauf |
