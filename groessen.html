@@ -446,6 +446,19 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .lw{font-weight:700;line-height:1.15;text-align:center;color:var(--ink)}
 .lk{display:inline-block;min-width:.65em;height:.82em;border-bottom:.08em solid var(--c);background:#fff;background:color-mix(in srgb,var(--c) 12%,#fff);border-radius:.08em;vertical-align:-.08em;margin:0 .03em}
 .lk.voll{min-width:0!important;height:auto;background:none;color:var(--c);border-bottom-width:.06em;vertical-align:baseline;margin:0;padding:0 .02em}
+.kreisl{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border:.075em solid #8a94a6;border-radius:50%;line-height:1;background:#fff;box-sizing:border-box;vertical-align:middle;position:relative;top:-.09em;margin:0 .1em;flex:none}.vgl .kreisl{top:0}
+.kreisl .lk{min-width:0;height:auto;background:none;border:0!important;margin:0;padding:0 0 .1em;vertical-align:baseline;font-size:1.1em}
+.kreisl:has(.lk.voll){border-color:var(--c)}.kreisl:has(.lk.ok){border-color:#2f9e4f}.kreisl:has(.lk.bad){border-color:#d64535}
+.kreisl.hluecke{min-width:0;border:.075em solid #8a94a6;padding-bottom:.08em}.kreisl.hluecke.voll{border-color:var(--green)}
+.awi{width:54px;height:54px;border-radius:50%;border:4px solid var(--theme);background:#fff;color:var(--theme);font:italic 700 32px/1 Georgia,serif;cursor:pointer;padding:0;margin-left:6px;touch-action:manipulation}
+.awinfo{position:absolute;inset:0;z-index:60;background:#12302bb0;display:grid;place-items:center}
+.awinfo>div{position:relative;background:#fff;border-radius:28px;padding:26px 34px 28px;width:1500px;max-height:860px;overflow:auto;box-sizing:border-box}
+.awinfo h2{margin:0 80px 16px 0;font-size:36px;color:var(--theme)}
+.awinfo .awx{position:absolute;right:22px;top:18px;width:60px;height:60px;border-radius:18px;border:3px solid #d8d3ca;background:#fff;font-size:30px;font-weight:700;cursor:pointer;padding:0}
+.awinfo table{border-collapse:separate;border-spacing:0 6px;width:100%;table-layout:fixed;font-size:23px;line-height:1.22}
+.awinfo th{font-size:26px;text-align:left;padding:8px 14px;vertical-align:middle}.awinfo tr>:first-child{width:230px;font-weight:700}
+.awinfo td{padding:9px 14px;background:#f5f7f6;vertical-align:middle}.awinfo tbody th{font-size:23px;background:#f5f7f6;border-radius:14px 0 0 14px}.awinfo td:last-child{border-radius:0 14px 14px 0}
+.awinfo .an{background:#fff;background:color-mix(in srgb,var(--theme) 15%,#fff)}.awinfo thead .an{border-radius:14px;color:var(--theme)}.awinfo p{margin:12px 0 0;font-size:23px;color:var(--soft)}
 .lk.voll.ok{color:#2f9e4f;border-bottom-color:#2f9e4f}.lk.voll.bad{color:#d64535;border-bottom-color:#d64535}
 .rbstart{display:flex;flex-direction:column;align-items:center;gap:22px;margin-top:40px}.rbstart[hidden],.rbrun[hidden],#rbSet[hidden]{display:none}
 .rbinfo{font-size:28px;font-weight:700;background:var(--paper);border-radius:18px;padding:12px 24px;max-width:1300px;text-align:center}
@@ -1219,7 +1232,7 @@ Object.assign(EXTRA_T,{vglwahl:s=>{const b=T.choose(s),m0=b.mount;return {...b,h
     try{localStorage.setItem('groessen-vgl-'+KL(),JSON.stringify(w));}catch(e){}if(S&&S.kind==='ex'){SET=baueSet(S);vi=0;renderPop();}});}};}});
 const VGL=k=>{const T0=vgTypen(k);const L0=[];for(let i=0;i<5;i++){const [,u1,u2,f,ds,mx]=T0[rnd(T0.length)],x=zz(1,mx),bv=x*f+take(ds,1)[0];L0.push([`${x} ${u1}`,x*f,`${bv} ${u2}`,bv,u1,u2,f]);}return L0;};
 const vglAufg=m=>{const P0=VGL(KL());return P0.map(([a,av,b,bv,u1,u2,f])=>{const sw=rnd(2),[l,lv,r,rv]=sw?[b,bv,a,av]:[a,av,b,bv];const ok=lv<rv?'<':lv>rv?'>':'=';
-  return {type:'vglwahl',q:`<span class="vgl2">${l} <span style="color:#8a94a6">○</span> ${r}</span>`,opts:['<','>','='],ok:['<','>','='].indexOf(ok),zei:true,lob:`Richtig: ${l} ${ok} ${r}.`,tipps:['<','>','='].map(c=>c===ok?'':`Rechne zuerst um: 1 ${u1} = ${f} ${u2}. Wie viele ${u2} sind ${a}?`),tipp:'Rechne erst in die gleiche Einheit um.'};});};
+  return {type:'vglwahl',q:`<span class="vgl2">${l} <span class="kreisl"><span class="lk"></span></span> ${r}</span>`,opts:['<','>','='],ok:['<','>','='].indexOf(ok),zei:true,lob:`Richtig: ${l} ${ok} ${r}.`,tipps:['<','>','='].map(c=>c===ok?'':`Rechne zuerst um: 1 ${u1} = ${f} ${u2}. Wie viele ${u2} sind ${a}?`),tipp:'Rechne erst in die gleiche Einheit um.'};});};
 
 document.head.insertAdjacentHTML('beforeend',`<style>
 .lin{display:block;margin:0 auto}
@@ -1263,7 +1276,7 @@ const THEMEN=[
   {b:'Rechne um',type:'eintippen',icon:'choose',txt:'4 Zeilen · immer neu',gen:m=>[0,1].map(()=>umLaenge(m))}]},
 {t:'Gewichte',kurz:'schwer und leicht – g, kg, t',c:AC[3],sym:symTxt('kg',70,28),
  get ziel(){return KL()===2?['Ich vergleiche Gewichte.']:['Ich schätze und rechne mit g und kg.'];},get zielMehr(){return KL()===4?['Ich rechne auch mit t und mit Komma.']:[];},
- impuls:{q:'Was ist schwerer?',fig:`<div class="gewr"><span class="paket">🪶</span><span class="gl">○</span><span class="paket">📕</span></div>`,sub:'Woran merkt ihr das?'},
+ impuls:{q:'Was ist schwerer?',fig:`<div class="gewr"><span class="paket">🪶</span><span class="kreisl" style="font-size:80px"></span><span class="paket">📕</span></div>`,sub:'Woran merkt ihr das?'},
  get info(){return KL()===2?[kasten(AC[3],symTxt('kg',92,32),'Schwer und leicht','Vergleichen',`<div class="gewr"><span class="paket">🍎</span><span class="gl">&lt;</span><span class="paket">🍉</span></div>${merkBox('Die Wassermelone ist schwerer als der Apfel.')}`)]
    :[kasten(AC[3],symTxt('kg',92,32),'Gewichte','Gramm und Kilogramm',`<div class="einh"><span>1 kg</span><span>= 1000 g</span>${KL()===4?'<span>1 t</span><span>= 1000 kg</span>':''}</div>${tabelle(AC[3],[['1 g','eine Büroklammer'],['1 kg','eine Packung Zucker']])}`)];},
  mit:[{q:'Wie schwer ist das Paket?',fig:`<div class="gewr"><span class="paket">📦</span><span class="gl">=</span><span class="gst">500 g</span><span class="gst">200 g</span><span class="gst">50 g</span></div>`,steps:[gFrage('500 g + 200 g = ?','700 g',['520 g','750 g'],'500 g + 200 g = 700 g.'),gFrage('700 g + 50 g = ?','750 g',['705 g','800 g'],'700 g + 50 g = 750 g.'),gFrage('Ist das Paket schwerer oder leichter als 1 kg?','leichter',['schwerer'],'750 g ist weniger als 1000 g = 1 kg.'),'Das Paket wiegt <span class="gl">750 g</span>.']}],
@@ -1287,16 +1300,26 @@ const THEMEN=[
    :[{b:'Was passt?',type:'choose',icon:'choose',txt:'Aufgaben · schätzen',gen:m=>schaetz('hohl',m)},{b:'Messbecher ablesen',type:'eintippen',icon:'choose',txt:'4 Aufgaben',gen:m=>[0,1,2,3].map(()=>messbecher(m))}];}},
 {t:'Vergleichen',kurz:'gleiche Einheit – dann vergleichen',c:AC[6],sym:symTxt('&lt;',70,40),
  ziel:['Ich vergleiche Größen mit verschiedenen Einheiten.'],
- impuls:{q:'1 m ○ 90 cm',fig:'',sub:'Was ist länger? Wie findet ihr es heraus?'},
- get info(){return [kasten(AC[6],symTxt('&lt;',92,44),'Vergleichen','Erst umrechnen',`<div class="rechnung">1 m ○ 90 cm<br>100 cm &gt; 90 cm<small>also: 1 m &gt; 90 cm</small></div>${einhTab().replace('class="einh"','class="einh zwei"')}`)];},
- mit:[{q:'1 h ○ 75 min',fig:`<div class="rechnung" style="font-size:90px">1 h <span class="hluecke">&nbsp;</span> 75 min</div>`,steps:[gFrage('Wie viele Minuten hat 1 Stunde?','60 min',['100 min','30 min'],'1 h = 60 min.'),gFrage('Was ist mehr: 60 min oder 75 min?','75 min',['60 min'],'75 min ist mehr.'),gFrage('Welches Zeichen passt?','&lt;',['&gt;','='],'1 h ist weniger als 75 min.',{fuell:'&lt;'}),'Also: <span class="gl">1 h &lt; 75 min</span>']}],
+ impuls:{q:'1 m <span class="kreisl"></span> 90 cm',fig:'',sub:'Was ist länger? Wie findet ihr es heraus?'},
+ get info(){return [kasten(AC[6],symTxt('&lt;',92,44),'Vergleichen','Erst umrechnen',`<div class="rechnung">1 m <span class="kreisl"></span> 90 cm<br>100 cm &gt; 90 cm<small>also: 1 m &gt; 90 cm</small></div>${einhTab().replace('class="einh"','class="einh zwei"')}`)];},
+ mit:[{q:'Welches Zeichen passt?',fig:`<div class="rechnung" style="font-size:90px">1 h <span class="hluecke kreisl"></span> 75 min</div>`,steps:[gFrage('Wie viele Minuten hat 1 Stunde?','60 min',['100 min','30 min'],'1 h = 60 min.'),gFrage('Was ist mehr: 60 min oder 75 min?','75 min',['60 min'],'75 min ist mehr.'),gFrage('Welches Zeichen passt?','&lt;',['&gt;','='],'1 h ist weniger als 75 min.',{fuell:'&lt;'}),'Also: <span class="gl">1 h &lt; 75 min</span>']}],
  ex:[
   {b:'<, > oder =?',type:'vglwahl',icon:'choose',txt:'5 Aufgaben · immer neu',gen:m=>vglAufg(m)}]}];
 
 /* Kachelbilder (Auftrag an ChatGPT, 19.12.): fehlt ein Bild, zeigt die Übersicht das Symbol */
 THEMEN.forEach((t,i)=>{if(!t.bild)t.bild=`bilder/kacheln/groessen-${i+1}.webp`;});
+/* Beschreibung hinter dem kleinen i (22.12.) – bei Änderungen an den Aufgaben hier mit anpassen */
+const INHALT={titel:'Was kommt in welcher Klasse vor?',zeilen:[
+ ['Längen schätzen',['cm und m','dazu mm und km','wie Klasse 3, mit weiteren Beispielen']],
+ ['Messen mit dem Lineal',['ganze Zentimeter, sonst „etwa … cm“','cm und mm, zum Beispiel 14 cm 6 mm','cm und mm, auch mit Komma: 14,6 cm']],
+ ['Längen umrechnen',['m und cm','dazu cm und mm, km und m','dazu Kommazahlen: 3,45 m']],
+ ['Gewichte',['schwerer oder leichter, kleine Gewichte in g zusammenzählen','g und kg: schätzen, zusammenzählen, umrechnen','dazu Tonne (t) und Kommazahlen: 2,5 kg']],
+ ['Zeit und Zeitspannen',['h und min, Zeitspannen mit halben und ganzen Stunden','Zeitspannen in 5-Minuten-Schritten, min in h und min umrechnen','Zeitspannen auf die Minute genau, dazu Sekunden und Wochen']],
+ ['Hohlmaße',['schätzen in Litern, Messbecher ablesen (100-ml-Schritte)','wie Klasse 2','l und ml: schätzen und umrechnen, auch mit Komma']],
+ ['Vergleichen',['m und cm, h und min','dazu kg und g, cm und mm, km und m','dazu l und ml, min und s']]],
+ fuss:'Beim Vergleichen können Sie auch andere Größen antippen. ⭐⭐-Aufgaben sind in jeder Klasse etwas schwerer.'};
 const PR={titel:'Größen',untertitel:'Mathe · Klasse 2–4',farbe:'#2563a8',key:'groessen',wahl:[],wahlText:'',mehrHinweis:'„Mehr wissen“: ⭐⭐-Aufgaben.',themen:THEMEN,
- auswahl:{titel:'Klasse',opts:[['2','2'],['3','3'],['4','4']],std:'2'}};
+ auswahl:{titel:'Klasse',opts:[['2','2'],['3','3'],['4','4']],std:'2',info:INHALT}};
 PR.stern={'2:Stift messen':'nicht bei 0','5:Wie lange dauert es?':'alles in Minuten','3:Rechne um':'krumme Zahlen','4:Gewichte zählen':'mehr Gewichte','4:Rechne um':'krumme Zahlen'};
 
 const ICON={
@@ -1330,8 +1353,12 @@ if(PR.auswahl&&!PR.auswahl.opts.some(o=>o[0]===AUSW))AUSW=PR.auswahl.std;
 window.auswahl=()=>AUSW;
 const auswLabel=()=>{const o=PR.auswahl&&PR.auswahl.opts.find(o=>o[0]===AUSW);return o?o[1]:'';};
 const auswSetzen=a=>{if(!PR.auswahl||!PR.auswahl.opts.some(o=>o[0]===a))return false;AUSW=a;try{localStorage.setItem(PR.key+'-ausw',a);}catch(e){}return true;};
-const auswHtml=()=>PR.auswahl?`<span class="ausw" role="group" aria-label="${esc(PR.auswahl.titel)}"><b>${PR.auswahl.titel}</b>${PR.auswahl.opts.map(([k,l])=>`<button class="awb" data-k="${k}" aria-pressed="${k===AUSW}">${l}</button>`).join('')}</span>`:'';
-const ausBind=()=>page.querySelectorAll('.awb').forEach(b=>b.onclick=()=>{auswSetzen(b.dataset.k);showMenu();});
+const auswHtml=()=>PR.auswahl?`<span class="ausw" role="group" aria-label="${esc(PR.auswahl.titel)}"><b>${PR.auswahl.titel}</b>${PR.auswahl.opts.map(([k,l])=>`<button class="awb" data-k="${k}" aria-pressed="${k===AUSW}">${l}</button>`).join('')}${PR.auswahl.info?`<button class="awi" aria-label="Was kommt in welcher Klasse vor?" title="Was kommt in welcher Klasse vor?">i</button>`:''}</span>`:'';
+/* kleines i neben der Auswahl (22.12.): PR.auswahl.info={titel,zeilen:[[Thema,[Text je Schlüssel]]],fuss} */
+function auswInfo(){const A=PR.auswahl,I=A.info,b=document.createElement('div');b.className='awinfo';const an=k=>k===AUSW?' class="an"':'';
+  b.innerHTML=`<div role="dialog" aria-modal="true" aria-label="${esc(I.titel)}"><button class="awx" aria-label="Schließen">✕</button><h2>${I.titel}</h2><table><thead><tr><td style="background:none"></td>${A.opts.map(([k,l])=>`<th${an(k)}>${A.titel} ${l}</th>`).join('')}</tr></thead><tbody>${I.zeilen.map(([t,z])=>`<tr><th>${t}</th>${A.opts.map(([k],i)=>`<td${an(k)}>${z[i]}</td>`).join('')}</tr>`).join('')}</tbody></table>${I.fuss?`<p>${I.fuss}</p>`:''}</div>`;
+  const zu=()=>{b.remove();removeEventListener('keydown',esk,true);},esk=e=>{if(e.key==='Escape'){e.stopPropagation();zu();}};b.onclick=e=>{if(e.target===b||e.target.closest('.awx'))zu();};addEventListener('keydown',esk,true);stage.appendChild(b);b.querySelector('.awx').focus({preventScroll:true});}
+const ausBind=()=>{page.querySelectorAll('.awb').forEach(b=>b.onclick=()=>{auswSetzen(b.dataset.k);showMenu();});page.querySelectorAll('.awi').forEach(b=>b.onclick=auswInfo);};
 let ci=-1,S=null,vi=0,cur=null,SET=null;const done={};
 const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s})`;};
 addEventListener('resize',fit);fit();
@@ -1664,7 +1691,7 @@ T.choose=s=>{let sel=-1;const o=()=>[...main.querySelectorAll('.opt')];
     mount(){o().forEach(b=>b.onclick=()=>{sel=+b.dataset.i;o().forEach(x=>x.className='opt'+(s.zei?' zei':'')+(x===b?' sel':''));lueckeFuellen(sel);say();});},
     check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,(s.tipps&&s.tipps[sel])||s.tipp||'Schau noch einmal genau.'];},
     solve(){sel=s.ok;o().forEach(x=>{x.classList.remove('sel','wrong');if(+x.dataset.i===s.ok)x.classList.add('right');});lueckeFuellen(s.ok,'ok');}};
-  function lueckeFuellen(i,zust){const l=main.querySelector('.lk'),x=s.opts[i];if(!l||x==null||/</.test(x)||x.length>4)return;l.textContent=x;l.className='lk voll'+(zust?' '+zust:'');}};
+  function lueckeFuellen(i,zust){const l=main.querySelector('.lk'),x=s.opts[i];if(!l||x==null||(/</.test(x)&&x!=='<')||x.length>4)return;l.textContent=x;l.className='lk voll'+(zust?' '+zust:'');}};
 T.tap=s=>{const sel=new Set();const ws=()=>[...main.querySelectorAll('.tw')];
   const zeig=(w,i)=>s.klein&&!sel.has(i)&&!(i===0)?w.w.charAt(0).toLowerCase()+w.w.slice(1):w.w;
   const draw=()=>ws().forEach(b=>{const i=+b.dataset.i;b.className='tw'+(sel.has(i)?' sel':'');b.textContent=zeig(s.toks[i],i)+s.toks[i].k;});
