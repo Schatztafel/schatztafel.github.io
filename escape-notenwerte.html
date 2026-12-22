@@ -54,7 +54,7 @@ section.er-s{position:absolute;inset:0}#er-b section.er-s[hidden]{display:none!i
 .er-rad{display:flex;flex-direction:column;align-items:center;background:#3a2a00;border-radius:14px;padding:3px}
 .er-rad button{width:100%;min-width:58px;height:40px;border:0;background:#5b4510;color:#ffe9a8;font-size:20px;border-radius:10px}
 .er-rad .w{min-width:58px;height:62px;display:grid;place-items:center;background:#fffaf0;color:#2a2233;font-size:40px;font-weight:700;margin:3px 0;border-radius:8px;padding:0 8px}
-.er-rad.lang .w{font-size:27px;min-width:124px}
+.er-rad.note .w{min-width:116px;height:146px}.er-rad.note button{height:46px}
 .er-rad .w{pointer-events:none}.er-rad button{position:relative;z-index:1}
 .er-schloss.wackel .er-korpus{animation:erwackel .45s}@keyframes erwackel{20%{transform:translateX(-14px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(5px)}}
 .er-schloss.offen .er-korpus{background:linear-gradient(#bfe8c7,#6fbf86);box-shadow:0 10px 0 #3f8a55,0 18px 40px rgba(0,0,0,.4)}
@@ -89,6 +89,7 @@ section.er-s{position:absolute;inset:0}#er-b section.er-s[hidden]{display:none!i
 .er-slot.da{background:#f5c542;color:#3a2a00;border:4px solid #fff3c4}
 .er-fk{position:absolute;left:0;right:0;top:770px;display:flex;justify-content:center;gap:14px}
 .er-fk button{width:84px;height:96px;border-radius:16px;border:0;background:#fffaf0;color:#2a2233;font-size:58px;font-weight:700;box-shadow:0 6px 0 #c9b98f}
+.er-slots button{padding:0;font-family:inherit;background:transparent;color:inherit}.er-slot.ok{background:#8fd6a3!important;border-color:#fff!important}.er-slot.falsch{animation:erwackel .45s;background:#f3b8a8!important}.er-fk .er-fneu{background:rgba(255,255,255,.18)!important;color:#fff!important;box-shadow:none!important}
 .er-fk button:disabled{opacity:.2}.er-fk button.wackel{animation:erwackel .4s}
 .er-fbtns{position:absolute;left:0;right:0;top:770px;display:flex;justify-content:center;gap:18px}.er-fbtns[hidden]{display:none}
 /* Rätselbilder */
@@ -108,13 +109,14 @@ section.er-s{position:absolute;inset:0}#er-b section.er-s[hidden]{display:none!i
 @media print{
   @page{size:A4;margin:12mm}
   html,body{height:auto;overflow:visible;background:#fff}
-  #er-b,#er-los{display:none!important}
+  body>*:not(#er-druck){display:none!important}
   #er-druck{display:block;color:#222;font-family:GrundL,AndikaL,Andika,Arial,sans-serif}
-  .lz{border:2px solid #555;border-radius:6mm;padding:6mm 8mm;margin-bottom:8mm;page-break-inside:avoid}
-  .lz h2{margin:0 0 4mm;font-size:20pt;color:#222!important;text-shadow:none!important;background:none!important}
-  .lz table{width:100%;border-collapse:collapse;font-size:13pt}.lz td{padding:2.2mm 1mm;border-bottom:1px solid #bbb;vertical-align:middle}
-  .lz .kast{display:inline-block;width:12mm;height:11mm;border:1.6px solid #333;border-radius:2mm;margin-right:2mm;vertical-align:middle}
-  .lz .kast.lang{width:26mm}
+  .lz{border:2px solid #555;border-radius:6mm;height:131mm;box-sizing:border-box;margin-bottom:8mm;page-break-inside:avoid;position:relative;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}.lz:nth-child(2n){margin-bottom:0;page-break-after:always}.lz:last-child{page-break-after:auto}
+  .lz.mitbild{border:0;border-radius:0}.lzbg{position:absolute;inset:0;width:100%;height:100%}.lzin{position:relative;padding:5mm 8mm}.lz.mitbild .lzin{padding:13mm 16mm}
+  .lz h2{margin:0;font-size:19pt;color:#222!important;text-shadow:none!important;background:none!important}.lzg{font-size:13pt;font-weight:700;margin:0 0 1.5mm}
+  .lz table{width:100%;border-collapse:collapse;font-size:12.5pt}.lz td{padding:1mm;border-bottom:1px solid #bbb;vertical-align:middle}.lz td:first-child{width:58mm}.lz td:last-child{width:24mm;text-align:center}.lz .kopfz td{font-size:10.5pt;font-weight:700;padding:0 1mm}
+  .lz .kast{display:inline-block;width:12mm;height:10mm;border:1.6px solid #333;border-radius:2mm;margin-right:2mm;vertical-align:middle;background:#fff}.lz .kast.rund{border-radius:50%;width:10mm;margin:0}.lzw{margin-top:2.5mm;font-size:12.5pt}
+  .urk.mitbild{border:0;padding:0;position:relative;height:270mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}.urkbg{position:absolute;inset:0;width:100%;height:100%}.urkin{position:absolute;left:14%;right:14%;top:42%}.urk .kl{font-size:24pt}.urk .gr{font-size:14pt;margin-top:10mm}
   .urk{border:4mm double #7b3fb5;border-radius:8mm;padding:16mm 14mm;text-align:center;height:250mm;box-sizing:border-box}
   .urk h1{font-size:44pt;margin:0 0 8mm;color:#7b3fb5}.urk p{font-size:18pt;line-height:1.5;margin:6mm 0;color:#222!important;text-shadow:none!important}
   .urk .lin{display:inline-block;min-width:60mm;border-bottom:1.5px solid #333}
@@ -207,19 +209,23 @@ const figImg=(k,g=34)=>`<img src="bilder/musik/${FIGUR[k][0]}.webp" alt="" style
 const ESC={key:'notenwerte',praes:['🎵 Zur Präsentation','notenwerte.html'],titel:'Das verstummte Konzert',unter:'Escape-Room · Notenwerte · Musik Klasse 3',zauberwort:'SINGEN',
   geschichte:['Liebe Kinder,','heute Abend soll im Konzerthaus das große Konzert stattfinden. Doch der Notenkobold <b>Fips</b> hat alle Töne eingesperrt! Kein Instrument klingt, kein Lied ist zu hören.',
     'In <b>sechs Räumen</b> hat Fips Schlösser angebracht. Sie öffnen sich nur, wenn ihr euch mit Noten richtig gut auskennt. Hinter jedem Schloss liegt ein <b>Zauberbuchstabe</b>.',
-    'Zusammen ergeben die Buchstaben das Zauberwort. Nur damit öffnet sich der Vorhang zur Bühne. Beratet euch gut in euren Gruppen – bitte helft mir!'],
+    'Die Buchstaben hat Fips <b>durcheinandergebracht</b>. Richtig sortiert ergeben sie das Zauberwort. Nur damit öffnet sich der Vorhang zur Bühne. Beratet euch gut in euren Gruppen – bitte helft mir!'],
   gruss:'Eure Dirigentin Frau Taktstock',
-  finaleText:'Legt das <b>Zauberwort</b>: Tippt die Buchstaben in der richtigen Reihenfolge an!',
+  finaleText:'Das letzte Rätsel: Fips hat die Buchstaben <b>durcheinandergebracht</b>! Sortiert sie – wie heißt das <b>Zauberwort</b>?',
   geschafftText:'<b>Hurra – die Musik ist frei!</b> Ruft alle zusammen ganz laut: „SINGEN!“ – und dann singen wir gemeinsam das Notenwertelied.',
   urkunde:'hat das <b>verstummte Konzert</b> gerettet<br>und alle Töne befreit!',
-  raeume:[{id:'probe',name:'Der Probensaal',b:'S'},{id:'garderobe',name:'Die Garderobe',b:'I'},{id:'uhr',name:'Die Uhrenkammer',b:'N'},
-    {id:'graben',name:'Der Orchestergraben',b:'G'},{id:'waage',name:'Die Notenwaage',b:'E'},{id:'archiv',name:'Das Notenarchiv',b:'N'}]};
+  raeume:[{id:'probe',name:'Der Probensaal'},{id:'garderobe',name:'Die Garderobe'},{id:'uhr',name:'Die Uhrenkammer'},
+    {id:'graben',name:'Der Orchestergraben'},{id:'waage',name:'Die Notenwaage'},{id:'archiv',name:'Das Notenarchiv'}]};
+/* ---------- Bilder (22.12.): bilder/escape-musik/<name>.webp – fehlt eines, bleibt die gezeichnete Fassung ---------- */
+const BPF='bilder/escape-musik/',BI={};const BLISTE=['saal','buehne-zu','buehne-offen','tuer-1','tuer-2','tuer-3','tuer-4','tuer-5','tuer-6','tuer-offen','raum-1','raum-2','raum-3','raum-4','raum-5','raum-6','taktstock','fips','fips-tipp','fips-musik','schloss-koerper','schloss-buegel','trompete','trommel','langsam','schnell','waage','brief','orchester','urkunde','laufzettel'];
+const bi=n=>BI[n]||null;const biImg=(n,h,ersatz)=>bi(n)?`<img src="${bi(n)}" alt="" style="height:${h}px;width:auto;display:block">`:ersatz;
+let biT=null;BLISTE.forEach(n=>{const i=new Image();i.onload=()=>{BI[n]=i.src;clearTimeout(biT);biT=setTimeout(()=>{try{biNeu();}catch(e){}},120);};i.src=BPF+n+'.webp';});
 /* Kobold Fips: eine Achtelnote mit Gesicht */
-function kobold(g=300){return `<svg viewBox="0 0 220 300" width="${g*0.73}" height="${g}" aria-hidden="true"><path d="M150 40 C170 80 215 95 200 170 C192 130 170 115 150 108Z" fill="#7b3fb5"/><line x1="148" y1="236" x2="148" y2="36" stroke="#2a2233" stroke-width="12" stroke-linecap="round"/>
+function kobold(g=300,b='fips'){if(bi(b)||bi('fips'))return `<img src="${bi(b)||bi('fips')}" alt="" style="height:${g}px;width:auto">`;return `<svg viewBox="0 0 220 300" width="${g*0.73}" height="${g}" aria-hidden="true"><path d="M150 40 C170 80 215 95 200 170 C192 130 170 115 150 108Z" fill="#7b3fb5"/><line x1="148" y1="236" x2="148" y2="36" stroke="#2a2233" stroke-width="12" stroke-linecap="round"/>
   <ellipse cx="102" cy="238" rx="58" ry="42" transform="rotate(-18 102 238)" fill="#2a2233"/><circle cx="84" cy="228" r="12" fill="#fff"/><circle cx="120" cy="218" r="12" fill="#fff"/><circle cx="87" cy="230" r="5.5" fill="#2a2233"/><circle cx="123" cy="220" r="5.5" fill="#2a2233"/>
   <path d="M88 256 Q106 270 126 248" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M48 222 L16 196 M154 246 L190 262" stroke="#2a2233" stroke-width="9" stroke-linecap="round"/><circle cx="14" cy="194" r="8" fill="#2a2233"/><circle cx="192" cy="264" r="8" fill="#2a2233"/>
   <path d="M136 30 l14 -26 l14 26z" fill="#f5c542"/></svg>`;}
-function dirigentin(g=300){return `<svg viewBox="0 0 220 300" width="${g*0.73}" height="${g}" aria-hidden="true"><path d="M60 300 L70 170 Q110 150 150 170 L160 300Z" fill="#2a2233"/><circle cx="110" cy="112" r="46" fill="#f3c9a5"/><path d="M62 108 Q66 52 112 54 Q160 54 160 110 Q150 80 112 78 Q76 80 62 108Z" fill="#7a4a22"/>
+function dirigentin(g=300){if(bi('taktstock'))return `<img src="${bi('taktstock')}" alt="" style="height:${g}px;width:auto">`;return `<svg viewBox="0 0 220 300" width="${g*0.73}" height="${g}" aria-hidden="true"><path d="M60 300 L70 170 Q110 150 150 170 L160 300Z" fill="#2a2233"/><circle cx="110" cy="112" r="46" fill="#f3c9a5"/><path d="M62 108 Q66 52 112 54 Q160 54 160 110 Q150 80 112 78 Q76 80 62 108Z" fill="#7a4a22"/>
   <circle cx="94" cy="112" r="5" fill="#2a2233"/><circle cx="126" cy="112" r="5" fill="#2a2233"/><path d="M96 132 Q110 142 124 132" stroke="#a0442e" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M110 170 l-10 16 l10 8 l10 -8z" fill="#fff"/>
   <path d="M150 190 L196 120" stroke="#2a2233" stroke-width="10" stroke-linecap="round"/><path d="M196 120 L214 92" stroke="#fffaf0" stroke-width="5" stroke-linecap="round"/></svg>`;}
 
@@ -288,10 +294,13 @@ function bildHTML(b){
 function waageSVG(w,i){/* Balken oben, Schalen hängen an Schnüren, Noten stehen in den Schalen */
   const schale=(l,cx,fehlt)=>{const g=l.concat(fehlt?['?']:[]),bw=54,ges=g.length*bw;let x=cx-ges/2,s='';
     g.forEach(k=>{s+=k==='?'?`<g transform="translate(${x} 128)"><rect x="3" y="14" width="48" height="84" rx="10" fill="#fff3c4" stroke="#d9a521" stroke-width="4" stroke-dasharray="7 5"/><text x="27" y="72" text-anchor="middle" font-size="44" font-weight="700" fill="#b8860b">?</text></g>`:`<svg x="${x}" y="122" width="54" height="108" viewBox="0 0 60 120">${noteInnen(k,26)}</svg>`;x+=bw;});
-    return `<path d="M${cx} 72 L${cx-92} 226 M${cx} 72 L${cx+92} 226" stroke="#a08a6a" stroke-width="2.5"/>${s}<path d="M${cx-100} 224 Q${cx} 272 ${cx+100} 224Z" fill="#e8dcc4" stroke="#c9b48f" stroke-width="4"/>`;};
+    if(bi('waage'))return s;return `<path d="M${cx} 72 L${cx-92} 226 M${cx} 72 L${cx+92} 226" stroke="#a08a6a" stroke-width="2.5"/>${s}<path d="M${cx-100} 224 Q${cx} 272 ${cx+100} 224Z" fill="#e8dcc4" stroke="#c9b48f" stroke-width="4"/>`;};
   return `<div class="er-karte" style="display:flex;flex-direction:column;align-items:center;padding:10px 12px"><span class="er-dot" style="background:${GFARB[i+1]}">${i+1}</span><svg viewBox="0 0 460 300" width="460" height="300" aria-hidden="true">
-    <path d="M230 64 L200 296 L260 296Z" fill="#8a6d4a"/><rect x="100" y="60" width="260" height="14" rx="7" fill="#6b4f2f"/><circle cx="230" cy="66" r="11" fill="#f5c542"/>
+    ${bi('waage')?`<image href="${bi('waage')}" x="0" y="0" width="460" height="300"/>`:'<path d="M230 64 L200 296 L260 296Z" fill="#8a6d4a"/><rect x="100" y="60" width="260" height="14" rx="7" fill="#6b4f2f"/><circle cx="230" cy="66" r="11" fill="#f5c542"/>'}
     ${schale(w.links,110,false)}${schale(w.rechts,350,true)}</svg></div>`;}
+/* Zeichen durch die gemalten Bilder ersetzen, sobald es sie gibt */
+const BZ=[['🎺','trompete'],['🥁','trommel'],['🐢','langsam'],['🐇','schnell']];
+const mitBildchen=h=>BZ.reduce((t,[z,n])=>bi(n)?t.split(z).join(`<img src="${bi(n)}" alt="" style="height:1.35em;width:auto;vertical-align:-.3em">`):t,h);
 function bildMount(b){
   if(b.art==='puls')document.querySelectorAll('[data-puls]').forEach(k=>k.onclick=()=>{stille();document.querySelectorAll('.er-play .an').forEach(x=>x.classList.remove('an'));k.classList.add('an');
     const n=k.dataset.puls==='langsam'?b.n1:b.n2,ms=k.dataset.puls==='langsam'?950:430,p=$('er-puls');
@@ -301,7 +310,9 @@ function bildMount(b){
 /* ===================== Ablauf der Vorlage ===================== */
 const KEY='escape-'+ESC.key;let ST=store(KEY);
 if(!ST||!Array.isArray(ST.offen)||!ST.seed)ST={offen:[],gesehen:false,seed:Math.floor(Math.random()*1e9),gruppen:4,gezogen:[]};
-const sichern=()=>store(KEY,ST);let A=baueRaetsel(ST.seed);let RAUM=null;
+/* Welcher Buchstabe liegt hinter welcher Tür? Bei jedem Neustart anders; nie schon das fertige Wort, höchstens zwei Buchstaben an der richtigen Stelle */
+function buchstaben(seed){const W=[...ESC.zauberwort];R=zufall(seed^0x5bd1e995);let L,k=0;do{L=mische(W);k++;}while(k<60&&(L.join('')===ESC.zauberwort||L.filter((c,i)=>c===W[i]).length>1));R=Math.random;return L;}
+const sichern=()=>store(KEY,ST);let A=baueRaetsel(ST.seed),BU=buchstaben(ST.seed);const bvon=id=>BU[ESC.raeume.findIndex(r=>r.id===id)];let RAUM=null;
 $('er-titel').textContent=ESC.titel;$('er-unter').textContent=ESC.unter;if(ESC.praes){$('er-praes').textContent=ESC.praes[0];$('er-praes').href=ESC.praes[1];}
 function zeige(id){['er-story','er-karte','er-raum','er-finale'].forEach(s=>$(s).hidden=s!==id);$('er-zurKarte').hidden=!(id==='er-raum'||id==='er-finale');$('er-praes').hidden=!ESC.praes||!(id==='er-story'||id==='er-karte');stille();
   try{dispatchEvent(new CustomEvent('wz-ansicht',{detail:id==='er-raum'&&RAUM?'raum-'+RAUM.id:id}));}catch(e){}}
@@ -314,10 +325,13 @@ const TPOS=[[330,520],[800,545],[1270,520],[1270,715],[800,735],[330,715]];
 function tuer(r,i,x,y){const offen=ST.offen.includes(r.id),naechst=ESC.raeume.find(q=>!ST.offen.includes(q.id)),dran=naechst&&naechst.id===r.id;
   let g=`<g class="er-tuer ${dran?'dran':''}" data-id="${r.id}" transform="translate(${x} ${y})"><g transform="scale(.85)">`;
   g+=`<path class="glanz" d="M-80 0 V-118 A80 80 0 0 1 80 -118 V0Z" fill="#ffd56a" opacity="0" filter="url(#weich)"/>`;
+  const tb=bi(offen?'tuer-offen':'tuer-'+(i+1));
+  if(tb)g+=`<image href="${tb}" x="-74" y="-168" width="148" height="172" preserveAspectRatio="xMidYMax meet"/>${offen?`<text x="0" y="-46" text-anchor="middle" font-size="76" font-weight="700" fill="#7a4d00" stroke="#fff6d6" stroke-width="8" paint-order="stroke">${bvon(r.id)}</text>`:''}`;
+  else{
   g+=`<path d="M-64 0 V-112 A64 64 0 0 1 64 -112 V0Z" fill="#c9a96b"/><path d="M-54 0 V-108 A54 54 0 0 1 54 -108 V0Z" fill="${offen?'url(#licht)':'#5a2f6e'}"/>`;
-  if(offen)g+=`<path d="M-54 0 V-108 A54 54 0 0 1 -34 -150 L-34 -6Z" fill="#3e1f4d"/><text x="10" y="-38" text-anchor="middle" font-size="80" font-weight="700" fill="#8a5a00">${r.b}</text>`;
+  if(offen)g+=`<path d="M-54 0 V-108 A54 54 0 0 1 -34 -150 L-34 -6Z" fill="#3e1f4d"/><text x="10" y="-38" text-anchor="middle" font-size="80" font-weight="700" fill="#8a5a00">${bvon(r.id)}</text>`;
   else g+=`<g transform="translate(22 -56)"><path d="M-12 0 v-12 a12 12 0 0 1 24 0 v12" stroke="#c88a12" stroke-width="5" fill="none"/><rect x="-19" y="-2" width="38" height="31" rx="7" fill="#f5c542" stroke="#c88a12" stroke-width="3"/><circle cx="0" cy="12" r="4.5" fill="#5a3b00"/></g>`
-    +`<text x="-18" y="-60" text-anchor="middle" font-size="40" fill="#e9d6ff" opacity=".9">${['♩','♪','♫','♬','♩','♪'][i]}</text>`;
+    +`<text x="-18" y="-60" text-anchor="middle" font-size="40" fill="#e9d6ff" opacity=".9">${['♩','♪','♫','♬','♩','♪'][i]}</text>`;}
   g+='</g>';if(dran)g+=`<g transform="translate(-92 -52)"><g class="er-pfeil"><path d="M-24 -17 l28 17 l-28 17z" fill="#f5c542" stroke="#8a5a00" stroke-width="3" stroke-linejoin="round"/></g></g>`;
   const lt=`${i+1} · ${r.name.replace(/^Die |^Das |^Der /,'')}`,lw=Math.max(190,lt.length*13+36);
   g+=`<rect x="${-lw/2}" y="8" width="${lw}" height="38" rx="14" fill="#fffaf0"/><text x="0" y="35" text-anchor="middle" font-size="23" font-weight="700" fill="#3a2b1a" style="font-family:GrundL,AndikaL,Arial">${esc(lt)}</text></g>`;return g;}
@@ -325,9 +339,11 @@ function zeigeKarte(){const offen=ST.offen,alle=ESC.raeume.every(r=>offen.includ
   let h=`<defs><radialGradient id="licht"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#f0b52a"/></radialGradient><filter id="weich"><feGaussianBlur stdDeviation="12"/></filter>
     <linearGradient id="boden" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#6b3a2a"/><stop offset="1" stop-color="#3f2219"/></linearGradient></defs>`;
   /* Saal: Boden, Logen, Bühne mit Vorhang */
-  h+=`<rect x="0" y="420" width="1600" height="480" fill="url(#boden)" opacity=".55"/>`;
-  [[120,150],[1360,150]].forEach(([x,y])=>{h+=`<rect x="${x}" y="${y}" width="120" height="200" rx="14" fill="#3d2560"/><path d="M${x} ${y+60} h120" stroke="#f5c542" stroke-width="5"/><circle cx="${x+60}" cy="${y+30}" r="14" fill="#ffd56a" opacity=".85"/>`;});
-  h+=`<g id="er-buehne-k" style="cursor:${alle?'pointer':'default'}"><rect x="540" y="100" width="520" height="230" rx="18" fill="${alle?'url(#licht)':'#2a1a3e'}" stroke="#c9a96b" stroke-width="10"/>
+  if(bi('saal'))h+=`<image href="${bi('saal')}" x="0" y="0" width="1600" height="900" preserveAspectRatio="xMidYMid slice"/>`;else h+=`<rect x="0" y="420" width="1600" height="480" fill="url(#boden)" opacity=".55"/>`;
+  if(!bi('saal'))[[120,150],[1360,150]].forEach(([x,y])=>{h+=`<rect x="${x}" y="${y}" width="120" height="200" rx="14" fill="#3d2560"/><path d="M${x} ${y+60} h120" stroke="#f5c542" stroke-width="5"/><circle cx="${x+60}" cy="${y+30}" r="14" fill="#ffd56a" opacity=".85"/>`;});
+  const bub=bi(alle?'buehne-offen':'buehne-zu'),schild='<rect x="690" y="336" width="220" height="40" rx="14" fill="#f5c542"/><text x="800" y="364" text-anchor="middle" font-size="24" font-weight="700" fill="#3a2a00" style="font-family:GrundL,AndikaL,Arial">Die Bühne</text></g>';
+  if(bub)h+=`<g id="er-buehne-k" style="cursor:${alle?'pointer':'default'}"><image href="${bub}" x="530" y="90" width="540" height="250" preserveAspectRatio="xMidYMax meet"/>`+schild;
+  else h+=`<g id="er-buehne-k" style="cursor:${alle?'pointer':'default'}"><rect x="540" y="100" width="520" height="230" rx="18" fill="${alle?'url(#licht)':'#2a1a3e'}" stroke="#c9a96b" stroke-width="10"/>
     ${alle?'<path d="M550 110 Q585 220 556 320 L620 320 Q650 220 620 110Z" fill="#9c1f2e"/><path d="M1050 110 Q1015 220 1044 320 L980 320 Q950 220 980 110Z" fill="#8a1a28"/><text x="800" y="265" text-anchor="middle" font-size="100">🎻🎺🥁</text>':'<path d="M550 110 Q580 220 556 320 L800 320 L800 110Z" fill="#9c1f2e"/><path d="M1050 110 Q1020 220 1044 320 L800 320 L800 110Z" fill="#8a1a28"/>'}
     <path d="M540 106 h520" stroke="#f5c542" stroke-width="10"/>${alle?'':'<g transform="translate(800 215)"><path d="M-16 0 v-16 a16 16 0 0 1 32 0 v16" stroke="#c88a12" stroke-width="7" fill="none"/><rect x="-26" y="-2" width="52" height="42" rx="9" fill="#f5c542" stroke="#c88a12" stroke-width="4"/></g>'}
     <rect x="690" y="336" width="220" height="40" rx="14" fill="#f5c542"/><text x="800" y="364" text-anchor="middle" font-size="24" font-weight="700" fill="#3a2a00" style="font-family:GrundL,AndikaL,Arial">Die Bühne</text></g>`;
@@ -337,37 +353,39 @@ function zeigeKarte(){const offen=ST.offen,alle=ESC.raeume.every(r=>offen.includ
   $('er-map').innerHTML=h;
   $('er-map').querySelectorAll('.er-tuer').forEach(t=>t.onclick=()=>{TON.klick(1);zeigeRaum(t.dataset.id);});
   if(alle)$('er-buehne-k').onclick=()=>{TON.klick(1);zeigeFinale();};
-  $('er-wort').innerHTML='<span class="lb">Zauberwort:</span>'+[...ESC.zauberwort].map((c,i)=>{const da=offen.includes(ESC.raeume[i].id);return `<span class="er-kachel ${da?'da':''}">${da?c:''}</span>`;}).join('');
+  $('er-wort').innerHTML='<span class="lb">Buchstaben:</span>'+BU.map((c,i)=>{const da=offen.includes(ESC.raeume[i].id);return `<span class="er-kachel ${da?'da':''}">${da?c:''}</span>`;}).join('');
   $('er-grn').innerHTML=[2,3,4,5,6].map(n=>`<button class="er-kn" data-gn="${n}" aria-pressed="${ST.gruppen===n}">${n}</button>`).join('');
   $('er-grn').querySelectorAll('[data-gn]').forEach(b=>b.onclick=()=>{ST.gruppen=+b.dataset.gn;ST.gezogen=[];sichern();zeigeKarte();});
   zeige('er-karte');}
 let neuScharf=0;$('er-neu').onclick=()=>{if(!neuScharf){neuScharf=1;$('er-neu').textContent='↺ Wirklich? Neue Rätsel';$('er-neu').classList.add('gold');setTimeout(()=>{neuScharf=0;$('er-neu').textContent='↺ Neu starten';$('er-neu').classList.remove('gold');},3000);return;}
-  neuScharf=0;$('er-neu').textContent='↺ Neu starten';$('er-neu').classList.remove('gold');ST={offen:[],gesehen:false,seed:Math.floor(Math.random()*1e9),gruppen:ST.gruppen||4,gezogen:[]};A=baueRaetsel(ST.seed);sichern();zeigeStory();};
+  neuScharf=0;$('er-neu').textContent='↺ Neu starten';$('er-neu').classList.remove('gold');ST={offen:[],gesehen:false,seed:Math.floor(Math.random()*1e9),gruppen:ST.gruppen||4,gezogen:[]};A=baueRaetsel(ST.seed);BU=buchstaben(ST.seed);sichern();zeigeStory();};
 $('er-zurKarte').onclick=()=>{TON.klick(1);zeigeKarte();};
 
 /* Raum */
 let RW=[],tippStufe=0,uhrT=null;
 function zeigeRaum(id){RAUM=ESC.raeume.find(r=>r.id===id);const X=A[id],i=ESC.raeume.indexOf(RAUM),offen=ST.offen.includes(id);
-  $('er-unter').textContent=`Raum ${i+1} · ${RAUM.name}`;$('er-auftrag').innerHTML=X.text;$('er-bild').innerHTML=bildHTML(X.bild);bildMount(X.bild);
+  $('er-unter').textContent=`Raum ${i+1} · ${RAUM.name}`;$('er-auftrag').innerHTML=X.text;$('er-bild').innerHTML=mitBildchen(bildHTML(X.bild));bildMount(X.bild);
   $('er-tipp').hidden=true;$('er-erfolg').hidden=true;$('er-meld').textContent='';tippStufe=0;
   RW=X.schloss.map(f=>offen?(f.opt?[f.opt.indexOf(f.w)]:String(f.w).padStart(f.z,'0').split('').map(Number)):(f.opt?[0]:Array(f.z).fill(0)));
-  const lbl=f=>`${f.fig?figImg(f.fig):''}${f.dot!=null?`<span class="er-dot" style="background:${GFARB[f.dot+1]};width:30px;height:30px;font-size:17px">${f.dot+1}</span>`:''}${esc(f.l)}`;
+  const lbl=f=>`${f.fig?figImg(f.fig):''}${f.dot!=null?`<span class="er-dot" style="background:${GFARB[f.dot+1]};width:30px;height:30px;font-size:17px">${f.dot+1}</span>`:''}${mitBildchen(esc(f.l))}`;
   $('er-schloss').className='er-schloss'+(offen?' offen':'');
   $('er-schloss').innerHTML=`<svg class="er-buegel" viewBox="0 0 240 120" aria-hidden="true"><path d="M50 120 V78 A70 70 0 0 1 190 78 V120" stroke="#b9bfc9" stroke-width="28" fill="none"/><path d="M50 120 V78 A70 70 0 0 1 190 78 V120" stroke="#e4e8ee" stroke-width="9" fill="none"/></svg>
-    <div class="er-korpus"><div class="er-gruppen">${X.schloss.map((f,gi)=>`<div class="er-gruppe"><div class="er-glbl">${lbl(f)}</div><div style="display:flex;gap:6px">${RW[gi].map((v,ri)=>`<div class="er-rad ${f.opt&&f.opt.some(o=>o.length>2)?'lang':''}" data-g="${gi}" data-r="${ri}"><button data-d="-1" aria-label="hoch">▲</button><div class="w">${esc(f.opt?f.opt[v]:v)}</div><button data-d="1" aria-label="runter">▼</button></div>`).join('')}</div></div>`).join('')}</div>
+    <div class="er-korpus"><div class="er-gruppen">${X.schloss.map((f,gi)=>`<div class="er-gruppe"><div class="er-glbl">${lbl(f)}</div><div style="display:flex;gap:6px">${RW[gi].map((v,ri)=>`<div class="er-rad ${f.opt&&f.opt.some(o=>o.length>2)?'note':''}" data-g="${gi}" data-r="${ri}"><button data-d="-1" aria-label="hoch">▲</button><div class="w">${radInhalt(f,v)}</div><button data-d="1" aria-label="runter">▼</button></div>`).join('')}</div></div>`).join('')}</div>
     <div style="font-size:20px;font-weight:700;opacity:.8">${offen?'Offen!':'Dreht die Räder auf euren Code.'}</div></div>`;
   $('er-schloss').querySelectorAll('.er-rad button').forEach(b=>b.onclick=()=>{const r=b.closest('.er-rad'),gi=+r.dataset.g,ri=+r.dataset.r,f=X.schloss[gi],n=f.opt?f.opt.length:10;
-    RW[gi][ri]=(RW[gi][ri]+(+b.dataset.d)+n)%n;r.querySelector('.w').textContent=f.opt?f.opt[RW[gi][ri]]:RW[gi][ri];TON.klick(0);$('er-meld').textContent='';});
+    RW[gi][ri]=(RW[gi][ri]+(+b.dataset.d)+n)%n;r.querySelector('.w').innerHTML=radInhalt(f,RW[gi][ri]);TON.klick(0);$('er-meld').textContent='';});
   $('er-auf').textContent=offen?'Weiter ➜':'🔑 Öffnen';
   $('er-auf').onclick=()=>{if(ST.offen.includes(id)){zeigeKarte();return;}pruefen(X);};
-  $('er-tippk').onclick=()=>{tippStufe++;$('er-tipp').hidden=false;$('er-tipp').innerHTML=`<div style="flex:none">${kobold(150)}</div><div class="er-blase">${tippStufe===1?esc(X.tipp):'Lösung für die Lehrkraft: <b>'+esc(X.loes)+'</b>'}<small>${tippStufe===1?'Noch einmal auf 💡 tippen zeigt die Lösung.':'Zum Schließen hier antippen.'}</small></div>`;
+  $('er-tippk').onclick=()=>{tippStufe++;$('er-tipp').hidden=false;$('er-tipp').innerHTML=`<div style="flex:none">${kobold(150,'fips-tipp')}</div><div class="er-blase">${tippStufe===1?esc(X.tipp):'Lösung für die Lehrkraft: <b>'+esc(X.loes)+'</b>'}<small>${tippStufe===1?'Noch einmal auf 💡 tippen zeigt die Lösung.':'Zum Schließen hier antippen.'}</small></div>`;
     $('er-tipp').onclick=()=>{if(tippStufe>=2){$('er-tipp').hidden=true;tippStufe=0;}};};
-  zeige('er-raum');}
+  raumKulisse();zeige('er-raum');}
+/* Rad-Anzeige: Notennamen als Note, sonst Ziffer oder Zeichen */
+function radInhalt(f,v){const t=f.opt?f.opt[v]:v,k=KEYS.find(k=>NAME[k]===t);return k?`<span role="img" aria-label="${NAME[k]}" style="display:grid;place-items:center"><svg width="80" height="132" viewBox="4 14 56 98" aria-hidden="true">${noteInnen(k,26)}</svg></span>`:esc(t);}
 function pruefen(X){const ok=X.schloss.every((f,gi)=>f.opt?f.opt[RW[gi][0]]===f.w:+RW[gi].join('')===+f.w);
   if(!ok){TON.falsch();const s=$('er-schloss');s.classList.remove('wackel');void s.offsetWidth;s.classList.add('wackel');
     $('er-meld').textContent=pick(['Das Schloss klemmt noch. Beratet euch noch einmal!','Hmm, noch nicht. Prüft jede Zahl einzeln!','Fast! Schaut euch die Aufgabe noch einmal genau an.']);return;}
   $('er-schloss').classList.add('offen');TON.jingle();ST.offen.push(RAUM.id);sichern();
-  setTimeout(()=>{$('er-erfolg').hidden=false;$('er-erfolg').innerHTML=`<h3>Das Schloss ist offen!</h3><p>Hinter der Tür liegt ein Zauberbuchstabe:</p><div class="er-big">${RAUM.b}</div><button class="er-kn gold gross" id="er-weiter">Zur Karte ➜</button>`;
+  setTimeout(()=>{$('er-erfolg').hidden=false;$('er-erfolg').innerHTML=`<h3>Das Schloss ist offen!</h3><p>Hinter der Tür liegt ein Zauberbuchstabe:</p><div class="er-big">${bvon(RAUM.id)}</div><button class="er-kn gold gross" id="er-weiter">Zur Karte ➜</button>`;
     $('er-weiter').onclick=()=>{TON.klick(1);zeigeKarte();};konfetti($('er-erfolg'),40);},700);}
 function konfetti(el,n){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='er-konf';const d=Math.random()*1.2+1.5;
   s.style.cssText=`left:${Math.random()*1600}px;background:${['#f5c542','#d9443a','#2f8a5f','#fff','#7b4fc4'][i%5]};border-radius:${i%2?'50%':'3px'};animation:erfall ${d}s ${Math.random()*.4}s ease-in forwards`;el.appendChild(s);setTimeout(()=>s.remove(),(d+.6)*1000);}}
@@ -381,22 +399,37 @@ $('er-auslosen').onclick=()=>{const n=ST.gruppen||4;let frei=[...Array(n).keys()
   const L=$('er-los');L.hidden=false;let k=0;const roll=()=>{const z=k<14?Math.floor(Math.random()*n):g;L.innerHTML=`<div class="er-losk" style="background:${GFARB[z]}">Gruppe ${z+1}<br><span style="font-size:36px">${GNAME[z]}</span></div><p>${k<14?'…':'Ihr gebt den Code ein!'}</p>`;
     TON.klick(k>=14);k++;if(k<=14)setTimeout(roll,70+k*12);else{TON.jingle();L.onclick=()=>{L.hidden=true;L.onclick=null;};setTimeout(()=>{L.insertAdjacentHTML('beforeend','<p style="font-size:22px;opacity:.75">Antippen zum Schließen</p>');},600);}};roll();};
 /* Finale */
-let FPOS=0;
-function zeigeFinale(){const W=[...ESC.zauberwort];FPOS=0;$('er-buehne').classList.remove('offen');$('er-unter').textContent='Die Bühne';
-  $('er-ftext').innerHTML=ESC.finaleText;$('er-slots').innerHTML=W.map(()=>'<span class="er-slot"></span>').join('');$('er-fbtns').hidden=true;
-  $('er-fk').innerHTML=mische(W).map(c=>`<button data-c="${c}">${c}</button>`).join('');
-  $('er-fk').querySelectorAll('button').forEach(b=>b.onclick=()=>{TON.ac();if(b.dataset.c===W[FPOS]){TON.klick(1);const s=$('er-slots').children[FPOS];s.textContent=b.dataset.c;s.classList.add('da');b.disabled=true;FPOS++;if(FPOS===W.length)setTimeout(geschafft,400);}
-    else{TON.falsch();b.classList.remove('wackel');void b.offsetWidth;b.classList.add('wackel');}});
-  zeige('er-finale');}
+let FL=[],FV=0;
+function zeigeFinale(){const n=ESC.zauberwort.length;FL=Array(n).fill(null);FV=0;$('er-buehne').classList.remove('offen');$('er-unter').textContent='Die Bühne';
+  $('er-ftext').innerHTML=ESC.finaleText;$('er-fbtns').hidden=true;finaleZeichnen();zeige('er-finale');}
+/* FL[platz] = Nummer des Raums, aus dem der Buchstabe stammt; antippen legt auf den nächsten freien Platz, antippen im Wort legt zurück */
+function finaleZeichnen(art){const W=ESC.zauberwort;
+  $('er-slots').innerHTML=FL.map((k,i)=>`<button class="er-slot ${k==null?'':'da'} ${art||''}" data-p="${i}" ${k==null?'disabled':''}>${k==null?'':BU[k]}</button>`).join('');
+  $('er-fk').innerHTML=BU.map((c,k)=>`<button data-k="${k}" ${FL.includes(k)?'disabled':''}>${c}</button>`).join('')+'<button class="er-fneu" title="Alle Buchstaben zurücklegen" aria-label="Alle Buchstaben zurücklegen">↺</button>';
+  $('er-slots').querySelectorAll('.da').forEach(b=>b.onclick=()=>{if(art==='ok')return;TON.klick(0);FL[+b.dataset.p]=null;finaleZeichnen();});
+  $('er-fk').querySelector('.er-fneu').onclick=()=>{TON.klick(0);FL.fill(null);finaleZeichnen();};
+  $('er-fk').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{TON.ac();const p=FL.indexOf(null);if(p<0)return;TON.klick(1);FL[p]=+b.dataset.k;finaleZeichnen();if(FL.includes(null))return;
+    if(FL.map(k=>BU[k]).join('')===W){finaleZeichnen('ok');setTimeout(geschafft,700);return;}
+    FV++;TON.falsch();finaleZeichnen('falsch');$('er-ftext').innerHTML=FV===1?'Das ist noch nicht das Zauberwort. Tippt einen Buchstaben im Wort an, dann könnt ihr ihn neu legen.':FV===2?'💡 Tipp: Es ist etwas, das man mit der <b>Stimme</b> macht.':`💡 Tipp: Das Zauberwort beginnt mit <b>${W[0]}</b>.`;});}
 function geschafft(){$('er-buehne').classList.add('offen');TON.fanfare();$('er-ftext').innerHTML=ESC.geschafftText;$('er-fk').innerHTML='';
   setTimeout(()=>{$('er-fbtns').hidden=false;},900);const bu=$('er-buehne');for(let i=0;i<18;i++)setTimeout(()=>{const s=document.createElement('div');s.className='er-fliegt';s.textContent=['♪','♫','♩','♬'][i%4];s.style.left=(80+Math.random()*940)+'px';bu.appendChild(s);setTimeout(()=>s.remove(),3200);},600+i*180);
   konfetti($('er-finale'),60);}
 $('er-fkarte').onclick=()=>{TON.klick(1);zeigeKarte();};
 /* Drucken: Laufzettel und Urkunde */
-$('er-lauf').onclick=()=>{const n=ST.gruppen||4;$('er-druck').innerHTML=[...Array(n).keys()].map(g=>`<div class="lz"><h2>🎵 ${esc(ESC.titel)} – Laufzettel Gruppe ${g+1} (${GNAME[g]})</h2><table>${ESC.raeume.map((r,i)=>`<tr><td style="width:62mm"><b>${i+1}</b> · ${esc(r.name)}</td><td>${A[r.id].schloss.map(f=>`<span class="kast ${f.opt&&f.opt.some(o=>o.length>2)?'lang':''}"></span>`).join('')}</td></tr>`).join('')}
-  <tr><td><b>Zauberwort</b></td><td>${[...ESC.zauberwort].map(()=>'<span class="kast"></span>').join('')}</td></tr></table></div>`).join('');setTimeout(()=>print(),100);};
-$('er-urk').onclick=()=>{const heute=new Date().toLocaleDateString('de-DE');$('er-druck').innerHTML=`<div class="urk"><h1>Urkunde</h1><div style="display:flex;justify-content:center;gap:10mm">${kobold(220)}</div>
-  <p style="font-size:24pt">Die Klasse <span class="lin">&nbsp;</span></p><p>${ESC.urkunde}</p><p>Das Zauberwort war: <b>${esc(ESC.zauberwort)}</b></p><p style="margin-top:14mm">${esc(ESC.gruss)}</p><p style="font-size:14pt">${heute}</p></div>`;setTimeout(()=>print(),100);};
+$('er-lauf').onclick=()=>{const n=ST.gruppen||4,bg=bi('laufzettel');$('er-druck').innerHTML=[...Array(n).keys()].map(g=>`<div class="lz ${bg?'mitbild':''}">${bg?`<img class="lzbg" src="${bg}" alt="">`:''}<div class="lzin"><h2>${bg?'':'🎵 '}${esc(ESC.titel)}</h2><div class="lzg">Laufzettel · Gruppe ${g+1} (${GNAME[g]})</div><table><tr class="kopfz"><td>Raum</td><td>Unser Code</td><td>Buchstabe</td></tr>${ESC.raeume.map((r,i)=>`<tr><td><b>${i+1}</b> · ${esc(r.name)}</td><td>${A[r.id].schloss.map(f=>`<span class="kast"></span>`).join('')}</td><td><span class="kast rund"></span></td></tr>`).join('')}</table>
+  <div class="lzw"><b>Sortiert die Buchstaben:</b> ${[...ESC.zauberwort].map(()=>'<span class="kast"></span>').join('')}</div></div></div>`).join('');drucke();};
+/* erst drucken, wenn die Bilder geladen sind */
+function drucke(){Promise.all([...$('er-druck').querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0)).then(()=>setTimeout(()=>print(),60));}
+$('er-urk').onclick=()=>{const heute=new Date().toLocaleDateString('de-DE'),bg=bi('urkunde');$('er-druck').innerHTML=bg?`<div class="urk mitbild"><img class="urkbg" src="${bg}" alt=""><div class="urkin"><p class="kl">Die Klasse <span class="lin">&nbsp;</span></p><p>${ESC.urkunde}</p><p>Das Zauberwort war: <b>${esc(ESC.zauberwort)}</b></p><p class="gr">${esc(ESC.gruss)} · ${heute}</p></div></div>`
+  :`<div class="urk"><h1>Urkunde</h1><div style="display:flex;justify-content:center;gap:10mm">${kobold(220)}</div>
+  <p style="font-size:24pt">Die Klasse <span class="lin">&nbsp;</span></p><p>${ESC.urkunde}</p><p>Das Zauberwort war: <b>${esc(ESC.zauberwort)}</b></p><p style="margin-top:14mm">${esc(ESC.gruss)}</p><p style="font-size:14pt">${heute}</p></div>`;drucke();};
+/* Bilder sind nachgeladen: aktuelle Ansicht auffrischen, ohne den Stand zu verlieren */
+function biNeu(){B.classList.toggle('mitsaal',!!bi('saal'));const orch=document.querySelector('.er-orch');if(bi('orchester')&&orch&&!orch.dataset.b){orch.dataset.b=1;orch.innerHTML=`<img src="${bi('orchester')}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`;}
+  const br=document.querySelector('.er-brief');if(bi('brief')&&br)br.style.cssText+=`;background:url(${bi('brief')}) center/100% 100% no-repeat;box-shadow:none;padding:48px 70px;font-size:24px;line-height:1.4`;
+  if(!$('er-story').hidden)zeigeStory();else if(!$('er-karte').hidden)zeigeKarte();else if(!$('er-raum').hidden)raumKulisse();}
+function raumKulisse(){const i=ESC.raeume.indexOf(RAUM),u=bi('raum-'+(i+1));$('er-raum').style.background=u?`linear-gradient(rgba(20,10,40,.25),rgba(20,10,40,.25)),url(${u}) center/cover no-repeat`:'';
+  const k=document.querySelector('#er-schloss .er-korpus');if(k&&bi('schloss-koerper')&&!$('er-schloss').classList.contains('offen')){k.style.background=`url(${bi('schloss-koerper')}) center/100% 100% no-repeat`;k.style.boxShadow='none';}
+  const bg=document.querySelector('#er-schloss .er-buegel');if(bg&&bi('schloss-buegel')&&bg.tagName!=='IMG'){const im=new Image();im.className='er-buegel';im.style.objectFit='contain';im.src=bi('schloss-buegel');bg.replaceWith(im);}}
 /* Start */
 if(ST.gesehen)zeigeKarte();else zeigeStory();
 </script>

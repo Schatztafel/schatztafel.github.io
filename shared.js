@@ -591,7 +591,7 @@ new MutationObserver(suche).observe(document.body,{childList:true});suche();
 ;(()=>{try{
 if(window.stEffekte)return;
 const Z=2147482990,PFAD='bilder/effekte/';
-const EFF=[['vorhang','Bühnenvorhang','U','🎭'],['konfetti','Konfetti','C','🎉'],['trommel','Trommelwirbel','D','🥁'],['blasen','Seifenblasen','O','🫧'],['pssst','Pssst – leise!','Q','🤫'],['unschaerfe','Unschärfe','B','🌫️'],['applaus','Applaus','A','👏']];
+const EFF=[['vorhang','Bühnen\u00advorhang','U','🎭'],['konfetti','Konfetti','C','🎉'],['trommel','Trommel\u00adwirbel','D','🥁'],['blasen','Seifen\u00adblasen','O','🫧'],['pssst','Pssst – leise!','Q','🤫'],['unschaerfe','Unschärfe','B','🌫️'],['applaus','Applaus','A','👏']];
 /* Bilder von ChatGPT nur verwenden, wenn sie wirklich da sind */
 const BILD={};function lade(n){if(n in BILD)return;BILD[n]=null;const i=new Image();i.onload=()=>{BILD[n]=i.src};i.src=PFAD+n+'.webp';}
 ['vorhang-links','vorhang-rechts','volant','trommel','pssst','applaus','blase'].concat(EFF.map(e=>'effekt-'+e[0])).forEach(lade);
@@ -628,22 +628,26 @@ const css=document.createElement('style');css.id='st-effekte-css';css.textConten
 .st-blase{position:absolute;bottom:-160px;border-radius:50%;background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.95) 0 8%,rgba(255,255,255,.15) 18%,rgba(170,220,255,.18) 55%,rgba(255,170,240,.35) 75%,rgba(120,200,255,.55) 92%,rgba(255,255,255,.2) 100%);box-shadow:inset 0 0 18px rgba(255,255,255,.5);animation:stBlase linear forwards}
 .st-blase.bild{background:center/contain no-repeat;box-shadow:none}
 @keyframes stBlase{to{transform:translate(var(--dx),-125vh)}}
-.st-mitte{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:10px;animation:stPlopp .5s cubic-bezier(.3,1.6,.5,1)}
+/* 22.12.: Mitte über die ganze Fläche ausgerichtet, Schrift liegt darunter ohne zu schieben – vorher rutschte das Bild von unten nach */
+.st-mitte{position:absolute;inset:0;display:grid;place-items:center}
+.st-mitte .st-bw{position:relative;width:min(46vh,420px);height:min(46vh,420px);display:grid;place-items:center;transform-origin:50% 50%;animation:stPlopp .5s cubic-bezier(.3,1.6,.5,1) both}
 .st-mitte .em{font-size:min(34vh,300px);line-height:1;filter:drop-shadow(0 10px 24px rgba(0,0,0,.25))}
-.st-mitte img{width:min(46vh,420px);height:auto;filter:drop-shadow(0 10px 24px rgba(0,0,0,.25))}
-.st-mitte b{font:700 min(12vh,110px) 'Trebuchet MS',Arial,sans-serif;color:#fff;text-shadow:0 4px 0 #2c3e3a,0 8px 30px rgba(0,0,0,.4);-webkit-text-stroke:2px #2c3e3a}
-@keyframes stPlopp{from{transform:translate(-50%,-50%) scale(.2)}to{transform:translate(-50%,-50%) scale(1)}}
+.st-mitte img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 10px 24px rgba(0,0,0,.25))}
+.st-mitte b{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;font:700 min(12vh,110px) 'Trebuchet MS',Arial,sans-serif;color:#fff;text-shadow:0 4px 0 #2c3e3a,0 8px 30px rgba(0,0,0,.4);-webkit-text-stroke:2px #2c3e3a}
+@keyframes stPlopp{from{transform:scale(.2)}to{transform:scale(1)}}
 .st-wackel{animation:stWackel .09s linear infinite}@keyframes stWackel{0%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}100%{transform:rotate(-4deg)}}
 .st-blitz{position:absolute;inset:0;background:radial-gradient(circle,#fff8d0,rgba(255,240,180,0) 70%);animation:stBlitz .7s ease-out forwards}@keyframes stBlitz{from{opacity:1}to{opacity:0}}
 .st-unsch{position:absolute;inset:0;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:rgba(255,255,255,.08);transition:opacity .5s;opacity:0}
 .st-eff.zu .st-unsch{opacity:1}
 .st-klatsch{position:absolute;font-size:min(14vh,120px);animation:stKlatsch 1.1s ease-out forwards}.st-klatsch img{width:min(16vh,140px)}
 @keyframes stKlatsch{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.1);opacity:1}100%{transform:translateY(-12vh) scale(1);opacity:0}}
-#st-effmenue{position:fixed;z-index:2147482999;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:min(430px,94vw);padding:14px;background:#fffefa;border:1px solid #bfd7ca;border-radius:18px;box-shadow:0 12px 36px #12302740;font:700 18px 'Trebuchet MS',Arial,sans-serif;color:#1f493f}
+#st-effmenue{position:fixed;z-index:2147482999;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(500px,94vw);max-height:calc(100vh - 16px);overflow:auto;box-sizing:border-box;padding:14px;background:#fffefa;border:1px solid #bfd7ca;border-radius:18px;box-shadow:0 12px 36px #12302740;font:700 18px 'Trebuchet MS',Arial,sans-serif;color:#1f493f}
 #st-effmenue h4{grid-column:1/-1;margin:0 0 2px;font-size:20px}
-#st-effmenue button{display:flex;align-items:center;gap:10px;min-height:70px;padding:6px 12px;border:2px solid #e3ebe6;border-radius:14px;background:#fff;color:#1f493f;font:700 19px 'Trebuchet MS',Arial,sans-serif;text-align:left;cursor:pointer;touch-action:manipulation}
+#st-effmenue button{display:flex;align-items:center;gap:10px;min-height:70px;padding:6px 12px;border:2px solid #e3ebe6;border-radius:14px;background:#fff;color:#1f493f;font:700 18px 'Trebuchet MS',Arial,sans-serif;text-align:left;cursor:pointer;touch-action:manipulation}
 #st-effmenue button .i{font-size:36px;width:48px;height:48px;display:grid;place-items:center;flex:none}#st-effmenue button .i img{width:48px;height:48px;object-fit:contain}
-#st-effmenue button kbd{margin-left:auto;font:700 15px 'Trebuchet MS',Arial,sans-serif;background:#eef3f0;border:1px solid #cfdcd5;border-radius:7px;padding:2px 8px;color:#41665a}
+#st-effmenue button .n{flex:1 1 auto;min-width:0;line-height:1.15;overflow-wrap:anywhere;hyphens:manual}
+#st-effmenue button{box-sizing:border-box;min-width:0;width:100%}
+#st-effmenue button kbd{margin-left:auto;flex:none;font:700 15px 'Trebuchet MS',Arial,sans-serif;background:#eef3f0;border:1px solid #cfdcd5;border-radius:7px;padding:2px 8px;color:#41665a}
 #st-effmenue button[aria-pressed=true]{border-color:#42806a;background:#e4f4ed}
 #st-effmenue .tipp{grid-column:1/-1;font-size:15px;font-weight:400;color:#5a6a66;margin-top:2px}
 @media print{.st-eff,#st-effmenue{display:none!important}}`;
@@ -667,12 +671,12 @@ const E={
   const t0=performance.now();(function schritt(t){const dt=Math.min(40,t-(schritt.l||t))/16.7;schritt.l=t;x.clearRect(0,0,c.width,c.height);
     T.forEach(p=>{p.vy+=.35*dt;p.vx*=.992;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.f;x.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*2)));x.restore();});
     if(t-t0<4200&&c.isConnected)requestAnimationFrame(schritt);else c.remove();})(t0);weg('konfetti',4400);},
- trommel(){KLANG.trommel();const e=ebene('trommel');const b=BILD.trommel;const m=document.createElement('div');m.className='st-mitte';m.innerHTML=b?`<img src="${b}" alt="" class="st-wackel">`:`<span class="em st-wackel">🥁</span>`;e.append(m);
-  setTimeout(()=>{m.querySelector('.st-wackel')?.classList.remove('st-wackel');const f=document.createElement('div');f.className='st-blitz';e.append(f);m.insertAdjacentHTML('beforeend','<b>Tadaa!</b>');},2200);
+ trommel(){KLANG.trommel();const e=ebene('trommel');const b=BILD.trommel;const m=document.createElement('div');m.className='st-mitte';m.innerHTML=`<div class="st-bw">${b?`<img src="${b}" alt="" class="st-wackel">`:`<span class="em st-wackel">🥁</span>`}</div>`;e.append(m);
+  setTimeout(()=>{m.querySelector('.st-wackel')?.classList.remove('st-wackel');const f=document.createElement('div');f.className='st-blitz';e.append(f);m.firstChild.insertAdjacentHTML('beforeend','<b>Tadaa!</b>');},2200);
   setTimeout(()=>m.remove(),3600);weg('trommel',3700);},
  blasen(){KLANG.blasen();const e=ebene('blasen'),b=BILD.blase;for(let i=0;i<26;i++){const d=document.createElement('div'),g=50+Math.random()*130;d.className='st-blase'+(b?' bild':'');
    d.style.cssText=`left:${Math.random()*96}%;width:${g}px;height:${g}px;--dx:${(Math.random()-.5)*200}px;animation-duration:${4+Math.random()*3}s;animation-delay:${Math.random()*2.2}s;${b?`background-image:url(${b})`:''}`;e.append(d);setTimeout(()=>d.remove(),9500);}weg('blasen',9600);},
- pssst(){KLANG.pssst();const e=ebene('pssst');const b=BILD.pssst;const m=document.createElement('div');m.className='st-mitte';m.innerHTML=(b?`<img src="${b}" alt="">`:`<span class="em">🤫</span>`)+'<b>Pssst!</b>';e.append(m);setTimeout(()=>{m.style.transition='opacity .5s';m.style.opacity=0;},2600);setTimeout(()=>m.remove(),3200);weg('pssst',3300);},
+ pssst(){KLANG.pssst();const e=ebene('pssst');const b=BILD.pssst;const m=document.createElement('div');m.className='st-mitte';m.innerHTML='<div class="st-bw">'+(b?`<img src="${b}" alt="">`:`<span class="em">🤫</span>`)+'<b>Pssst!</b></div>';e.append(m);setTimeout(()=>{m.style.transition='opacity .5s';m.style.opacity=0;},2600);setTimeout(()=>m.remove(),3200);weg('pssst',3300);},
  unschaerfe(){const e=ebene('unschaerfe',true);if(!e.firstChild){e.innerHTML='<div class="st-unsch"></div><div class="st-hin" style="opacity:1">Antippen oder B macht wieder scharf</div>';e.onclick=()=>E.unschaerfe();void e.offsetWidth;}
   const an=!e.classList.contains('zu');AN.unschaerfe=an;KLANG.unschaerfe();if(an)e.classList.add('zu');else{e.classList.remove('zu');setTimeout(()=>{if(!e.classList.contains('zu'))e.remove();},550);}menueZeigen();},
  applaus(){KLANG.applaus();const e=ebene('applaus'),b=BILD.applaus;for(let i=0;i<14;i++)setTimeout(()=>{const d=document.createElement('div');d.className='st-klatsch';d.style.left=(5+Math.random()*85)+'%';d.style.top=(15+Math.random()*65)+'%';d.innerHTML=b?`<img src="${b}" alt="">`:'👏';e.append(d);setTimeout(()=>d.remove(),1200);},i*200);weg('applaus',4200);}};
@@ -682,7 +686,7 @@ let MEN=null,MKNOPF=null;
 function menueZeigen(){if(!MEN||!MEN.isConnected)return;MEN.querySelectorAll('[data-e]').forEach(b=>b.setAttribute('aria-pressed',String(!!AN[b.dataset.e])));}
 function menue(knopf){if(MEN&&MEN.isConnected){MEN.remove();MEN=null;return;}MKNOPF=knopf;
   MEN=document.createElement('div');MEN.id='st-effmenue';
-  MEN.innerHTML='<h4>✨ Effekte</h4>'+EFF.map(([k,n,t,em])=>{const b=BILD['effekt-'+k];return `<button type="button" data-e="${k}" aria-pressed="${!!AN[k]}"><span class="i">${b?`<img src="${b}" alt="">`:em}</span>${n}<kbd>${t}</kbd></button>`;}).join('')+'<div class="tipp">Tasten wie in Canva: U, C, D, O, Q, B, A · Esc beendet alles. Vorhang und Unschärfe bleiben, bis man sie noch einmal antippt.</div>';
+  MEN.innerHTML='<h4>✨ Effekte</h4>'+EFF.map(([k,n,t,em])=>{const b=BILD['effekt-'+k];return `<button type="button" data-e="${k}" aria-pressed="${!!AN[k]}"><span class="i">${b?`<img src="${b}" alt="">`:em}</span><span class="n">${n}</span><kbd>${t}</kbd></button>`;}).join('')+'<div class="tipp">Tasten wie in Canva: U, C, D, O, Q, B, A · Esc beendet alles. Vorhang und Unschärfe bleiben, bis man sie noch einmal antippt.</div>';
   document.body.append(MEN);const r=knopf.getBoundingClientRect(),bar=knopf.closest('.wz-bar'),br=bar?bar.getBoundingClientRect():r;
   const w=MEN.offsetWidth,h=MEN.offsetHeight;MEN.style.left=(br.right+12+w<innerWidth?br.right+12:Math.max(8,br.left-12-w))+'px';MEN.style.top=Math.max(8,Math.min(innerHeight-h-8,r.top-h/2))+'px';
   MEN.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const k=b.dataset.e;if(MEN){MEN.remove();MEN=null;}E[k]();});

@@ -94,6 +94,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 #fb.ok{background:var(--greenbg);color:var(--green);opacity:1}
 #fb.no{background:var(--orangebg);color:var(--orange);opacity:1}
 #fb.info{background:var(--paper);color:var(--ink);opacity:1;font-weight:400}
+#fb.l0{line-height:1.15}#fb.l1{font-size:24px;line-height:1.15}#fb.l2{font-size:21px;line-height:1.12}#fb.l3{font-size:18px;line-height:1.1}
 /* Bausteine */
 .prompt{font-size:42px;font-weight:700;text-align:center;line-height:1.2;max-width:1400px}
 .sub{font-size:30px;color:var(--soft);text-align:center;margin-top:-12px}
@@ -958,10 +959,10 @@ const ETHEMEN=[
   {q:'Und die Maus?',fig:`<div class="zfig" style="align-items:center;gap:28px">${EMO('🐭',110)}<div class="lw" style="font-size:90px"><span style="font-weight:400">die</span> Maus</div></div>`,steps:[gFrage('Was hängen wir an?','-chen',['-ung','-in'],'Maus-chen.'),gFrage('Was wird aus au?','äu',['eu','es bleibt au'],'Mäuschen.'),gFrage('Welcher Begleiter passt?','das',['die','der'],'Immer das: das Mäuschen.')]}],
  ex:[
   {b:'Mit Pünktchen?',type:'choose',n:8,gen:m=>take(mitU(KLm(m)),8).map(([a,g,k,e])=>{const [,neu,alt]=k.match(/\[([^|\]]+)\|([^\]]+)\]/);const o=shuffle([neu,alt]);
-    return {type:'choose',q:'Was fehlt im kleinen Wort?',fig:`<div class="zfig" style="align-items:center;gap:22px">${groesse(e,90)}<div class="lw" style="font-size:70px"><span style="font-weight:400">${a}</span> ${g}</div><span class="pfeil" style="font-size:56px">→</span>${gap('das '+k.replace(/\[[^\]]+\]/,'_'),86)}</div>`,opts:o,ok:o.indexOf(neu),
+    return {type:'choose',q:'Was fehlt im kleinen Wort?',fig:`<div class="zfig" style="align-items:center;gap:22px">${groesse(e,90)}<div class="lw" style="font-size:70px"><span style="font-weight:400">${a}</span> ${g}</div><span class="pfeil" style="font-size:56px">→</span>${gap('das '+k.replace(/\[[^\]]+\]/,'_'),86)}</div>`,opts:o,ok:o.indexOf(neu),tipps:o.map(()=>`Mit ${alt} heißt es ${a} ${g}. Aber im kleinen Wort verändert sich der Selbstlaut.`),
      lob:`Richtig: das ${kNeu(k)}.`,tipp:`Bei -chen und -lein wird aus ${alt} oft ${neu}.`};})},
   {b:'Welcher Begleiter?',type:'choose',n:8,gen:m=>{const W=take(KLm(m).filter(x=>x[3]),8);return W.map((x,i)=>{const klein=i%2===0||x[0]==='das';const art=klein?'das':x[0],wort=klein?kNeu(x[2]):x[1],o=['der','die','das'];
-    return {type:'choose',q:'der, die oder das?',fig:`<div class="zfig" style="align-items:center;gap:26px">${groesse(x[3],klein?70:120)}${gap('_ '+wort,96)}</div>`,opts:o,ok:o.indexOf(art),lob:`Richtig: ${art} ${wort}.`,tipp:klein?'Das Wort endet mit -chen oder -lein. Dann heißt es immer …':'Ist das ein großes oder ein kleines Wort?'};});}},
+    return {type:'choose',q:'der, die oder das?',fig:`<div class="zfig" style="align-items:center;gap:26px">${groesse(x[3],klein?70:120)}${gap('_ '+wort,96)}</div>`,opts:o,ok:o.indexOf(art),tipps:o.map(y=>klein?`Schau auf das Ende: -${/lein$/.test(wort)?'lein':'chen'}. Diese Wörter haben alle denselben Begleiter.`:y==='das'?'„das“ nehmen wir bei den kleinen Wörtern. Hier steht das große Wort.':y==='die'?`Man sagt „ein ${wort}“, nicht „eine“.`:`Man sagt „eine ${wort}“. Welcher Begleiter passt?`),lob:`Richtig: ${art} ${wort}.`,tipp:klein?'Das Wort endet mit -chen oder -lein. Dann heißt es immer …':'Ist das ein großes oder ein kleines Wort?'};});}},
   {b:'Riese oder Zwerg?',type:'sort',icon:'sort',txt:'Sortieren · immer neu',gen:m=>{const W=take(KLm(m),10);return [{q:'Ist das ein Riesen-Wort oder ein Zwergen-Wort?',cats:[{k:'r',n:'Riese: groß',c:'#b8730a'},{k:'z',n:'Zwerg: klein',c:EF.klein}],
     items:shuffle(W.map((x,i)=>i%2?{t:x[1],k:'r'}:{t:kNeu(x[2]),k:'z'})).map(x=>({...x,h:'Hat das Wort -chen oder -lein am Ende?'}))}];}},
   {b:'Groß und klein',type:'zuord',icon:'sort',txt:'Wortkarten zuordnen',gen:m=>{const W=take(KLm(m),4);return [{q:'Schiebe das kleine Wort zum großen Wort.',karten:W.map((x,i)=>({t:'das '+kNeu(x[2]),k:'z'+i})),ziele:W.map((x,i)=>({k:'z'+i,txt:x[0]+' '+x[1]})),lob:'Richtig – alle Paare stimmen!'}];}},
@@ -973,7 +974,7 @@ const ETHEMEN=[
     const toks=ws.map((w,i)=>{const t=i===ws.length-1?w.slice(0,-1):w;return {w:t,k:'',hit:/(chen|lein)$/.test(t)};});
     return {type:'tap',q:'Tippe alle Nomen mit -chen oder -lein an.',toks,end,farbe:EF.klein,lob:'Richtig – alle kleinen Nomen gefunden!'};})},
   {b:'Welches Wort ist richtig?',type:'choose',n:6,mehr:true,gen:m=>take(ohneE(mitU(KL)),6).map(([a,g,k,e])=>{const r=kNeu(k),f1=g+'chen',f2=kNeu(k).replace(/(chen|lein)$/,'e$1');const o=shuffle([r,f1,f2]);
-    return {type:'choose',q:`${a} ${g} – und ganz klein?`,fig:`<div class="zfig" style="align-items:center;gap:26px">${groesse(e,110)}${gap('das ___',96)}</div>`,opts:o,ok:o.indexOf(r),lob:`Richtig: das ${r}.`,tipp:'Das e am Ende fällt weg – und oft kommen Pünktchen dazu.'};})},
+    return {type:'choose',q:`${a} ${g} – und ganz klein?`,fig:`<div class="zfig" style="align-items:center;gap:26px">${groesse(e,110)}${gap('das ___',96)}</div>`,opts:o,ok:o.indexOf(r),tipps:o.map(x=>x===f1?`Zwei Dinge fehlen: Das e von „${g}“ fällt weg – und die Pünktchen kommen dazu.`:`Die Pünktchen stimmen. Aber das e am Ende von „${g}“ fällt weg.`),lob:`Richtig: das ${r}.`,tipp:'Das e am Ende fällt weg – und oft kommen Pünktchen dazu.'};})},
   {b:'Riese und Zwerg',type:'bblitz',icon:'stern',game:true,gen:m=>{const L={r:{n:'Riese',c:'#b8730a',emo:'🙌',bew:'ganz groß machen'},z:{n:'Zwerg',c:EF.klein,emo:'🧎',bew:'ganz klein machen'}};
     const s={L,frage:'Lest das Wort: Riese oder Zwerg? Macht euch groß oder klein!',items:[]};
     s.neu=()=>{const W=shuffle(KLm(m).filter(x=>x[3]));s.items=ohneDoppel(['r','z'],10).map((k,i)=>{const x=W[i%W.length];const wort=k==='r'?x[1]:kNeu(x[2]);
@@ -1015,7 +1016,7 @@ let ci=-1,S=null,vi=0,cur=null,SET=null;const done={};
 const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s})`;};
 addEventListener('resize',fit);fit();
 document.documentElement.style.setProperty('--theme',PR.farbe);$('titel').textContent=PR.titel;
-function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';}
+function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';/*paket6*/const st=['l0','l1','l2','l3'];for(const c of st){const s=fb.firstElementChild;if(!s||s.offsetHeight<=fb.clientHeight-6)break;fb.classList.remove(...st);fb.classList.add(c);}}
 /* ---------- Übungstypen ---------- */
 const T={};
 T.info=s=>({html:s.html});
@@ -1335,7 +1336,7 @@ T.steps=s=>{if(hHand(s))return handSteps(s);let k=0;const r=()=>{$('stp').innerH
 T.choose=s=>{let sel=-1;const o=()=>[...main.querySelectorAll('.opt')];
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="opts${s.col?' col':''}">${s.opts.map((x,i)=>`<button class="opt${s.zei?' zei':''}" data-i="${i}">${x}</button>`).join('')}</div>`,
     mount(){o().forEach(b=>b.onclick=()=>{sel=+b.dataset.i;o().forEach(x=>x.className='opt'+(s.zei?' zei':'')+(x===b?' sel':''));lueckeFuellen(sel);say();});},
-    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,s.tipp||'Schau noch einmal genau.'];},
+    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,(s.tipps&&s.tipps[sel])||s.tipp||'Schau noch einmal genau.'];},
     solve(){sel=s.ok;o().forEach(x=>{x.classList.remove('sel','wrong');if(+x.dataset.i===s.ok)x.classList.add('right');});lueckeFuellen(s.ok,'ok');}};
   function lueckeFuellen(i,zust){const l=main.querySelector('.lk'),x=s.opts[i];if(!l||x==null||/</.test(x)||x.length>4)return;l.textContent=x;l.className='lk voll'+(zust?' '+zust:'');}};
 T.tap=s=>{const sel=new Set();const ws=()=>[...main.querySelectorAll('.tw')];

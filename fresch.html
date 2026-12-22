@@ -94,6 +94,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 #fb.ok{background:var(--greenbg);color:var(--green);opacity:1}
 #fb.no{background:var(--orangebg);color:var(--orange);opacity:1}
 #fb.info{background:var(--paper);color:var(--ink);opacity:1;font-weight:400}
+#fb.l0{line-height:1.15}#fb.l1{font-size:24px;line-height:1.15}#fb.l2{font-size:21px;line-height:1.12}#fb.l3{font-size:18px;line-height:1.1}
 /* Bausteine */
 .prompt{font-size:42px;font-weight:700;text-align:center;line-height:1.2;max-width:1400px}
 .sub{font-size:30px;color:var(--soft);text-align:center;margin-top:-12px}
@@ -862,7 +863,7 @@ const EXTRA_T={
 };
 
 /* ---------- Bausteine ---------- */
-const lueckeAufg=(f,l,alt,lob,tipp,extra='',q='Welcher Buchstabe fehlt?')=>{const o=shuffle([l,...alt]);return {type:'choose',q,fig:gap(f)+extra,opts:o,ok:o.indexOf(l),lob,tipp};};
+const lueckeAufg=(f,l,alt,lob,tipp,extra='',q='Welcher Buchstabe fehlt?')=>{const o=shuffle([l,...alt]),fn=typeof extra==='function'?extra:null;if(fn)extra='';return {tipps:fn?o.map(fn):null,type:'choose',q,fig:gap(f)+extra,opts:o,ok:o.indexOf(l),lob,tipp};};
 const zielSym=k=>`<div class="zfig" style="align-items:center;gap:26px">${sym(k,120)}<span class="symname" style="color:${SC[k]}">${SN[k]}</span></div>`;
 const regel=(k,titel,html)=>`<div class="regel" style="--k:${SC[k]}"><div class="rkopf">${sym(k,92)}<div><small>${SN[k]}</small><h3>${titel}</h3></div></div>${html}</div>`;
 const sowie=(a)=>`<ol class="sowie">${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
@@ -1010,7 +1011,7 @@ const WR_DATEN=[[
 const wrAufg=d=>{const [w,l,x,y]=d,tausch=rnd(2)===1,[A,B]=tausch?[y,x]:[x,y],[k1,k2]=take(WR_KINDER,2);
   const ok=A[1]&&B[1]?2:A[1]?0:1;
   return {type:'choose',wort:w,q:'Wer hat recht?',fig:`${gap(w,w.length>16?70:88)}<div class="wrpaar"><div class="wrsag"><b>${k1} sagt:</b><span>${A[0]}</span></div><div class="wrsag"><b>${k2} sagt:</b><span>${B[0]}</span></div></div>`,
-    opts:[k1,k2,'Beide'],ok,lob:`Richtig: ${fill(w,l)}. ${ok===2?'Beide Begründungen passen.':`${ok===0?k1:k2} hat die passende Strategie.`} Besprecht: Wie würdet ihr es begründen?`,tipp:'Probiert beide Begründungen aus.'};};
+    opts:[k1,k2,'Beide'],ok,tipps:[0,1,2].map(i=>ok===2?`${[k1,k2][i]} hat recht. Aber prüft auch, was ${[k2,k1][i]} sagt.`:i===2?'Eine Begründung passt nicht. Probiert beide am Wort aus.':`Prüft noch einmal, was ${[k1,k2][i]} sagt. Stimmt das bei diesem Wort?`),lob:`Richtig: ${fill(w,l)}. ${ok===2?'Beide Begründungen passen.':`${ok===0?k1:k2} hat die passende Strategie.`} Besprecht: Wie würdet ihr es begründen?`,tipp:'Probiert beide Begründungen aus.'};};
 const FTHEMEN=[
 /* ===== 1 Silbenschwingen ===== */
 {t:'Silbenschwingen',kurz:'Wörter in Silben sprechen',c:SC.schw,sym:sym('schw',70),
@@ -1023,7 +1024,7 @@ const FTHEMEN=[
  ex:[
   {b:'Silbenbögen setzen',type:'silben',icon:'tap',n:6,gen:m=>take(W.silben[ST(m)].filter(x=>x.length>1),6).map(sil=>({sil}))},
   {b:'Wie viele Silben?',type:'choose',n:6,gen:m=>take(W.silben[ST(m)],6).map(sil=>{const n=sil.length,o=m?[2,3,4,5]:[1,2,3,4];return {type:'choose',q:'Wie viele Silben hat das Wort?',fig:`<div class="silw" style="font-size:120px">${sil.join('')}</div>`,opts:o.map(String),ok:o.indexOf(n),lob:`Richtig: ${sil.join(' – ')}`,tipp:'Schwingt noch einmal langsam mit dem Arm.'};})},
-  {b:'Welcher Buchstabe fehlt?',type:'choose',n:6,gen:m=>take(W.fehlt[ST(m)],6).map(([f,l,alt])=>lueckeAufg(f,l,[...alt],`Richtig: ${fill(f,l)}`,'Schwingt das Wort und sprecht jeden Laut deutlich.'))},
+  {b:'Welcher Buchstabe fehlt?',type:'choose',n:6,gen:m=>take(W.fehlt[ST(m)],6).map(([f,l,alt])=>lueckeAufg(f,l,[...alt],`Richtig: ${fill(f,l)}`,'Schwingt das Wort und sprecht jeden Laut deutlich.',x=>`Schwingt das Wort ganz langsam. Hört ihr an dieser Stelle wirklich ${x}?`))},
   {b:'Warum ist das so?',type:'sprechen',icon:'mit',txt:'Erklären mit Satzanfängen',gen:m=>shuffle([
     {frage:'Warum hilft Schwingen beim Schreiben?',satz:'Schwingen hilft, weil',beispiel:'ich jede Silbe deutlich höre. Dann vergesse ich keinen Buchstaben.',fig:sym('schw',150)},
     {frage:'Woran erkennst du eine Silbe?',satz:'In jeder Silbe',beispiel:'steckt ein Selbstlaut, zum Beispiel a, e, i, o oder u.',fig:silbenBild(['Ra','ke','te'],70)},
@@ -1041,12 +1042,12 @@ const FTHEMEN=[
  mit:[{q:'Wir verlängern gemeinsam.',fig:gapH('der Kor_',90),steps:['Ich höre am Ende: p.',{f:'Ist Korb ein Nomen?',o:['Ja','Nein'],ok:0,a:'Ja – also bilde ich die Mehrzahl.'},{f:'Wie heißt die Mehrzahl?',o:['die Korbs','die Körbe','die Korbe'],ok:1,a:'die Kör-be – jetzt höre ich ein b.'},{f:'b oder p?',o:['b','p'],ok:0,a:'Also schreibe ich: der Korb.',fuell:'b'}]},
   {q:'Und bei Verben?',fig:gapH('er le_t',90),steps:['b oder p? Ich höre es nicht genau.',{f:'Wie heißt die wir-Form?',o:['wir lebt','wir leben','wir lieben'],ok:1,a:'wir le-ben – jetzt höre ich ein b.'},{f:'b oder p?',o:['p','b'],ok:1,a:'Also schreibe ich: er lebt.',fuell:'b'}]}],
  ex:[
-  {b:'Nomen verlängern',type:'choose',n:6,gen:m=>take(W.nomen[ST(m)],6).map(([f,l,a])=>{const alt={d:'t',t:'d',b:'p',g:'k',k:'g'}[l];return lueckeAufg(f,l,[alt],`Richtig: ${fill(a,l)} → ${fill(f,l)}`,'Bilde die Mehrzahl und sprich sie deutlich.',`<div class="sub" style="margin:0">Verlängere: die …?</div>`);})},
-  {b:'Verben verlängern',type:'choose',n:6,gen:m=>take(W.verben[ST(m)],6).map(([f,l,a])=>{const alt={b:'p',g:'k'}[l];return lueckeAufg(f,l,[alt],`Richtig: ${fill(a,l)} → ${fill(f,l)}`,'Bilde die wir-Form: wir …',`<div class="sub" style="margin:0">Verlängere: wir …?</div>`);})},
-  {b:'Adjektive verlängern',type:'choose',n:6,gen:m=>take(W.adj[ST(m)],6).map(([f,l,a,alt2])=>{const alt=alt2||{d:'t',t:'d',b:'p',g:'k',k:'g'}[l];return lueckeAufg(f,l,[alt],`Richtig: ${fill(a,l)} → ${fill(f.replace(/^.* ist /,'').replace('.',''),l)}`,'Stell das Adjektiv vor ein Nomen: der …e …',`<div class="sub" style="margin:0">Verlängere: ${a.replace(/_.*$/,'…')}</div>`);}).map(x=>{x.fig=x.fig.replace('font-size:110px','font-size:84px');return x;})},
+  {b:'Nomen verlängern',type:'choose',n:6,gen:m=>take(W.nomen[ST(m)],6).map(([f,l,a])=>{const alt={d:'t',t:'d',b:'p',g:'k',k:'g'}[l];return lueckeAufg(f,l,[alt],`Richtig: ${fill(a,l)} → ${fill(f,l)}`,`Am Wortende klingen ${l} und ${alt} gleich. Bilde die Mehrzahl und sprich sie deutlich: ${l<alt?l:alt} oder ${l<alt?alt:l}?`,`<div class="sub" style="margin:0">Verlängere: die …?</div>`);})},
+  {b:'Verben verlängern',type:'choose',n:6,gen:m=>take(W.verben[ST(m)],6).map(([f,l,a])=>{const alt={b:'p',g:'k'}[l];return lueckeAufg(f,l,[alt],`Richtig: ${fill(a,l)} → ${fill(f,l)}`,`So hört man ${l} und ${alt} kaum. Bilde die wir-Form: wir … – jetzt hörst du ${l<alt?l:alt} oder ${l<alt?alt:l}.`,`<div class="sub" style="margin:0">Verlängere: wir …?</div>`);})},
+  {b:'Adjektive verlängern',type:'choose',n:6,gen:m=>take(W.adj[ST(m)],6).map(([f,l,a,alt2])=>{const alt=alt2||{d:'t',t:'d',b:'p',g:'k',k:'g'}[l];return lueckeAufg(f,l,[alt],`Richtig: ${fill(a,l)} → ${fill(f.replace(/^.* ist /,'').replace('.',''),l)}`,`Am Wortende klingen ${l} und ${alt} ähnlich. Stell das Adjektiv vor ein Nomen – dann hörst du es deutlich.`,`<div class="sub" style="margin:0">Verlängere: ${a.replace(/_.*$/,'…')}</div>`);}).map(x=>{x.fig=x.fig.replace('font-size:110px','font-size:84px');return x;})},
   {b:'Wie verlängerst du?',type:'sort',icon:'sort',txt:'Sortieren · immer neu',gen:m=>[{q:'Nomen, Verb oder Adjektiv? Wie verlängerst du?',cats:[{k:'n',n:'Nomen → Mehrzahl',c:'#b8730a'},{k:'v',n:'Verb → wir-Form',c:'#1f5fbf'},{k:'a',n:'Adjektiv → vor ein Nomen',c:'#2f9e4f'}],
     items:shuffle([].concat(take(W.nomen[ST(m)],3).map(([f,l])=>({t:fill(f,l).replace(/<[^>]+>/g,''),k:'n'})),take(W.verben[ST(m)],3).map(([f,l])=>({t:fill(f,l).replace(/<[^>]+>/g,''),k:'v'})),take(W.adj[ST(m)],3).map(([f,l])=>({t:fill(f,l).replace(/<[^>]+>/g,'').replace(/^.* ist /,'').replace('.',''),k:'a'})))).map(x=>({...x,h:'Nomen haben einen Artikel, Verben ein er/sie davor, Adjektive sagen, wie etwas ist.'}))}]},
-  {b:'Zusammengesetzte Wörter',type:'choose',n:6,mehr:true,gen:m=>take(W.zus,6).map(([f,l,a])=>{const alt={d:'t',t:'d',b:'p',g:'k',k:'g'}[l];return lueckeAufg(f,l,[alt],`Richtig: ${fill(a,l)} → ${fill(f,l)}`,'Zerlege das Wort und verlängere den ersten Teil.',`<div class="sub" style="margin:0">Zerlege und verlängere den ersten Teil.</div>`);}).map(x=>{x.fig=x.fig.replace('font-size:110px','font-size:92px');return x;})},
+  {b:'Zusammengesetzte Wörter',type:'choose',n:6,mehr:true,gen:m=>take(W.zus,6).map(([f,l,a])=>{const alt={d:'t',t:'d',b:'p',g:'k',k:'g'}[l];return lueckeAufg(f,l,[alt],`Richtig: ${fill(a,l)} → ${fill(f,l)}`,`${l} und ${alt} klingen hier gleich. Zerlege das Wort und verlängere den ersten Teil.`,`<div class="sub" style="margin:0">Zerlege und verlängere den ersten Teil.</div>`);}).map(x=>{x.fig=x.fig.replace('font-size:110px','font-size:92px');return x;})},
   {b:'Verlängern-Blitz',type:'rufblitz',icon:'stern',game:true,txt:'Spiel · mit Einstellungen',gen:m=>[{id:'verl',titel:'Verlängern-Blitz',frage:'Verlängert das Wort und ruft es laut, wenn 📣 leuchtet!',
     arten:[{k:'n',n:'Nomen',std:1,pool:i=>W.nomen[i].map(([f,l,a])=>({f,l,a}))},{k:'v',n:'Verben',std:1,pool:i=>W.verben[i].map(([f,l,a])=>({f,l,a}))},{k:'a',n:'Adjektive',std:1,pool:i=>W.adj[i].map(([f,l,a,alt2])=>({f:a.replace(/_e /,'_ ').replace(/^(der|die|das) (\S+?)_ .*$/,'$2_'),l,a,paar:alt2?`${l} oder ${alt2}`:''}))},
       {k:'z',n:'Zusammengesetzte Nomen',mehr:1,pool:i=>W.zus.map(([f,l,a])=>({f,l,a}))},{k:'e',n:'Eigene Wörter'}],
@@ -1084,9 +1085,9 @@ const FTHEMEN=[
  mit:[{q:'Wir hören gemeinsam.',fig:gapH('die Ka_e',90),steps:['Sprecht das Wort: Kanne.',{f:'Ist das a kurz oder lang?',o:['kurz','lang'],ok:0,a:'Kurz – Punkt unter das a.'},'Schwingt: Kan – ne. Das n hört man in beiden Silben.',{f:'n oder nn?',o:['n','nn'],ok:1,a:'Also schreiben wir nn: die Kanne.',fuell:'nn'}]}],
  ex:[
   {b:'Kurz oder lang?',type:'sort',icon:'sort',txt:'Sortieren · Lehrkraft spricht vor',gen:m=>[{q:'Sprecht das Wort. Ist der Selbstlaut kurz oder lang?',cats:[{k:'k',n:'kurz •',c:SC.kurz},{k:'l',n:'lang –',c:'#b8730a'}],items:take(W.hoer[ST(m)],10).map(([t,k])=>({t,k,h:'Sprich das Wort noch einmal ganz langsam.'}))}]},
-  {b:'Ein oder zwei Mitlaute?',type:'choose',n:6,gen:m=>take(W.doppel[ST(m)],6).map(([f,l,alt,mk])=>lueckeAufg(f,l,[alt],`Richtig: ${fill(f,l)} – ${/\./.test(mk)?'kurzer Selbstlaut':'langer Selbstlaut'}`,'Ist der Selbstlaut kurz oder lang?','','Ein oder zwei Mitlaute?'))},
+  {b:'Ein oder zwei Mitlaute?',type:'choose',n:6,gen:m=>take(W.doppel[ST(m)],6).map(([f,l,alt,mk])=>lueckeAufg(f,l,[alt],`Richtig: ${fill(f,l)} – ${/\./.test(mk)?'kurzer Selbstlaut':'langer Selbstlaut'}`,/\./.test(mk)?'Sprich das Wort: Der Selbstlaut davor ist kurz. Reicht dann ein Mitlaut?':'Sprich das Wort: Der Selbstlaut davor ist lang. Braucht es dann zwei Mitlaute?','','Ein oder zwei Mitlaute?'))},
   {b:'ck oder k? tz oder z?',type:'choose',n:6,mehr:true,gen:m=>take(W.cktz,6).map(([f,l,alt])=>lueckeAufg(f,l,[alt],`Richtig: ${fill(f,l)}`,'Kurzer Selbstlaut? Dann ck oder tz. Nach l, n, r und nach langem Selbstlaut: k oder z.','',l.length>1?`${l} oder ${alt}?`:`${alt} oder ${l}?`))},
-  {b:'ss oder ß?',type:'choose',n:6,mehr:true,gen:m=>take(W.sz,6).map(([f,l,alt])=>lueckeAufg(f,l,[alt],`Richtig: ${fill(f,l)} – ${l==='ss'?'kurzer':'langer'} Selbstlaut`,'Kurz: ss · lang: ß','','ss oder ß?'))},
+  {b:'ss oder ß?',type:'choose',n:6,mehr:true,gen:m=>take(W.sz,6).map(([f,l,alt])=>lueckeAufg(f,l,[alt],`Richtig: ${fill(f,l)} – ${l==='ss'?'kurzer':'langer'} Selbstlaut`,l==='ss'?'Sprich das Wort: Der Selbstlaut davor ist kurz. ß steht nur nach langem Selbstlaut.':'Sprich das Wort: Der Selbstlaut davor ist lang. ss steht nur nach kurzem Selbstlaut.','','ss oder ß?'))},
   {b:'Kurz-oder-lang-Blitz',type:'bblitz',icon:'stern',game:true,gen:m=>{const L={k:{n:'kurz',c:SC.kurz,emo:'👇',bew:'schnell in die Hocke'},l:{n:'lang',c:'#b8730a',emo:'☝️',bew:'ganz lang strecken'}};
     const s={L,frage:'Sprecht das Wort: kurz oder lang? Macht die Bewegung!',items:[]};s.neu=()=>{const P=W.hoer[ST(m)];s.items=ohneDoppel(['k','l'],10).map(k=>({k,fig:`<b style="font-size:96px">${pick(P.filter(x=>x[1]===k))[0]}</b>`}));};s.neu();return [s];}}]},
 
@@ -1160,7 +1161,7 @@ let ci=-1,S=null,vi=0,cur=null,SET=null;const done={};
 const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s})`;};
 addEventListener('resize',fit);fit();
 document.documentElement.style.setProperty('--theme',PR.farbe);$('titel').textContent=PR.titel;
-function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';}
+function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';/*paket6*/const st=['l0','l1','l2','l3'];for(const c of st){const s=fb.firstElementChild;if(!s||s.offsetHeight<=fb.clientHeight-6)break;fb.classList.remove(...st);fb.classList.add(c);}}
 /* ---------- Übungstypen ---------- */
 const T={};
 T.info=s=>({html:s.html});
@@ -1480,7 +1481,7 @@ T.steps=s=>{if(hHand(s))return handSteps(s);let k=0;const r=()=>{$('stp').innerH
 T.choose=s=>{let sel=-1;const o=()=>[...main.querySelectorAll('.opt')];
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="opts${s.col?' col':''}">${s.opts.map((x,i)=>`<button class="opt${s.zei?' zei':''}" data-i="${i}">${x}</button>`).join('')}</div>`,
     mount(){o().forEach(b=>b.onclick=()=>{sel=+b.dataset.i;o().forEach(x=>x.className='opt'+(s.zei?' zei':'')+(x===b?' sel':''));lueckeFuellen(sel);say();});},
-    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,s.tipp||'Schau noch einmal genau.'];},
+    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,(s.tipps&&s.tipps[sel])||s.tipp||'Schau noch einmal genau.'];},
     solve(){sel=s.ok;o().forEach(x=>{x.classList.remove('sel','wrong');if(+x.dataset.i===s.ok)x.classList.add('right');});lueckeFuellen(s.ok,'ok');}};
   function lueckeFuellen(i,zust){const l=main.querySelector('.lk'),x=s.opts[i];if(!l||x==null||/</.test(x)||x.length>4)return;l.textContent=x;l.className='lk voll'+(zust?' '+zust:'');}};
 T.tap=s=>{const sel=new Set();const ws=()=>[...main.querySelectorAll('.tw')];

@@ -110,6 +110,11 @@ canvas.mal{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cu
 .trenn{width:2px;height:48px;background:var(--line);margin:0 4px}
 .fw{width:48px;height:48px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 3px var(--line);cursor:pointer;padding:0;touch-action:manipulation}
 .fw[aria-pressed=true]{box-shadow:0 0 0 5px var(--ink)}
+.fw.frplus{display:inline-grid;place-items:center;background:#fff}.frplus svg{pointer-events:none}
+.frg{display:grid;grid-template-columns:repeat(12,56px);grid-auto-rows:48px;gap:4px;padding:4px}
+.frk{border:1px solid rgba(0,0,0,.14);border-radius:8px;padding:0;cursor:pointer;touch-action:manipulation}.frk[aria-pressed=true]{outline:4px solid #22252a;box-shadow:inset 0 0 0 3px #fff;position:relative;z-index:1}
+.frf{justify-content:flex-end}.frp{margin-right:auto;width:170px;height:52px;border:2px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}.frp svg{width:100%;height:100%;display:block}
+#fbMenu .fro{background:#2f8a5f;color:#fff}
 .mk{width:44px;height:52px;border-radius:10px;border:3px solid var(--line);cursor:pointer;padding:0;touch-action:manipulation;display:flex;align-items:flex-end;justify-content:center;background:#fff}
 .mk span{display:block;width:30px;height:20px;border-radius:4px 4px 2px 2px;margin-bottom:6px}
 .mk[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
@@ -1097,17 +1102,33 @@ function menuZu(){$('wzMenu').hidden=true;$('fbMenu').hidden=true;$('wiMenu').hi
 function menuAuf(id,btn){const m=$(id),war=!m.hidden;menuZu();$('pop').hidden=true;if(war)return;if(id==='wzMenu')wzAufbau();else if(id==='fbMenu')fbAufbau();else if(id==='spMenu')spAufbau();else wiAufbau();m.hidden=false;m.style.left=Math.max(8,Math.min(1600-m.offsetWidth-8,btn.offsetLeft))+'px';}
 function wzAufbau(){const akt=art==='weg'?vorher:art;$('wzMenu').innerHTML=WZ.map(([k,n,u])=>`<button class="wz wzw" data-k="${k}" aria-pressed="${k===akt}">${IC[k]}<span>${n}${u?`<small>${u}</small>`:''}</span></button>`).join('');
   $('wzMenu').querySelectorAll('.wzw').forEach(b=>b.onclick=()=>{waehle(b.dataset.k);menuZu();});}
+/* Farbraster (22.12.): „+“ oder zweiter Tipp auf die gewählte Farbe; die letzten drei eigenen Farben bleiben (wie in der Werkzeugleiste) */
+const FR_HEX=(H,S,l)=>{S/=100;l/=100;const a=S*Math.min(l,1-l),c=n=>{const k=(n+H/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0');};return '#'+c(0)+c(8)+c(4);};
+const FR_RASTER=[...[88,76,64,52,42,32,22].flatMap(l=>[0,18,34,50,75,125,165,188,206,226,268,325].map(t=>FR_HEX(t,l>80?90:82,l))),...Array.from({length:12},(_,i)=>FR_HEX(0,0,Math.round(100-i*100/11)))];
+const frGelesen=()=>{const e=store('tafel-eigen')||{},ok=a=>(Array.isArray(a)?a:[]).filter(f=>/^#[0-9a-f]{6}$/.test(f)).slice(0,3);return {pen:ok(e.pen),mark:ok(e.mark)};};
+const EIGEN=frGelesen();const frMark=f=>['rgba('+[1,3,5].map(i=>parseInt(f.slice(i,i+2),16)).join(',')+',.4)',f,'Eigene Farbe'];
+const frAlleMark=()=>[...MARKER.slice(0,3),...EIGEN.mark.map(frMark)];{const L=frAlleMark();MARKER.length=0;MARKER.push(...L);}
+const FR_PLUS='<svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 4v16M4 12h16" stroke="#22252a" stroke-width="3.4" stroke-linecap="round"/></svg>';
+function farbrasterAuf(mk){const m=$('fbMenu');let f=mk?(MARKER.find(x=>x[0]===markFarbe)||MARKER[0])[1]:stiftFarbe;
+  m.innerHTML=`<div class="frg">${FR_RASTER.map(c=>`<button class="frk" data-f="${c}" style="background:${c}" aria-label="Farbe ${c}"></button>`).join('')}</div><div class="reihe frf"><span class="frp"></span><button class="wz frz">Zurück</button><button class="wz fro">Übernehmen</button></div>`;
+  const zeig=()=>{m.querySelector('.frp').innerHTML=`<svg viewBox="0 0 150 44"><path d="M14 28C40 4 62 46 88 22S124 14 136 24" fill="none" stroke="${f}" stroke-width="${mk?20:11}" stroke-linecap="round"${mk?' opacity=".45"':''}/></svg>`;m.querySelectorAll('.frk').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===f)));};
+  m.querySelectorAll('.frk').forEach(b=>b.onclick=()=>{f=b.dataset.f;zeig();});zeig();m.querySelector('.frz').onclick=()=>{fbAufbau();frOrt();};
+  m.querySelector('.fro').onclick=()=>{menuZu();if(mk){if(!MARKER.slice(0,3).some(x=>x[1]===f)){EIGEN.mark=[f,...EIGEN.mark.filter(x=>x!==f)].slice(0,3);store('tafel-eigen',EIGEN);const L=frAlleMark();MARKER.length=0;MARKER.push(...L);}
+      markFarbe=MARKER.find(x=>x[1]===f)[0];if(art!=='mark')waehle('mark');markiere();return;}
+    if(!FARBEN.some(x=>x[0]===f)){EIGEN.pen=[f,...EIGEN.pen.filter(x=>x!==f)].slice(0,3);store('tafel-eigen',EIGEN);}stiftFarbeSetzen(f);};frOrt();}
+function frOrt(){const m=$('fbMenu');m.style.left=Math.max(8,Math.min(1600-m.offsetWidth-8,$('bFb').offsetLeft))+'px';}
+function stiftFarbeSetzen(c){stiftFarbe=c;if(art==='wahl'&&SEL){auswahlAendern(s=>s.t==='pen'?{...s,c:stiftFarbe}:s);markiere();return;}if(!stiftArt(art))waehle(stiftArt(vorher)?vorher:'pen');markiere();textVorschau();}
 function fbAufbau(){const m=$('fbMenu'),mk=(art==='weg'?vorher:art)==='mark';
-  m.innerHTML=mk?`<div class="reihe">${MARKER.map(([c,v,n])=>`<button class="mk" data-c="${c}" aria-label="${n}" title="${n}" aria-pressed="${c===markFarbe}"><span style="background:${v}"></span></button>`).join('')}</div>`
-    :`<div class="reihe">${FARBEN.map(([c,n])=>`<button class="fw" style="background:${c}" data-c="${c}" aria-label="${n}" title="${n}" aria-pressed="${c===stiftFarbe}"></button>`).join('')}</div><div class="reihe"><span class="lbl">Stärke</span>${DICKEN.map(w=>`<button class="dk" data-w="${w}" aria-label="Strichdicke ${w}" aria-pressed="${w===dicke}"><i style="width:${w+4}px;height:${w+4}px"></i></button>`).join('')}</div>`
+  m.innerHTML=mk?`<div class="reihe">${MARKER.map(([c,v,n])=>`<button class="mk" data-c="${c}" aria-label="${n}" title="${n}" aria-pressed="${c===markFarbe}"><span style="background:${v}"></span></button>`).join('')}<button class="fw frplus" title="Eigene Farbe wählen" aria-label="Eigene Farbe wählen">${FR_PLUS}</button></div>`
+    :`<div class="reihe">${[...FARBEN,...EIGEN.pen.map(f=>[f,'Eigene Farbe'])].map(([c,n])=>`<button class="fw" style="background:${c}" data-c="${c}" aria-label="${n}" title="${n}" aria-pressed="${c===stiftFarbe}"></button>`).join('')}<button class="fw frplus" title="Eigene Farbe wählen" aria-label="Eigene Farbe wählen">${FR_PLUS}</button></div><div class="reihe"><span class="lbl">Stärke</span>${DICKEN.map(w=>`<button class="dk" data-w="${w}" aria-label="Strichdicke ${w}" aria-pressed="${w===dicke}"><i style="width:${w+4}px;height:${w+4}px"></i></button>`).join('')}</div>`
     +((art==='text'||art==='hand')?`<div class="reihe"><span class="lbl">Schrift</span><button class="wz sa2" data-s="druck" aria-pressed="${SCHRIFT==='druck'}">Druckschrift</button><button class="wz sa2" data-s="sas" aria-pressed="${SCHRIFT==='sas'}">Schreibschrift</button>${art==='text'?`<button class="wz vs2" aria-pressed="${VORSCHR}" title="Text wird Zug für Zug vorgeschrieben">▶ Vorschreiben</button>`:''}</div>`:'');
   m.querySelectorAll('.sa2').forEach(b=>b.onclick=()=>{SCHRIFT=b.dataset.s;store('tafel-schrift',SCHRIFT);schriftZeigen();menuZu();if(TEXT){textNeu();textFokus();}});
   m.querySelectorAll('.vs2').forEach(b=>b.onclick=()=>{VORSCHR=!VORSCHR;store('tafel-vorschreiben',VORSCHR?1:0);markiere();menuZu();if(TEXT){live();textFokus();}melde(VORSCHR?'Vorschreiben an: Beim Enter wird die Zeile Zug für Zug geschrieben.':'Vorschreiben aus.',2600);});
-  m.querySelectorAll('.fw').forEach(b=>b.onclick=()=>{stiftFarbe=b.dataset.c;menuZu();
-    if(art==='wahl'&&SEL){auswahlAendern(s=>s.t==='pen'?{...s,c:stiftFarbe}:s);markiere();return;}if(!stiftArt(art))waehle(stiftArt(vorher)?vorher:'pen');markiere();textVorschau();});
+  m.querySelectorAll('.frplus').forEach(b=>b.onclick=()=>farbrasterAuf(mk));
+  m.querySelectorAll('.fw:not(.frplus)').forEach(b=>b.onclick=()=>{if(b.dataset.c===stiftFarbe&&!(art==='wahl'&&SEL)){farbrasterAuf(false);return;}menuZu();stiftFarbeSetzen(b.dataset.c);});
   m.querySelectorAll('.dk').forEach(b=>b.onclick=()=>{dicke=+b.dataset.w;menuZu();
     if(art==='wahl'&&SEL){auswahlAendern(s=>s.t==='pen'?{...s,w:dicke}:s);markiere();return;}if(!stiftArt(art))waehle(stiftArt(vorher)?vorher:'pen');markiere();textStaerke();});
-  m.querySelectorAll('.mk').forEach(b=>b.onclick=()=>{markFarbe=b.dataset.c;menuZu();if(art!=='mark')waehle('mark');markiere();});}
+  m.querySelectorAll('.mk').forEach(b=>b.onclick=()=>{if(b.dataset.c===markFarbe&&art==='mark'){farbrasterAuf(true);return;}markFarbe=b.dataset.c;menuZu();if(art!=='mark')waehle('mark');markiere();});}
 $('bWz').onclick=()=>menuAuf('wzMenu',$('bWz'));$('bFb').onclick=()=>menuAuf('fbMenu',$('bFb'));
 $('bRad').onclick=()=>{menuZu();if(art==='weg')waehle(vorher);else waehle('weg');};
 

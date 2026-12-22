@@ -94,6 +94,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 #fb.ok{background:var(--greenbg);color:var(--green);opacity:1}
 #fb.no{background:var(--orangebg);color:var(--orange);opacity:1}
 #fb.info{background:var(--paper);color:var(--ink);opacity:1;font-weight:400}
+#fb.l0{line-height:1.15}#fb.l1{font-size:24px;line-height:1.15}#fb.l2{font-size:21px;line-height:1.12}#fb.l3{font-size:18px;line-height:1.1}
 /* Bausteine */
 .prompt{font-size:42px;font-weight:700;text-align:center;line-height:1.2;max-width:1400px}
 .sub{font-size:30px;color:var(--soft);text-align:center;margin-top:-12px}
@@ -1018,6 +1019,11 @@ const MOT={
 const BILDMOT=['teller','kaefer','stifte','eier','hand','kirschen','klee'];
 const motFuer=(b,nur)=>{const L=(nur||BILDMOT).filter(k=>MOT[k].ok(b));const sp=L.filter(k=>['hand','kirschen','klee','eier'].includes(k));return sp.length&&Math.random()<.5?pick(sp):pick(L.length?L:['teller']);};
 const FEST=m=>['hand','kirschen','klee'].includes(m);
+/* Rückmeldung zur gewählten Antwort: was wäre damit gemeint? */
+const malRueck=(a,b,x,y,bild)=>x===b&&y===a?`Das wären ${x} Gruppen mit je ${y}. Hier ist es andersherum.`:x===a?`${a} Gruppen – das stimmt. Aber sind in jeder Gruppe wirklich ${y}?`:y===b?`Je ${b} – das stimmt. Zähl die Gruppen noch einmal: Sind es wirklich ${x}?`:`${x} Gruppen mit je ${y}? Zähl noch einmal nach.`;
+const malTipps=(a,b,opts)=>opts.map(o=>{const t=String(o).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();let k=t.match(/(\d+) · (\d+)/);if(k)return malRueck(a,b,+k[1],+k[2]);k=t.match(/^(\d+) \S+ mit je (\d+)/);if(k)return malRueck(a,b,+k[1],+k[2]);
+  k=t.match(/^\d+( \+ \d+)+$/);if(k){const z=t.split(' + ').map(Number);if(z.length===2&&z[0]!==z[1])return `Hier wird nur ${z[0]} plus ${z[1]} gerechnet. Es sind aber ${a} Gruppen mit je ${b}.`;return malRueck(a,b,z.length,z[0]);}return '';});
+const ergTipps=(a,b,opts)=>opts.map(o=>{const v=+o,c=a*b;return v===c+b?`${v} ist eine Gruppe zu viel – das wäre ${a+1} · ${b}.`:v===c-b?`${v} ist eine Gruppe zu wenig – das wäre ${a-1} · ${b}.`:v===a+b?`Du hast plus gerechnet: ${a} + ${b}. Gemeint sind ${a} Gruppen mit je ${b}.`:'';});
 const satz=(a,b,m)=>`${a} ${MOT[m].g[a===1?0:1]} mit je ${b} ${MOT[m].i[b===1?0:1]}`;
 const wieviele=m=>`Wie viele ${MOT[m].i[2]} sind es?`;
 /* Bild aus Gruppen: counts = [4,4,4]; passt sich in W×H ein */
@@ -1210,7 +1216,7 @@ const emWerHatRecht=([a,b])=>{const h=kernHilfe(a),mehr=a>h,op=mehr?'+':'−',hb
   const [k1,k2]=take(FD_KINDER,2),r=ALT?rnd(3):1+rnd(2),w=pick(W);
   const z1=r===1?w[0]:K1,z2=r===2?w[0]:(r===0?ALT:(ALT&&rnd(2)?ALT:K1));
   const ok=r===1?1:r===2?0:2,erkl=r?w[1]:'Beide Wege führen zum richtigen Ergebnis.';
-  return {type:'choose',q:`Wer hat recht? <small>${mal(a,b)}</small>`,fig:`<div class="wrpaar">${wrKarte(k1,z1)}${wrKarte(k2,z2)}</div>`,opts:[k1,k2,'Beide'],ok,
+  return {type:'choose',q:`Wer hat recht? <small>${mal(a,b)}</small>`,fig:`<div class="wrpaar">${wrKarte(k1,z1)}${wrKarte(k2,z2)}</div>`,opts:[k1,k2,'Beide'],ok,tipps:[0,1,2].map(i=>ok===2?'Prüft auch den anderen Weg: Stimmt er vielleicht auch?':i===2?'Einer der Wege stimmt nicht. Rechnet jede Zeile nach.':`Rechnet den Weg von ${[k1,k2][i]} Zeile für Zeile nach. Da stimmt etwas nicht.`),
     lob:`Richtig: ${mal(a,b)} = ${c}. ${erkl} Besprecht: Wie rechnet ihr?`,tipp:'Rechnet jede Zeile nach. Welche Kernaufgabe hilft?'};};
 const emFehlerDetektiv=([a,b])=>{const c=a*b;
   let F=[[c+b,'Es wurde eine Gruppe zu viel gezählt.'],[c-b,'Es wurde eine Gruppe zu wenig gezählt.'],[a+b,'Es wurde plus statt mal gerechnet.']];
@@ -1220,23 +1226,24 @@ const emFehlerDetektiv=([a,b])=>{const c=a*b;
   const ok=richtig?ALLES:f[1],o=shuffle([ok,...take([...F.map(x=>x[1]),ALLES].filter(x=>x!==ok),2)]);
   return {type:'choose',q:'Was ist hier passiert? <small>Erst selbst nachrechnen – dann erklären.</small>',
     fig:`<div class="fdkarte"><span class="fdwer">${pick(FD_KINDER)} rechnet:</span><span class="fdr">${mal(a,b)} = ${v}</span></div>`,opts:o,ok:o.indexOf(ok),col:true,
+    tipps:o.map(x=>x===ALLES?`${mal(a,b)} = ${v} stimmt nicht. Rechnet genau nach: ${a}-mal die ${b}.`:richtig?'Rechnet genau nach. Findet ihr wirklich einen Fehler?':x.includes('zu viel')?`Eine Gruppe zu viel wäre ${c+b}. Da steht aber ${v}.`:x.includes('zu wenig')?`Eine Gruppe zu wenig wäre ${c-b}. Da steht aber ${v}.`:x.includes('plus')?`${a} + ${b} wäre ${a+b}. Da steht aber ${v}.`:`Vertauscht mal die Ziffern von ${v}: Stimmt das Ergebnis dann?`),
     lob:richtig?`Richtig – ${mal(a,b)} = ${c} stimmt!`:`Gut erkannt! Richtig ist: ${mal(a,b)} = ${c}. Erklärt: Wie ist der Fehler entstanden?`,tipp:`Rechnet selbst nach: ${a}-mal die ${b}.`};};
 /* Malaufgabe-Zeile für „schreib“ mit Tausch-Hinweis */
 const malZeile=(a,b,lbl='Mal')=>({lbl,t:[{f:a},'·',{f:b},'=',{f:a*b}]});
 const plusZeile=(a,b,lbl='Plus')=>{const t=[];for(let i=0;i<a;i++){if(i)t.push('+');t.push({f:b});}t.push('=',{f:a*b});return {lbl,t};};
 const tauschHinweis=(a,b,i0)=>w=>a!==b&&w[i0]===String(b)&&w[i0+1]===String(a)?'Das ist die Tauschaufgabe. Bei uns steht zuerst, wie viele Gruppen es sind.':null;
 const malZumBild=(a,b,m)=>{const o=tOpts(mal(a,b),shuffle([a!==b?mal(b,a):null,mal(a,b1(b)),mal(a1(a),b),`${a} + ${b}`].filter(Boolean)));
-  return {type:'choose',q:'Welche Malaufgabe passt zum Bild?',fig:bild(a,b,m,BILDW,BILDH),...o,lob:`Richtig: ${satz(a,b,m)} – ${mal(a,b)} = ${a*b}.`,tipp:`Zähle zuerst die Gruppen: Wie viele ${MOT[m].g[1]}? Dann: Wie viele ${MOT[m].i[2]} in jeder Gruppe?`};};
+  return {type:'choose',q:'Welche Malaufgabe passt zum Bild?',fig:bild(a,b,m,BILDW,BILDH),...o,tipps:malTipps(a,b,o.opts),lob:`Richtig: ${satz(a,b,m)} – ${mal(a,b)} = ${a*b}.`,tipp:`Zähle zuerst die Gruppen: Wie viele ${MOT[m].g[1]}? Dann: Wie viele ${MOT[m].i[2]} in jeder Gruppe?`};};
 const plusZumBild=(a,b,m)=>{const o=tOpts(plus(a,b),shuffle([a!==b&&b<=6?plus(b,a):null,plus(a1(a),b),a>2?plus(a-1,b):plus(a,b1(b))].filter(Boolean)));
-  return {type:'choose',q:'Welche Plusaufgabe passt zum Bild?',fig:bild(a,b,m,BILDW,BILDH),...o,lob:`Richtig: ${plus(a,b)} = ${a*b}.`,tipp:`In jeder Gruppe sind ${b}. Wie oft musst du ${b} rechnen?`};};
+  return {type:'choose',q:'Welche Plusaufgabe passt zum Bild?',fig:bild(a,b,m,BILDW,BILDH),...o,tipps:malTipps(a,b,o.opts),lob:`Richtig: ${plus(a,b)} = ${a*b}.`,tipp:`In jeder Gruppe sind ${b}. Wie oft musst du ${b} rechnen?`};};
 const kernHilfe=a=>({3:2,4:5,6:5,9:10,7:5,8:10}[a]);
 const mixAufgabe=(art)=>{const [a,b]=paare(1,{bild:art==='bild'})[0];
   if(art==='bild'){const m=motFuer(b);return malZumBild(a,b,m);}
-  if(art==='tausch'){let [x,y]=paare(1,{amin:2})[0];if(x===y)x=x===10?9:x+1;const o=tOpts(mal(y,x),[`${y} + ${x}`,mal(y,x+1),mal(y+1,x)]);return {type:'choose',q:`Wie heißt die Tauschaufgabe zu ${mal(x,y)}?`,fig:AUF(mal(x,y)),...o,lob:`Richtig: ${mal(y,x)} = ${x*y}.`,tipp:'Die beiden Zahlen tauschen den Platz.'};}
-  if(art==='kern'){const [x,y]=paare(1,{as:[1,2,5,10]})[0];return {type:'choose',q:'Wie viel ist das?',fig:AUF(mal(x,y)+' = _'),...nOpts(x*y,[x*y+y,x*y-y,x+y]),lob:`Richtig: ${mal(x,y)} = ${x*y}.`,tipp:x===5?`Erst 10 · ${y} = ${10*y}. Dann die Hälfte.`:x===2?`Verdopple ${y}.`:x===10?`10 Gruppen mit je ${y}.`:`Eine Gruppe mit ${y}.`};}
-  if(art==='reihe'){return {type:'choose',q:'Wie viel ist das?',fig:AUF(mal(a,b)+' = _'),...nOpts(a*b,[a*b+b,a*b-b,a+b]),lob:`Richtig: ${mal(a,b)} = ${a*b}.`,tipp:`Hüpfe in der ${b}er-Reihe: ${b}, ${2*b}, ${3*b} …`};}
-  if(art==='abl'){const x=pick([3,4,6,9]),h=kernHilfe(x),y=pick(R());const o=tOpts(mal(h,y),[1,2,5,10].filter(v=>v!==h).map(v=>mal(v,y)));return {type:'choose',q:`Welche Kernaufgabe hilft bei ${mal(x,y)}?`,fig:AUF(mal(x,y)),...o,lob:`Richtig: ${mal(h,y)} = ${h*y}, dann ${x>h?'plus':'minus'} ${y}.`,tipp:'Welche Kernaufgabe ist nur eine Gruppe entfernt?'};}
-  const [[ga,gb]]=paare(1,{amin:2,amax:8});const g=geschichte(ga,gb);const o=tOpts(mal(ga,gb),[`${ga} + ${gb}`,mal(ga,b1(gb)),ga!==gb?mal(gb,ga):mal(a1(ga),gb)]);return {type:'choose',q:'Welche Aufgabe passt zur Geschichte?',fig:gBox(g,38),...o,col:false,lob:`Richtig: ${mal(ga,gb)} = ${ga*gb}. Es sind ${ga*gb} ${g.e}.`,tipp:'Wie viele Gruppen gibt es? Wie viele sind in jeder Gruppe?'};};
+  if(art==='tausch'){let [x,y]=paare(1,{amin:2})[0];if(x===y)x=x===10?9:x+1;const o=tOpts(mal(y,x),[`${y} + ${x}`,mal(y,x+1),mal(y+1,x)]);return {type:'choose',q:`Wie heißt die Tauschaufgabe zu ${mal(x,y)}?`,fig:AUF(mal(x,y)),...o,tipps:o.opts.map(t=>t.includes('+')?'Da steht plus. Eine Tauschaufgabe bleibt eine Malaufgabe.':`Beide Zahlen aus ${mal(x,y)} müssen wieder vorkommen – nur vertauscht.`),lob:`Richtig: ${mal(y,x)} = ${x*y}.`,tipp:'Die beiden Zahlen tauschen den Platz.'};}
+  if(art==='kern'){const [x,y]=paare(1,{as:[1,2,5,10]})[0];return {type:'choose',q:'Wie viel ist das?',fig:AUF(mal(x,y)+' = _'),...(n=>({...n,tipps:ergTipps(x,y,n.opts)}))(nOpts(x*y,[x*y+y,x*y-y,x+y])),lob:`Richtig: ${mal(x,y)} = ${x*y}.`,tipp:x===5?`Erst 10 · ${y} = ${10*y}. Dann die Hälfte.`:x===2?`Verdopple ${y}.`:x===10?`10 Gruppen mit je ${y}.`:`Eine Gruppe mit ${y}.`};}
+  if(art==='reihe'){return {type:'choose',q:'Wie viel ist das?',fig:AUF(mal(a,b)+' = _'),...(n=>({...n,tipps:ergTipps(a,b,n.opts)}))(nOpts(a*b,[a*b+b,a*b-b,a+b])),lob:`Richtig: ${mal(a,b)} = ${a*b}.`,tipp:`Hüpfe in der ${b}er-Reihe: ${b}, ${2*b}, ${3*b} …`};}
+  if(art==='abl'){const x=pick([3,4,6,9]),h=kernHilfe(x),y=pick(R());const o=tOpts(mal(h,y),[1,2,5,10].filter(v=>v!==h).map(v=>mal(v,y)));return {type:'choose',q:`Welche Kernaufgabe hilft bei ${mal(x,y)}?`,fig:AUF(mal(x,y)),...o,tipps:o.opts.map(t=>{const d=Math.abs(+t.split(' ')[0]-x);return `Von ${t} bis ${mal(x,y)} sind es ${d} Gruppen. Welche Kernaufgabe ist näher dran?`;}),lob:`Richtig: ${mal(h,y)} = ${h*y}, dann ${x>h?'plus':'minus'} ${y}.`,tipp:'Welche Kernaufgabe ist nur eine Gruppe entfernt?'};}
+  const [[ga,gb]]=paare(1,{amin:2,amax:8});const g=geschichte(ga,gb);const o=tOpts(mal(ga,gb),[`${ga} + ${gb}`,mal(ga,b1(gb)),ga!==gb?mal(gb,ga):mal(a1(ga),gb)]);return {type:'choose',q:'Welche Aufgabe passt zur Geschichte?',fig:gBox(g,38),...o,col:false,tipps:malTipps(ga,gb,o.opts),lob:`Richtig: ${mal(ga,gb)} = ${ga*gb}. Es sind ${ga*gb} ${g.e}.`,tipp:'Wie viele Gruppen gibt es? Wie viele sind in jeder Gruppe?'};};
 
 /* ---------- Themen ---------- */
 const ETHEMEN=[
@@ -1256,9 +1263,9 @@ const ETHEMEN=[
     if(!gleich){const j=rnd(a);c[j]=b>=10?b-1:b<=1?b+1:b+(Math.random()<.5?1:-1);}
     return {type:'stimmt',satz:'Alle Gruppen sind gleich groß.',fig:bildL(c,mt,1100,210),ok:gleich,warum:gleich?`${satz(a,b,mt)}: ${mal(a,b)} = ${a*b}.`:`${c.join(' + ')} – die Gruppen sind verschieden groß.`};})},
   {b:'Welcher Satz passt?',type:'choose',n:6,gen:m=>paare(6,{bild:true}).map(([a,b])=>{const mt=motFuer(b);const o=tOpts(satz(a,b,mt),FEST(mt)?[satz(a1(a),b,mt),satz(am(a),b,mt)]:[a!==b?satz(b,a,mt):satz(a1(a),b,mt),satz(a,b1(b),mt),satz(a1(a),b,mt)]);
-    return {type:'choose',q:'Welcher Satz passt zum Bild?',fig:bild(a,b,mt,BILDW,210),...o,col:true,lob:`Richtig: ${satz(a,b,mt)}.`,tipp:'Zähle zuerst die Gruppen. Dann zähle, wie viele in einer Gruppe sind.'};})},
+    return {type:'choose',q:'Welcher Satz passt zum Bild?',fig:bild(a,b,mt,BILDW,210),...o,col:true,tipps:malTipps(a,b,o.opts),lob:`Richtig: ${satz(a,b,mt)}.`,tipp:'Zähle zuerst die Gruppen. Dann zähle, wie viele in einer Gruppe sind.'};})},
   {b:'Plus wird Mal',type:'choose',n:8,gen:m=>paare(8,{amin:2,amax:m?8:6}).map(([a,b])=>{const o=tOpts(mal(a,b),[a!==b?mal(b,a):mal(a1(a),b),mal(a,b1(b)),`${a} + ${b}`]);
-    return {type:'choose',q:'Welche Malaufgabe passt?',fig:AUF(plus(a,b)+' = '+a*b,a>5?64:80),...o,lob:`Richtig: ${a}-mal die ${b}: ${mal(a,b)} = ${a*b}.`,tipp:`Zähle: Wie oft steht die ${b} da?`};})},
+    return {type:'choose',q:'Welche Malaufgabe passt?',fig:AUF(plus(a,b)+' = '+a*b,a>5?64:80),...o,tipps:o.opts.map(t=>{const k=t.match(/(\d+) · (\d+)/);if(!k)return `${t} ist nur eine einzige Plusaufgabe. Hier steht die ${b} aber ${a}-mal.`;const x=+k[1],y=+k[2];return y!==b?`Hier wird immer ${b} dazugerechnet, nicht ${y}.`:`Zähl nach: Steht die ${b} wirklich ${x}-mal da?`;}),lob:`Richtig: ${a}-mal die ${b}: ${mal(a,b)} = ${a*b}.`,tipp:`Zähle: Wie oft steht die ${b} da?`};})},
   {b:'Malaufgabe möglich?',type:'sort',icon:'sort',txt:'Sortieren · immer neu',gen:m=>{const L=paare(8,{amin:2,amax:5});return [{q:'Kann man daraus eine Malaufgabe machen?',cats:[{k:'ja',n:'Ja: lauter gleiche Zahlen',c:GRUEN},{k:'nein',n:'Nein: verschiedene Zahlen',c:ORANGE}],
     items:L.map(([a,b],i)=>{if(i%2===0)return {t:plus(a,b),k:'ja',h:'Schau genau: Sind alle Zahlen gleich?'};const c=Array(a).fill(b);c[rnd(a)]=b>1?b-1:b+1;return {t:c.join(' + '),k:'nein',h:'Schau genau: Sind alle Zahlen gleich?'};})}];}},
   {b:'Gruppen-Blitz',type:'bblitz',icon:'stern',game:true,gen:m=>{const L={g:{n:'Gleich groß',c:GRUEN,emo:'🙋',bew:'aufstehen'},u:{n:'Verschieden',c:ORANGE,emo:'🪑',bew:'sitzen bleiben'}};
@@ -1277,9 +1284,9 @@ const ETHEMEN=[
   {b:'Malaufgabe zum Bild',anzKey:anzOhneBild,type:'choose',n:8,gen:m=>paare(8,{bild:true}).map(([a,b])=>malZumBild(a,b,motFuer(b)))},
   {b:'Plus und Mal zum Bild',anzKey:anzOhneBild,type:'choose',n:6,gen:m=>paare(6,{bild:true}).map(([a,b])=>{const mt=motFuer(b),z=(p,q)=>`<span class="zwei">${plus(p,q)} = ${p*q}<br>${mal(p,q)} = ${p*q}</span>`;
     const f2=a!==b&&b<=6&&!FEST(mt)?z(b,a):`<span class="zwei">${plus(a,b)} = ${a*b}<br>${mal(a1(a),b)} = ${a1(a)*b}</span>`;const o=tOpts(z(a,b),[f2,`<span class="zwei">${plus(a,b1(b))} = ${a*b1(b)}<br>${mal(a,b1(b))} = ${a*b1(b)}</span>`]);
-    return {type:'choose',q:'Welche zwei Aufgaben passen zum Bild?',fig:bild(a,b,mt,BILDW,200),...o,lob:`Richtig: ${satz(a,b,mt)}.`,tipp:'Zähle die Gruppen und wie viele in jeder Gruppe sind.'};})},
+    return {type:'choose',q:'Welche zwei Aufgaben passen zum Bild?',fig:bild(a,b,mt,BILDW,200),...o,tipps:o.opts.map(t=>{const s=t.replace(/<[^>]+>/g,' '),k=s.match(/(\d+) · (\d+)/),p=(s.split('=')[0].match(/\d+/g)||[]).length;return k&&+k[1]===a&&+k[2]===b?'':k&&p&&k[1]!==String(p)&&k[2]!==String(b)?'Die beiden Aufgaben passen nicht zueinander.':k?malRueck(a,b,+k[1],+k[2]):'';}),lob:`Richtig: ${satz(a,b,mt)}.`,tipp:'Zähle die Gruppen und wie viele in jeder Gruppe sind.'};})},
   {b:'Bild zur Malaufgabe',anzKey:p=>p.q,type:'choose',n:6,gen:m=>paare(6,{bild:true}).map(([a,b])=>{const mt=pick(['teller','kaefer','stifte']),W=400,H=170;const kand=[a!==b&&b<=6?[b,a]:null,[a,b===10?9:b+1],[a===2?3:a-1,b],[a+1,b]].filter(Boolean);
-    const ok=bild(a,b,mt,W,H),o=tOpts(ok,kand.map(([x,y])=>bild(x,y,mt,W,H)));
+    const ok=bild(a,b,mt,W,H),o=tOpts(ok,kand.map(([x,y])=>bild(x,y,mt,W,H)));o.tipps=o.opts.map(t=>{const k=kand.find(([x,y])=>bild(x,y,mt,W,H)===t);return k?`Dieses Bild zeigt ${k[0]} ${k[0]===1?'Gruppe':'Gruppen'} mit je ${k[1]}. Gesucht sind ${a} Gruppen mit je ${b}.`:'';});
     return {type:'choose',q:`Welches Bild passt zu ${mal(a,b)}?`,fig:'',...o,lob:`Richtig: ${satz(a,b,mt)}.`,tipp:`${mal(a,b)}: ${a} Gruppen mit je ${b}.`};})},
   {b:'Bild-Blitz',type:'aufblitz',icon:'stern',game:true,gen:m=>{const s={frage:'Wie heißt die Malaufgabe? Ruft sie, wenn das Bild weg ist!',start:'Ein Bild blitzt auf. Wie heißt die Malaufgabe?'};
     s.neu=()=>{s.items=paare(8,{bild:true}).map(([a,b])=>{const mt=motFuer(b);return {fig:bild(a,b,mt,1100,250),loes:`<b style="font-size:48px">${mal(a,b)} = ${a*b}</b> <span style="font-size:30px">· ${plus(a,b)}</span>`};});};s.neu();return [s];}}]},
@@ -1321,7 +1328,7 @@ const ETHEMEN=[
   {b:'Tauschaufgabe finden',type:'choose',n:8,gen:m=>Array.from({length:8},()=>mixAufgabe('tausch'))},
   {b:'Zwei Aufgaben zum Punktfeld',type:'choose',n:6,gen:m=>paare(6,{amin:2,amax:6}).map(([a,b])=>{if(a===b)a=a===6?5:a+1;const z=(x,y)=>`<span class="zwei">${x}<br>${y}</span>`;
     const F=[z(mal(a,b),`${a} + ${b}`)];if(a!==b1(b))F.push(z(mal(a,b1(b)),mal(b1(b),a)));if(a1(a)!==b)F.push(z(mal(a1(a),b),mal(b,a1(a))));const o=tOpts(z(mal(a,b),mal(b,a)),F);
-    return {type:'choose',q:'Welche zwei Aufgaben passen zum Punktfeld?',fig:pf(a,b,{w:620,h:250,farbe:()=>MF.tausch}),...o,lob:`Richtig: ${mal(a,b)} = ${a*b} und ${mal(b,a)} = ${a*b}.`,tipp:'Zähle die Reihen und die Punkte in einer Reihe – und dann andersherum.'};})},
+    return {type:'choose',q:'Welche zwei Aufgaben passen zum Punktfeld?',fig:pf(a,b,{w:620,h:250,farbe:()=>MF.tausch}),...o,tipps:o.opts.map(t=>t.includes('+')?'Eine Aufgabe ist eine Plusaufgabe. Gesucht sind zwei Malaufgaben.':(k=>{const x=+k[1],y=+k[2];return x===a?`${a} Reihen – das stimmt. Zähl die Punkte in einer Reihe: Sind es ${y}?`:`Je ${b} Punkte – das stimmt. Zähl die Reihen: Sind es ${x}?`;})(t.replace(/<[^>]+>/g,' ').match(/(\d+) · (\d+)/)||[0,a,b])),lob:`Richtig: ${mal(a,b)} = ${a*b} und ${mal(b,a)} = ${a*b}.`,tipp:'Zähle die Reihen und die Punkte in einer Reihe – und dann andersherum.'};})},
   {b:'Tauschpaare',type:'zuord',icon:'sort',txt:'Karten zuordnen',n:3,gen:m=>Array.from({length:3},()=>{const L=[];let t=0;while(L.length<4&&t<300){t++;const [[a,b]]=paare(1,{amin:2});if(a===b||L.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a)))continue;L.push([a,b]);}return {type:'zuord',q:'Schiebe die Tauschaufgabe zur passenden Aufgabe.',karten:L.map(([a,b],i)=>({t:mal(b,a),k:'z'+i})),ziele:L.map(([a,b],i)=>({k:'z'+i,txt:mal(a,b)})),lob:'Richtig – alle Tauschpaare stimmen!'};})},
   {b:'Stimmt das?',type:'stimmt',icon:'daumen',n:6,gen:m=>shuffle(paare(6,{amin:2}).map(([a,b],i)=>{if(a===b)a=a===10?9:a+1;const S=[[`${mal(a,b)} und ${mal(b,a)} haben das gleiche Ergebnis.`,true,`${mal(a,b)} = ${a*b} und ${mal(b,a)} = ${a*b}.`],
     [`Die Tauschaufgabe zu ${mal(a,b)} ist ${mal(b,a)}.`,true,'Die beiden Zahlen tauschen den Platz.'],[`Die Tauschaufgabe zu ${mal(a,b)} ist ${b} + ${a}.`,false,`Die Tauschaufgabe ist eine Malaufgabe: ${mal(b,a)}.`],
@@ -1357,7 +1364,7 @@ const ETHEMEN=[
  ex:[
   {b:'Welche Kernaufgabe hilft?',type:'choose',n:8,gen:m=>Array.from({length:8},()=>mixAufgabe('abl'))},
   {b:'Plus oder minus?',type:'choose',n:8,gen:m=>paare(8,{as:[3,4,6,9]}).map(([a,b])=>{const h=kernHilfe(a),z=a>h?'+':'−',o=['+','−'];
-    return {type:'choose',q:'Plus oder minus?',fig:gap(`${mal(a,b)} = ${mal(h,b)} _ ${b}`,80),opts:o,ok:o.indexOf(z),zei:true,lob:`Richtig: ${mal(h,b)} = ${h*b}, ${z} ${b} = ${a*b}.`,tipp:`Hat ${mal(a,b)} eine Gruppe mehr oder weniger als ${mal(h,b)}?`};})},
+    return {type:'choose',q:'Plus oder minus?',fig:gap(`${mal(a,b)} = ${mal(h,b)} _ ${b}`,80),opts:o,ok:o.indexOf(z),zei:true,tipps:o.map(()=>a>h?`${a} Gruppen sind eine mehr als ${h}. Musst du dann etwas wegnehmen?`:`${a} Gruppen sind eine weniger als ${h}. Kommt dann noch etwas dazu?`),lob:`Richtig: ${mal(h,b)} = ${h*b}, ${z} ${b} = ${a*b}.`,tipp:`Hat ${mal(a,b)} eine Gruppe mehr oder weniger als ${mal(h,b)}?`};})},
   {b:'Rechne mit der Kernaufgabe',type:'schreib',icon:'build',n:6,gen:m=>paare(6,{as:[3,4,6,9]}).map(([a,b])=>{const h=kernHilfe(a);return {type:'schreib',q:`Rechne ${mal(a,b)} mit der Kernaufgabe.`,fig:'',
     zeilen:[{lbl:'Kern',t:[`${mal(h,b)} =`,{f:h*b}]},{lbl:a>h?'+ 1 Gruppe':'− 1 Gruppe',t:[`${mal(a,b)} =`,{f:h*b},a>h?'+':'−',{f:b},'=',{f:a*b}]}],lob:`Richtig: ${mal(a,b)} = ${a*b}.`};})},
   {b:'Zwei Kernaufgaben',type:'schreib',icon:'build',n:4,mehr:true,gen:m=>paare(4,{as:[7,8]}).map(([a,b])=>({type:'schreib',q:`Rechne ${mal(a,b)} mit zwei Kernaufgaben.`,fig:'',
@@ -1382,7 +1389,7 @@ const ETHEMEN=[
     return [{q:`Gehört die Zahl zur ${n}er-Reihe?`,cats:[{k:'ja',n:`in der ${n}er-Reihe`,c:MF.reihe},{k:'nein',n:'nicht in der Reihe',c:ORANGE}],items:ja.map(v=>({t:String(v),k:'ja',h:`Zähle in ${n}er-Sprüngen: ${n}, ${2*n}, ${3*n} …`})).concat(nein.map(v=>({t:String(v),k:'nein',h:`Zähle in ${n}er-Sprüngen: ${n}, ${2*n}, ${3*n} …`})))}];}},
   {b:'Aufgaben der Reihe',type:'choose',n:8,gen:m=>Array.from({length:8},()=>mixAufgabe('reihe'))},
   {b:'Welche Aufgabe passt?',type:'choose',n:6,gen:m=>paare(6,{amin:2,amax:9}).map(([a,b])=>{const o=tOpts(mal(a,b),[mal(a1(a),b),mal(a-1,b)]);
-    return {type:'choose',q:`Das Ergebnis ist ${a*b}. Welche Aufgabe aus der ${b}er-Reihe passt?`,fig:AUF(`_ · ${b} = ${a*b}`.replace('_','?'),90),...o,lob:`Richtig: ${mal(a,b)} = ${a*b}.`,tipp:`Zähle in der ${b}er-Reihe: ${b}, ${2*b}, ${3*b} … Wie oft musst du hüpfen?`};})},
+    return {type:'choose',q:`Das Ergebnis ist ${a*b}. Welche Aufgabe aus der ${b}er-Reihe passt?`,fig:AUF(`_ · ${b} = ${a*b}`.replace('_','?'),90),...o,tipps:o.opts.map(t=>{const x=+t.split(' ')[0];return `${t} ist ${x*b}. Das ist ${x>a?'zu viel':'zu wenig'}.`;}),lob:`Richtig: ${mal(a,b)} = ${a*b}.`,tipp:`Zähle in der ${b}er-Reihe: ${b}, ${2*b}, ${3*b} … Wie oft musst du hüpfen?`};})},
   {b:'Reihen-Hüpfen',type:'rhuepf',icon:'stern',game:true,gen:m=>[{}]},
   {b:'Einmaleins-Blitz',type:'aufblitz',icon:'stern',game:true,gen:m=>{const s={frage:'Ruft das Ergebnis!',start:'Eine Aufgabe blitzt auf. Wer weiß das Ergebnis?'};
     s.neu=()=>{s.items=paare(10).map(([a,b])=>({fig:AUF(mal(a,b),150),loes:`<b style="font-size:56px">${mal(a,b)} = ${a*b}</b>`}));};s.neu();return [s];}}
@@ -1399,7 +1406,7 @@ const ETHEMEN=[
   {b:'Rechne und antworte',type:'schreib',icon:'build',n:5,gen:m=>paare(5,{amin:2,amax:6}).map(([a,b])=>{const g=geschichte(a,b);return {type:'schreib',q:'Rechne und schreibe die Antwort.',fig:gBox(g,34),
     zeilen:[{lbl:'Rechnung',t:[{f:a},'·',{f:b},'=',{f:a*b}]},{lbl:'Antwort',t:['Es sind',{f:a*b},g.e+'.']}],hinweis:tauschHinweis(a,b,0),lob:`Richtig: ${mal(a,b)} = ${a*b}. Es sind ${a*b} ${g.e}.`};})},
   {b:'Welche Geschichte passt?',type:'choose',n:4,mehr:true,gen:m=>paare(4,{amin:2,amax:6}).map(([a,b])=>{if(a===b)a=a===6?5:a+1;const kurz=(x,y)=>{const g=GESCH.find(G=>G.m==='teller');return g.t(x,y,'Mia');};
-    const o=tOpts(kurz(a,b),[kurz(b,a),kurz(a,b1(b))]);return {type:'choose',q:`Welche Geschichte passt zu ${mal(a,b)}?`,fig:'',...o,col:true,lob:`Richtig: ${a} Teller mit je ${b} ${b===1?'Apfel':'Äpfeln'}.`,tipp:`${mal(a,b)}: ${a} Gruppen mit je ${b}.`};})},
+    const o=tOpts(kurz(a,b),[kurz(b,a),kurz(a,b1(b))]);return {type:'choose',q:`Welche Geschichte passt zu ${mal(a,b)}?`,fig:'',...o,col:true,tipps:o.opts.map(t=>t===kurz(b,a)?`Das sind ${b} Teller mit je ${a}. Bei ${mal(a,b)} ist es andersherum.`:`${a} Teller – das stimmt. Aber wie viele liegen auf jedem Teller?`),lob:`Richtig: ${a} Teller mit je ${b} ${b===1?'Apfel':'Äpfeln'}.`,tipp:`${mal(a,b)}: ${a} Gruppen mit je ${b}.`};})},
   {b:'Erfinde eine Geschichte',type:'erzaehl',icon:'mit',n:3,gen:m=>paare(3,{bild:true}).map(([a,b])=>{const mt=motFuer(b);return {type:'erzaehl',q:'Erfinde eine Rechengeschichte zum Bild.',a,b,fig:bild(a,b,mt,560,200),beispiel:(()=>{const G=GESCH.find(x=>x.m===mt&&x.b.includes(b));if(G)return G.t(a,b,pick(NAMEN))+` Wie viele ${MOT[mt].i[2]} sind es?`;const g=geschichte(a,b);return g.txt+' '+g.frage;})()};})},
   {b:'Geschichten-Detektive',type:'teamrechnen',icon:'stern',game:true,gen:m=>{const s={titel:'Geschichten-Detektive',text:'Die Lehrkraft liest vor. Die Teams sind abwechselnd dran: Welche Aufgabe passt?'};
     s.neu=()=>{s.items=paare(8,{amin:2,amax:6}).map(([a,b])=>{const g=geschichte(a,b),o=tOpts(mal(a,b),[`${a} + ${b}`,a!==b?mal(b,a):mal(a1(a),b),mal(a,b1(b))]);return {fig:gBox(g,36),opts:o.opts,ok:o.ok,why:`${mal(a,b)} = ${a*b}. Es sind ${a*b} ${g.e}.`};});};s.neu();return [s];}}]},
@@ -1563,7 +1570,7 @@ let ci=-1,S=null,vi=0,cur=null,SET=null;const done={};
 const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s})`;};
 addEventListener('resize',fit);fit();
 document.documentElement.style.setProperty('--theme',PR.farbe);$('titel').textContent=PR.titel;
-function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';}
+function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';/*paket6*/const st=['l0','l1','l2','l3'];for(const c of st){const s=fb.firstElementChild;if(!s||s.offsetHeight<=fb.clientHeight-6)break;fb.classList.remove(...st);fb.classList.add(c);}}
 /* ---------- Übungstypen ---------- */
 const T={};
 T.info=s=>({html:s.html});
@@ -1887,7 +1894,7 @@ T.steps=s=>{if(hHand(s))return handSteps(s);let k=0;const r=()=>{$('stp').innerH
 T.choose=s=>{let sel=-1;const o=()=>[...main.querySelectorAll('.opt')];
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="opts${s.col?' col':''}">${s.opts.map((x,i)=>`<button class="opt${s.zei?' zei':''}" data-i="${i}">${x}</button>`).join('')}</div>`,
     mount(){o().forEach(b=>b.onclick=()=>{sel=+b.dataset.i;o().forEach(x=>x.className='opt'+(s.zei?' zei':'')+(x===b?' sel':''));lueckeFuellen(sel);say();});},
-    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,s.tipp||'Schau noch einmal genau.'];},
+    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,(s.tipps&&s.tipps[sel])||s.tipp||'Schau noch einmal genau.'];},
     solve(){sel=s.ok;o().forEach(x=>{x.classList.remove('sel','wrong');if(+x.dataset.i===s.ok)x.classList.add('right');});lueckeFuellen(s.ok,'ok');}};
   function lueckeFuellen(i,zust){const l=main.querySelector('.lk'),x=s.opts[i];if(!l||x==null||/</.test(x)||x.length>4)return;l.textContent=x;l.className='lk voll'+(zust?' '+zust:'');}};
 T.tap=s=>{const sel=new Set();const ws=()=>[...main.querySelectorAll('.tw')];

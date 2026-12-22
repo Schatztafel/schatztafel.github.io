@@ -93,6 +93,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 #fb.ok{background:var(--greenbg);color:var(--green);opacity:1}
 #fb.no{background:var(--orangebg);color:var(--orange);opacity:1}
 #fb.info{background:var(--paper);color:var(--ink);opacity:1;font-weight:400}
+#fb.l0{line-height:1.15}#fb.l1{font-size:24px;line-height:1.15}#fb.l2{font-size:21px;line-height:1.12}#fb.l3{font-size:18px;line-height:1.1}
 /* Bausteine */
 .prompt{font-size:42px;font-weight:700;text-align:center;line-height:1.2;max-width:1400px}
 .sub{font-size:30px;color:var(--soft);text-align:center;margin-top:-12px}
@@ -418,6 +419,8 @@ const SB={
  B:['Mach:V bitte die Tür zu!','Komm:V schnell her!','Hör:V gut zu!','Räum:V deinen Platz auf!','Gib:V mir bitte den Kleber!','Lies:V den Satz vor!','Pass:V gut auf!','Wasch:V dir die Hände!',
     'Sei:V bitte leise!','Hilf:V mir bitte!','Hol:V den Ball!','Setz:V dich hin!']
 };
+const FALSCHT={A:'Ein Aussagesatz erzählt etwas. Ist das hier so?',F:'Ein Fragesatz fragt etwas. Kannst du auf diesen Satz antworten?',X:'Ein Ausrufesatz zeigt ein Gefühl: Freude, Schreck oder Staunen. Hörst du das hier?',B:'Ein Aufforderungssatz sagt, was jemand tun soll. Soll hier jemand etwas tun?'};
+const FALSCHZ=(z,t)=>z==='.'?(t==='F'?'Ein Punkt steht, wenn der Satz erzählt. Aber hier will jemand etwas wissen.':'Ein Punkt steht, wenn der Satz ruhig erzählt. Lies den Satz mal laut und kräftig.'):z==='?'?'Ein Fragezeichen steht nur bei Fragen. Kannst du auf diesen Satz antworten?':(t==='F'?'Hier wird nicht gerufen. Will jemand etwas wissen?':'Hier wird nicht gerufen und nichts befohlen. Der Satz erzählt nur.');
 const WARUM={A:'Der Satz erzählt etwas: Punkt.',F:'Der Satz fragt etwas: Fragezeichen.',X:'Der Satz ruft ein Gefühl aus: Ausrufezeichen.',B:'Der Satz fordert jemanden auf: Ausrufezeichen.'};
 const allSaetze=typen=>typen.flatMap(t=>SB[t].map(s=>({s,t})));
 const toks=(s,f)=>{const p=parse(s);return {toks:p.words.map(w=>({w:w.w,k:w.k,hit:f(w)})),end:p.end};};
@@ -450,10 +453,10 @@ const BILDER=[
 ];
 /* Generatoren */
 const gWelcheSatzart=(typen,n=8)=>{const ts=typen.length>1?typen:['A','F','X','B'];return take(allSaetze(ts),n).map(({s,t})=>{const opts=shuffle(ts);
-  return {type:'choose',q:'Welche Satzart ist das?',fig:`<div class="satz">${satzHtml(s)}</div>`,opts:opts.map(o=>`<span style="color:${TYP[o].c}">${TYP[o].n}</span>`),ok:opts.indexOf(t),lob:WARUM[t],
+  return {type:'choose',q:'Welche Satzart ist das?',fig:`<div class="satz">${satzHtml(s)}</div>`,opts:opts.map(o=>`<span style="color:${TYP[o].c}">${TYP[o].n}</span>`),ok:opts.indexOf(t),lob:WARUM[t],tipps:opts.map(o=>FALSCHT[o]),
     tipp:t==='X'||t==='B'?'Ausruf oder Aufforderung? Fordert der Satz jemanden auf, etwas zu tun?':'Lies den Satz laut. Erzählt, fragt, ruft oder fordert er?'};});};
 const gZeichen=(typen,n=8,frage='Welches Satzzeichen passt?')=>take(allSaetze(typen),n).map(({s,t})=>{const opts=['.','?','!'];
-  return {type:'choose',zei:true,q:frage,fig:`<div class="satz">${esc(ohneZ(s))} <span class="pz">_</span></div>`,opts,ok:opts.indexOf(TYP[t].z),lob:WARUM[t]};});
+  return {type:'choose',zei:true,q:frage,fig:`<div class="satz">${esc(ohneZ(s))} <span class="pz">_</span></div>`,opts,ok:opts.indexOf(TYP[t].z),tipps:opts.map(z=>FALSCHZ(z,t)),lob:WARUM[t]};});
 const gVerb=(typ,n=6,q)=>take(SB[typ],n).map(s=>Object.assign({type:'tap',q:q||'Tippe das Verb an.',farbe:'#c8362e',lob:'Richtig – das ist das Verb.'},toks(s,w=>w.tag==='V')));
 const gBild=t=>()=>[{type:'bild',typen:t}];
 /* Was ist ein Satz? */
@@ -503,7 +506,7 @@ const PR={
     `<div class="merk"><span class="lbl">Das merke ich mir</span>Am Satzanfang schreibe ich groß.<br>Am Satzende steht ein Satzzeichen.</div><div class="satz"><span class="anf">M</span>ia malt ein Bild<span class="pz">.</span>&nbsp;&nbsp; <span class="anf">M</span>alst du<span class="pz">?</span>&nbsp;&nbsp; <span class="anf">T</span>oll<span class="pz">!</span></div><div class="sub" style="margin-top:0">Satzzeichen: Punkt . · Fragezeichen ? · Ausrufezeichen !</div>`],
    mit:[{q:'Wo endet ein Satz?',fig:'<div class="satz m">Ben hat Hunger er geht in die Küche dort steht ein Kuchen.</div>',
      steps:['Lies den Text laut. Wo machst du eine Pause?',gFrage('Wo endet der erste Satz?','nach „Hunger“',['nach „geht“','nach „Küche“'],'<b>Ben hat Hunger.</b>'),gFrage('Wie geht es nach dem Punkt weiter?','groß: Er geht …',['klein: er geht …'],'Nach dem Punkt schreibt man groß: <b>Er geht in die Küche.</b>'),gFrage('Wie viele Sätze sind es?',3,[2,4],'Der letzte Satz: <b>Dort steht ein Kuchen.</b>')]}],
-   ex:[{b:'Satz oder kein Satz?',type:'choose',n:8,gen:()=>shuffle([...take(SATZ_JA,4).map(s=>[s,0]),...take(SATZ_NEIN,4).map(s=>[s,1])]).map(([s,ok])=>({q:'Ergibt das einen Sinn?',fig:`<div class="satz">${esc(s)}</div>`,opts:['✔ Satz','✘ kein Satz'],ok,lob:ok?'Die Wörter ergeben keinen Sinn.':'Das ist ein Satz.'}))},
+   ex:[{b:'Satz oder kein Satz?',type:'choose',n:8,gen:()=>shuffle([...take(SATZ_JA,4).map(s=>[s,0]),...take(SATZ_NEIN,4).map(s=>[s,1])]).map(([s,ok])=>({q:'Ergibt das einen Sinn?',fig:`<div class="satz">${esc(s)}</div>`,opts:['✔ Satz','✘ kein Satz'],ok,tipps:['Lies die Wörter laut vor: Ergibt das zusammen einen Sinn?','Lies noch einmal: Wer tut hier was? Du kannst es dir vorstellen.'],lob:ok?'Die Wörter ergeben keinen Sinn.':'Das ist ein Satz.'}))},
     {b:'Wörter ordnen',type:'build',n:6,gen:()=>take(ORDNEN,6).map(([c,a])=>({q:'Bilde einen Satz.',cards:c,ans:a,lob:'Ein richtiger Satz!'}))},
     {b:'Satzenden finden',type:'grenzen',icon:'grenzen',n:4,gen:()=>take(GRENZEN,4).map(x=>({saetze:x}))}]},
   {t:'Aussagesatz',c:FARBE.A,k:'A',sym:'.',kurz:'erzählt etwas',
@@ -511,7 +514,7 @@ const PR={
    info:[`<div class="merk"><span class="lbl">Das merke ich mir</span>Ein <b>Aussagesatz</b> erzählt etwas.<br>Am Ende steht ein <b>Punkt</b>.</div><div class="satz">Ich habe einen Hund<span class="pz">.</span></div><div class="satz m">Die Sonne scheint<span class="pz">.</span></div>`,
     `<div class="merk"><span class="lbl">Profi-Tipp: Wo ist das Verb?</span>Im Aussagesatz steht das <span class="vb">Verb</span> <b>nicht ganz vorn</b>.</div><div class="satz">${kastenSatz([['Mein Bruder'],['lacht',1],['laut']])}<span class="pz">.</span></div><div class="sub" style="margin-top:0">Steht das Verb ganz vorn, wird es eine Frage:</div><div class="satz m">${kastenSatz([['Lacht',1],['mein Bruder laut']])}<span class="pz">?</span></div>`],
    mit:[{q:'Erzähl mir etwas!',fig:'<div class="satz m">Lea · hat · einen Hund</div>',steps:[gFrage('Was macht dieser Satz?','Er erzählt etwas.',['Er fragt etwas.','Er ruft etwas.'],'Lea hat einen Hund – der Satz erzählt etwas.'),gFrage('Welches Zeichen kommt ans Ende?','.',['?','!'],'<b>Lea hat einen Hund.</b>')]}],
-   ex:[{b:'Welcher Satz erzählt?',type:'choose',n:6,gen:()=>take(SB.A,6).map(a=>{const o=shuffle([a,pick(SB.F),pick(SB.B)]);return {q:'Welcher Satz ist ein Aussagesatz?',opts:o.map(satzHtml),col:true,ok:o.indexOf(a),lob:'Dieser Satz erzählt etwas.'};})},
+   ex:[{b:'Welcher Satz erzählt?',type:'choose',n:6,gen:()=>take(SB.A,6).map(a=>{const o=shuffle([a,pick(SB.F),pick(SB.B)]);return {tipps:o.map(x=>SB.F.includes(x)?'Dieser Satz fragt etwas. Welcher Satz erzählt?':'Dieser Satz sagt, was jemand tun soll. Welcher Satz erzählt?'),q:'Welcher Satz ist ein Aussagesatz?',opts:o.map(satzHtml),col:true,ok:o.indexOf(a),lob:'Dieser Satz erzählt etwas.'};})},
     {b:'Sätze bauen',type:'build',n:6,gen:()=>take(BAU_A,6).map(([c,a])=>({q:'Baue einen Aussagesatz.',cards:c,ans:a,lob:'Der Satz erzählt etwas – Punkt!'}))},
     {b:'Wo ist das Verb?',type:'tap',n:6,gen:()=>gVerb('A',6,'Tippe das Verb an.').map(p=>Object.assign(p,{lob:'Richtig! Das Verb steht nicht ganz vorn – ein Aussagesatz.'}))},
     {b:'Erzähl zum Bild',type:'bild',icon:'bild',game:true,gen:gBild(['A'])}]},
@@ -521,30 +524,30 @@ const PR={
     `<div class="merk"><span class="lbl">Fragen mit W</span>Viele Fragen beginnen mit einem <b>Fragewort</b>.</div><div class="satz m" style="color:${FARBE.F}">Wer? Was? Wo? Wann? Wie? Warum? Wohin?</div><div class="satz m"><b style="color:${FARBE.F}">Wo</b> wohnst du<span class="pz">?</span></div>`,
     `<div class="merk"><span class="lbl">Fragen mit Ja oder Nein</span>Bei Ja-Nein-Fragen steht das <b>Verb vorn</b>.</div><div class="satz">${kastenSatz([['Hast',1],['du'],['einen Hund']])}<span class="pz">?</span></div><div class="sub" style="margin-top:0">Ja, ich habe einen Hund. – Nein, …</div>`],
    mit:[{q:'Frag Ben!',fig:'<div class="satz m">Ben hat einen Hund. Wir wollen wissen, wie der Hund heißt.</div>',steps:[gFrage('Wir wollen den Namen wissen. Welches Fragewort passt?','Wie',['Wo','Wann'],'Nach dem Namen fragen wir: <b>Wie</b> …'),gFrage('Was kommt nach dem Fragewort?','heißt',['Hund','dein'],'<b>Wie heißt</b> …'),gFrage('Welches Zeichen steht am Ende?','?',['.','!'],'<b>Wie heißt dein Hund?</b>')]}],
-   ex:[{b:'Frage oder Aussage?',type:'choose',n:8,gen:()=>take([...SB.A.map(s=>[s,'A']),...SB.F.map(s=>[s,'F'])],8).map(([s,t])=>({q:'Punkt oder Fragezeichen?',zei:true,fig:`<div class="satz">${esc(ohneZ(s))} <span class="pz">_</span></div>`,opts:['.','?'],ok:t==='A'?0:1,lob:WARUM[t]}))},
+   ex:[{b:'Frage oder Aussage?',type:'choose',n:8,gen:()=>take([...SB.A.map(s=>[s,'A']),...SB.F.map(s=>[s,'F'])],8).map(([s,t])=>({q:'Punkt oder Fragezeichen?',zei:true,fig:`<div class="satz">${esc(ohneZ(s))} <span class="pz">_</span></div>`,opts:['.','?'],ok:t==='A'?0:1,tipps:['.','?'].map(z=>FALSCHZ(z,t)),lob:WARUM[t]}))},
     {b:'Fragewörter finden',type:'tap',n:6,gen:()=>take(SB.F.filter(s=>s.includes(':W')),6).map(s=>Object.assign({q:'Tippe das Fragewort an.',farbe:FARBE.F,lob:'Das ist das Fragewort.'},toks(s,w=>w.tag==='W')))},
     {b:'Fragen bauen',type:'build',n:6,gen:()=>take(BAU_W,6).map(([c,a])=>({q:'Baue eine Frage.',cards:c,ans:a,lob:'Fragewort vorn – Fragezeichen am Ende!'}))},
     {b:'Die passende Frage',type:'choose',n:6,gen:()=>take(ANTWORT,6).map(([a,f])=>{const o=shuffle([f,...take(ANTWORT.filter(x=>x[1]!==f).map(x=>x[1]),2)]);
-      return {q:'Welche Frage passt zur Antwort?',fig:`<div class="fig"><span class="emo" style="font-size:90px">💬</span><div class="blase" style="font-size:44px">${esc(a)}</div></div>`,opts:o.map(esc),col:true,ok:o.indexOf(f)};})},
+      return {q:'Welche Frage passt zur Antwort?',fig:`<div class="fig"><span class="emo" style="font-size:90px">💬</span><div class="blase" style="font-size:44px">${esc(a)}</div></div>`,opts:o.map(esc),col:true,ok:o.indexOf(f),tipps:o.map(y=>`Stell dir vor, jemand fragt: „${esc(y)}“ Passt dann diese Antwort?`)};})},
     {b:'Frag zum Bild',type:'bild',icon:'bild',game:true,gen:gBild(['F'])}]},
   {t:'Ausrufesatz',c:FARBE.X,k:'X',sym:'!',kurz:'ruft ein Gefühl aus',
    impuls:{q:'Wie fühlt sich Mia?',fig:`<div class="fig"><span class="emo">🤩</span><div class="blase">Hurra, wir haben Ferien<span class="pz">!</span></div></div>`},
    info:[`<div class="merk"><span class="lbl">Das merke ich mir</span>Ein <b>Ausrufesatz</b> zeigt ein Gefühl:<br>Freude, Schreck, Schmerz, Staunen …<br>Am Ende steht ein <b>Ausrufezeichen</b>.</div><div class="satz">Au, das tut weh<span class="pz">!</span>&nbsp;&nbsp; Juhu<span class="pz">!</span></div>`,
     `<div class="merk"><span class="lbl">Tipp</span>Ausrufe beginnen oft mit einem Ausruf-Wort.</div><div class="satz m" style="color:${FARBE.X}">Au! Oh! Juhu! Hurra! Igitt! Wow! Super!</div><div class="sub" style="margin-top:0">Lies den Satz mit Gefühl – laut oder erschrocken.</div>`],
    mit:[{q:'Was rufst du?',fig:'<div class="fig"><span class="emo">🕷️</span><div class="satz m">Eine Spinne krabbelt über deinen Tisch.</div></div>',steps:[gFrage('Wie fühlst du dich?','erschrocken',['müde','gelangweilt'],'Erschrocken – Igitt!'),gFrage('Was rufen wir?','Igitt, eine Spinne',['Eine Spinne ist ein Tier'],'Ein Ausruf zeigt ein Gefühl.'),gFrage('Welches Zeichen passt?','!',['.','?'],'<b>Igitt, eine Spinne!</b>')]}],
-   ex:[{b:'Ausruf oder Aussage?',type:'choose',n:8,gen:()=>take([...SB.A.map(s=>[s,'A']),...SB.X.map(s=>[s,'X'])],8).map(([s,t])=>({q:'Punkt oder Ausrufezeichen?',zei:true,fig:`<div class="satz">${esc(ohneZ(s))} <span class="pz">_</span></div>`,opts:['.','!'],ok:t==='A'?0:1,lob:WARUM[t]}))},
+   ex:[{b:'Ausruf oder Aussage?',type:'choose',n:8,gen:()=>take([...SB.A.map(s=>[s,'A']),...SB.X.map(s=>[s,'X'])],8).map(([s,t])=>({q:'Punkt oder Ausrufezeichen?',zei:true,fig:`<div class="satz">${esc(ohneZ(s))} <span class="pz">_</span></div>`,opts:['.','!'],ok:t==='A'?0:1,tipps:['.','!'].map(z=>FALSCHZ(z,t)),lob:WARUM[t]}))},
     {b:'Welcher Ausruf passt?',type:'choose',n:6,gen:()=>take(AUSRUF,6).map(([e,sit,a])=>{const o=shuffle([a,...take(AUSRUF.filter(x=>x[2]!==a).map(x=>x[2]),2)]);
-      return {q:'Was rufst du?',fig:`<div class="fig"><span class="emo" style="font-size:120px">${e}</span><div class="satz m">${esc(sit)}</div></div>`,opts:o.map(esc),col:true,ok:o.indexOf(a)};})},
+      return {q:'Was rufst du?',fig:`<div class="fig"><span class="emo" style="font-size:120px">${e}</span><div class="satz m">${esc(sit)}</div></div>`,opts:o.map(esc),col:true,ok:o.indexOf(a),tipps:o.map(y=>`„${esc(y)}“ – das rufst du in einer anderen Situation. Wie fühlst du dich hier?`)};})},
     {b:'Ruf zum Bild',type:'bild',icon:'bild',game:true,gen:gBild(['X'])}]},
   {t:'Aufforderungssatz',c:FARBE.B,k:'B',sym:'!',kurz:'fordert jemanden auf',
    impuls:{q:'Was soll Tom tun?',fig:`<div class="fig"><span class="emo">👩‍🏫</span><div class="blase">Mach bitte die Tür zu<span class="pz">!</span></div></div>`},
    info:[`<div class="merk"><span class="lbl">Das merke ich mir</span>Ein <b>Aufforderungssatz</b> sagt jemandem,<br>was er tun soll.<br>Am Ende steht ein <b>Ausrufezeichen</b>.</div><div class="satz">Mach bitte die Tür zu<span class="pz">!</span></div>`,
     `<div class="merk"><span class="lbl">Profi-Tipp</span>Im Aufforderungssatz steht das <b>Verb vorn</b>.<br>Mit „bitte“ klingt es freundlich.</div><div class="satz">${kastenSatz([['Hol',1],['bitte'],['den Ball']])}<span class="pz">!</span></div>`],
    mit:[{q:'Sag Ben, was er tun soll!',fig:'<div class="satz m">Ben soll seinen Platz aufräumen.</div>',steps:[gFrage('Was soll Ben tun?','aufräumen',['spielen','schlafen'],'Ben soll aufräumen.'),gFrage('Womit fängt der Satz an?','Räum …',['Ben …','Der Platz …'],'<b>Räum</b> …'),gFrage('Welches Zeichen kommt ans Ende?','!',['?','.'],'<b>Räum bitte deinen Platz auf!</b>')]}],
-   ex:[{b:'Aufforderung finden',type:'choose',n:6,gen:()=>take(SB.B,6).map(b=>{const o=shuffle([b,pick(SB.A),pick(SB.F)]);return {q:'Welcher Satz ist eine Aufforderung?',opts:o.map(satzHtml),col:true,ok:o.indexOf(b),lob:'Der Satz sagt, was jemand tun soll.'};})},
+   ex:[{b:'Aufforderung finden',type:'choose',n:6,gen:()=>take(SB.B,6).map(b=>{const o=shuffle([b,pick(SB.A),pick(SB.F)]);return {tipps:o.map(x=>SB.F.includes(x)?'Dieser Satz fragt etwas. Welcher Satz sagt, was jemand tun soll?':'Dieser Satz erzählt nur. Welcher Satz sagt, was jemand tun soll?'),q:'Welcher Satz ist eine Aufforderung?',opts:o.map(satzHtml),col:true,ok:o.indexOf(b),lob:'Der Satz sagt, was jemand tun soll.'};})},
     {b:'Das Verb steht vorn',type:'tap',n:6,gen:()=>gVerb('B',6,'Tippe das Verb an.')},
-    {b:'Mach eine Aufforderung',type:'choose',n:6,gen:()=>take(AUFF,6).map(([du,b,f,x])=>{const o=shuffle([b,f,x]);return {q:'Wie lautet die Aufforderung?',fig:`<div class="satz m">${esc(du)}</div>`,opts:o.map(satzHtml),col:true,ok:o.indexOf(b),lob:'Verb vorn, „du“ fällt weg.',tipp:'Die Aufforderung ist keine Frage. Und hör genau auf das Verb.'};})},
-    {b:'Freundlich bitten',type:'choose',n:4,gen:()=>take(HOEFLICH,4).map(([a,b])=>{const o=shuffle([a,b]);return {q:'Welche Aufforderung ist freundlicher?',opts:o.map(satzHtml),col:true,ok:o.indexOf(b),lob:'Mit „bitte“ klingt es freundlich.'};})},
+    {b:'Mach eine Aufforderung',type:'choose',n:6,gen:()=>take(AUFF,6).map(([du,b,f,x])=>{const o=shuffle([b,f,x]);return {q:'Wie lautet die Aufforderung?',fig:`<div class="satz m">${esc(du)}</div>`,opts:o.map(satzHtml),col:true,ok:o.indexOf(b),tipps:o.map(y=>y===f?'Das ist eine Frage. Eine Aufforderung sagt direkt: Tu das!':'Das Verb stimmt noch nicht. Ohne „du“ fällt auch die Endung weg.'),lob:'Verb vorn, „du“ fällt weg.',tipp:'Die Aufforderung ist keine Frage. Und hör genau auf das Verb.'};})},
+    {b:'Freundlich bitten',type:'choose',n:4,gen:()=>take(HOEFLICH,4).map(([a,b])=>{const o=shuffle([a,b]);return {q:'Welche Aufforderung ist freundlicher?',opts:o.map(satzHtml),col:true,ok:o.indexOf(b),tipps:o.map(()=>'Das klingt wie ein Befehl. Welches kleine Wort macht die Aufforderung freundlich?'),lob:'Mit „bitte“ klingt es freundlich.'};})},
     {b:'Fordere zum Bild auf',type:'bild',icon:'bild',game:true,gen:gBild(['B'])}]},
   {t:'Sätze umstellen',c:'#2c6e49',kurz:'aus einer Aussage eine Frage oder Aufforderung machen',
    impuls:{q:'Was passiert hier?',fig:`<div class="bsp"><div class="satz">${kastenSatz([['Du'],['spielst',1],['mit mir']])}<span class="pz">.</span></div><div class="emo" style="font-size:60px">⬇️</div><div class="satz">${kastenSatz([['Spielst',1],['du'],['mit mir']])}<span class="pz">?</span></div></div>`},
@@ -555,7 +558,7 @@ const PR={
    mit:[{q:'Mach eine Frage daraus!',fig:`<div class="satz">${kastenSatz([['Der Hund'],['ist',1],['müde']])}<span class="pz">.</span></div>`,steps:[gFrage('Welches Wort ist rot?','ist',['Hund','müde'],'<b style="color:#c8362e">ist</b>'),gFrage('Wir stellen „ist“ nach vorn. Was kommt heraus?','Ist der Hund müde',['Der müde Hund ist','Müde ist der Hund'],'<b>Ist der Hund müde</b>'),gFrage('Welches Zeichen kommt jetzt?','?',['.','!'],'<b>Ist der Hund müde?</b>'),'Und als Ausruf? <b>Oh, der Hund ist müde!</b>']}],
    ex:[{b:'Verb nach vorn: Frage',type:'build',n:6,gen:()=>take(UM_F,6).map(([src,c,a])=>({q:'Mach eine Frage daraus.',src:`<span>${esc(src)}</span>`,cards:c,keep:true,ans:a,lob:'Verb vorn – Fragezeichen!',tipp:'Stell das Verb nach vorn.'}))},
     {b:'Fragen mit Fragewort',type:'build',n:6,gen:()=>take(UM_W,6).map(([src,w,c,a,teil])=>({q:'Frag nach dem farbigen Teil.',src:`<span>${esc(src).replace(esc(teil),`<b style="color:${FARBE.F}">${esc(teil)}</b>`)}</span>`,cards:shuffle([w,...c]),keep:true,ans:[a],lob:'Fragewort vorn, dann das Verb!'}))},
-    {b:'Aufforderung daraus machen',type:'choose',n:6,gen:()=>take(AUFF,6).map(([du,b,f,x])=>{const o=shuffle([b,f,x]);return {q:'Mach eine Aufforderung daraus.',fig:`<div class="satz m">${esc(du)}</div>`,opts:o.map(satzHtml),col:true,ok:o.indexOf(b),lob:'Verb vorn, „du“ und -st fallen weg.'};})}]},
+    {b:'Aufforderung daraus machen',type:'choose',n:6,gen:()=>take(AUFF,6).map(([du,b,f,x])=>{const o=shuffle([b,f,x]);return {q:'Mach eine Aufforderung daraus.',fig:`<div class="satz m">${esc(du)}</div>`,opts:o.map(satzHtml),col:true,ok:o.indexOf(b),tipps:o.map(y=>y===f?'Das ist eine Frage. Eine Aufforderung sagt direkt: Tu das!':'Das Verb stimmt noch nicht. Ohne „du“ fällt auch die Endung weg.'),lob:'Verb vorn, „du“ und -st fallen weg.'};})}]},
   {t:'Alle Satzarten',c:'#55606e',kurz:'gemischt üben · Ampel · Bild-Spiel',
    impuls:{q:'Erzählen, fragen, rufen, auffordern',fig:`<div class="tbl">${['A','F','X','B'].map(t=>`<div style="--k:${TYP[t].c}"><h3>${TYP[t].n}</h3><p style="font-size:80px;font-weight:700;color:${TYP[t].c}">${TYP[t].z}</p></div>`).join('')}</div>`},
    info:[`<div class="tbl">${['A','F','X','B'].map(t=>`<div style="--k:${TYP[t].c}"><h3>${TYP[t].n}</h3><p>${{A:'erzählt',F:'fragt',X:'ruft ein Gefühl aus',B:'fordert auf'}[t]}</p><p style="font-size:72px;font-weight:700;color:${TYP[t].c}">${TYP[t].z}</p></div>`).join('')}</div>`],
@@ -588,7 +591,7 @@ let ci=-1,S=null,vi=0,cur=null,SET=null;const done={};
 const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s})`;};
 addEventListener('resize',fit);fit();
 document.documentElement.style.setProperty('--theme',PR.farbe);$('titel').textContent=PR.titel;
-function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg||'';}
+function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';/*paket6*/const st=['l0','l1','l2','l3'];for(const c of st){const s=fb.firstElementChild;if(!s||s.offsetHeight<=fb.clientHeight-6)break;fb.classList.remove(...st);fb.classList.add(c);}}
 /* ---------- Übungstypen ---------- */
 const T={};
 T.info=s=>({html:s.html});
@@ -908,7 +911,7 @@ T.steps=s=>{if(hHand(s))return handSteps(s);let k=0;const r=()=>{$('stp').innerH
 T.choose=s=>{let sel=-1;const o=()=>[...main.querySelectorAll('.opt')];
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="opts${s.col?' col':''}">${s.opts.map((x,i)=>`<button class="opt${s.zei?' zei':''}" data-i="${i}">${x}</button>`).join('')}</div>`,
     mount(){o().forEach(b=>b.onclick=()=>{sel=+b.dataset.i;o().forEach(x=>x.className='opt'+(s.zei?' zei':'')+(x===b?' sel':''));say();});},
-    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});return sel===s.ok?[true,s.lob||'']:[false,s.tipp||'Schau noch einmal genau.'];},
+    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});return sel===s.ok?[true,s.lob||'']:[false,(s.tipps&&s.tipps[sel])||s.tipp||'Schau noch einmal genau.'];},
     solve(){sel=s.ok;o().forEach(x=>{x.classList.remove('sel','wrong');if(+x.dataset.i===s.ok)x.classList.add('right');});}};};
 T.tap=s=>{const sel=new Set();const ws=()=>[...main.querySelectorAll('.tw')];
   const zeig=(w,i)=>s.klein&&!sel.has(i)&&!(i===0)?w.w.charAt(0).toLowerCase()+w.w.slice(1):w.w;

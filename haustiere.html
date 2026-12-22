@@ -982,6 +982,20 @@ const bsPassen=()=>{const bx=main.querySelector('.bsbild'),w=main.querySelector(
   /* drei Anordnungen: Wörter rechts unter den Nummern, Wörter unten, oder (bei hohen Bildern) Nummern und Wörter nebeneinander rechts */
   const probe=u=>{w.classList.toggle('unten',u==='unten');w.classList.toggle('neben',u==='neben');let f=1;setz(f);while(f>.4&&ragtRaus()){f=+(f-.04).toFixed(2);setz(f);}return ragtRaus()?0:f;};
   const fR=probe('rechts'),fU=probe('unten'),fN=probe('neben'),best=fN>Math.max(fR,fU)+.05?'neben':fR>=fU?'rechts':'unten';probe(best);};
+/* Karten ziehen (Wunsch 22.12.): Antippen geht weiter; ab 8 px Bewegung hängt die Karte am Finger. Jeder Finger zieht seine eigene Karte (zwei Kinder gleichzeitig).
+   karte: Auswahl der Karten · ziel(x,y): Platznummer oder null · legen(k,i): Karte k auf Platz i (i=null: zurück in den Vorrat) */
+const kartenZiehen=(wurzel,karte,ziel,legen,nah)=>{const Z=new Map();let klickWeg=0;
+  wurzel.addEventListener('pointerdown',e=>{const b=e.target.closest(karte);if(!b||b.classList.contains('weg')||e.button>0)return;Z.set(e.pointerId,{b,k:+b.dataset.k,x:e.clientX,y:e.clientY,g:null});});
+  const bew=e=>{const d=Z.get(e.pointerId);if(!d)return;if(!wurzel.isConnected){ende(e);return;}
+    if(!d.g){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<8)return;const r=d.b.getBoundingClientRect(),f=r.width/(d.b.offsetWidth||r.width);d.g=d.b.cloneNode(true);d.g.classList.remove('sel');d.g.classList.add('zieht');
+      d.g.style.cssText+=`;position:fixed;left:0;top:0;margin:0;width:${d.b.offsetWidth}px;height:${d.b.offsetHeight}px;z-index:2147480000;pointer-events:none;transform-origin:0 0;opacity:.95;box-shadow:0 10px 26px rgba(0,0,0,.35);--c:${getComputedStyle(d.b).getPropertyValue('--c')}`;d.f=f;d.dx=d.x-r.left;d.dy=d.y-r.top;document.body.appendChild(d.g);d.b.style.opacity='.35';}
+    e.preventDefault();d.g.style.transform=`translate(${e.clientX-d.dx}px,${e.clientY-d.dy}px) scale(${d.f})`;const i=ziel(e.clientX,e.clientY);if(nah)nah(i);};
+  const ende=e=>{const d=Z.get(e.pointerId);if(!d)return;Z.delete(e.pointerId);d.b.style.opacity='';if(!Z.size){removeEventListener('pointermove',bew);}if(nah)nah(null);if(!d.g)return;d.g.remove();klickWeg=Date.now();if(e.type==='pointerup'&&wurzel.isConnected)legen(d.k,ziel(e.clientX,e.clientY));};
+  wurzel.addEventListener('pointerdown',()=>{if(Z.size)addEventListener('pointermove',bew,{passive:false});});
+  const los=e=>{if(!wurzel.isConnected&&!Z.size){removeEventListener('pointerup',los);removeEventListener('pointercancel',los);return;}ende(e);};addEventListener('pointerup',los);addEventListener('pointercancel',los);
+  wurzel.addEventListener('click',e=>{if(Date.now()-klickWeg<350){e.stopPropagation();e.preventDefault();}},true);};
+/* nächster Platz unter dem Finger; bei Punkten im Bild zählt auch die Nähe */
+const zielUnter=(wurzel,wahl,radius=0)=>(x,y)=>{let best=null,bd=radius,drin=null,dd=1e9;for(const z of wurzel.querySelectorAll(wahl)){const r=z.getBoundingClientRect();if(!r.width)continue;const d=Math.hypot(x-(r.left+r.right)/2,y-(r.top+r.bottom)/2);if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom&&d<dd){dd=d;drin=+z.dataset.i;}if(d<bd){bd=d;best=+z.dataset.i;}}return drin!=null?drin:best;};
 Object.assign(EXTRA_T,{
  /* Einlegen (17.12.): Bildkarten an die richtige Stelle im Bild legen, z. B. Organe in den Körperumriss. ziele:[{n,fig,x,y}] */
  einlegen:s=>{const P=s.ziele,n=P.length,platz=Array(n).fill(null);let wahl=null;const pool=shuffle(P.map((p,i)=>i));
@@ -993,6 +1007,7 @@ Object.assign(EXTRA_T,{
      <div class="elpool">${pool.map(k=>`<button class="elk" data-k="${k}">${karte(k)}</button>`).join('')}</div></div>`,
    mount(){main.querySelectorAll('.elpool .elk').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(platz.includes(k))return;wahl=wahl===k?null:k;draw();});
      main.querySelectorAll('.els').forEach(z=>z.onclick=()=>{if(wahl==null)return;const i=+z.dataset.i;if(platz[i]!=null)return;platz[i]=wahl;wahl=null;draw();say();});draw();
+     const ew=main.querySelector('.elw');kartenZiehen(ew,'.elk',zielUnter(ew,'.els',70),(k,i)=>{const alt=platz.indexOf(k);if(alt>=0)platz[alt]=null;if(i!=null){if(platz[i]!=null&&alt>=0)platz[alt]=platz[i];platz[i]=k;}wahl=null;draw();say();},i=>ew.querySelectorAll('.els').forEach(z=>z.classList.toggle('nah',+z.dataset.i===i)));
      const bx=main.querySelector('.elbild'),h0=parseFloat(bx.style.height);let f=1;while(f>.5&&ragtRaus()){f=+(f-.04).toFixed(2);bx.style.height=(h0*f).toFixed(1)+'px';}},
    check(){if(platz.some(v=>v==null))return [false,'Lege zuerst alle Karten an einen Platz.'];let f=0;
      main.querySelectorAll('.els').forEach(z=>{const i=+z.dataset.i,ok=platz[i]===i;z.classList.add(ok?'right':'wrong');if(!ok)f++;});
@@ -1010,11 +1025,12 @@ Object.assign(EXTRA_T,{
   const X=v=>+((v-l)/cw*100).toFixed(2),Y=v=>+((v-t)/ch*100).toFixed(2);
   const Q=P.map(p=>({...p,x:X(p.x),y:Y(p.y),tx:p.tx!=null?X(p.tx):null,ty:p.ty!=null?Y(p.ty):null}));
   return {html:`<div class="prompt">${s.q||'Beschrifte das Bild.'}</div><div class="bsw"><div class="bsbild" style="height:${H.toFixed(1)}px;width:${W.toFixed(1)}px"><img src="${s.bild}" alt="" style="position:absolute;left:${(-l/cw*100).toFixed(2)}%;top:${(-t/ch*100).toFixed(2)}%;width:${(100/cw*100).toFixed(2)}%;height:${(100/ch*100).toFixed(2)}%;object-fit:fill;max-width:none" onerror="this.closest('.bsbild').classList.add('fehlt')">
-     ${Q.some(p=>p.tx!=null)?`<svg class="bslin" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${Q.filter(p=>p.tx!=null).map(p=>`<line x1="${p.x}" y1="${p.y}" x2="${p.tx}" y2="${p.ty}" class="au"/><line x1="${p.x}" y1="${p.y}" x2="${p.tx}" y2="${p.ty}" class="in"/>`).join('')}</svg>`:''}${Q.filter(p=>p.tx!=null).map(p=>`<span class="bsd" style="left:${p.x}%;top:${p.y}%"></span>`).join('')}${Q.map((p,i)=>`<span class="bsp" style="left:${p.tx??p.x}%;top:${p.ty??p.y}%">${i+1}</span>`).join('')}<div class="bsfolgt"><span class="emo">${s.emo||'🖼️'}</span><b>Das Bild folgt noch.</b><small>Bis dahin: Begriffe vorlesen und zeigen.</small></div></div>
+     ${Q.some(p=>p.tx!=null)?`<svg class="bslin" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${Q.filter(p=>p.tx!=null).map(p=>`<line x1="${p.x}" y1="${p.y}" x2="${p.tx}" y2="${p.ty}" class="au"/><line x1="${p.x}" y1="${p.y}" x2="${p.tx}" y2="${p.ty}" class="in"/>`).join('')}</svg>`:''}${Q.filter(p=>p.tx!=null).map(p=>`<span class="bsd" style="left:${p.x}%;top:${p.y}%"></span>`).join('')}${Q.map((p,i)=>`<span class="bsp" data-i="${i}" style="left:${p.tx??p.x}%;top:${p.ty??p.y}%">${i+1}</span>`).join('')}<div class="bsfolgt"><span class="emo">${s.emo||'🖼️'}</span><b>Das Bild folgt noch.</b><small>Bis dahin: Begriffe vorlesen und zeigen.</small></div></div>
      <div class="bsr"><div class="bsziele${n>6?' viele':''}">${P.map((p,i)=>`<div class="bsz" data-i="${i}"><b>${i+1}</b><span class="bsl"></span></div>`).join('')}</div>
      <div class="bspool${n>6?' viele':''}">${pool.map(k=>`<button class="bsk" data-k="${k}">${P[k].n}</button>`).join('')}</div></div></div>`,
    mount(){main.querySelectorAll('.bspool .bsk').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(platz.includes(k))return;wahl=wahl===k?null:k;draw();});
-     main.querySelectorAll('.bsz').forEach(z=>z.onclick=()=>{if(wahl==null)return;const i=+z.dataset.i;platz[i]=wahl;wahl=null;draw();say();});draw();bsPassen();},
+     main.querySelectorAll('.bsz').forEach(z=>z.onclick=()=>{if(wahl==null)return;const i=+z.dataset.i;platz[i]=wahl;wahl=null;draw();say();});draw();bsPassen();
+     const bw=main.querySelector('.bsw');kartenZiehen(bw,'.bsk',(x,y)=>{const i=zielUnter(bw,'.bsz')(x,y);return i!=null?i:zielUnter(bw,'.bsp',42)(x,y);},(k,i)=>{const alt=platz.indexOf(k);if(alt>=0)platz[alt]=null;if(i!=null){if(platz[i]!=null&&alt>=0)platz[alt]=platz[i];platz[i]=k;}wahl=null;draw();say();},i=>bw.querySelectorAll('.bsz,.bsp').forEach(z=>z.classList.toggle('nah',+z.dataset.i===i)));},
    check(){if(platz.some(v=>v==null))return [false,'Lege zuerst alle Wortkarten an eine Nummer.'];let f=0;
      main.querySelectorAll('.bsz').forEach(z=>{const i=+z.dataset.i,ok=platz[i]===i;z.classList.add(ok?'right':'wrong');if(!ok)f++;});
      return f?[false,f===1?'Eine Karte liegt noch falsch.':`${f} Karten liegen noch falsch.`]:[true,s.lob||'Richtig – alles beschriftet!'];},
@@ -1029,7 +1045,10 @@ const bildWachs=box=>{if(!box||!box.isConnected||!box.clientHeight)return;
   /* zu viel = Box läuft über ODER ein Bild ragt aus einem seiner Rahmen (Flex-Kästen schrumpfen sonst unbemerkt, 17.12.) */
   const ragt=()=>L.some(i=>{const r=i.getBoundingClientRect();if(!r.width)return false;let e=i.parentElement;
     while(e&&e!==box.parentElement){const d=getComputedStyle(e).display;if(d!=='inline'&&d!=='contents'){const q=e.getBoundingClientRect();if(r.top<q.top-1||r.bottom>q.bottom+1||r.left<q.left-1||r.right>q.right+1)return true;}e=e.parentElement;}return false;});
-  const zuViel=()=>box.scrollHeight>box.clientHeight+1||box.scrollWidth>box.clientWidth+1||ragt();
+  /* Impuls: nichts darf unter das Ziel-Feld oder unter das Wort „Impuls“ rutschen (22.12.: Safari zählt den unteren Rand nicht zu scrollHeight) */
+  const deckt=()=>{if(!box.matches('section.imp'))return false;const q=box.getBoundingClientRect(),z=box.querySelector(':scope>.ziel'),t=box.querySelector(':scope>.tagl'),u=z?z.getBoundingClientRect().top:q.bottom-6,o=q.top+(parseFloat(getComputedStyle(box).paddingTop)||0)*q.height/(box.offsetHeight||1);
+    return [...box.children].some(e=>{if(e===z||e===t)return false;const r=e.getBoundingClientRect();return r.height&&(r.bottom>u-2||r.top<o-2);});};
+  const zuViel=()=>box.scrollHeight>box.clientHeight+1||box.scrollWidth>box.clientWidth+1||deckt()||ragt();
   setz(1);if(zuViel()){let f=1;while(f>.4&&zuViel()){f=+(f-.05).toFixed(2);setz(f);}return;}let best=1;for(let f=1.08;f<=BW_F+.001;f=+(f+.08).toFixed(2)){setz(f);if(!zuViel())best=f;}setz(best);};
 const bwT=new Map(),bwPlan=box=>{clearTimeout(bwT.get(box));bwT.set(box,setTimeout(()=>requestAnimationFrame(()=>bildWachs(box)),40));};
 const bwStart=()=>{const m=document.getElementById('main'),pg=document.getElementById('page');
@@ -1056,6 +1075,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .bslin{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.bslin line{vector-effect:non-scaling-stroke;stroke-linecap:round}.bslin .au{stroke:#fff;stroke-width:6}.bslin .in{stroke:var(--c,#2563a8);stroke-width:3}
 .bsd{position:absolute;transform:translate(-50%,-50%);width:13px;height:13px;border-radius:50%;background:var(--c,#2563a8);border:2.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);pointer-events:none}
 .bsfolgt{display:none}
+.bsk,.elk{touch-action:none}.bsk img,.elk img{-webkit-user-drag:none;pointer-events:none}.bsz.nah{outline:5px solid var(--c,#2563a8);outline-offset:2px;background:#fff7d1}.bsp.nah{outline:6px solid #ffd23f}.els.nah{outline:6px solid #ffd23f;border-radius:18px}.zieht{cursor:grabbing}
 .bsbild.fehlt img,.bsbild.fehlt .bsp,.bsbild.fehlt .bsd,.bsbild.fehlt .bslin{display:none}
 .bsbild.fehlt .bsfolgt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:100%;text-align:center;padding:20px}
 .bsfolgt .emo{font-size:150px}.bsfolgt b{font-size:34px}.bsfolgt small{font-size:24px;color:#56657a}
@@ -1241,9 +1261,10 @@ function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'in
 /* ---------- Übungstypen ---------- */
 const T={};
 T.info=s=>({html:s.html});
+/* Video-Hinweis (21.12.): Video lädt erst nach „Video laden“; danach in diesem Tab ohne Rückfrage */window.ytOk=window.ytOk||function(){try{return sessionStorage.getItem('yt-ok')==='1'}catch(e){return false}};window.schatzVideo=window.schatzVideo||function(b){try{sessionStorage.setItem('yt-ok','1')}catch(e){}const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(b.dataset.yt)+'?rel=0&autoplay=1';f.title=b.dataset.titel||'Video';f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');f.allowFullscreen=true;b.parentNode.replaceChildren(f)};
 /* Video (17.12.): eingebettet über youtube-nocookie; darunter immer ein Link, falls das Einbetten gesperrt ist */
 T.video=s=>{const url=s.yt?`https://www.youtube.com/watch?v=${s.yt}`:`https://www.youtube.com/results?search_query=${encodeURIComponent(s.such||s.t)}`;
-  return {html:`<div class="prompt">${s.t}</div>${s.yt?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
+  return {html:`<div class="prompt">${s.t}</div>${s.yt?`${ytOk()?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<div class="vrahmen"><button type="button" class="vlade" data-yt="${s.yt}" data-titel="${esc(s.t)}" onclick="schatzVideo(this)" style="all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:#fff;background:linear-gradient(160deg,#2b2f3a,#11141b)"><span class="vplay">▶</span><span style="font-size:30px;font-weight:700">Video laden</span><span style="font-size:20px;line-height:1.35;opacity:.85;max-width:80%">Beim Abspielen werden Daten an YouTube (Google) übertragen.</span></button></div>`}`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
 /*HANDELN-JS*/
 /* Handeln (19.12.): In „Gemeinsam lösen“ macht die Klasse selbst, was in den Schritten steht.
    Bausteine: legen (verteilen, aufteilen, in Gruppen legen, Stellentafel), feld (Zehner-/Zwanzigerfeld), sprung (Zahlenstrahl), auf (Aufdecken).

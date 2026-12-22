@@ -1208,9 +1208,18 @@ const glas=(ml,max=1000)=>{const H=260,h=Math.round(H*ml/max);let g=`<path d="M4
 const messbecher=m=>{const v=zz(1,9)*100;return {type:'eintippen',q:'Wie viel Wasser ist im Messbecher?',fig:glas(v),zeilen:[`${L(0)} ml`],loes:[v],lob:`Richtig: ${v} ml.`,tipp:'Jeder Strich bedeutet 100 ml.'};};
 /* Vergleichen: gleiche Größenart, verschiedene Einheiten */
 const VGLT=[[2,'m','cm',100,[-10,10,0,-25,30],4],[2,'h','min',60,[-15,15,0,-5,20],3],[3,'kg','g',1000,[-100,100,0,-250],5],[3,'cm','mm',10,[-5,5,0,-2,3],9],[3,'km','m',1000,[-200,200,0,-50],5],[4,'l','ml',1000,[-250,250,0,-100],3],[4,'min','s',60,[-10,10,0,-30],5]];
-const VGL=k=>{const T0=VGLT.filter(t=>t[0]<=k);const L0=[];for(let i=0;i<5;i++){const [,u1,u2,f,ds,mx]=T0[rnd(T0.length)],x=zz(1,mx),bv=x*f+take(ds,1)[0];L0.push([`${x} ${u1}`,x*f,`${bv} ${u2}`,bv,u1,u2,f]);}return L0;};
+/* Welche Größen kommen vor? (Wunsch 22.12.) – ohne eigene Auswahl das, was zur Klasse gehört; wer eine Größe antippt, bekommt sie auch schon früher */
+const VGA=[['laenge','📏 Längen',['m','cm','km']],['gewicht','⚖️ Gewichte',['kg']],['zeit','🕐 Zeit',['h','min']],['hohl','🥛 Hohlmaße',['l']]];
+const vgArt=t=>VGA.find(a=>a[2].includes(t[1]))[0];
+const vgStd=k=>VGA.map(a=>a[0]).filter(a=>VGLT.some(t=>t[0]<=k&&vgArt(t)===a));
+const vgWahl=()=>{try{const w=JSON.parse(localStorage.getItem('groessen-vgl-'+KL())||'null');const g=Array.isArray(w)?w.filter(x=>VGA.some(a=>a[0]===x)):[];if(g.length)return g;}catch(e){}return vgStd(KL());};
+const vgTypen=k=>{const w=vgWahl();return w.flatMap(a=>{const alle=VGLT.filter(t=>vgArt(t)===a),passt=alle.filter(t=>t[0]<=k);return passt.length?passt:alle;});};
+Object.assign(EXTRA_T,{vglwahl:s=>{const b=T.choose(s),m0=b.mount;return {...b,html:`${S&&S.kind==='ex'?`<div class="vgw"><span>Welche Größen?</span>${VGA.map(([k,n])=>`<button class="vgk" data-a="${k}" aria-pressed="${vgWahl().includes(k)}">${n}</button>`).join('')}</div>`:''}${b.html}`,
+  mount(){m0&&m0();main.querySelectorAll('.vgk').forEach(b=>b.onclick=()=>{let w=vgWahl();const a=b.dataset.a;if(w.includes(a)){if(w.length===1){say('info','Mindestens eine Größe muss ausgewählt sein.');return;}w=w.filter(x=>x!==a);}else w=[...w,a];
+    try{localStorage.setItem('groessen-vgl-'+KL(),JSON.stringify(w));}catch(e){}if(S&&S.kind==='ex'){SET=baueSet(S);vi=0;renderPop();}});}};}});
+const VGL=k=>{const T0=vgTypen(k);const L0=[];for(let i=0;i<5;i++){const [,u1,u2,f,ds,mx]=T0[rnd(T0.length)],x=zz(1,mx),bv=x*f+take(ds,1)[0];L0.push([`${x} ${u1}`,x*f,`${bv} ${u2}`,bv,u1,u2,f]);}return L0;};
 const vglAufg=m=>{const P0=VGL(KL());return P0.map(([a,av,b,bv,u1,u2,f])=>{const sw=rnd(2),[l,lv,r,rv]=sw?[b,bv,a,av]:[a,av,b,bv];const ok=lv<rv?'<':lv>rv?'>':'=';
-  return {type:'choose',q:`<span class="vgl2">${l} <span style="color:#8a94a6">○</span> ${r}</span>`,opts:['<','>','='],ok:['<','>','='].indexOf(ok),zei:true,lob:`Richtig: ${l} ${ok} ${r}.`,tipps:['<','>','='].map(c=>c===ok?'':`Rechne zuerst um: 1 ${u1} = ${f} ${u2}. Wie viele ${u2} sind ${a}?`),tipp:'Rechne erst in die gleiche Einheit um.'};});};
+  return {type:'vglwahl',q:`<span class="vgl2">${l} <span style="color:#8a94a6">○</span> ${r}</span>`,opts:['<','>','='],ok:['<','>','='].indexOf(ok),zei:true,lob:`Richtig: ${l} ${ok} ${r}.`,tipps:['<','>','='].map(c=>c===ok?'':`Rechne zuerst um: 1 ${u1} = ${f} ${u2}. Wie viele ${u2} sind ${a}?`),tipp:'Rechne erst in die gleiche Einheit um.'};});};
 
 document.head.insertAdjacentHTML('beforeend',`<style>
 .lin{display:block;margin:0 auto}
@@ -1218,6 +1227,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .gewr{display:flex;align-items:center;gap:14px;justify-content:center;flex-wrap:wrap}.paket{font-size:120px}.gl{font-size:70px;font-weight:700}
 .gst{background:#56657a;color:#fff;border-radius:14px 14px 8px 8px;padding:10px 16px;font-size:34px;font-weight:700}
 .zsp{display:flex;align-items:center;gap:30px;justify-content:center;font-size:70px;font-weight:700}.zsp span{background:#fff;border:4px solid #d8dee6;border-radius:18px;padding:6px 22px}.zsp b{color:#8a94a6}
+.vgw{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}.vgw span{font-size:24px;font-weight:700;color:#56657a}.vgk{font-family:inherit;font-weight:700;font-size:26px;line-height:1;padding:12px 20px;border-radius:16px;border:3px solid #d8dee6;background:#fff;color:#56657a;cursor:pointer;touch-action:manipulation}.vgk[aria-pressed=true]{border-color:var(--c);background:#fff;background:color-mix(in srgb,var(--c) 14%,#fff);color:#1f2328}.vgk[aria-pressed=true]::before{content:'✓ '}
 .vgl2{font-size:90px;font-weight:700}.opt.zei{font-size:80px;min-width:170px}
 .einh{display:grid;grid-template-columns:repeat(2,auto);gap:6px 50px;font-size:44px;font-weight:700;justify-content:center}.einh.zwei{grid-template-columns:repeat(4,auto);gap:2px 34px;font-size:36px;margin-top:10px}.einh.zwei span:nth-child(4n+3){padding-left:40px}
 </style>`);
@@ -1281,7 +1291,7 @@ const THEMEN=[
  get info(){return [kasten(AC[6],symTxt('&lt;',92,44),'Vergleichen','Erst umrechnen',`<div class="rechnung">1 m ○ 90 cm<br>100 cm &gt; 90 cm<small>also: 1 m &gt; 90 cm</small></div>${einhTab().replace('class="einh"','class="einh zwei"')}`)];},
  mit:[{q:'1 h ○ 75 min',fig:`<div class="rechnung" style="font-size:90px">1 h <span class="hluecke">&nbsp;</span> 75 min</div>`,steps:[gFrage('Wie viele Minuten hat 1 Stunde?','60 min',['100 min','30 min'],'1 h = 60 min.'),gFrage('Was ist mehr: 60 min oder 75 min?','75 min',['60 min'],'75 min ist mehr.'),gFrage('Welches Zeichen passt?','&lt;',['&gt;','='],'1 h ist weniger als 75 min.',{fuell:'&lt;'}),'Also: <span class="gl">1 h &lt; 75 min</span>']}],
  ex:[
-  {b:'<, > oder =?',type:'choose',icon:'choose',txt:'5 Aufgaben · immer neu',gen:m=>vglAufg(m)}]}];
+  {b:'<, > oder =?',type:'vglwahl',icon:'choose',txt:'5 Aufgaben · immer neu',gen:m=>vglAufg(m)}]}];
 
 /* Kachelbilder (Auftrag an ChatGPT, 19.12.): fehlt ein Bild, zeigt die Übersicht das Symbol */
 THEMEN.forEach((t,i)=>{if(!t.bild)t.bild=`bilder/kacheln/groessen-${i+1}.webp`;});
@@ -1332,9 +1342,10 @@ function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'in
 /* ---------- Übungstypen ---------- */
 const T={};
 T.info=s=>({html:s.html});
+/* Video-Hinweis (21.12.): Video lädt erst nach „Video laden“; danach in diesem Tab ohne Rückfrage */window.ytOk=window.ytOk||function(){try{return sessionStorage.getItem('yt-ok')==='1'}catch(e){return false}};window.schatzVideo=window.schatzVideo||function(b){try{sessionStorage.setItem('yt-ok','1')}catch(e){}const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(b.dataset.yt)+'?rel=0&autoplay=1';f.title=b.dataset.titel||'Video';f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');f.allowFullscreen=true;b.parentNode.replaceChildren(f)};
 /* Video (17.12.): eingebettet über youtube-nocookie; darunter immer ein Link, falls das Einbetten gesperrt ist */
 T.video=s=>{const url=s.yt?`https://www.youtube.com/watch?v=${s.yt}`:`https://www.youtube.com/results?search_query=${encodeURIComponent(s.such||s.t)}`;
-  return {html:`<div class="prompt">${s.t}</div>${s.yt?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
+  return {html:`<div class="prompt">${s.t}</div>${s.yt?`${ytOk()?`<div class="vrahmen"><iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?rel=0" title="${esc(s.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<div class="vrahmen"><button type="button" class="vlade" data-yt="${s.yt}" data-titel="${esc(s.t)}" onclick="schatzVideo(this)" style="all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:#fff;background:linear-gradient(160deg,#2b2f3a,#11141b)"><span class="vplay">▶</span><span style="font-size:30px;font-weight:700">Video laden</span><span style="font-size:20px;line-height:1.35;opacity:.85;max-width:80%">Beim Abspielen werden Daten an YouTube (Google) übertragen.</span></button></div>`}`:`<a class="vkarte" href="${url}" target="_blank" rel="noopener"><span class="vplay">▶</span><span class="vsuch">Video auf YouTube suchen</span></a>`}<div class="vzeile">${s.von?`<span>Video: ${s.von}</span>`:''}${s.yt?`<a class="btn" href="${url}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:''}</div>${s.tipp?`<div class="sub">${s.tipp}</div>`:''}`};};
 /*HANDELN-JS*/
 /* Handeln (19.12.): In „Gemeinsam lösen“ macht die Klasse selbst, was in den Schritten steht.
    Bausteine: legen (verteilen, aufteilen, in Gruppen legen, Stellentafel), feld (Zehner-/Zwanzigerfeld), sprung (Zahlenstrahl), auf (Aufdecken).

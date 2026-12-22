@@ -94,6 +94,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 #fb.ok{background:var(--greenbg);color:var(--green);opacity:1}
 #fb.no{background:var(--orangebg);color:var(--orange);opacity:1}
 #fb.info{background:var(--paper);color:var(--ink);opacity:1;font-weight:400}
+#fb.l0{line-height:1.15}#fb.l1{font-size:24px;line-height:1.15}#fb.l2{font-size:21px;line-height:1.12}#fb.l3{font-size:18px;line-height:1.1}
 /* Bausteine */
 .prompt{font-size:42px;font-weight:700;text-align:center;line-height:1.2;max-width:1400px}
 .sub{font-size:30px;color:var(--soft);text-align:center;margin-top:-12px}
@@ -950,14 +951,14 @@ const ALLEMERK=m=>[...DOPALLE(m).map(([w,e])=>[w,e,'d']),...mitM(IE.lang,m).map(
 /* ---------- Aufgaben-Bausteine ---------- */
 /* Lückenwort mit Bild: richtige Merkstelle und Ablenker */
 const lueckeBild=(w,e,alt,lob,tipp,q)=>{const l=stelle(w),o=shuffle([l,...alt]);return {type:'choose',q:q||'Was fehlt?',fig:`<div class="zfig" style="align-items:center;gap:28px">${bild(e,110)}${gap(luecke(w),110)}</div>`,opts:o,ok:o.indexOf(l),lob,tipp};};
-const doppeltAufg=([w,e])=>{const l=stelle(w),einf=l[0];return lueckeBild(w,e,[einf],`Richtig: ${roh(w)} – Merkwort mit ${l.toLowerCase()}.`,'Gehört das Wort zur Familie mit aa, ee, oo? Wenn nicht: nur ein Buchstabe.','Doppelt oder einfach?');};
-const einfachAufg=([w,e])=>{const l=stelle(w);return lueckeBild(w,e,[l+l],`Richtig: ${roh(w)} – nur ein ${l}.`,'Ist das ein Wort aus der Merkwort-Familie? Wenn nicht: nur ein Buchstabe.','Doppelt oder einfach?');};
+const doppeltAufg=([w,e])=>{const l=stelle(w),einf=l[0];return lueckeBild(w,e,[einf],`Richtig: ${roh(w)} – Merkwort mit ${l.toLowerCase()}.`,`Ein ${einf.toLowerCase()} hört man zwar. Aber dieses Wort gehört zu den Merkwörtern mit aa, ee oder oo.`,'Doppelt oder einfach?');};
+const einfachAufg=([w,e])=>{const l=stelle(w);return lueckeBild(w,e,[l+l],`Richtig: ${roh(w)} – nur ein ${l}.`,'Dieses Wort gehört nicht zu den Merkwörtern mit aa, ee oder oo. Was heißt das für die Schreibung?','Doppelt oder einfach?');};
 const ieAufg=(art)=>([w,e])=>{const l=stelle(w),alt=l.toLowerCase()==='ie'?[l[0]]:[l+'e'];
-  const tipp={lang:'Sprich das Wort langsam: Ist das i lang? Dann meistens ie.',kurz:'Ist das i kurz? Dann schreibst du nur i.',aus:'Achtung, Merkwort: langes i – aber ohne e!'}[art];
+  const tipp={lang:'Sprich das Wort langsam: Das i klingt lang. Wie schreibt man ein langes i meistens?',kurz:'Sprich das Wort: Das i klingt kurz. Dann kommt kein e dazu.',aus:'Achtung, Merkwort: langes i – aber ohne e!'}[art];
   const lob={lang:`Richtig: ${roh(w)} – langes i, also ie.`,kurz:`Richtig: ${roh(w)} – kurzes i, also nur i.`,aus:`Richtig: ${roh(w)} – ein Merkwort ohne e!`}[art];
   return lueckeBild(w,e,alt,lob,tipp,'ie oder i?');};
 const vAufg=(gegen,frage)=>([w,e])=>{const l=stelle(w),kl=l===l.toLowerCase(),alt=(kl?gegen.toLowerCase():gegen);return lueckeBild(w,e,[alt],`Richtig: ${roh(w)}`,
-  /v/i.test(l)?(frage==='V oder W?'?'Das klingt wie w – aber es ist ein Merkwort mit V.':'Das klingt wie f – aber es ist ein Merkwort mit V.'):'Ist das ein Merkwort mit V? Wenn nicht: so schreiben, wie man es hört.',frage);};
+  /v/i.test(l)?(frage==='V oder W?'?'Das klingt wie w – aber es ist ein Merkwort mit V.':'Das klingt wie f – aber es ist ein Merkwort mit V.'):'Das ist kein Merkwort mit V. Schreib es so, wie du es hörst.',frage);};
 const blitzItem=(w,e,k)=>({k,fig:`<div class="zfig" style="align-items:center;gap:24px">${bild(e,96)}${gap(luecke(w),110)}</div>`,loes:`<div class="zfig" style="align-items:center;gap:24px">${bild(e,96)}${mk(w,110)}</div>`});
 const zuordAufg=(L,q)=>{const W4=take(L.filter(x=>x[1]),4);return [{q:q||'Schiebe die Wortkarten zum passenden Bild.',karten:W4.map(([w],i)=>({t:roh(w),k:'z'+i})),ziele:W4.map(([w,e],i)=>({k:'z'+i,fig:EMO(e,150)})),lob:'Richtig – alle Wörter passen!'}];};
 const msAufg=(w,e)=>{const st=[...w.matchAll(/\[([^\]]+)\]/g)].map(x=>x[1]);return {type:'merkstelle',w,fig:bild(e,90),lob:st.length>1?`Richtig: ${st.join(' und ')} sind besonders.`:`Richtig: Die Merkstelle ist ${st[0]}.`};};
@@ -1082,7 +1083,7 @@ let ci=-1,S=null,vi=0,cur=null,SET=null;const done={};
 const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s})`;};
 addEventListener('resize',fit);fit();
 document.documentElement.style.setProperty('--theme',PR.farbe);$('titel').textContent=PR.titel;
-function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';}
+function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';/*paket6*/const st=['l0','l1','l2','l3'];for(const c of st){const s=fb.firstElementChild;if(!s||s.offsetHeight<=fb.clientHeight-6)break;fb.classList.remove(...st);fb.classList.add(c);}}
 /* ---------- Übungstypen ---------- */
 const T={};
 T.info=s=>({html:s.html});
@@ -1402,7 +1403,7 @@ T.steps=s=>{if(hHand(s))return handSteps(s);let k=0;const r=()=>{$('stp').innerH
 T.choose=s=>{let sel=-1;const o=()=>[...main.querySelectorAll('.opt')];
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="opts${s.col?' col':''}">${s.opts.map((x,i)=>`<button class="opt${s.zei?' zei':''}" data-i="${i}">${x}</button>`).join('')}</div>`,
     mount(){o().forEach(b=>b.onclick=()=>{sel=+b.dataset.i;o().forEach(x=>x.className='opt'+(s.zei?' zei':'')+(x===b?' sel':''));lueckeFuellen(sel);say();});},
-    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,s.tipp||'Schau noch einmal genau.'];},
+    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,(s.tipps&&s.tipps[sel])||s.tipp||'Schau noch einmal genau.'];},
     solve(){sel=s.ok;o().forEach(x=>{x.classList.remove('sel','wrong');if(+x.dataset.i===s.ok)x.classList.add('right');});lueckeFuellen(s.ok,'ok');}};
   function lueckeFuellen(i,zust){const l=main.querySelector('.lk'),x=s.opts[i];if(!l||x==null||/</.test(x)||x.length>4)return;l.textContent=x;l.className='lk voll'+(zust?' '+zust:'');}};
 T.tap=s=>{const sel=new Set();const ws=()=>[...main.querySelectorAll('.tw')];

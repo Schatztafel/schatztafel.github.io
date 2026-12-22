@@ -94,6 +94,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 #fb.ok{background:var(--greenbg);color:var(--green);opacity:1}
 #fb.no{background:var(--orangebg);color:var(--orange);opacity:1}
 #fb.info{background:var(--paper);color:var(--ink);opacity:1;font-weight:400}
+#fb.l0{line-height:1.15}#fb.l1{font-size:24px;line-height:1.15}#fb.l2{font-size:21px;line-height:1.12}#fb.l3{font-size:18px;line-height:1.1}
 /* Bausteine */
 .prompt{font-size:42px;font-weight:700;text-align:center;line-height:1.2;max-width:1400px}
 .sub{font-size:30px;color:var(--soft);text-align:center;margin-top:-12px}
@@ -1069,12 +1070,12 @@ const BAR=[['Brot ist …', 'essbar', '🍞', ['hörbar', 'waschbar'], 'essen'],
 
 /* ---------- Übungen (auch für „Das kann ich“) ---------- */
 const genArt=(m,n=8)=>take(ZS().filter(x=>x.a1!==x.a2),n).map(x=>{const o=['der','die','das'];
-  return {type:'choose',q:'der, die oder das?',fig:`<div class="zfig mitte">${B(x.eg,200)}${gap('_ '+x.w,104)}</div><div class="sub hilf">${x.a1} ${x.t1} + ${x.a2} ${x.t2}</div>`,opts:o,ok:o.indexOf(x.a2),
+  return {type:'choose',q:'der, die oder das?',fig:`<div class="zfig mitte">${B(x.eg,200)}${gap('_ '+x.w,104)}</div><div class="sub hilf">${x.a1} ${x.t1} + ${x.a2} ${x.t2}</div>`,opts:o,ok:o.indexOf(x.a2),tipps:o.map(y=>y===x.a1?`„${y}“ gehört zu ${x.t1}. Der Begleiter richtet sich aber nach dem letzten Wort: ${x.t2}.`:`Schau auf das letzte Wort: Sagt man „${y} ${x.t2}“?`),
    lob:`Richtig: ${x.a2} ${x.w} – wie ${x.a2} ${x.t2}.`,tipp:`Schau auf das letzte Wort: ${x.t2}.`};});
 const genVSatz=(m,n=8)=>take(VSm(m),n).map(([s,ok,d])=>{const o=shuffle([ok,...d]);
-  return {type:'choose',q:'Welche Vorsilbe passt?',fig:gap(s.replace('___','___'),72),opts:o,ok:o.indexOf(ok),lob:`Richtig: ${s.replace('___',`<b>${ok}</b>`)}`,tipp:'Lies den Satz mit jeder Vorsilbe. Welcher Satz ergibt Sinn?'};});
+  return {type:'choose',q:'Welche Vorsilbe passt?',fig:gap(s.replace('___','___'),72),opts:o,ok:o.indexOf(ok),tipps:o.map(y=>`„${s.split(/(?<=[.?!]) /).find(t=>t.includes('___')).replace('___',y)}“ – ergibt das hier Sinn?`),lob:`Richtig: ${s.replace('___',`<b>${ok}</b>`)}`,tipp:'Lies den Satz mit jeder Vorsilbe. Welcher Satz ergibt Sinn?'};});
 const genFamNicht=(m,n=8)=>take(FAM,n).map(f=>{const x=pick(f.nein),o=shuffle([...take(f.ja,3),x]);
-  return {type:'choose',q:'Welches Wort gehört nicht zur Familie?',fig:famBadge(f,140),opts:o,ok:o.indexOf(x),lob:`Richtig: ${x} hat nichts mit ${f.v} zu tun.`,tipp:`Frag dich bei jedem Wort: Hat es etwas mit ${f.v} zu tun?`};});
+  return {type:'choose',q:'Welches Wort gehört nicht zur Familie?',fig:famBadge(f,140),opts:o,ok:o.indexOf(x),tipps:o.map(y=>`„${y}“ gehört zur Familie ${f.v}. Welches Wort hat damit nichts zu tun?`),lob:`Richtig: ${x} hat nichts mit ${f.v} zu tun.`,tipp:`Frag dich bei jedem Wort: Hat es etwas mit ${f.v} zu tun?`};});
 const genIgLich=(m,n=8)=>take(NSm(m),n).map(x=>{const o=['ig','lich'];
   return {type:'choose',q:'Welche Nachsilbe passt: -ig oder -lich?',fig:`<div class="zfig mitte">${B(x.e,190)}<div class="nsw"><div class="lw" style="font-size:80px"><span class="bgl">${x.a}</span> ${x.w}</div><span class="pfeil">↓</span>${gap(vorn(x)+'__',96)}</div></div>`,
    opts:o,ok:o.indexOf(x.end),lob:`Richtig: ${x.a} ${x.w} → ${x.erg}.`,tipp:'Sprich beide Wörter leise. Welches kennst du?'};});
@@ -1105,7 +1106,7 @@ const ETHEMEN=[
      lob:`Richtig: ${x.a2} ${x.w}.`,hinweis:p=>p[0]===x.t2&&p[1]===x.t1?(woertlich(x)?`Andersherum! Das letzte Wort sagt, was es ist: ${gr(einA(x.a2))} ${x.w} ist ${einA(x.a2)} ${x.t2}.`:`Andersherum! Es heißt ${x.w}.`):'Schau dir das Bild genau an. Welche zwei Wörter stecken darin?'};})},
   {b:'Der, die oder das?',type:'choose',n:8,gen:m=>genArt(m)},
   {b:'Was ist es?',type:'choose',n:8,gen:m=>take(ZS().filter(x=>x.t1!==x.t2&&woertlich(x)),8).map(x=>{const o=shuffle([x.t2,x.t1]);
-    return {type:'choose',q:`${gr(einA(x.a2))} ${x.w} ist ${einA(x.a2)} …`,fig:`<div class="zfig mitte">${B(x.eg,200)}${W_(fw([x.t1,x.t2]),110)}</div>`,opts:o,ok:o.indexOf(x.t2),
+    return {type:'choose',q:`${gr(einA(x.a2))} ${x.w} ist ${einA(x.a2)} …`,fig:`<div class="zfig mitte">${B(x.eg,200)}${W_(fw([x.t1,x.t2]),110)}</div>`,opts:o,ok:o.indexOf(x.t2),tipps:o.map(()=>`${x.t1} sagt nur, was für eine Art es ist. Schau auf das letzte Wort.`),
      lob:`Richtig: ${gr(einA(x.a2))} ${x.w} ist ${einA(x.a2)} ${x.t2}.`,tipp:'Das letzte Wort sagt, was es ist.'};})},
   {b:'Wörter zerlegen',type:'trenn',icon:'grenzen',n:6,gen:m=>{const L=take(ZS(),6).map(x=>({type:'trenn',wort:x.w,teile:[x.t1,kl(x.t2)],fig:B(x.eg,150),
      loes:gl(teil(x.e1,x.a1+' '+x.t1,110),OP('+'),teil(x.e2,x.a2+' '+x.t2,110)),lob:`Richtig: ${x.t1} + ${x.t2}.`}));
@@ -1132,13 +1133,13 @@ const ETHEMEN=[
   {b:'Freier Baukasten',type:'baukasten',icon:'build',txt:'Auch Quatschwörter erlaubt',gen:m=>[{sets:KAESTEN.map(K=>({titel:['erstes Wort','zweites Wort'],farbe:['n','n2'],cols:[K.l,K.r.map(([a,w])=>a+' '+w)],ok:K.ok,
      wort:p=>p[0]+kl(p[1].split(' ')[1]),zeige:p=>`<span class="bgl">${p[1].split(' ')[0]}</span> <span class="p0">${p[0]}</span><span class="p1">${kl(p[1].split(' ')[1])}</span>`,tipp:'Wähle ein erstes und ein zweites Wort.'}))}]},
   {b:'Quatschwörter verstehen',type:'choose',n:8,gen:m=>{const L=[],seen=new Set();while(L.length<8){const [x,y]=take(QM,2);const w=qmWort(x,y);if(seen.has(w))continue;seen.add(w);const o=shuffle([y,x]);
-    L.push({type:'choose',q:`Was ist ${einA(y[0])} ${w}?`,fig:W_(`<span class="bgl">${y[0]}</span> <span class="p0">${x[2]}</span><span class="p1">${kl(y[1])}</span>`,110),opts:o.map(z=>`${B(z[3],110)}<span class="ow">${einA(z[0])} ${z[1]}</span>`),ok:o.indexOf(y),
+    L.push({type:'choose',q:`Was ist ${einA(y[0])} ${w}?`,fig:W_(`<span class="bgl">${y[0]}</span> <span class="p0">${x[2]}</span><span class="p1">${kl(y[1])}</span>`,110),opts:o.map(z=>`${B(z[3],110)}<span class="ow">${einA(z[0])} ${z[1]}</span>`),ok:o.indexOf(y),tipps:o.map(z=>`${z[1]} steht vorne und sagt nur, was für eine Art es ist. Schau auf das letzte Wort.`),
      lob:`Richtig: ${gr(einA(y[0]))} ${w} ist ${einA(y[0])} ${y[1]}.`,tipp:'Das letzte Wort sagt, was es ist.'});}return L;}},
   {b:'Wörter aus drei Teilen',type:'stecken',icon:'build',n:5,mehr:true,gen:m=>take(DREI,5).map(d=>{const and=take(['Haus','Ball','Tür','Baum','Saft','Mann','Schuh','Auto','Glas','Zimmer'].filter(t=>!d.t.includes(t)),2);
     return {type:'stecken',q:'Baue das lange Wort zum Bild.',fig:B(d.e,190),steine:shuffle([...d.t,...and]),ans:[d.t],form:p=>p[0]+p.slice(1).map(kl).join(''),farbe:()=>'n',lob:`Richtig: ${d.a} ${d.w}.`,tipp:'Was ist es? Das kommt ans Ende.'};})},
   {b:'Wie heißt das neue Wort?',type:'choose',n:6,mehr:true,gen:m=>take(ZN.filter(x=>x.mehr),6).map(x=>{const s1=x.t1,s2=kl(x.t2),c=new Set([x.w]);
     const v=[s1+s2,s1+'n'+s2,s1+'s'+s2,s1+'e'+s2,s1.replace(/e$/,'')+s2,s1+'en'+s2].filter(w=>!c.has(w)&&(c.add(w),true));const o=shuffle([x.w,...take(v,2)]);
-    return {type:'choose',q:'Wie heißt das neue Wort?',fig:gl(teil(x.e1,x.a1+' '+x.t1,120),OP('+'),teil(x.e2,x.a2+' '+x.t2,120)),opts:o,ok:o.indexOf(x.w),
+    return {type:'choose',q:'Wie heißt das neue Wort?',fig:gl(teil(x.e1,x.a1+' '+x.t1,120),OP('+'),teil(x.e2,x.a2+' '+x.t2,120)),opts:o,ok:o.indexOf(x.w),tipps:o.map(y=>`Sprich laut: „${y}“. Klingt das richtig? Hör genau auf die Mitte.`),
      lob:`Richtig: ${x.a2} ${x.w}.${x.fuge==='-e'?' Das e fällt weg.':` Dazwischen kommt ein ${x.fuge}.`}`,tipp:'Sprich die Wörter laut zusammen. Was hörst du in der Mitte?'};})},
   {b:'Quatschwort-Maschine',type:'qmasch',icon:'stern',game:true,gen:m=>[{pool:QM}]},
   {b:'Wort-Domino',type:'domino',icon:'stern',game:true,gen:m=>[{ketten:DOM,pool:DOMPOOL}]}]},
@@ -1183,7 +1184,7 @@ const ETHEMEN=[
     return {type:'tap',q:`Tippe alle Wörter der Familie <b>${f.st}</b> an.`,fig:famBadge(f,120),toks:W.map(x=>({w:x.w,k:'',hit:x.hit})),end:'',farbe:WF.fam,lob:`Richtig: ${ja.join(', ')}.`};})},
   {b:'Welches Wort passt nicht?',type:'choose',n:8,gen:m=>genFamNicht(m)},
   {b:'Zu welcher Familie?',type:'choose',n:8,gen:m=>Array.from({length:8},()=>{const F=take(FAM,3),f=F[0],w=pick(f.ja.filter(x=>x!==f.v)),o=shuffle(F);
-    return {type:'choose',q:'Zu welcher Familie gehört das Wort?',fig:W_(w,120),opts:o.map(x=>`${B(x.e,90)}<span class="famst kl">${x.st}</span>`),ok:o.indexOf(f),lob:`Richtig: ${markSt(w,f.st)} – wie ${f.v}.`,tipp:'Welcher Stamm steckt im Wort?'};})},
+    return {type:'choose',q:'Zu welcher Familie gehört das Wort?',fig:W_(w,120),opts:o.map(x=>`${B(x.e,90)}<span class="famst kl">${x.st}</span>`),ok:o.indexOf(f),tipps:o.map(y=>`Das wäre die Familie ${y.v}. Hat „${w}“ etwas damit zu tun?`),lob:`Richtig: ${markSt(w,f.st)} – wie ${f.v}.`,tipp:'Welcher Stamm steckt im Wort?'};})},
   {b:'Zwei Familien',type:'sort',icon:'sort',txt:'Sortieren · immer neu',gen:m=>{const [f,g]=take(FAM,2);const h=`Steckt ${f.st} oder ${g.st} im Wort?`;
     return [{q:'Zu welcher Familie gehört das Wort?',cats:[{k:'a',n:`Familie ${f.st}`,c:WF.fam},{k:'b',n:`Familie ${g.st}`,c:'#b06f00'}],items:[...take(f.ja,4).map(t=>({t,k:'a',h})),...take(g.ja,4).map(t=>({t,k:'b',h}))]}];}},
   {b:'Wörterfabrik',type:'baukasten',icon:'build',txt:'Wörter mit dem Stamm bauen',gen:m=>[{anderer:'Andere Familie',sets:FAB.map(F=>({titel:['vorne','Stamm','hinten'],farbe:['v','s','e'],cols:[F.l,[F.st],F.r],ok:F.ok,
@@ -1213,10 +1214,10 @@ const ETHEMEN=[
     return {type:'stecken',q:`Mach aus „${x.a} ${x.w}“ ein Wiewort.`,fig:B(x.e,180),steine:shuffle([x.w,'ig','lich',and]),ans:[[x.w,x.end]],form:p=>kl(p.join('')),farbe:t=>t==='ig'||t==='lich'?'e':'n',
      lob:`Richtig: ${x.w} → ${x.erg}.`,hinweis:p=>p[0]==='ig'||p[0]==='lich'?'Die Nachsilbe kommt ans Ende.':p[0]!==x.w?`Nimm das Wort ${x.w}.`:'Sprich das Wort leise. Klingt es richtig?'};})},
   {b:'Groß oder klein?',type:'choose',n:8,gen:m=>take(GK,8).map(([s,b])=>{const o=[b.toUpperCase(),b.toLowerCase()];
-    return {type:'choose',q:'Groß oder klein?',fig:gap(s,88),opts:o,ok:o.indexOf(b),lob:`Richtig: ${s.replace('_',b)}`,tipp:'Ist es ein Nomen (der, die, das)? Oder ein Wiewort?'};})},
+    return {type:'choose',q:'Groß oder klein?',fig:gap(s,88),opts:o,ok:o.indexOf(b),tipps:o.map(()=>b===b.toUpperCase()?'Hier passt der, die oder das davor – es ist ein Nomen. Groß oder klein?':'Das Wort sagt, wie etwas ist. Es ist ein Wiewort. Groß oder klein?'),lob:`Richtig: ${s.replace('_',b)}`,tipp:'Ist es ein Nomen (der, die, das)? Oder ein Wiewort?'};})},
   {b:'Wetterbericht',type:'zuord',icon:'sort',txt:'Zuordnen · immer neu',gen:m=>{const W=take(WETTER,4);return [{q:'Wie ist das Wetter? Schiebe das Wiewort zum Bild.',karten:W.map((x,i)=>({t:x[1],k:'w'+i})),ziele:W.map((x,i)=>({k:'w'+i,fig:B(x[0],150)})),lob:'Richtig – der Wetterbericht stimmt!'}];}},
   {b:'Was kann man damit?',type:'choose',n:6,mehr:true,gen:m=>take(BAR,6).map(([q,ok,e,d,vb])=>{const o=shuffle([ok,...d]);
-    return {type:'choose',q,fig:B(e,200),opts:o,ok:o.indexOf(ok),lob:`Richtig: ${q.replace('…',ok)}. Man kann es ${vb}.`,tipp:'-bar heißt: Das kann man …'};})},
+    return {type:'choose',q,fig:B(e,200),opts:o,ok:o.indexOf(ok),tipps:o.map(y=>`Kann man das ${({hörbar:'hören',waschbar:'waschen',lesbar:'lesen',essbar:'essen',trinkbar:'trinken',tragbar:'tragen',lösbar:'lösen',heilbar:'heilen',faltbar:'falten',brennbar:'verbrennen',drehbar:'drehen'})[y]||'so machen'}? Schau auf das Bild.`),lob:`Richtig: ${q.replace('…',ok)}. Man kann es ${vb}.`,tipp:'-bar heißt: Das kann man …'};})},
   {b:'Endungs-Blitz',type:'bblitz',icon:'stern',game:true,gen:m=>{const L={ig:{n:'-ig',c:WF.ns,emo:'🙌',bew:'Arme nach oben'},lich:{n:'-lich',c:'#b06f00',emo:'🧎',bew:'in die Hocke'}};
     const s={L,frage:'-ig oder -lich? Macht die Bewegung!',items:[]};
     s.neu=()=>{const I=shuffle(NSm(m).filter(x=>x.end==='ig')),Li=shuffle(NSm(m).filter(x=>x.end==='lich'));let a=0,b=0;
@@ -1432,7 +1433,7 @@ let ci=-1,S=null,vi=0,cur=null,SET=null;const done={};
 const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s})`;};
 addEventListener('resize',fit);fit();
 document.documentElement.style.setProperty('--theme',PR.farbe);$('titel').textContent=PR.titel;
-function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';}
+function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';/*paket6*/const st=['l0','l1','l2','l3'];for(const c of st){const s=fb.firstElementChild;if(!s||s.offsetHeight<=fb.clientHeight-6)break;fb.classList.remove(...st);fb.classList.add(c);}}
 /* ---------- Übungstypen ---------- */
 const T={};
 T.info=s=>({html:s.html});
@@ -1752,7 +1753,7 @@ T.steps=s=>{if(hHand(s))return handSteps(s);let k=0;const r=()=>{$('stp').innerH
 T.choose=s=>{let sel=-1;const o=()=>[...main.querySelectorAll('.opt')];
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="opts${s.col?' col':''}">${s.opts.map((x,i)=>`<button class="opt${s.zei?' zei':''}" data-i="${i}">${x}</button>`).join('')}</div>`,
     mount(){o().forEach(b=>b.onclick=()=>{sel=+b.dataset.i;o().forEach(x=>x.className='opt'+(s.zei?' zei':'')+(x===b?' sel':''));lueckeFuellen(sel);say();});},
-    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,s.tipp||'Schau noch einmal genau.'];},
+    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,(s.tipps&&s.tipps[sel])||s.tipp||'Schau noch einmal genau.'];},
     solve(){sel=s.ok;o().forEach(x=>{x.classList.remove('sel','wrong');if(+x.dataset.i===s.ok)x.classList.add('right');});lueckeFuellen(s.ok,'ok');}};
   function lueckeFuellen(i,zust){const l=main.querySelector('.lk'),x=s.opts[i];if(!l||x==null||/</.test(x)||x.length>4)return;l.textContent=x;l.className='lk voll'+(zust?' '+zust:'');}};
 T.tap=s=>{const sel=new Set();const ws=()=>[...main.querySelectorAll('.tw')];

@@ -94,6 +94,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 #fb.ok{background:var(--greenbg);color:var(--green);opacity:1}
 #fb.no{background:var(--orangebg);color:var(--orange);opacity:1}
 #fb.info{background:var(--paper);color:var(--ink);opacity:1;font-weight:400}
+#fb.l0{line-height:1.15}#fb.l1{font-size:24px;line-height:1.15}#fb.l2{font-size:21px;line-height:1.12}#fb.l3{font-size:18px;line-height:1.1}
 /* Bausteine */
 .prompt{font-size:42px;font-weight:700;text-align:center;line-height:1.2;max-width:1400px}
 .sub{font-size:30px;color:var(--soft);text-align:center;margin-top:-12px}
@@ -1183,27 +1184,27 @@ Object.assign(EXTRA_T,{
 /* ---------- Gemeinsame Übungen ---------- */
 const exOrdnen={b:'Bilder ordnen',type:'bildreihe',icon:'sort',txt:'Reihenfolge legen · 5 Geschichten',gen:m=>shuffle(GESCH).map(g=>({type:'bildreihe',g,q:'Tippe die Bilder in der richtigen Reihenfolge an.',lob:`Richtig – so stimmt „${g.titel}“!`}))};
 const exSatzBild={b:'Welcher Satz passt?',type:'choose',n:8,gen:m=>take(GESCH.flatMap(g=>[0,1,2,3].map(i=>({g,i,r:kurzS(g,m,i)}))),8).map(({g,i,r})=>{const h=pick(GESCH.filter(x=>x!==g)),f=take(g.falsch.map(x=>x[m?1:0]).concat([0,1,2,3].map(j=>kurzS(h,m,j))),2),o=shuffle([r,...f]);
-  return {type:'choose',q:`Welcher Satz passt zu Bild ${i+1}?`,fig:bildH(g,i,210),opts:o,ok:o.indexOf(r),col:true,lob:'Richtig!',tipp:'Schau genau: Wer ist auf dem Bild? Was passiert?'};})};
+  return {type:'choose',q:`Welcher Satz passt zu Bild ${i+1}?`,fig:bildH(g,i,210),opts:o,ok:o.indexOf(r),col:true,lob:'Richtig!',tipps:o.map(x=>g.falsch.some(y=>y.includes(x))?'Schau genau hin: Das passiert auf diesem Bild nicht.':'Dieser Satz gehört zu einer anderen Geschichte. Wer ist hier zu sehen?'),tipp:'Schau genau: Wer ist auf dem Bild? Was passiert?'};})};
 const exSatzZuord={b:'Satz und Bild',type:'zuord',icon:'sort',txt:'Sätze zuordnen · immer neu',gen:m=>shuffle(GESCH).slice(0,2).map(g=>({q:'Schiebe jeden Satz zu seinem Bild.',karten:SZ(g,m).map((t,i)=>({t,k:'b'+i})),ziele:SZ(g,m).map((t,i)=>({k:'b'+i,fig:bildH(g,i,150)})),lob:'Richtig – alle Sätze passen!'}))};
 /* eindeutige Ablenker: nur Gefühle, die sicher nicht passen */
 const GEFX={fröhlich:['traurig','wütend','ängstlich','müde'],traurig:['fröhlich','stolz'],überrascht:['traurig','müde','stolz'],stolz:['traurig','wütend','ängstlich','müde'],erleichtert:['traurig','wütend','müde'],wütend:['fröhlich','stolz','müde']};
 const fuehlt=g=>g.fuehlt||g.wer;
 const wieFuehlt=(g,i)=>`Wie ${fuehlt(g).includes(' und ')?'fühlen':'fühlt'} sich ${fuehlt(g)} auf Bild ${i+1}?`;
 const exGefuehl={b:'Welches Gefühl?',type:'choose',n:8,gen:m=>take(GESCH.flatMap(g=>g.gefuehl.map((r,i)=>({g,i,r}))),8).map(({g,i,r})=>{const o=shuffle([r,...(g.gefAb?g.gefAb[i]:take(GEFX[r],2))]);
-  return {type:'choose',q:wieFuehlt(g,i),fig:bildH(g,i,260),opts:o.map(w=>`${EMO(GEF[w],60)} ${w}`),ok:o.indexOf(r),lob:`Richtig: ${r}.`,tipp:'Schau auf das Gesicht und darauf, was gerade passiert.'};})};
+  return {type:'choose',q:wieFuehlt(g,i),fig:bildH(g,i,260),opts:o.map(w=>`${EMO(GEF[w],60)} ${w}`),ok:o.indexOf(r),tipps:o.map(w=>`Wärst du in diesem Moment ${w}? Schau auf das Gesicht und was gerade passiert.`),lob:`Richtig: ${r}.`,tipp:'Schau auf das Gesicht und darauf, was gerade passiert.'};})};
 const exGesicht={b:'Gesicht und Wort',type:'zuord',icon:'sort',txt:'Zuordnen · immer neu',gen:m=>[0,1].map(()=>{const W=take(Object.entries(GEF),4);return {q:'Welches Wort passt zum Gesicht?',karten:W.map(([w],i)=>({t:w,k:'g'+i})),ziele:W.map(([w,e],i)=>({k:'g'+i,fig:EMO(e,120)})),lob:'Richtig – alle Gefühle erkannt!'};})};
 const exZeitSort={b:'Jetzt oder früher?',type:'sort',icon:'sort',txt:'Sortieren · immer neu',gen:m=>[{q:'Passt „heute“ oder „gestern“ davor?',cats:[{k:'j',n:'jetzt (heute)',c:'#2f8a5f'},{k:'f',n:'früher (gestern)',c:'#7b4fc4'}],
   items:take(FORM,8).map(([s,j,f],k)=>k%2?{t:f,k:'f',h:'Passt „gestern“ davor? Dann ist es früher.'}:{t:j,k:'j',h:'Passt „heute“ davor? Dann ist es jetzt.'})}]};
 const exZeitForm={b:'Welche Form passt?',type:'choose',n:8,gen:m=>take(FORM,8).map(([s,j,f],k)=>{const frue=k%2===1,o=shuffle([j,f]);
-  return {type:'choose',q:frue?'Erzähle früher (Vergangenheit):':'Erzähle jetzt (Gegenwart):',fig:`<div class="zeitchip ${frue?'f':'j'}">${frue?'⏪ früher':'▶ jetzt'}</div>${gap(s,74)}`,opts:o,ok:o.indexOf(frue?f:j),lob:`Richtig: ${s.replace('___',`<b>${frue?f:j}</b>`)}`,tipp:frue?'Früher: Passt „gestern“ davor?':'Jetzt: Passt „heute“ davor?'};})};
+  return {type:'choose',q:frue?'Erzähle früher (Vergangenheit):':'Erzähle jetzt (Gegenwart):',fig:`<div class="zeitchip ${frue?'f':'j'}">${frue?'⏪ früher':'▶ jetzt'}</div>${gap(s,74)}`,opts:o,ok:o.indexOf(frue?f:j),tipps:o.map(x=>x===j?`„${x}“ passiert jetzt (heute). Gesucht ist: früher (gestern).`:`„${x}“ war früher (gestern). Gesucht ist: jetzt (heute).`),lob:`Richtig: ${s.replace('___',`<b>${frue?f:j}</b>`)}`,tipp:frue?'Früher: Passt „gestern“ davor?':'Jetzt: Passt „heute“ davor?'};})};
 const exZeitPaar={b:'Paare finden',type:'zuord',icon:'sort',txt:'Zuordnen · immer neu',gen:m=>[0,1].map(()=>{const W=take(FORM,4);return {q:'Was gehört zusammen? Jetzt und früher.',karten:W.map((x,i)=>({t:x[2],k:'p'+i})),ziele:W.map((x,i)=>({k:'p'+i,txt:x[1]})),lob:'Richtig – alle Paare gefunden!'};})};
 const exEineZeit={b:'Bleib in einer Zeit',type:'choose',n:6,gen:m=>take(GESCH.flatMap(g=>[0,1,2].map(i=>({g,i}))),6).map(({g,i})=>{const zf=Math.random()<.5,gut=(zf?g.frueher:g.jetzt)[i]+' '+(zf?g.frueher:g.jetzt)[i+1],
   schlecht=(zf?g.frueher:g.jetzt)[i]+' '+(zf?g.jetzt:g.frueher)[i+1],o=shuffle([gut,schlecht]);
-  return {type:'choose',q:'Welcher Text bleibt in einer Zeit?',fig:`<div class="bfl">${bildH(g,i,165)}${bildH(g,i+1,165)}</div>`,opts:o,ok:o.indexOf(gut),col:true,lob:'Richtig – der Text bleibt in einer Zeit.',tipp:'Lies die Verben: Sind beide jetzt oder beide früher?'};})};
+  return {type:'choose',q:'Welcher Text bleibt in einer Zeit?',fig:`<div class="bfl">${bildH(g,i,165)}${bildH(g,i+1,165)}</div>`,opts:o,ok:o.indexOf(gut),col:true,tipps:o.map(()=>`Hier spielt der erste Satz ${zf?'früher':'jetzt'} und der zweite ${zf?'jetzt':'früher'}. Das passt nicht zusammen.`),lob:'Richtig – der Text bleibt in einer Zeit.',tipp:'Lies die Verben: Sind beide jetzt oder beide früher?'};})};
 const XC=['#7b4fc4','#2563a8','#b8730a','#0f7c8a'];
 const exErzWort={b:'Welches Erzählwort?',type:'choose',n:8,gen:m=>take(GESCH.flatMap(g=>[0,1,2,3].map(i=>({g,i}))),8).map(({g,i})=>{const pos=i===0?'anfang':i===3?'ende':'mitte',r=pick(ANF[pos].filter(w=>w!=='Zum Glück')),
     o=shuffle([r,...['anfang','mitte','ende'].filter(p=>p!==pos).map(p=>pick(ANF[p].filter(w=>w!=='Zum Glück')))]);
-    return {type:'choose',q:`Mit welchem Wort erzählst du Bild ${i+1}?`,fig:leiste(g,130,i),opts:o,ok:o.indexOf(r),lob:`Richtig – ${pos==='anfang'?'so fängt man an':pos==='ende'?'so hört man auf':'so geht es weiter'}.`,tipp:i===0?'Bild 1 ist der Anfang.':i===3?'Das letzte Bild ist das Ende.':'Dieses Bild ist in der Mitte.'};})};
+    return {type:'choose',q:`Mit welchem Wort erzählst du Bild ${i+1}?`,fig:leiste(g,130,i),opts:o,ok:o.indexOf(r),tipps:o.map(w=>{const p=Object.keys(ANF).find(k=>ANF[k].includes(w));return `„${w}“ passt ${({anfang:'an den Anfang',mitte:'in die Mitte',ende:'ans Ende'})[p]}. Wo steht Bild ${i+1}?`;}),lob:`Richtig – ${pos==='anfang'?'so fängt man an':pos==='ende'?'so hört man auf':'so geht es weiter'}.`,tipp:i===0?'Bild 1 ist der Anfang.':i===3?'Das letzte Bild ist das Ende.':'Dieses Bild ist in der Mitte.'};})};
 const exAnfSort={b:'Anfang, Mitte, Ende',type:'sort',icon:'sort',txt:'Sortieren',gen:m=>[{q:'Wohin passt das Erzählwort?',cats:[{k:'a',n:'Anfang',c:XC[1]},{k:'m',n:'Mitte',c:XC[2]},{k:'e',n:'Ende',c:XC[3]}],
     items:[...ANF.anfang.map(t=>({t,k:'a',h:'Damit fängt eine Geschichte an.'})),...ANF.mitte.map(t=>({t,k:'m',h:'Damit geht es weiter.'})),{t:'Am Ende',k:'e',h:'Damit hört eine Geschichte auf.'},{t:'Zum Schluss',k:'e',h:'Damit hört eine Geschichte auf.'}]}]};
 const infoZeit=`<div class="prompt">Jetzt oder früher?</div><div class="zeittab"><div class="j"><h3>▶ jetzt (Gegenwart)</h3><p>Mia <b>lässt</b> den Drachen steigen.</p><p>Plötzlich <b>kommt</b> ein Wind.</p><p>Mia <b>ist</b> traurig.</p></div>
@@ -1275,7 +1276,7 @@ const ETHEMEN=[
  mit:[{q:'Was seht ihr auf Bild 3?',fig:bildH(D,2,300),get steps(){return [{f:'Wer ist zu sehen?',o:['Papa','Mia','Tom'],ok:1,a:'Mia.'},{f:'Wo ist Mia?',o:['unter einem Baum','im Haus','am Meer'],ok:0,a:'Unter einem Baum.'},{f:'Was passiert?',o:[`Der Drachen ${MEHR?'flog':'fliegt'} hoch.`,`Der Drachen ${MEHR?'hing':'hängt'} im Baum fest.`],ok:1,a:'Der Drachen steckt fest.'},{f:'Wie fühlt sich Mia?',o:['traurig','fröhlich'],ok:0,a:`Sie ${MEHR?'war':'ist'} traurig.`}];}}],
  ex:[exOrdnen,
   {b:'Wer und wo?',type:'choose',n:6,gen:m=>take(GESCH.flatMap(g=>[['wer',g],['wo',g]]),6).map(([f,g])=>{const r=g[f],o=shuffle([r,...take(GESCH.filter(x=>x[f]!==r).map(x=>x[f]),2)]);
-    return {type:'choose',q:f==='wer'?'Wer spielt in der Geschichte mit?':'Wo spielt die Geschichte?',fig:leiste(g,140),opts:o,ok:o.indexOf(r),lob:`Richtig: ${r}.`,tipp:'Schau auf alle Bilder.'};})},
+    return {type:'choose',q:f==='wer'?'Wer spielt in der Geschichte mit?':'Wo spielt die Geschichte?',fig:leiste(g,140),opts:o,ok:o.indexOf(r),tipps:o.map(x=>`„${x}“ passt zu einer anderen Geschichte. Schau auf alle Bilder.`),lob:`Richtig: ${r}.`,tipp:'Schau auf alle Bilder.'};})},
   {b:'Bild-Detektive',type:'bilddetektiv',icon:'lupe',game:true,gen:m=>[{type:'bilddetektiv'}]}]},
 
 /* ===== 2 Der rote Faden ===== */
@@ -1311,7 +1312,7 @@ const ETHEMEN=[
  mit:[{q:'Welche Stichwörter passen zu Bild 2?',fig:bildH(D,1,280),steps:[gFrage('Was ist auf Bild 2 wichtig?','Der Wind – der Drachen fliegt weg.',['Mia hat ein rotes Kleid.','Die Sonne scheint.'],'Wind und Drachen sind wichtig.'),gFrage('Welche Stichwörter passen?','Wind · davon',['Mia · rot','Baum · Papa'],'Stichwörter: Wind · davon'),'Mehr braucht man nicht auf die Karte zu schreiben.']}],
  ex:[
   {b:'Stichwörter finden',type:'choose',n:8,gen:m=>take(GESCH.flatMap(g=>[0,1,2,3].map(i=>({g,i}))),8).map(({g,i})=>{const r=g.stich[i],o=shuffle([r,...take(g.stich.filter((x,j)=>j!==i),2)]);
-    return {type:'choose',q:`Welche Stichwörter passen zu Bild ${i+1}?`,fig:bildH(g,i,260),opts:o,ok:o.indexOf(r),lob:`Richtig: ${r}.`,tipp:'Was passiert genau auf diesem Bild?'};})},
+    return {type:'choose',q:`Welche Stichwörter passen zu Bild ${i+1}?`,fig:bildH(g,i,260),opts:o,ok:o.indexOf(r),lob:`Richtig: ${r}.`,tipps:o.map(x=>`„${x}“ passt zu Bild ${g.stich.indexOf(x)+1}. Hier siehst du Bild ${i+1}.`),tipp:'Was passiert genau auf diesem Bild?'};})},
   {b:'Mit Stichwortkarte erzählen',type:'erzaehl',icon:'mit',txt:'Erzählen · 5 Geschichten',gen:m=>shuffle(GESCH).map(g=>({type:'erzaehl',fig:`<div class="skarte klein">${g.stich.map((w,i)=>`<div>${bildH(g,i,140)}<b>${w}</b></div>`).join('')}</div>`,
     frage:`Erzähle frei: „${g.titel}“`,tipps:['blick','frei'],leise:'Kurz auf die Karte schauen – dann die Kinder anschauen.'}))},
   blitzGut(['blick','frei'],'Gut erzählt?')],
@@ -1327,7 +1328,7 @@ const ETHEMEN=[
  mit:[{q:'Wie fühlt sich Mia auf Bild 4?',fig:bildH(D,3,280),get steps(){return [{f:'Was passiert auf Bild 4?',o:[`Papa ${MEHR?'holte':'holt'} den Drachen herunter.`,`Mia ${MEHR?'weinte':'weint'}.`],ok:0,a:'Der Drachen ist wieder da.'},{f:'Wie fühlt sich Mia?',o:['traurig','erleichtert und froh'],ok:1,a:`Mia ${MEHR?'war':'ist'} erleichtert und froh.`},{f:'Mit welcher Stimme sagt Mia „Danke, Papa!“?',o:['mit froher Stimme','mit trauriger Stimme'],ok:0,a:`Mia ${MEHR?'rief':'ruft'}: „Danke, Papa!“`},'Sprecht es gemeinsam mit froher Stimme.'];}}],
  ex:[exGefuehl,
   {b:'Was sagt die Figur?',type:'choose',n:8,gen:m=>take(GESCH.flatMap(g=>[0,1,2,3].map(i=>({g,i}))),8).map(({g,i})=>{const r=g.rede[i],o=shuffle([r,...take(g.rede.filter((x,j)=>j!==i),2)]);
-    return {type:'choose',q:`Was sagt ${g.wer.includes(' und ')?'ein Kind':g.wer} auf Bild ${i+1}?`,fig:bildH(g,i,220),opts:o,ok:o.indexOf(r),lob:'Richtig! Sprecht es mit passender Stimme.',tipp:'Was passiert gerade? Wie fühlt sich das Kind?'};})},
+    return {type:'choose',q:`Was sagt ${g.wer.includes(' und ')?'ein Kind':g.wer} auf Bild ${i+1}?`,fig:bildH(g,i,220),opts:o,ok:o.indexOf(r),tipps:o.map(x=>`Das passt besser zu Bild ${g.rede.indexOf(x)+1}. Was passiert gerade auf Bild ${i+1}?`),lob:'Richtig! Sprecht es mit passender Stimme.',tipp:'Was passiert gerade? Wie fühlt sich das Kind?'};})},
   {b:'Gefühle-Karten',type:'gefkarte',icon:'stern',game:true,gen:m=>[{type:'gefkarte'}]}]},
 
 /* ===== 6 Jetzt oder früher ===== */
@@ -1411,7 +1412,7 @@ let ci=-1,S=null,vi=0,cur=null,SET=null;const done={};
 const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s})`;};
 addEventListener('resize',fit);fit();
 document.documentElement.style.setProperty('--theme',PR.farbe);$('titel').textContent=PR.titel;
-function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';}
+function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';/*paket6*/const st=['l0','l1','l2','l3'];for(const c of st){const s=fb.firstElementChild;if(!s||s.offsetHeight<=fb.clientHeight-6)break;fb.classList.remove(...st);fb.classList.add(c);}}
 /* ---------- Übungstypen ---------- */
 const T={};
 T.info=s=>({html:s.html});
@@ -1731,7 +1732,7 @@ T.steps=s=>{if(hHand(s))return handSteps(s);let k=0;const r=()=>{$('stp').innerH
 T.choose=s=>{let sel=-1;const o=()=>[...main.querySelectorAll('.opt')];
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="opts${s.col?' col':''}">${s.opts.map((x,i)=>`<button class="opt${s.zei?' zei':''}" data-i="${i}">${x}</button>`).join('')}</div>`,
     mount(){o().forEach(b=>b.onclick=()=>{sel=+b.dataset.i;o().forEach(x=>x.className='opt'+(s.zei?' zei':'')+(x===b?' sel':''));lueckeFuellen(sel);say();});},
-    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,s.tipp||'Schau noch einmal genau.'];},
+    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,(s.tipps&&s.tipps[sel])||s.tipp||'Schau noch einmal genau.'];},
     solve(){sel=s.ok;o().forEach(x=>{x.classList.remove('sel','wrong');if(+x.dataset.i===s.ok)x.classList.add('right');});lueckeFuellen(s.ok,'ok');}};
   function lueckeFuellen(i,zust){const l=main.querySelector('.lk'),x=s.opts[i];if(!l||x==null||/</.test(x)||x.length>4)return;l.textContent=x;l.className='lk voll'+(zust?' '+zust:'');}};
 T.tap=s=>{const sel=new Set();const ws=()=>[...main.querySelectorAll('.tw')];

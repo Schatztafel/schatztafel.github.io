@@ -93,6 +93,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 #fb.ok{background:var(--greenbg);color:var(--green);opacity:1}
 #fb.no{background:var(--orangebg);color:var(--orange);opacity:1}
 #fb.info{background:var(--paper);color:var(--ink);opacity:1;font-weight:400}
+#fb.l0{line-height:1.15}#fb.l1{font-size:24px;line-height:1.15}#fb.l2{font-size:21px;line-height:1.12}#fb.l3{font-size:18px;line-height:1.1}
 /* Bausteine */
 .prompt{font-size:42px;font-weight:700;text-align:center;line-height:1.2;max-width:1400px}
 .sub{font-size:30px;color:var(--soft);text-align:center;margin-top:-12px}
@@ -456,28 +457,29 @@ const sortPool=(typen,n)=>{const p=[];
   if(typen.includes('A'))take(ADJ_ALLE,6).forEach(x=>p.push({t:x,k:'A'}));
   return take(p,n).map(x=>Object.assign(x,{h:PROBE}));};
 const gSort=(typen,n)=>[{type:'sort',q:'Wohin gehört das Wort?',upper:true,cats:typen.map(k=>({k,n:MEHRZ[k],c:WA[k].c})),items:sortPool(typen,n)}];
+const PROBEN={N:'Bei einem Nomen passt der, die oder das davor. Probiere es!',V:'Bei einem Verb kannst du sagen: ich …, wir …. Probiere es!',A:'Bei einem Adjektiv kannst du sagen: Es ist …. Probiere es!'};
 const gWelche=(typen,n)=>{const ts=typen.length>1?typen:['N','V','A'];return take(sortPool(ts,30),n).map(it=>({type:'choose',q:'Welche Wortart ist das?',fig:wortKarte(it.t),
-  opts:ts.map(k=>`<span style="color:${WA[k].c}">${WA[k].n}</span>`),ok:ts.indexOf(it.k),tipp:PROBE}));};
+  opts:ts.map(k=>`<span style="color:${WA[k].c}">${WA[k].n}</span>`),ok:ts.indexOf(it.k),tipps:ts.map(k=>PROBEN[k]),tipp:PROBE}));};
 const gFinden=(k,n,q)=>take(mitTag(k),n).map(s=>Object.assign({type:'tap',q:q||`Tippe alle ${MEHRZ[k]} an.`,farbe:WA[k].c,lob:`Richtig – alle ${MEHRZ[k]} gefunden!`},bankToks(s,k)));
 const gMixFinden=(typen,n)=>Array.from({length:n},()=>pick(typen)).map(k=>gFinden(k,1)[0]);
-const gArtikel=n=>take(NOMEN,n).map(([a,w,,e])=>({type:'choose',q:'der, die oder das?',fig:`<div class="fig">${e?`<span class="emo" style="font-size:120px">${e}</span>`:''}<div class="satz">___ ${esc(w)}</div></div>`,opts:['der','die','das'],ok:['der','die','das'].indexOf(a),lob:`${a} ${w}`}));
+const gArtikel=n=>take(NOMEN,n).map(([a,w,,e])=>({type:'choose',q:'der, die oder das?',fig:`<div class="fig">${e?`<span class="emo" style="font-size:120px">${e}</span>`:''}<div class="satz">___ ${esc(w)}</div></div>`,opts:['der','die','das'],ok:['der','die','das'].indexOf(a),tipps:['der','die','das'].map(x=>x==='die'?`Man sagt „ein ${w}“, nicht „eine“. Also der oder das?`:a==='die'?`Man sagt „eine ${w}“. Welcher Begleiter passt zu „eine“?`:`„Ein ${w}“ stimmt. Aber klingt „${x} ${w}“ richtig? Sprich beides laut.`),lob:`${a} ${w}`}));
 const gMehrzahl=n=>take(NOMEN,n).map(([a,w,pl,e])=>{const falsch=[...new Set([w+'e',w+'en',w+'s',w+'er',umlaut(w)+'e',w+'n',umlaut(w)+'er'])].filter(x=>x!==pl&&x!==w);
-  const o=shuffle([pl,...take(falsch,2)]);return {type:'choose',q:'Einzahl und Mehrzahl',fig:`<div class="fig">${e?`<span class="emo" style="font-size:100px">${e}</span>`:''}<div class="satz">${a} ${esc(w)} → die …</div>${e?`<span class="emo" style="font-size:80px">${e}${e}${e}</span>`:''}</div>`,opts:o.map(x=>'die '+esc(x)),ok:o.indexOf(pl),lob:`die ${pl}`};});
+  const o=shuffle([pl,...take(falsch,2)]);return {type:'choose',q:'Einzahl und Mehrzahl',fig:`<div class="fig">${e?`<span class="emo" style="font-size:100px">${e}</span>`:''}<div class="satz">${a} ${esc(w)} → die …</div>${e?`<span class="emo" style="font-size:80px">${e}${e}${e}</span>`:''}</div>`,opts:o.map(x=>'die '+esc(x)),ok:o.indexOf(pl),tipps:o.map(x=>{const um=t=>t.startsWith(umlaut(w))&&umlaut(w)!==w;if(um(pl)&&!um(x))return 'Der Selbstlaut verändert sich: Er bekommt Pünktchen.';if(!um(pl)&&um(x))return 'Hier braucht der Selbstlaut keine Pünktchen.';return `Sprich laut: „viele …“. Am Ende hörst du nicht -${esc(x.slice(w.length))}.`;}),lob:`die ${pl}`};});
 const gGross=n=>take(mitTag('N').filter(s=>{const p=parse(s);return !isTag(p.words[0],'N');}),n).map(s=>Object.assign({type:'tap',q:'Welche Wörter sind Nomen? Tippe sie an – dann werden sie groß.',klein:true,farbe:FARBE.N,lob:'Nomen schreibe ich groß!'},bankToks(s,'N')));
 const SUBJ=['er','sie','Lea','Ben','Oma'];
 const gPerson=n=>take(VERBEN.filter(v=>new Set(v.slice(1,4)).size===3),n).map(v=>{const p=rnd(3),wer=p===0?'ich':p===1?'du':pick(SUBJ);const o=shuffle(v.slice(1,4));
-  return {type:'choose',q:'Welche Form passt?',fig:`<div class="satz">${esc(cap(wer))} ___ <span style="color:var(--soft);font-size:.7em">(${v[0]})</span></div>`,opts:o.map(esc),ok:o.indexOf(v[p+1]),lob:`${cap(wer)} ${v[p+1]}.`,tipp:'Sprich es leise: ich …, du …, er …'};});
+  return {type:'choose',q:'Welche Form passt?',fig:`<div class="satz">${esc(cap(wer))} ___ <span style="color:var(--soft);font-size:.7em">(${v[0]})</span></div>`,opts:o.map(esc),ok:o.indexOf(v[p+1]),tipps:o.map(x=>`„${esc(x)}“ sagt man mit „${['ich','du','er'][v.indexOf(x,1)-1]}“. Hier steht aber „${esc(wer)}“.`),lob:`${cap(wer)} ${v[p+1]}.`,tipp:'Sprich es leise: ich …, du …, er …'};});
 const gGrundform=n=>take(VERBEN,n).map(v=>{const f=pick([v[2],v[3]]),o=shuffle([...new Set([v[0],v[1],v[3]])]);
-  return {type:'choose',q:`Wie heißt die Grundform von „${f}“?`,fig:`<div class="satz" style="color:${FARBE.V}">${esc(f)}</div>`,opts:o.map(esc),ok:o.indexOf(v[0]),lob:`Die Grundform ist „${v[0]}“.`,tipp:'Die Grundform endet meistens auf -en: wir …'};});
+  return {type:'choose',q:`Wie heißt die Grundform von „${f}“?`,fig:`<div class="satz" style="color:${FARBE.V}">${esc(f)}</div>`,opts:o.map(esc),ok:o.indexOf(v[0]),tipps:o.map(x=>x===v[1]?`„${esc(x)}“ sagt man mit „ich“. Die Grundform passt zu „wir“.`:`„${esc(x)}“ sagt man mit „er“. Die Grundform passt zu „wir“.`),lob:`Die Grundform ist „${v[0]}“.`,tipp:'Die Grundform endet meistens auf -en: wir …'};});
 const gStamm=n=>take(REGEL.filter(v=>v[4].length>2),n).map(v=>{const st=v[4],o=shuffle([st,st.slice(0,-1),v[3]]);
-  return {type:'choose',q:'Welcher Teil bleibt immer gleich?',fig:`<div class="bsp"><div class="satz m">ich ${v[1]} · du ${v[2]} · er ${v[3]}</div></div>`,opts:o.map(esc),ok:o.indexOf(st),
+  return {type:'choose',q:'Welcher Teil bleibt immer gleich?',fig:`<div class="bsp"><div class="satz m">ich ${v[1]} · du ${v[2]} · er ${v[3]}</div></div>`,opts:o.map(esc),ok:o.indexOf(st),tipps:o.map(x=>x===v[3]?'Das -t am Ende steht nur bei „er“. Was ist in allen Formen gleich?':'Da fehlt noch ein Buchstabe, der in allen Formen vorkommt.'),
     lob:`„${st}“ ist der Wortstamm: ${st}-e, ${st}-st, ${st}-t.`};});
 const gWasTun=n=>take(VERBEN,n).map(v=>{const o=shuffle([v[0],pick(NOMEN)[1],pick(ADJ_ALLE)]);
-  return {type:'choose',q:'Welches Wort ist ein Verb?',sub:'',opts:o.map(x=>esc(x.toUpperCase())),ok:o.indexOf(v[0]),lob:`ich ${v[1]}, wir ${v[0]} – ein Verb!`,tipp:'Probe: Kann man „ich …“ davor sagen?'};});
+  return {type:'choose',q:'Welches Wort ist ein Verb?',sub:'',opts:o.map(x=>esc(x.toUpperCase())),ok:o.indexOf(v[0]),tipps:o.map(x=>{const n=NOMEN.find(n=>n[1]===x);return n?`Man sagt: ${n[0]} ${esc(x)}. Das ist ein Nomen.`:`Man sagt: Es ist ${esc(x)}. Das ist ein Adjektiv.`;}),lob:`ich ${v[1]}, wir ${v[0]} – ein Verb!`,tipp:'Probe: Kann man „ich …“ davor sagen?'};});
 const gGegenteil=n=>take(ADJ,n).map(p=>{const [a,b]=Math.random()<.5?p:[p[1],p[0]];const andere=ADJ.filter(x=>x!==p&&!x.includes(a)&&!x.includes(b)).flat();const o=shuffle([b,...take(andere,2)]);
-  return {type:'choose',q:'Was ist das Gegenteil?',fig:`<div class="satz" style="color:${FARBE.A}">${esc(a)} ↔ ?</div>`,opts:o.map(esc),ok:o.indexOf(b),lob:`${a} ↔ ${b}`};});
+  return {type:'choose',q:'Was ist das Gegenteil?',fig:`<div class="satz" style="color:${FARBE.A}">${esc(a)} ↔ ?</div>`,opts:o.map(esc),ok:o.indexOf(b),tipps:o.map(x=>{const q=ADJ.find(r=>r.includes(x));return `Das Gegenteil von „${esc(x)}“ ist „${esc(q[q.indexOf(x)?0:1])}“ – nicht „${esc(a)}“.`;}),lob:`${a} ↔ ${b}`};});
 const gWieIst=n=>take(WIE,n).map(([e,s,a,auch])=>{const o=shuffle([a,...take(ADJ_ALLE.filter(x=>x!==a&&!auch.includes(x)&&!WIE.some(w=>w[1]===s&&w[2]===x)),2)]);
-  return {type:'choose',q:'Wie ist es?',fig:`<div class="fig"><span class="emo">${e}</span><div class="satz">${esc(s)} …</div></div>`,opts:o.map(esc),ok:o.indexOf(a),lob:`${s} ${a}.`};});
+  return {type:'choose',q:'Wie ist es?',fig:`<div class="fig"><span class="emo">${e}</span><div class="satz">${esc(s)} …</div></div>`,opts:o.map(esc),ok:o.indexOf(a),tipps:o.map(x=>`„${esc(s)} ${esc(x)}“ – stimmt das? Schau auf das Bild.`),lob:`${s} ${a}.`};});
 const tblW=`<div class="tbl"><div style="--k:${FARBE.N}"><h3>Nomen</h3><p>Hund · Oma · Ball</p><p style="color:var(--soft);font-size:28px">Probe: der, die, das</p></div><div style="--k:${FARBE.V}"><h3>Verben</h3><p>spielen · lacht</p><p style="color:var(--soft);font-size:28px">Probe: ich … / wir …</p></div><div style="--k:${FARBE.A}"><h3>Adjektive</h3><p>klein · rot · schnell</p><p style="color:var(--soft);font-size:28px">Probe: Wie ist es?</p></div></div>`;
 const farbSatz=t=>t.map(([w,k])=>k?`<span class="wort ${k}">${w}</span>`:w).join(' ');
 /* Spiele */
@@ -575,7 +577,7 @@ let ci=-1,S=null,vi=0,cur=null,SET=null;const done={};
 const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s})`;};
 addEventListener('resize',fit);fit();
 document.documentElement.style.setProperty('--theme',PR.farbe);$('titel').textContent=PR.titel;
-function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg||'';}
+function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';/*paket6*/const st=['l0','l1','l2','l3'];for(const c of st){const s=fb.firstElementChild;if(!s||s.offsetHeight<=fb.clientHeight-6)break;fb.classList.remove(...st);fb.classList.add(c);}}
 /* ---------- Übungstypen ---------- */
 const T={};
 T.info=s=>({html:s.html});
@@ -895,7 +897,7 @@ T.steps=s=>{if(hHand(s))return handSteps(s);let k=0;const r=()=>{$('stp').innerH
 T.choose=s=>{let sel=-1;const o=()=>[...main.querySelectorAll('.opt')];
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="opts${s.col?' col':''}">${s.opts.map((x,i)=>`<button class="opt${s.zei?' zei':''}" data-i="${i}">${x}</button>`).join('')}</div>`,
     mount(){o().forEach(b=>b.onclick=()=>{sel=+b.dataset.i;o().forEach(x=>x.className='opt'+(s.zei?' zei':'')+(x===b?' sel':''));say();});},
-    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});return sel===s.ok?[true,s.lob||'']:[false,s.tipp||'Schau noch einmal genau.'];},
+    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});return sel===s.ok?[true,s.lob||'']:[false,(s.tipps&&s.tipps[sel])||s.tipp||'Schau noch einmal genau.'];},
     solve(){sel=s.ok;o().forEach(x=>{x.classList.remove('sel','wrong');if(+x.dataset.i===s.ok)x.classList.add('right');});}};};
 T.tap=s=>{const sel=new Set();const ws=()=>[...main.querySelectorAll('.tw')];
   const zeig=(w,i)=>s.klein&&!sel.has(i)&&!(i===0)?w.w.charAt(0).toLowerCase()+w.w.slice(1):w.w;

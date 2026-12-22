@@ -94,6 +94,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 #fb.ok{background:var(--greenbg);color:var(--green);opacity:1}
 #fb.no{background:var(--orangebg);color:var(--orange);opacity:1}
 #fb.info{background:var(--paper);color:var(--ink);opacity:1;font-weight:400}
+#fb.l0{line-height:1.15}#fb.l1{font-size:24px;line-height:1.15}#fb.l2{font-size:21px;line-height:1.12}#fb.l3{font-size:18px;line-height:1.1}
 /* Bausteine */
 .prompt{font-size:42px;font-weight:700;text-align:center;line-height:1.2;max-width:1400px}
 .sub{font-size:30px;color:var(--soft);text-align:center;margin-top:-12px}
@@ -1199,9 +1200,9 @@ const ZUS=[['durst','trinken'],['froh','gut'],['traurig','nichtgut','entschuldig
 const aehnlich=(a,b)=>a.e===b.e||ZUS.some(g=>g.includes(a.id)&&g.includes(b.id));
 const ablenker=(w,pool,n)=>take(pool.filter(x=>x.id!==w.id&&!aehnlich(w,x)),n);
 const bildWahl=(w,pool)=>{const o=shuffle([w,...ablenker(w,pool,2)]);
- return {type:'choose',q:'Welches Bild passt?',fig:`<div class="dzf">${deH(w,84)}${ue(w)}</div>`,opts:o.map(x=>bildH(x,120)),ok:o.indexOf(w),lob:`Richtig: ${deT(w)}`,tipp:'Sprich es noch einmal. Schau dir die Bilder genau an.'};};
+ return {type:'choose',q:'Welches Bild passt?',fig:`<div class="dzf">${deH(w,84)}${ue(w)}</div>`,opts:o.map(x=>bildH(x,120)),ok:o.indexOf(w),tipps:o.map(x=>`Dieses Bild zeigt: „${deT(x)}“ – such weiter.`),lob:`Richtig: ${deT(w)}`,tipp:'Sprich es noch einmal. Schau dir die Bilder genau an.'};};
 const wortWahl=(w,pool,q)=>{const o=shuffle([w,...ablenker(w,pool,2)]);
- return {type:'choose',q:q||'Was ist das?',fig:`<div class="dzf">${bildH(w,170)}</div>`,opts:o.map(x=>deH(x)),ok:o.indexOf(w),col:o.some(x=>x.de.length>13),lob:`Richtig: ${deT(w)}`,tipp:'Schau genau auf das Bild.'};};
+ return {type:'choose',q:q||'Was ist das?',fig:`<div class="dzf">${bildH(w,170)}</div>`,opts:o.map(x=>deH(x)),ok:o.indexOf(w),tipps:o.map(x=>`„${deT(x)}“ passt nicht zum Bild – schau noch einmal.`),col:o.some(x=>x.de.length>13),lob:`Richtig: ${deT(w)}`,tipp:'Schau genau auf das Bild.'};};
 const NAMEN=['Mia','Ali','Olena','Emre','Lea','Amir','Sara','Luca','Ayla','Noah'];
 const satzBau=(w,txt)=>{const s=txt||w.de,ohne=s.replace(/[.?!]$/,'');
  return {type:'build',q:`<div class="dzf" style="gap:20px">${bildH(w,90)}<span>Lege den Satz.</span>${ue(w)}</div>`,cards:ohne.split(' '),ans:[s],punct:false,lob:`Richtig: ${s}`,tipp:'Sprich den Satz leise. Welches Wort kommt zuerst?'};};
@@ -1306,10 +1307,10 @@ const DTHEMEN=[
   {b:'Welches Bild passt?',type:'choose',n:6,gen:m=>{const P=vis(S_ALLE,m);return take(P,6).map(w=>bildWahl(w,P));}},
   {b:'Was ist das?',type:'choose',n:6,gen:m=>{const P=vis(S_ALLE,m);return take(P,6).map(w=>wortWahl(w,P));}},
   {b:'der, die oder das?',type:'choose',n:8,gen:m=>take(vis(S_ALLE,m),8).map(w=>{const o=['der','die','das'];
-    return {type:'choose',q:'der, die oder das?',fig:`<div class="dzf">${bildH(w,140)}${gap('_ '+w.de,96)}${ue(w)}</div>`,opts:o.map(a=>`<span class="art ${a}">${a}</span>`),ok:o.indexOf(w.a),lob:`Richtig: <span class="art ${w.a}">${w.a}</span> ${w.de}`,tipp:'Wie sagt man es? Schau im Wortspeicher nach: Die Farbe hilft.'};})},
+    return {type:'choose',q:'der, die oder das?',fig:`<div class="dzf">${bildH(w,140)}${gap('_ '+w.de,96)}${ue(w)}</div>`,opts:o.map(a=>`<span class="art ${a}">${a}</span>`),ok:o.indexOf(w.a),tipps:o.map(a=>`Nicht „${a} ${w.de}“. Schau im Wortspeicher: Die Farbe hilft.`),lob:`Richtig: <span class="art ${w.a}">${w.a}</span> ${w.de}`,tipp:'Wie sagt man es? Schau im Wortspeicher nach: Die Farbe hilft.'};})},
   {b:'Ich brauche …',type:'build',n:4,gen:m=>take(vis(S_ALLE,m),4).map(w=>satzBau(w,`Ich brauche ${akk[w.a]} ${w.de}.`))},
   {b:'einen, eine oder ein?',type:'choose',n:6,mehr:true,gen:m=>take(vis(S_ALLE,m),6).map(w=>{const o=['einen','eine','ein'];
-    return {type:'choose',q:'Was passt?',fig:`<div class="dzf">${bildH(w,120)}${gap(`Ich brauche _ ${w.de}.`,72)}</div>`,opts:o,ok:o.indexOf(akk[w.a]),lob:`Richtig: ${w.a} ${w.de} → Ich brauche ${akk[w.a]} ${w.de}.`,tipp:'der → einen · die → eine · das → ein'};})},
+    return {type:'choose',q:'Was passt?',fig:`<div class="dzf">${bildH(w,120)}${gap(`Ich brauche _ ${w.de}.`,72)}</div>`,opts:o,ok:o.indexOf(akk[w.a]),tipps:o.map(x=>`„${x}“ passt zu Wörtern mit „${Object.keys(akk).find(k=>akk[k]===x)}“. Hier heißt es: ${w.a} ${w.de}.`),lob:`Richtig: ${w.a} ${w.de} → Ich brauche ${akk[w.a]} ${w.de}.`,tipp:'der → einen · die → eine · das → ein'};})},
   {b:'Was fehlt?',type:'kim',icon:'stern',game:true,gen:m=>[{pool:()=>vis(S_ALLE,m),n:m?8:6}]}]},
 
 /* ===== 4 Wichtige Sätze ===== */
@@ -1349,9 +1350,9 @@ const DTHEMEN=[
  ex:[
   {b:'Wie viele?',type:'choose',n:6,gen:m=>{const max=m?20:10,Z=take([...Array(max)].map((_,i)=>i+1),6);
     return Z.map(n=>{const w=WB['z'+n],nb=shuffle([n-2,n-1,n+1,n+2].filter(x=>x>=1&&x<=max)).slice(0,2),o=shuffle([n,...nb]).map(x=>WB['z'+x]);
-     return {type:'choose',q:'Wie viele sind das?',fig:zaehlBild(n,pick(ZEMO)),opts:o.map(x=>esc(x.de)),ok:o.indexOf(w),lob:`Richtig: ${n} – ${w.de}`,tipp:'Zählt noch einmal langsam und zeigt auf jedes Bild.'};});}},
+     return {type:'choose',q:'Wie viele sind das?',fig:zaehlBild(n,pick(ZEMO)),opts:o.map(x=>esc(x.de)),ok:o.indexOf(w),tipps:o.map(x=>`${cap(x.de)} ist zu ${o.indexOf(x)<0||+x.id.slice(1)>n?'viel':'wenig'}. Zählt noch einmal langsam.`),lob:`Richtig: ${n} – ${w.de}`,tipp:'Zählt noch einmal langsam und zeigt auf jedes Bild.'};});}},
   {b:'Welche Zahl?',type:'choose',n:6,gen:m=>{const max=m?20:10;return take([...Array(max+1)].map((_,i)=>i),6).map(n=>{const w=WB['z'+n],nb=take([...Array(max+1)].map((_,i)=>i).filter(x=>x!==n),2),o=shuffle([n,...nb]);
-     return {type:'choose',q:'Welche Zahl ist das?',fig:`<div class="dzf">${deH(w,110)}${ue(w)}</div>`,opts:o.map(String),zei:true,ok:o.indexOf(n),lob:`Richtig: ${w.de} – ${n}`,tipp:'Sprich die Zahl leise. Zähl bis dahin.'};});}},
+     return {type:'choose',q:'Welche Zahl ist das?',fig:`<div class="dzf">${deH(w,110)}${ue(w)}</div>`,opts:o.map(String),zei:true,ok:o.indexOf(n),tipps:o.map(x=>`${x} heißt: ${WB['z'+x].de}. Such weiter.`),lob:`Richtig: ${w.de} – ${n}`,tipp:'Sprich die Zahl leise. Zähl bis dahin.'};});}},
   {b:'Welche Farbe?',type:'choose',n:6,gen:m=>{const P=vis(FARBEN,m);return take(P,6).map(w=>wortWahl(w,P,'Welche Farbe ist das?'));}},
   {b:'Farben-Jagd',type:'zeigt',icon:'stern',game:true,gen:m=>{const s={frage:'Sucht im Klassenraum! Zeigt etwas in dieser Farbe.',start:EMO('🔍',170),loesKnopf:'👁 Farbe sagen'};
     s.neu=()=>{s.items=shuffle(vis(FARBEN,m).filter(w=>w.id!=='f_bunt')).slice(0,8).map(w=>({fig:bildH(w,200),auf:'Zeigt etwas, das so aussieht!',loes:`<span>${esc(w.de)}</span>${ue(w)}`}));};s.neu();return [s];}},
@@ -1431,7 +1432,7 @@ let ci=-1,S=null,vi=0,cur=null,SET=null;const done={};
 const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s})`;};
 addEventListener('resize',fit);fit();
 document.documentElement.style.setProperty('--theme',PR.farbe);$('titel').textContent=PR.titel;
-function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';}
+function say(ok,msg){fb.className=ok===true?'ok':ok===false?'no':ok==='info'?'info':'';fb.innerHTML=msg?`<span>${msg}</span>`:'';/*paket6*/const st=['l0','l1','l2','l3'];for(const c of st){const s=fb.firstElementChild;if(!s||s.offsetHeight<=fb.clientHeight-6)break;fb.classList.remove(...st);fb.classList.add(c);}}
 /* ---------- Übungstypen ---------- */
 const T={};
 T.info=s=>({html:s.html});
@@ -1751,7 +1752,7 @@ T.steps=s=>{if(hHand(s))return handSteps(s);let k=0;const r=()=>{$('stp').innerH
 T.choose=s=>{let sel=-1;const o=()=>[...main.querySelectorAll('.opt')];
   return {html:`<div class="prompt">${s.q}</div>${s.fig||''}<div class="opts${s.col?' col':''}">${s.opts.map((x,i)=>`<button class="opt${s.zei?' zei':''}" data-i="${i}">${x}</button>`).join('')}</div>`,
     mount(){o().forEach(b=>b.onclick=()=>{sel=+b.dataset.i;o().forEach(x=>x.className='opt'+(s.zei?' zei':'')+(x===b?' sel':''));lueckeFuellen(sel);say();});},
-    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,s.tipp||'Schau noch einmal genau.'];},
+    check(){if(sel<0)return [false,'Tippe zuerst eine Antwort an.'];o().forEach(x=>{if(+x.dataset.i===sel)x.classList.add(sel===s.ok?'right':'wrong');});lueckeFuellen(sel,sel===s.ok?'ok':'bad');return sel===s.ok?[true,s.lob||'']:[false,(s.tipps&&s.tipps[sel])||s.tipp||'Schau noch einmal genau.'];},
     solve(){sel=s.ok;o().forEach(x=>{x.classList.remove('sel','wrong');if(+x.dataset.i===s.ok)x.classList.add('right');});lueckeFuellen(s.ok,'ok');}};
   function lueckeFuellen(i,zust){const l=main.querySelector('.lk'),x=s.opts[i];if(!l||x==null||/</.test(x)||x.length>4)return;l.textContent=x;l.className='lk voll'+(zust?' '+zust:'');}};
 T.tap=s=>{const sel=new Set();const ws=()=>[...main.querySelectorAll('.tw')];
