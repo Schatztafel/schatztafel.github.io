@@ -1837,7 +1837,7 @@ function showMenu(){lbWeg();ci=-1;closePop(true);wzAnsicht('menu');$('chap').tex
   page.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{const i=+t.dataset.c;if(PR.themen[i].bald){t.classList.remove('wackel');void t.offsetWidth;t.classList.add('wackel');return;}showThema(i);});
   mwBind();ausBind();}
 /* Druckvorlagen (z. B. Schreibplan): eigener Bereich, nur beim Drucken sichtbar */
-function drucke(d){let box=document.getElementById('druckbox');if(!box){box=document.createElement('div');box.id='druckbox';document.body.appendChild(box);}box.innerHTML=d.html;setTimeout(()=>window.print(),60);}
+function drucke(d){let box=document.getElementById('druckbox');if(!box){box=document.createElement('div');box.id='druckbox';document.body.appendChild(box);}box.innerHTML=d.html;/* erst drucken, wenn alle Bilder da sind (22.12.) */const bi=[...box.querySelectorAll('img')].filter(i=>!i.complete);let los=false;const dr=()=>{if(los)return;los=true;setTimeout(()=>window.print(),60);};if(!bi.length)dr();else{let n=bi.length;bi.forEach(i=>['load','error'].forEach(e=>i.addEventListener(e,()=>{if(!--n)dr();},{once:true})));setTimeout(dr,1500);}}
 function showThema(i){lbWeg();ci=i;wzAnsicht('thema-'+i);const th=PR.themen[i],im=th.impuls;
   $('chap').textContent=`${i+1} · ${th.t}`+(PR.auswahl?` · ${auswLabel()}`:'');$('bMenu').hidden=false;page.className='pthema';page.style.setProperty('--c',th.c);
   const tile=(x,j)=>{const d=done[i+'-'+j];return `<button class="xt${x.game?' game':''}" data-j="${j}">${ICON[x.icon||x.type]||ICON.choose}<span><b>${x.b}</b><small>${x.mehr?'➕ Mehr · ':''}${x.game?'Spiel':nTxt(x)}${sternTxt(i,x)?`<i class="xst"> · ${sternAn(i,x)?'⭐⭐':'⭐'}</i>`:''}</small></span>${d?`<i class="done">✓</i>`:''}</button>`;};
