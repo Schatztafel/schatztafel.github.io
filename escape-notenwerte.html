@@ -61,8 +61,8 @@ section.er-s{position:absolute;inset:0}#er-b section.er-s[hidden]{display:none!i
 .er-meld{min-height:34px;font-size:24px;font-weight:700;color:#ffd2c9;text-align:center}
 .er-sbtn{display:flex;gap:12px}
 /* Tipp */
-.er-tipp{position:absolute;right:24px;bottom:24px;width:500px;display:flex;align-items:flex-end;gap:8px;z-index:6}
-.er-tipp[hidden]{display:none}
+.er-tipp{position:absolute;right:566px;bottom:22px;width:760px;display:flex;align-items:flex-end;gap:8px;z-index:6}
+.er-tipp[hidden]{display:none}.er-tipp .er-blase{flex:1;padding-right:76px;border:4px solid #f5c542}.er-tzu{position:absolute;right:12px;top:12px;width:52px;height:52px;border:0;border-radius:50%;background:#efe7f7;color:#4a2a6e;font-size:28px;font-weight:700;line-height:1;cursor:pointer;padding:0}.er-tloe{display:inline-block;margin-top:10px;border:2px solid #cfc3df;border-radius:14px;background:#fff;color:#6b5a83;font-family:inherit;font-size:21px;padding:9px 16px;cursor:pointer}
 .er-blase{flex:1;background:#fff;color:#2a2233;border-radius:22px;padding:16px 20px;font-size:23px;line-height:1.35;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .er-blase small{display:block;font-size:17px;color:#7a6f86;margin-top:6px}
 /* Erfolg */
@@ -379,8 +379,11 @@ function zeigeRaum(id){RAUM=ESC.raeume.find(r=>r.id===id);const X=A[id],i=ESC.ra
     RW[gi][ri]=(RW[gi][ri]+(+b.dataset.d)+n)%n;r.querySelector('.w').innerHTML=radInhalt(f,RW[gi][ri]);TON.klick(0);$('er-meld').textContent='';});
   $('er-auf').textContent=offen?'Weiter ➜':'🔑 Öffnen';
   $('er-auf').onclick=()=>{if(ST.offen.includes(id)){zeigeKarte();return;}pruefen(X);};
-  $('er-tippk').onclick=()=>{tippStufe++;$('er-tipp').hidden=false;$('er-tipp').innerHTML=`<div style="flex:none">${kobold(150,'fips-tipp')}</div><div class="er-blase">${tippStufe===1?esc(X.tipp):'Lösung für die Lehrkraft: <b>'+esc(X.loes)+'</b>'}<small>${tippStufe===1?'Noch einmal auf 💡 tippen zeigt die Lösung.':'Zum Schließen hier antippen.'}</small></div>`;
-    $('er-tipp').onclick=()=>{if(tippStufe>=2){$('er-tipp').hidden=true;tippStufe=0;}};};
+  /* Tipp (22.12.): 💡 öffnet und schließt, ✕ schließt; die Lösung kommt nur über den kleinen Knopf im Fenster. Das Fenster steht links neben dem Schloss, damit alle Knöpfe frei bleiben. */
+  const tippZu=()=>{$('er-tipp').hidden=true;tippStufe=0;};
+  const tippAuf=st=>{tippStufe=st;$('er-tipp').hidden=false;$('er-tipp').innerHTML=`<div style="flex:none">${kobold(150,'fips-tipp')}</div><div class="er-blase"><button class="er-tzu" aria-label="Tipp schließen">✕</button>${st===1?esc(X.tipp):'Lösung für die Lehrkraft: <b>'+esc(X.loes)+'</b>'}${st===1?'<br><button class="er-tloe">Lösung zeigen (Lehrkraft)</button>':''}</div>`;
+    $('er-tipp').querySelector('.er-tzu').onclick=tippZu;const l=$('er-tipp').querySelector('.er-tloe');if(l)l.onclick=()=>tippAuf(2);};
+  $('er-tippk').onclick=()=>$('er-tipp').hidden?tippAuf(1):tippZu();
   raumKulisse();zeige('er-raum');}
 /* Rad-Anzeige: Notennamen als Note, sonst Ziffer oder Zeichen */
 function radInhalt(f,v){const t=f.opt?f.opt[v]:v,k=KEYS.find(k=>NAME[k]===t);return k?`<span role="img" aria-label="${NAME[k]}" style="display:grid;place-items:center"><svg width="80" height="132" viewBox="4 14 56 98" aria-hidden="true">${noteInnen(k,26)}</svg></span>`:esc(t);}

@@ -128,7 +128,7 @@ Gerne in Etappen, am besten immer ein ganzes Fach zusammen, damit nichts gemisch
 - `satzarten` – Satzarten
 - `merk` – Merkwörter
 - `einladung` – Eine Einladung schreiben
-- `wortarten` – Wortarten
+- `wortarten` – Wortarten: **nicht neu gestalten**, hier bleibt die Zeichnung mit den Schildern „Nomen, Verben, Adjektive“
 - `schreibschrift` – Schreibschrift (SAS)
 - `daz` – Deutsch lernen (DaZ)
 - `blitzlesen` – Blitzlesen
