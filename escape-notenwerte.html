@@ -50,7 +50,7 @@ section.er-s{position:absolute;inset:0}#er-b section.er-s[hidden]{display:none!i
 .er-gruppen{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .er-gruppe{display:flex;flex-direction:column;align-items:center;gap:4px}
 .er-glbl{font-size:18px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:34px;text-align:center;line-height:1.1}
-.er-glbl img{width:34px;height:34px;object-fit:contain}
+.er-glbl img{width:58px!important;height:50px!important;object-fit:contain;display:block}
 .er-rad{display:flex;flex-direction:column;align-items:center;background:#3a2a00;border-radius:14px;padding:3px}
 .er-rad button{width:100%;min-width:58px;height:40px;border:0;background:#5b4510;color:#ffe9a8;font-size:20px;border-radius:10px}
 .er-rad .w{min-width:58px;height:62px;display:grid;place-items:center;background:#fffaf0;color:#2a2233;font-size:40px;font-weight:700;margin:3px 0;border-radius:8px;padding:0 8px}
@@ -80,6 +80,9 @@ section.er-s{position:absolute;inset:0}#er-b section.er-s[hidden]{display:none!i
 #er-finale .er-buehne{position:absolute;left:250px;top:110px;width:1100px;height:420px;border-radius:30px 30px 0 0;background:radial-gradient(ellipse at 50% 30%,#fff3c4,#e8b84a 60%,#a06a1e);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .er-vorh{position:absolute;top:0;bottom:0;width:51%;background:repeating-linear-gradient(90deg,#9c1f2e 0 34px,#7d1624 34px 60px);transition:transform 2.2s cubic-bezier(.6,0,.3,1);z-index:2}
 .er-vorh.l{left:0}.er-vorh.r{right:0}.offen .er-vorh.l{transform:translateX(-96%)}.offen .er-vorh.r{transform:translateX(96%)}
+#er-finale .er-buehne.gemalt{left:329px;top:92px;width:942px;height:436px;border-radius:18px;background-size:100% 100%}.er-buehne.gemalt .er-vorh{display:none}
+.er-bzu{position:absolute;inset:0;width:100%;height:100%;z-index:2;transition:opacity 2.4s ease}.offen .er-bzu{opacity:0}
+.er-buehne.gemalt .er-orch img{inset:auto!important;left:18%!important;bottom:9%!important;width:64%!important;height:auto!important}
 .er-orch{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;gap:40px;padding-bottom:30px;font-size:110px}
 .er-fliegt{position:absolute;bottom:40px;font-size:64px;color:#3a2a00;animation:erflieg 3s ease-out forwards;z-index:3}
 @keyframes erflieg{from{transform:translateY(0) rotate(0);opacity:1}to{transform:translateY(-420px) rotate(30deg);opacity:0}}
@@ -112,11 +115,11 @@ section.er-s{position:absolute;inset:0}#er-b section.er-s[hidden]{display:none!i
   body>*:not(#er-druck){display:none!important}
   #er-druck{display:block;color:#222;font-family:GrundL,AndikaL,Andika,Arial,sans-serif}
   .lz{border:2px solid #555;border-radius:6mm;height:131mm;box-sizing:border-box;margin-bottom:8mm;page-break-inside:avoid;position:relative;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}.lz:nth-child(2n){margin-bottom:0;page-break-after:always}.lz:last-child{page-break-after:auto}
-  .lz.mitbild{border:0;border-radius:0}.lzbg{position:absolute;inset:0;width:100%;height:100%}.lzin{position:relative;padding:5mm 8mm}.lz.mitbild .lzin{padding:13mm 16mm}
+  .lz.mitbild{border:0;border-radius:0}.lzbg{position:absolute;inset:0;width:100%;height:100%}.lzin{position:relative;padding:5mm 8mm}.lz.mitbild .lzin{padding:11mm 16mm}.lz.mitbild .kast{height:9mm}
   .lz h2{margin:0;font-size:19pt;color:#222!important;text-shadow:none!important;background:none!important}.lzg{font-size:13pt;font-weight:700;margin:0 0 1.5mm}
   .lz table{width:100%;border-collapse:collapse;font-size:12.5pt}.lz td{padding:1mm;border-bottom:1px solid #bbb;vertical-align:middle}.lz td:first-child{width:58mm}.lz td:last-child{width:24mm;text-align:center}.lz .kopfz td{font-size:10.5pt;font-weight:700;padding:0 1mm}
   .lz .kast{display:inline-block;width:12mm;height:10mm;border:1.6px solid #333;border-radius:2mm;margin-right:2mm;vertical-align:middle;background:#fff}.lz .kast.rund{border-radius:50%;width:10mm;margin:0}.lzw{margin-top:2.5mm;font-size:12.5pt}
-  .urk.mitbild{border:0;padding:0;position:relative;height:270mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}.urkbg{position:absolute;inset:0;width:100%;height:100%}.urkin{position:absolute;left:14%;right:14%;top:42%}.urk .kl{font-size:24pt}.urk .gr{font-size:14pt;margin-top:10mm}
+  .urk.mitbild{border:0;padding:0;position:relative;height:270mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}.urkbg{position:absolute;inset:0;width:100%;height:100%}.urkin{position:absolute;left:14%;right:14%;top:44%}.urk .kl{font-size:24pt}.urk .gr{font-size:14pt;margin-top:10mm}.urk.mitbild .urkin p{font-size:21pt;margin:9mm 0}.urk.mitbild .urkin .kl{font-size:29pt}.urk.mitbild .urkin .gr{font-size:17pt;margin-top:16mm}
   .urk{border:4mm double #7b3fb5;border-radius:8mm;padding:16mm 14mm;text-align:center;height:250mm;box-sizing:border-box}
   .urk h1{font-size:44pt;margin:0 0 8mm;color:#7b3fb5}.urk p{font-size:18pt;line-height:1.5;margin:6mm 0;color:#222!important;text-shadow:none!important}
   .urk .lin{display:inline-block;min-width:60mm;border-bottom:1.5px solid #333}
@@ -192,7 +195,7 @@ const note=(a,h=120)=>`<svg width="${Math.round(h*.5)}" height="${h}" viewBox="0
 /* Rhythmus: Achtelpaare auf dem Schlag mit Balken */
 function rhy(seq,U=44,h=130){let p=0,n='';const E=seq.map(a=>{const e={a,s:p};p+=DAUER[a];return e;});const W=p*U+20;
   for(let i=0;i<E.length;i++){const e=E[i],X=10+e.s*U+U*.42;
-    if(e.a==='A'&&e.s%2===0&&E[i+1]&&E[i+1].a==='A'){const Y=10+E[i+1].s*U+U*.42;n+=nkopf(X,98,0)+nkopf(Y,98,0)+hals(X+13.5,95,22)+hals(Y+13.5,95,22)+`<polygon points="${X+11.5},18 ${Y+15.5},18 ${Y+15.5},29 ${X+11.5},29" fill="${NF}"/>`;i++;continue;}
+    if(e.a==='A'&&e.s%2===0&&E[i+1]&&E[i+1].a==='A'){const Y=X+Math.min(U,36);n+=nkopf(X,98,0)+nkopf(Y,98,0)+hals(X+13.5,95,22)+hals(Y+13.5,95,22)+`<polygon points="${X+11.5},18 ${Y+15.5},18 ${Y+15.5},29 ${X+11.5},29" fill="${NF}"/>`;i++;continue;}
     n+=noteInnen(e.a,X);}
   return `<svg width="${Math.round(W*h/120)}" height="${h}" viewBox="0 0 ${W} 120" aria-hidden="true">${n}</svg>`;}
 /* Rhythmus abspielen: 4 Einzähler, dann Noten mit Instrument und leisem Grundschlag */
@@ -283,9 +286,9 @@ function bildHTML(b){
       const inner=it.k==='AA'?`<svg x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" viewBox="0 0 108 120">${nkopf(26,98,0)+nkopf(80,98,0)+hals(39.5,95,22)+hals(93.5,95,22)}<polygon points="37.5,18 95.5,18 95.5,29 37.5,29" fill="${NF}"/></svg>`:`<svg x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" viewBox="0 0 60 120">${noteInnen(it.k,26)}</svg>`;
       n+=`<g transform="translate(${cx.toFixed(0)} ${cy.toFixed(0)}) rotate(${it.r})">${inner}</g>`;});
     return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:100%;max-height:520px;background:#fff;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.1)" aria-hidden="true">${n}</svg>`;}
-  if(b.art==='reihen')return `<div style="display:flex;flex-direction:column;gap:16px;width:100%;align-items:center">${b.reihen.map((r,i)=>`<div class="er-reihe"><span class="er-dot" style="background:${GFARB[i+1]}">${i+1}</span>${rhy(r.flatMap(k=>k==='AA'?['A','A']:[k]),38,118)}</div>`).join('')}</div>`;
+  if(b.art==='reihen')return `<div style="display:flex;flex-direction:column;gap:16px;width:100%;align-items:center">${b.reihen.map((r,i)=>`<div class="er-reihe"><span class="er-dot" style="background:${GFARB[i+1]}">${i+1}</span>${rhy(r.flatMap(k=>k==='AA'?['A','A']:[k]),47,118)}</div>`).join('')}</div>`;
   if(b.art==='hoeren'){const S=['★','♥','◆'],SC=['#e0a21b','#d9443a','#2f6fd0'];
-    return `<div style="display:flex;flex-direction:column;gap:18px;width:100%;align-items:center"><div class="er-kart3">${b.drei.map((r,i)=>`<div class="er-karte"><span class="er-sym" style="color:${SC[i]}">${S[i]}</span>${rhy(r,30,96)}</div>`).join('')}</div>
+    return `<div style="display:flex;flex-direction:column;gap:18px;width:100%;align-items:center"><div class="er-kart3">${b.drei.map((r,i)=>`<div class="er-karte"><span class="er-sym" style="color:${SC[i]}">${S[i]}</span>${rhy(r,40,96)}</div>`).join('')}</div>
       <div class="er-play"><button class="er-kn" data-hoer="trompete">🎺 Trompete anhören</button><button class="er-kn" data-hoer="trommel">🥁 Trommel anhören</button></div>
       <div style="font-size:21px;color:#6b5f78">Erst kommt „Eins, zwei, drei, vier“ – dann spielt das Instrument.</div></div>`;}
   if(b.art==='waagen')return `<div style="display:flex;gap:26px;justify-content:center;width:100%">${b.waagen.map((w,i)=>waageSVG(w,i)).join('')}</div>`;
@@ -300,7 +303,7 @@ function waageSVG(w,i){/* Balken oben, Schalen hängen an Schnüren, Noten stehe
     ${schale(w.links,110,false)}${schale(w.rechts,350,true)}</svg></div>`;}
 /* Zeichen durch die gemalten Bilder ersetzen, sobald es sie gibt */
 const BZ=[['🎺','trompete'],['🥁','trommel'],['🐢','langsam'],['🐇','schnell']];
-const mitBildchen=h=>BZ.reduce((t,[z,n])=>bi(n)?t.split(z).join(`<img src="${bi(n)}" alt="" style="height:1.35em;width:auto;vertical-align:-.3em">`):t,h);
+const mitBildchen=h=>BZ.reduce((t,[z,n])=>bi(n)?t.split(z).join(`<img src="${bi(n)}" alt="" style="height:1.6em;width:auto;vertical-align:-.45em">`):t,h);
 function bildMount(b){
   if(b.art==='puls')document.querySelectorAll('[data-puls]').forEach(k=>k.onclick=()=>{stille();document.querySelectorAll('.er-play .an').forEach(x=>x.classList.remove('an'));k.classList.add('an');
     const n=k.dataset.puls==='langsam'?b.n1:b.n2,ms=k.dataset.puls==='langsam'?950:430,p=$('er-puls');
@@ -317,7 +320,7 @@ $('er-titel').textContent=ESC.titel;$('er-unter').textContent=ESC.unter;if(ESC.p
 function zeige(id){['er-story','er-karte','er-raum','er-finale'].forEach(s=>$(s).hidden=s!==id);$('er-zurKarte').hidden=!(id==='er-raum'||id==='er-finale');$('er-praes').hidden=!ESC.praes||!(id==='er-story'||id==='er-karte');stille();
   try{dispatchEvent(new CustomEvent('wz-ansicht',{detail:id==='er-raum'&&RAUM?'raum-'+RAUM.id:id}));}catch(e){}}
 /* Geschichte */
-function zeigeStory(){$('er-storyfig').innerHTML=`<div style="display:flex;align-items:flex-end;gap:6px">${dirigentin(360)}${kobold(220)}</div>`;
+function zeigeStory(){$('er-storyfig').innerHTML=`<div style="display:flex;align-items:flex-end;gap:${bi('taktstock')?'0;margin-left:-20px':'6px'}">${dirigentin(bi('taktstock')?390:360)}${bi('fips')?`<div style="margin:0 0 -70px -118px;flex:none">${kobold(250)}</div>`:kobold(220)}</div>`;
   $('er-brieftext').innerHTML=ESC.geschichte.map(p=>`<p>${p}</p>`).join('')+`<div class="unt">${esc(ESC.gruss)}</div>`;zeige('er-story');}
 $('er-los-geht').onclick=()=>{TON.ac();TON.klick(1);ST.gesehen=true;sichern();zeigeKarte();};
 /* Karte: Konzerthaus mit sechs Türen und der Bühne */
@@ -425,6 +428,7 @@ $('er-urk').onclick=()=>{const heute=new Date().toLocaleDateString('de-DE'),bg=b
   <p style="font-size:24pt">Die Klasse <span class="lin">&nbsp;</span></p><p>${ESC.urkunde}</p><p>Das Zauberwort war: <b>${esc(ESC.zauberwort)}</b></p><p style="margin-top:14mm">${esc(ESC.gruss)}</p><p style="font-size:14pt">${heute}</p></div>`;drucke();};
 /* Bilder sind nachgeladen: aktuelle Ansicht auffrischen, ohne den Stand zu verlieren */
 function biNeu(){B.classList.toggle('mitsaal',!!bi('saal'));const orch=document.querySelector('.er-orch');if(bi('orchester')&&orch&&!orch.dataset.b){orch.dataset.b=1;orch.innerHTML=`<img src="${bi('orchester')}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`;}
+  const bh=$('er-buehne');if(bi('buehne-zu')&&bi('buehne-offen')&&!bh.classList.contains('gemalt')){bh.classList.add('gemalt');bh.style.backgroundImage=`url(${bi('buehne-offen')})`;bh.insertAdjacentHTML('beforeend',`<img class="er-bzu" src="${bi('buehne-zu')}" alt="">`);}
   const br=document.querySelector('.er-brief');if(bi('brief')&&br)br.style.cssText+=`;background:url(${bi('brief')}) center/100% 100% no-repeat;box-shadow:none;padding:48px 70px;font-size:24px;line-height:1.4`;
   if(!$('er-story').hidden)zeigeStory();else if(!$('er-karte').hidden)zeigeKarte();else if(!$('er-raum').hidden)raumKulisse();}
 function raumKulisse(){const i=ESC.raeume.indexOf(RAUM),u=bi('raum-'+(i+1));$('er-raum').style.background=u?`linear-gradient(rgba(20,10,40,.25),rgba(20,10,40,.25)),url(${u}) center/cover no-repeat`:'';
