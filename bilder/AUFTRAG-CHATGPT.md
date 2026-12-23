@@ -1,60 +1,111 @@
 # Gestaltungsauftrag für ChatGPT (Stand 24.12.2026)
 
-Die Bilder zu „Silbenkönige und Laute“ und „Mini-Krimis“ sind eingebaut. Danke, sie passen genau!
+Die 77 Bilder zu „Miteinander“ und „Feste im Jahreskreis“ sind eingebaut. Danke, sie sind sehr schön geworden!
 
-## Neu: Bilder für „Miteinander“, „Feste im Jahreskreis“, „Zuhören“ und „Post schreiben“
+## Neu: 33 Bilder
+
+| Teil | Thema | Bilder |
+|---|---|---|
+| 1 | Zwölf Tatorte für die Mini-Krimis | 12 große Querbilder |
+| 2 | Zuhören | 9 Kacheln, 1 Symbol |
+| 3 | Post schreiben | 9 Kacheln, 1 Symbol |
+| 4 | Ein Bild noch einmal | 1 |
 
 **Bitte nur Bilder in die genannten Ordner legen** und `bilder/symbole/liste.json` ergänzen. HTML-, JS- und CSS-Dateien bitte nicht verändern. Claude fasst die Bilder danach je Thema zu **einer** Datei zusammen und entfernt die einzelnen Dateien wieder. Das ist so gewollt.
 
-**Bitte in Etappen arbeiten:** erst Teil 1, dann Teil 2 (Zuhören und Post), dann Teil 3 Fest für Fest. Nach jeder Etappe hochladen, dann geht nichts verloren.
+**Bitte in Etappen arbeiten** und nach jeder Etappe hochladen, dann geht nichts verloren.
 
-### Regeln für alle Bilder
+---
+
+## Teil 1: Tatorte für die Mini-Krimis (12 Bilder)
+
+Die Kinder lesen einen kurzen Krimi und suchen im Bild nur die Spuren, die im Text vorkommen. Deshalb sind im Bild viele Dinge zu sehen, aber nur wenige sind wichtig.
+
+### Regeln nur für die Tatorte
+
+- Format **WebP, 1536 × 864 (Querformat 16:9)**, Ordner `bilder/kacheln/`, höchstens 350 KB
+- **Vollständig gemalter Raum oder Ort bis an den Rand**, KEIN transparenter Hintergrund, keine ausgefransten Kanten
+- Stil: wie die schönen Geschichtenbilder zu den Festen, warm, detailreich, klare Umrisse, wie eine Doppelseite im Wimmelbuch
+- **Alle Dinge aus der Liste müssen zu sehen sein**, jedes genau einmal (außer es steht anders da)
+- Jedes Ding ist **ganz zu sehen, verdeckt kein anderes** und hat etwas Abstand zu den Nachbarn. Kinder tippen es an der Tafel mit dem Finger an
+- Jedes Ding ist mindestens so groß wie eine Kinderhand an der Tafel: ungefähr **8 % der Bildbreite**
+- **Spuren nicht hervorheben**: kein Leuchten, keine Pfeile, keine Lupe, kein Rahmen. Wichtiges und Unwichtiges ist gleich sorgfältig gemalt
+- **Keine Menschen und keine weiteren Tiere** als die genannten, denn das würde die Lösung verraten
+- **Keine lesbaren Buchstaben, Wörter oder Zahlen**, Schrift nur als Wellenlinien. Ausnahme: das Zifferblatt der Uhr in Bild 9 (nur Striche, keine Ziffern)
+- Keine zusätzlichen auffälligen Dinge, die wie eine Spur aussehen
+
+### Klasse 2
+
+**1. `krimis-tatort-2-1.webp`: Klassenzimmer am Vormittag**
+- Spuren: **weit offenes Fenster** links · **Krümel** auf der Fensterbank (deutlich zu sehen, neben dem offenen Flügel) · **leere, offene Brotdose** auf einem Schultisch in der Mitte · **eine kleine braune Feder** auf dem Boden unter diesem Tisch
+- Außerdem: Schulranzen (geschlossen), Fußball, Apfel auf einem zweiten Tisch, Topfpflanze, gerahmtes Bild, Bücherregal, ein großer Buntstift auf dem Boden
+
+**2. `krimis-tatort-2-2.webp`: Schulhof im Schnee**
+- Spuren: **Schneemann mit rotem Schal** in der Mitte (Schal gut antippbar) · **große Stiefelspuren** im Schnee links vorne, führen zum Schneemann · **ein leerer brauner Becher**, umgekippt im Schnee neben dem Schneemann
+- Außerdem: verschneiter Baum, Schlitten, Vogelhäuschen auf einem Pfahl, ein blauer Handschuh, Schneeschaufel, Bank, Schulhaus im Hintergrund
+
+**3. `krimis-tatort-2-3.webp`: Schulflur mit offener Tür zum Klassenzimmer**
+- Spuren: **Waschbecken** ganz links · **Spur aus Wassertropfen und kleinen Pfützen** quer über den Boden vom Waschbecken bis zu den Blumen · **mehrere Blumentöpfe** am Fenster rechts, Erde dunkel und nass · **blaue Gießkanne** daneben mit einem kleinen Loch, aus dem es tropft
+- Außerdem: Jacke am Haken, Regenschirm im Ständer (trocken), Schulranzen, ein Paar Hausschuhe, gerahmtes Bild, Mülleimer
+
+**4. `krimis-tatort-2-4.webp`: Geöffneter Klassenschrank**
+- Spuren: **klein zerrissenes Papier, wie ein Nest geformt**, im obersten Fach · **leere Schale von einem Sonnenblumenkern** (vergrößert, gut zu sehen) daneben im obersten Fach · **winzige Pfotenspuren im Staub** auf dem unteren Boden
+- Außerdem: Bücherstapel, Schere, Globus, Ball, Becher mit Stiften, Farbkasten, Teddy, Klebestift, jedes in seinem eigenen Platz im Regal
+- Kein Tier zeigen!
+
+### Klasse 3
+
+**5. `krimis-tatort-3-1.webp`: Schulgarten am Morgen**
+- Spuren: **geschlossenes Gartentor aus Holz mit Vorhängeschloss** links · **zerrissener Zettel**, der am Tor hängt (halber Zettel, nur Wellenlinien) · **Abdrücke von Gummistiefeln** in der Erde links vorne · **eine einzelne Reifenspur** (Schubkarre) quer über den Rasen · **leeres Beet mit einem glatt abgeschnittenen grünen Kürbisstiel**
+- Außerdem: Schnecke, Apfelbaum, Schmetterling, Sonnenblume, Eimer, Vogelscheuche, Vogel auf dem Zaun
+- Keinen Kürbis und keine Schubkarre zeigen!
+
+**6. `krimis-tatort-3-2.webp`: Schulhof mit Kreidebild**
+- Spuren: **blauer Abdruck von einer LINKEN Hand** an der Mauer rechts (Daumen zeigt nach rechts, wenn die Finger nach oben zeigen) · **ein Stück blaue Kreide** auf dem Boden · **eine Fahrkarte** (kleiner Papierstreifen mit Bus-Zeichnung, ohne Schrift) unter einer Bank links
+- In der Mitte: **großer blauer Wal**, mit Kreide auf den Boden gemalt
+- Außerdem: Herbstblätter, Ball, Fahrrad am Ständer, Mülleimer, Vogel, Roller, Springseil
+
+**7. `krimis-tatort-3-3.webp`: Kellerflur der Schule**
+- Spuren: **offene Holzkiste** mit Brotdose und einem einzelnen Turnschuh darin (keine Sachen aus Wolle!) · **ein kleines Büschel kurzer grauer Haare** auf dem Boden · **Kellertür, nur einen schmalen Spalt offen**, dahinter dunkel
+- Außerdem: gelbe Regenjacke am Haken, Taschenlampe auf einem Regal, Besen, Fahrrad, Eimer, Leiter, Basketball, Farbdosen
+- Freundlich beleuchtet, nicht gruselig. Kein Tier zeigen!
+
+**8. `krimis-tatort-3-4.webp`: Klassenzimmer mit Tisch**
+- Spuren: **Briefumschlag mit einem kleinen gelben Stern als Verschluss** auf dem Tisch · **frisches Brötchen auf einer Papiertüte** auf dem Tisch, mit Abstand zum Brief · **Wandkalender** links, auf dem drei Wochenreihen farbig angemalt sind (nur Kästchen, keine Zahlen) · **Tischtennisschläger mit Ball** auf einem Hocker rechts
+- Außerdem: Stift, Fußball, Globus, Topfpflanze, Schulranzen, gerahmtes Bild, Schere
+
+### Klasse 4
+
+**9. `krimis-tatort-4-1.webp`: Schulküche bei schwachem Licht (Stromausfall, Schein einer Taschenlampe von der Seite, aber alles gut erkennbar)**
+- Spuren: **runde Wanduhr**, Zeiger auf zehn nach sechs (kurzer Zeiger knapp hinter der Sechs, langer Zeiger auf der Zwei) · **zwei gleiche Waffeleisen** auf der Arbeitsplatte: das **linke** offen, mit fertiger Waffel und Dampf, das **rechte** geschlossen, sauber und ohne Dampf · am rechten Waffeleisen ein **großer schwarzer Stecker in der Steckdose mit einem weißen Fingerabdruck aus Mehl** · **grauer Sicherungskasten** an der Wand rechts, Türchen offen, ein Schalter steht nach unten
+- Außerdem: Schüssel mit Teig zwischen den Waffeleisen, Stapel Servietten, Schale mit Äpfeln, Tasse, Schale mit Erdbeeren, Teekanne, Topflappen
+
+**10. `krimis-tatort-4-2.webp`: Eingangshalle einer Schule**
+- Spuren: **geschlossener Schrank aus Glas** in der Mitte, innen leer, auf dem staubigen Glasboden ein **sauberer runder Kreis** · **weiches gelbes Tuch** auf dem Boden davor, in einer Ecke ein kleines blaues Buch eingestickt · **aufgeschlagenes Heft mit braunem Kaffeefleck** auf einem Tischchen rechts · **buntes Festplakat** an der Wand links (Luftballons, Girlande, Sterne, keine Schrift)
+- Außerdem: Topfpflanze, Regenschirm im Ständer, Pokal auf einem Regal, Paar Turnschuhe, gerahmtes Bild, Feuerlöscher, Schulranzen
+- Keine Eule zeigen!
+
+**11. `krimis-tatort-4-3.webp`: Waldrand am frühen Morgen**
+- Spuren: **Abdrücke von Sandalen** im feuchten Waldboden links vorne (Sohle mit Riemenmuster, keine Zehen) · **rotes Band an einem Ast**, dahinter kleiner **zwei weitere rote Bänder** an anderen Bäumen in einer Reihe · **geöffnete Blechdose** unter einer Baumwurzel, darin bunte Leuchtstäbe und ein Zettel mit Wellenlinien
+- Außerdem: Zelt und erloschenes Lagerfeuer links im Hintergrund, Eule auf einem Ast, Fliegenpilz, Eichhörnchen, Igel, Schnecke, Vogel
+- Die Tiere gehören hier ausdrücklich dazu
+
+**12. `krimis-tatort-4-4.webp`: Klassenzimmer mit großer grüner Tafel**
+- Spuren: **Kreidezeile ganz oben am Tafelrand** (Wellenlinie) · links auf der Tafel, einzeln und groß, **ein einfacher gerader senkrechter Kreidestrich** (das ist eine Eins ohne Aufstrich) · **sauberer Stuhl** vor der Tafel · **brennende Deckenlampe** rechts oben
+- Unten rechts auf der Tafel: kleiner gezeichneter **Fuchs aus Kreide**
+- Außerdem: Schwamm, Schulranzen, Globus, Topfpflanze, Bücherstapel, Landkarte ohne Schrift, Papierkorb
+
+---
+
+## Regeln für Teil 2, 3 und 4
 
 - Format **WebP**, **512 × 512**, Dateinamen genau wie angegeben
 - **Transparenter Hintergrund**, Motiv füllt das Bild, höchstens 3 % Rand
 - Stil wie bei den vorhandenen Kachelbildern: klare Umrisse, kräftige Farben, freundlich
 - **Keine Buchstaben, Wörter, Zahlen oder Logos**
-- Kinder mit verschiedenen Haut- und Haarfarben, keine bekannten Figuren, keine Vorlagen aus Kinderbibeln oder Filmen
-- Respektvoll und kindgerecht: **keine Gewalt, kein Blut, kein Gekreuzigter**. **Den Propheten Mohammed niemals darstellen**, auch nicht angedeutet
-- Dieselbe Person sieht in allen Bildern einer Geschichte gleich aus (Kleidung, Haare, Farben)
+- Kinder mit verschiedenen Haut- und Haarfarben, keine bekannten Figuren
 
-## Teil 1: Kachelbilder und Symbole (24 Bilder)
-
-### Miteinander, Ordner `bilder/kacheln/`
-
-1. `miteinander-1.webp`: vier Kinder mit deutlich verschiedenen Gesichtern: froh, traurig, wütend, ängstlich
-2. `miteinander-2.webp`: fünf ganz verschiedene Kinder unter einem Regenbogen, eins im Rollstuhl
-3. `miteinander-3.webp`: zwei Kinder Arm in Arm
-4. `miteinander-4.webp`: ein Kind hilft einem hingefallenen Kind auf, darüber ein kleines Herz
-5. `miteinander-5.webp`: zwei Kinder sitzen auf einer Waage im Gleichgewicht, darüber ein goldener Stern
-6. `miteinander-6.webp`: zwei Kinder treffen sich in der Mitte einer Holzbrücke und geben sich die Hand
-7. `miteinander-7.webp`: mutiges Kind mit ausgestreckter Stopp-Hand, sein Schatten hat die Form eines Löwen
-8. `miteinander-8.webp`: nachdenkliches Kind zwischen zwei Wegen
-9. `miteinander-9.webp`: Baum, an dem bunte Blätter in Herzform hängen
-10. `miteinander-10.webp`: Pokal, den viele Kinderhände gemeinsam hochhalten
-
-### Feste im Jahreskreis, Ordner `bilder/kacheln/`
-
-1. `feste-1.webp`: Jahreskreis in vier Farben (Winter, Frühling, Sommer, Herbst) mit kleinen Bildern: Tannenbaum, Osterei, Sonne, Laterne
-2. `feste-2.webp`: Erntekorb mit Kürbis, Äpfeln, Trauben, Brot und Ähren
-3. `feste-3.webp`: Kind mit leuchtender Laterne, dahinter ein Reiter mit rotem Mantel
-4. `feste-4.webp`: roter Stiefel mit Mandarinen, Nüssen und Tannenzweig
-5. `feste-5.webp`: Krippe mit Kind, darüber ein heller Stern
-6. `feste-6.webp`: verkleidete Kinder mit Konfetti
-7. `feste-7.webp`: Osternest mit bunten Eiern, Küken und Osterkerze
-8. `feste-8.webp`: weiße Taube mit kleinen roten Flammen
-9. `feste-9.webp`: Laterne mit Mondsichel, davor eine Schale Datteln und Süßigkeiten
-10. `feste-10.webp`: gedeckter Tisch mit Matzen (flaches Brot), Kelch und Kräutern
-11. `feste-11.webp`: Chanukka-Leuchter mit **genau neun** Kerzen, die mittlere steht höher, davor ein Dreidel ohne Schriftzeichen
-12. `feste-12.webp`: Pokal mit Luftballons und Wimpelkette
-
-### Zwei Symbole für die Startseite, Ordner `bilder/symbole/`, 600 × 330
-
-`miteinander.webp` (zwei Kinder halten zusammen ein Herz) und `feste.webp` (Kalenderblatt ohne Schrift mit Stern, Ei und Laterne). Danach beide Namen in `liste.json` eintragen.
-
-## Teil 2: „Zuhören“ und „Post schreiben“ (20 Bilder)
-
-### Zuhören, Ordner `bilder/kacheln/`
+## Teil 2: Zuhören, Ordner `bilder/kacheln/`
 
 1. `zuhoeren-1.webp`: Kind mit der Hand am Ohr, aufmerksamer Blick
 2. `zuhoeren-2.webp`: Trommel, Triangel und Klanghölzer mit kleinen Schallwellen
@@ -66,7 +117,9 @@ Die Bilder zu „Silbenkönige und Laute“ und „Mini-Krimis“ sind eingebaut
 8. `zuhoeren-8.webp`: Fragezeichen, hinter dem ein Rüssel und ein Schneckenhaus hervorschauen
 9. `zuhoeren-9.webp`: zwei Kinder sitzen sich gegenüber, eins erzählt, eins hört zu
 
-### Post schreiben, Ordner `bilder/kacheln/`
+Symbol für die Startseite, Ordner `bilder/symbole/`, **600 × 330**: `zuhoeren.webp` (großes Ohr mit Schallwellen)
+
+## Teil 3: Post schreiben, Ordner `bilder/kacheln/`
 
 Briefkasten und Briefträger bitte neutral gestalten, ohne Horn oder andere Firmenzeichen.
 
@@ -80,45 +133,18 @@ Briefkasten und Briefträger bitte neutral gestalten, ohne Horn oder andere Firm
 8. `post-8.webp`: Lupe über einem Brief mit einem roten Kringel
 9. `post-9.webp`: Schreibtisch mit Briefpapier, Umschlag, Marke und Buntstiften
 
-### Zwei Symbole für die Startseite, Ordner `bilder/symbole/`, 600 × 330
+Symbol für die Startseite, Ordner `bilder/symbole/`, **600 × 330**: `post.webp` (Briefumschlag mit Herzsiegel)
 
-`zuhoeren.webp` (großes Ohr mit Schallwellen) und `post.webp` (Briefumschlag mit Herzsiegel). Danach beide Namen in `liste.json` eintragen.
+Danach `zuhoeren` und `post` in `bilder/symbole/liste.json` eintragen.
 
-## Teil 3: Bilder zu den Geschichten (55 Bilder), Ordner `bilder/kacheln/`
+## Teil 4: Ein Bild noch einmal, Ordner `bilder/kacheln/`
 
-Hier bitte **mit gemaltem Hintergrund** (Szene mit weichem Rand), die Bilder stehen groß neben dem Text.
+`feste-ramadan-3.webp`: Das Motiv ist genau richtig (Familie trinkt Wasser und isst Datteln bei Sonnenuntergang). Nur der Rand ist falsch ausgeschnitten: Unten links und rechts fehlen große Ecken vom Tisch. Bitte dasselbe Bild mit dem gleichmäßigen, eckigen Pinselrand wie bei `feste-ramadan-1` und `-2`. Personen und Kleidung bleiben gleich.
 
-**Der barmherzige Samariter:** `miteinander-samariter-1.webp` bis `-5.webp`
-1. Mann wandert allein auf einem Bergweg · 2. Mann sitzt verletzt am Wegrand (Verband nötig, kein Blut) · 3. zwei Männer gehen vorbei und schauen weg · 4. ein Fremder kniet bei ihm und verbindet seinen Arm · 5. der Fremde führt den Mann auf einem Esel zu einem Gasthaus
+---
 
-**Erntedank:** `feste-ernte-1.webp` bis `-5.webp`
-1. Bäuerin sät Körner · 2. grüne Halme in Regen und Sonne · 3. Mähdrescher im goldenen Feld · 4. Windmühle, davor Mehlsäcke · 5. Bäcker mit frischem Brot
+## Zum Schluss prüfen
 
-**St. Martin:** `feste-martin-1.webp` bis `-5.webp`
-1. Martin als römischer Soldat mit rotem Mantel reitet durch Schnee · 2. frierender Mann vor einem Stadttor · 3. Martin teilt den Mantel · 4. der Mann hüllt sich in die Hälfte · 5. Martin schläft, im Traum Jesus mit der Mantelhälfte
-
-**Nikolaus:** `feste-nikolaus-1.webp` bis `-5.webp`
-1. Bischof Nikolaus (Bischofsmütze, Stab) in einer Hafenstadt · 2. hungrige Familie mit leeren Schüsseln · 3. Schiffe mit Kornsäcken im Hafen · 4. Nikolaus spricht mit den Seeleuten · 5. frohe Menschen essen Brot
-
-**Weihnachten:** `feste-weihnacht-1.webp` bis `-5.webp`
-1. Maria und Josef mit Esel unterwegs · 2. ein Wirt schüttelt an der Tür den Kopf · 3. Jesus in der Krippe, Maria und Josef daneben · 4. Engel bei den Hirten und Schafen in der Nacht · 5. drei Weise folgen mit Kamelen dem Stern
-
-**Karneval bis Ostern:** `feste-karneval-1.webp` bis `-5.webp`
-1. bunter Umzug · 2. ruhige Kirche am Morgen, eine Schale mit Asche · 3. einfaches Essen, Brot und Wasser, betende Hände · 4. Krokusse im Schnee · 5. Osterstrauß mit Eiern
-
-**Ostern:** `feste-ostern-1.webp` bis `-5.webp`
-1. Jesus reitet auf einem Esel, Menschen winken mit Palmzweigen · 2. Jesus teilt mit Freunden das Brot · 3. drei leere Kreuze auf einem Hügel in der Abenddämmerung, trauernde Freunde von hinten · 4. Frauen vor dem offenen, hellen Grab · 5. Jesus und seine Freunde freuen sich
-
-**Pfingsten:** `feste-pfingsten-1.webp` bis `-5.webp`
-1. ängstliche Freunde in einem Haus · 2. Wind im Raum, kleine Flammen über den Köpfen · 3. die Freunde öffnen froh die Tür · 4. sie sprechen mit Menschen aus vielen Ländern · 5. viele Menschen essen zusammen an einem langen Tisch
-
-**Ramadan und Zuckerfest:** `feste-ramadan-1.webp` bis `-5.webp`
-1. Eltern frühstücken, draußen ist es dunkel · 2. Familie am hellen Tag, der Tisch ist leer · 3. Familie isst bei Sonnenuntergang Datteln und trinkt Wasser · 4. ein Kind bringt mit dem Vater einer Nachbarin Essen · 5. Kinder in schönen Kleidern mit Süßigkeiten
-
-**Pessach:** `feste-pessach-1.webp` bis `-5.webp`
-1. Menschen schleppen Ziegel im alten Ägypten · 2. Mose mit Schafen vor einem brennenden Dornbusch · 3. Mose steht vor dem Pharao · 4. Familien brechen nachts mit Bündeln und flachem Brot auf · 5. sie gehen zwischen zwei Wasserwänden durch das Meer
-
-**Chanukka:** `feste-chanukka-1.webp` bis `-5.webp`
-1. heller Tempel mit brennendem Leuchter · 2. fremder König, das Licht im Tempel ist aus · 3. Menschen putzen den Tempel · 4. ein kleiner Ölkrug in zwei Händen · 5. der Leuchter brennt, alle staunen
-
-Bitte am Ende jeder Etappe kurz auflisten, welche Bilder fertig sind und welche noch fehlen.
+- Sind bei jedem Tatort **alle** Dinge aus der Liste da, einzeln und gut antippbar?
+- Stimmen die Dateinamen genau?
+- Sind alle Bilder hochgeladen? Danach bitte kurz „fertig“ melden.

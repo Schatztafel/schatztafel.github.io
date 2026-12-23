@@ -753,6 +753,8 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
     </div>
   </div></div>
 </div></div>
+<style>#bldl{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;opacity:0;animation:bldl .3s .5s forwards;pointer-events:none}#bldl span{background:#fff;color:#1f3d3a;font:700 34px/1.3 "GrundL,AndikaL",sans-serif;padding:26px 44px;border-radius:26px;box-shadow:0 8px 30px rgba(0,0,0,.25)}@keyframes bldl{to{opacity:1}}</style><div id="bldl"><span>🖼️ Die Bilder werden geladen …</span></div>
+<script src="bilder/pakete/feste.js?v=1fb88586" onload="document.getElementById('bldl').remove()" onerror="document.getElementById('bldl').remove()"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
