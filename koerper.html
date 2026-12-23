@@ -773,7 +773,7 @@ const TM=new Set(),IV=new Set();
 const later=(f,ms)=>{const id=setTimeout(()=>{TM.delete(id);f();},ms);TM.add(id);return id;};
 const quiet=()=>{TM.forEach(clearTimeout);TM.clear();IV.forEach(clearInterval);IV.clear();};
 /* Bild aus dem Bildpaket (23.12.: je Thema eine Datei); fehlt es dort, die einzelne Datei */
-const BU=p=>(window.BILDPAKET||{})[p]||'bilder/'+p+'.webp';
+const BUK={};/* Adresse → Bildname, für die Maße beim Beschriften */const BU=p=>{const u=(window.BILDPAKET||{})[p]||'bilder/'+p+'.webp';BUK[u]=p;return u;};
 /* ===== Mein Körper – Sachunterricht Klasse 2 (Plan 16.12.; Überarbeitung 17.12. nach der Genially „Mein Körper“ der Lehrkraft) =====
    Reihenfolge wie in ihrer Genially: Körperteile/Vorwissen · Skelett (Knochenforscher, Knochen, Funktion) · Röntgen · Wirbelsäule ·
    Gelenke (mit Spielfigur) · Organe (Funktion, beschriften, in den Körper legen) · Atmung (Lungenmodell) · Verdauung (Modell im Beutel) ·
@@ -1039,7 +1039,7 @@ Object.assign(EXTRA_T,{
       const kk=z.querySelector('.bsk.drin');if(kk){let fs=26;const zu=()=>kk.getBoundingClientRect().right>z.getBoundingClientRect().right-6;while(fs>22&&zu()){fs--;kk.style.fontSize=fs+'px';}if(zu()){kk.style.fontSize='24px';kk.style.whiteSpace='normal';kk.style.lineHeight='1.1';}}});
     main.querySelectorAll('.bspool .bsk').forEach(b=>{const k=+b.dataset.k;b.classList.toggle('weg',platz.includes(k));b.classList.toggle('sel',wahl===k);});
     main.querySelectorAll('.bsz .bsk').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=+b.dataset.k;platz[platz.indexOf(k)]=null;wahl=null;draw();say();});};
-  const key=((s.bild||'').match(/bilder\/(.+)\.webp$/)||[])[1];const [bw,bh]=BMASS[key]||s.mass||[4,3];let [t,r,b,l]=(s.aus||[0,0,0,0]).slice();/* aus = Ausschnitt [oben,rechts,unten,links] in % */
+  const key=BUK[s.bild]||((s.bild||'').match(/bilder\/(.+)\.webp$/)||[])[1];const [bw,bh]=BMASS[key]||s.mass||[4,3];let [t,r,b,l]=(s.aus||[0,0,0,0]).slice();/* aus = Ausschnitt [oben,rechts,unten,links] in % */
   /* Rand nur dort, wo Nummern über das Bild hinausragen (negativ = weißer Streifen neben dem Bild) */
   P.forEach(p=>[[p.x,p.y],[p.tx??p.x,p.ty??p.y]].forEach(([x,y])=>{l=Math.min(l,x-5);r=Math.min(r,100-x-5);t=Math.min(t,y-7);b=Math.min(b,100-y-7);}));
   const cw=100-l-r,ch=100-t-b,ar=(bw*cw)/(bh*ch),H=Math.min(600,(n>6?720:1060)/ar),W=H*ar;
