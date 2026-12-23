@@ -705,6 +705,8 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
     </div>
   </div></div>
 </div></div>
+<!--PAKET--><style>#bldl{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;opacity:0;animation:bldl .3s .5s forwards;pointer-events:none}#bldl span{background:#fff;color:#1f3d3a;font:700 34px/1.3 "AndikaL",sans-serif;padding:26px 44px;border-radius:26px;box-shadow:0 8px 30px rgba(0,0,0,.25)}@keyframes bldl{to{opacity:1}}</style><div id="bldl"><span>🖼️ Die Bilder werden geladen …</span></div>
+<script src="bilder/pakete/karten.js?v=5b6d0070" onload="document.getElementById('bldl').remove()" onerror="document.getElementById('bldl').remove()"></script><!--/PAKET-->
 <script src="karten-daten.js"></script>
 <script>
 {
@@ -994,7 +996,8 @@ const OBEN={
 const SEITE={Stuhl:'🪑',Bett:'🛏',Regenschirm:'☂️',Tasse:'☕',Auto:'🚗',Haus:'🏠',Pflanze:'🪴'};
 /* Gemalte Bilder (ChatGPT, bilder/karten/LIESMICH.md) ersetzen Zeichnung und Bildkarte automatisch, sobald sie da sind */
 const SLUG=k=>k.toLowerCase().replace(/ü/g,'ue').replace(/ä/g,'ae').replace(/ö/g,'oe');
-const mitBild=(inhalt,datei,h)=>`<span class="kbild" style="height:${h}px;width:${h}px">${inhalt}<img src="bilder/karten/${datei}.webp" alt="" onerror="this.remove()"></span>`;
+const BU=p=>(window.BILDPAKET||{})[p]||'bilder/'+p+'.webp';
+const mitBild=(inhalt,datei,h)=>`<span class="kbild" style="height:${h}px;width:${h}px">${inhalt}<img src="${BU('karten/'+datei)}" alt="" onerror="this.remove()"></span>`;
 const obenSvg=(k,h=130)=>mitBild(`<svg viewBox="0 0 100 100" style="height:${h}px;width:${h}px">${OBEN[k]}</svg>`,SLUG(k)+'-oben',h);
 const seiteBild=(k,h=120)=>mitBild(EMO(SEITE[k],Math.round(h*.8)),SLUG(k)+'-seite',h);
 /* Klassenzimmer von oben */

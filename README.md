@@ -237,4 +237,8 @@ Bestehende Beiträge kann man kommentieren oder mit 👍 unterstützen. Zum Schr
 - Werkzeugleiste: Stift, Marker und Radierer bleiben an, auch wenn die Leiste zu ist (die Lasche zeigt das Werkzeug). Karos, Formen und Knöpfe lassen sich erst wieder bedienen, wenn der Mauszeiger gewählt ist.
 
 ## Bildpakete
-Die Bilder von „Sicher im Verkehr“ liegen zusammen in einer Datei (`bilder/pakete/verkehr.js`), nicht mehr einzeln. Neue oder geänderte Bilder bitte wie gewohnt als einzelne WebP-Datei nach `bilder/verkehr/` legen – sie werden danach ins Paket übernommen und dort wieder entfernt.
+Je Thema liegen alle Bilder zusammen in **einer** Datei: `bilder/pakete/<thema>.js`. Jede Seite lädt nur ihr eigenes Paket. Bei den Bildergeschichten hat jede Geschichte ein eigenes kleines Paket (`bildfolge-<name>.js`), das erst geladen wird, wenn sie dran ist.
+
+Neue oder geänderte Bilder bitte weiterhin als einzelne WebP-Dateien anliefern: Kachelbilder nach `bilder/kacheln/`, andere Bilder nach `bilder/<thema>/`. Sie werden danach ins Paket übernommen und dort wieder entfernt, das ist so gewollt.
+
+Einzeln bleiben nur die Startseiten-Symbole (`bilder/symbole/`, geladen wird nur, was gerade zu sehen ist), das Logo und die kleinen Musik-Symbole (`bilder/musik/`).

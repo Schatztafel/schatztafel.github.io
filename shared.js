@@ -587,13 +587,13 @@ new MutationObserver(suche).observe(document.body,{childList:true});suche();
 
 /* ===== Effekte (Wunsch 21.12.2026): Bühnenvorhang, Konfetti, Trommelwirbel, Seifenblasen, Pssst, Unschärfe, Applaus =====
    Wie die Zaubertasten in Canva: über den Knopf „Effekte“ in der Werkzeugleiste oder per Taste (U, C, D, O, Q, B, A; Esc beendet).
-   Bilder gestaltet ChatGPT (bilder/effekte/…webp) – bis sie da sind, zeichnet dieses Skript die Effekte selbst. Töne entstehen im Browser. */
+   Bilder gestaltet ChatGPT (Bildpaket bilder/pakete/effekte.js) – bis sie da sind, zeichnet dieses Skript die Effekte selbst. Töne entstehen im Browser. */
 ;(()=>{try{
 if(window.stEffekte)return;
-const Z=2147482990,PFAD='bilder/effekte/';
+const Z=2147482990;
 const EFF=[['vorhang','Bühnen\u00advorhang','U','🎭'],['konfetti','Konfetti','C','🎉'],['trommel','Trommel\u00adwirbel','D','🥁'],['blasen','Seifen\u00adblasen','O','🫧'],['pssst','Pssst – leise!','Q','🤫'],['unschaerfe','Unschärfe','B','🌫️'],['applaus','Applaus','A','👏']];
 /* Bilder von ChatGPT nur verwenden, wenn sie wirklich da sind */
-const BILD={};function lade(n){if(n in BILD)return;BILD[n]=null;const i=new Image();i.onload=()=>{BILD[n]=i.src};i.src=PFAD+n+'.webp';}
+const BILD={};let PAK=null;/* 23.12.: alle Effektbilder in einer Datei */function lade(n){if(n in BILD)return;BILD[n]=null;PAK=PAK||new Promise(ok=>{const e=document.createElement('script');e.src='bilder/pakete/effekte.js?v=529905b7';e.async=true;e.onload=e.onerror=ok;document.head.appendChild(e);});PAK.then(()=>{const u=(window.BILDPAKET||{})['effekte/'+n];if(u)BILD[n]=u;});}
 ['vorhang-links','vorhang-rechts','volant','trommel','pssst','applaus','blase'].concat(EFF.map(e=>'effekt-'+e[0])).forEach(lade);
 /* ---------- Töne ---------- */
 let AC=null;const ac=()=>{try{if(!AC||AC.state==='closed'){const C=window.AudioContext||window.webkitAudioContext;AC=new C();}if(AC.state==='suspended')AC.resume();return AC;}catch(e){return null;}};

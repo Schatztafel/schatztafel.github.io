@@ -1124,9 +1124,15 @@ const FORM=[['Mia ___ ihren Drachen steigen.','lässt','ließ'],['Plötzlich ___
  ['Die Katze ___ auf den Tisch.','springt','sprang'],['Der Kuchen ___ herunter.','fällt','fiel'],['Ali ___ zu fest.','schießt','schoss'],['Der Ball ___ in den Teich.','fliegt','flog'],['Emma ___ einen Kuchen.','backt','backte'],['Tom ___ seinen Teddy fest.','drückt','drückte']];
 
 /* ---------- Bilder ---------- */
-const bildSrc=(g,i)=>`bilder/bildfolgen/${g.id}-${i+1}.webp`;
+/* Bilder je Geschichte in einer Datei bilder/pakete/bildfolge-<id>.js (23.12.); wird erst geladen, wenn die Geschichte dran ist */
+const BFV={ball:'8877f162',ballon:'aa7a5390',drachen:'031af6f2',kuchen:'f0c59f92',malstreit:'231cef7c',pausenbrot:'4281bd7d',picknick:'ce9f3d0b',reifen:'62cefb70',sandburg:'29323396',schluessel:'740c2d47',schneemann:'45fdf7ee',tasse:'05f75532',teddy:'35b2216b',turm:'d146b3ae',zaun:'e2ed961f'},BFL={};
+const bfLade=id=>BFL[id]||(BFL[id]=new Promise(ok=>{const s=document.createElement('script');s.src=`bilder/pakete/bildfolge-${id}.js?v=${BFV[id]||1}`;s.onload=s.onerror=ok;document.head.appendChild(s);}));
+/* setzt jedes Bild ein, sobald es auf der Seite erscheint – auch in vorbereiteten Texten */
+const bfSetzen=()=>document.querySelectorAll('img[data-bf]').forEach(i=>{const k=i.dataset.bf,id=k.replace(/^bildfolgen\//,'').replace(/-\d+$/,'');const los=()=>{const u=(window.BILDPAKET||{})[k];i.removeAttribute('data-bf');if(u){i.src=u;i.hidden=false;}else i.remove();};if((window.BILDPAKET||{})[k])los();else if(!i.dataset.w){i.dataset.w=1;bfLade(id).then(los);}});
+new MutationObserver(bfSetzen).observe(document.documentElement,{childList:true,subtree:true});
+const bildTag=(g,i)=>{const k=`bildfolgen/${g.id}-${i+1}`,u=(window.BILDPAKET||{})[k];return u?`<img src="${u}" alt="">`:`<img data-bf="${k}" hidden alt="">`;};
 const platzH=(g,i,h)=>`<span class="bfp">${g.platz[i].map(e=>EMO(e,Math.round(h*.34))).join('')}</span><small class="bfph">Bild folgt</small>`;
-const bildInnen=(g,i,h)=>`${platzH(g,i,h)}<img src="${bildSrc(g,i)}" alt="" onerror="this.remove()">`;
+const bildInnen=(g,i,h)=>`${platzH(g,i,h)}${bildTag(g,i)}`;
 const bildH=(g,i,h=230,nr=true)=>`<div class="bfb" style="height:${h}px;width:${Math.round(h*4/3)}px">${bildInnen(g,i,h)}${nr?`<b class="bfnr">${i+1}</b>`:''}</div>`;
 /* 2 oben, 2 unten (Wunsch 16.12.: im Impuls alle 4 Bilder ganz sehen) */
 const raster=(g,h=165,n=4,verdeckt=false)=>`<div class="bfr">${[...Array(n).keys()].map(i=>verdeckt&&i===n-1?`<div class="bfb verdeckt" style="height:${h}px;width:${Math.round(h*4/3)}px"><span>?</span><b class="bfnr">${i+1}</b></div>`:bildH(g,i,h)).join('')}</div>`;
