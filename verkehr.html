@@ -751,6 +751,8 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
     </div>
   </div></div>
 </div></div>
+<style>#bldl{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;opacity:0;animation:bldl .3s .5s forwards;pointer-events:none}#bldl span{background:#fff;color:#1f3d3a;font:700 34px/1.3 "GrundL,AndikaL",sans-serif;padding:26px 44px;border-radius:26px;box-shadow:0 8px 30px rgba(0,0,0,.25)}@keyframes bldl{to{opacity:1}}</style><div id="bldl"><span>🖼️ Die Bilder werden geladen …</span></div>
+<script src="bilder/pakete/verkehr.js?v=01713e1e" onload="document.getElementById('bldl').remove()" onerror="document.getElementById('bldl').remove()"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -770,7 +772,7 @@ const later=(f,ms)=>{const id=setTimeout(()=>{TM.delete(id);f();},ms);TM.add(id)
 const quiet=()=>{TM.forEach(clearTimeout);TM.clear();IV.forEach(clearInterval);IV.clear();};
 /* ===== Sicher im Verkehr – Sachunterricht Klasse 1 (Plan 22.12., bestätigt 22:11) =====
    Die Kinder können noch nicht lesen: Jede Antwort, jeder Schritt und jeder Korb hat ein Bild oder Zeichen. Die Lehrkraft liest vor.
-   Bilder: bilder/verkehr/<name>.webp (ChatGPT). Fehlt eines, steht dort das Zeichen oder die einfache Zeichnung aus VBF.
+   Bilder (ChatGPT): alle zusammen in bilder/pakete/verkehr.js (23.12., Wunsch: eine Datei statt vieler). Fehlt eines, steht dort das Zeichen oder die einfache Zeichnung aus VBF.
    Verkehrsschilder zeichnet dieses Skript selbst (müssen stimmen), übernommen aus fahrrad.js und ergänzt.
    Kinder unter 8 fahren auf dem Gehweg (§ 2 Abs. 5 StVO). Notruf: 110 Polizei, 112 Feuerwehr und Rettungsdienst. */
 /* Frage-Schritt für Gemeinsam: richtige Antwort zuerst angeben, Reihenfolge wird gemischt (Paket 4) */
@@ -1168,7 +1170,8 @@ const VB_WEG=new Set();
 const vbErsatz=(n,g,sp)=>{const f=VBF[n]||'🖼️',svg=/^</.test(f),z=svg?0:[...new Intl.Segmenter('de',{granularity:'grapheme'}).segment(f)].length;
   return `<span class="bildersatz vbe${sp?' spiegel':''}" style="height:${g}px;${svg?'':`font-size:${Math.round(g*(z>1?.5:.82))}px`}">${f}</span>`;};
 window.vbFehlt=img=>{VB_WEG.add(img.dataset.n);const s=document.createElement('span');s.innerHTML=vbErsatz(img.dataset.n,+img.dataset.g,img.classList.contains('spiegel'));img.replaceWith(s.firstChild);};
-const vb=(n,g=150,sp=0)=>VB_WEG.has(n)?vbErsatz(n,g,sp):`<img class="sbild${sp?' spiegel':''}" src="bilder/verkehr/${n}.webp" alt="" data-n="${n}" data-g="${g}" style="height:${g}px" onerror="vbFehlt(this)">`;
+const BP=window.BILDPAKET||{};
+const vb=(n,g=150,sp=0)=>VB_WEG.has(n)||!BP[n]?vbErsatz(n,g,sp):`<img class="sbild${sp?' spiegel':''}" src="${BP[n]}" decoding="sync" alt="" data-n="${n}" data-g="${g}" style="height:${g}px" onerror="vbFehlt(this)">`;
 const vk=(n,wort,g=130,sp)=>`<div class="bkarte vk">${vb(n,g,sp)}${wort?`<b>${wort}</b>`:''}</div>`;
 const vop=(n,wort='',g=170,sp)=>`<span class="vop">${/^</.test(n)?n:vb(n,g,sp)}${wort?`<b>${wort}</b>`:''}</span>`;
 const PFL=(r,g=110,c='#2563a8')=>`<svg class="pfl" width="${g}" height="${g}" viewBox="0 0 100 100" aria-hidden="true"><g ${r==='r'?'transform="translate(100 0) scale(-1 1)"':''}><path d="M6 50 L46 12 V34 H94 V66 H46 V88Z" fill="${c}" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></g></svg>`;
@@ -1439,7 +1442,7 @@ const THEMEN=[
       {q:nt[2],fig:vb(nt[0],300),opts:[`<span class="vop">${H110(80)}</span>`,`<span class="vop">${H112(80)}</span>`],ok:nt[1]==='110'?0:1,lob:notH(nt[1]),tipp:notH(nt[1])}].map(x=>({type:'choose',...x}));}},
   {b:'Team-Quiz',type:'teamquiz',icon:'stern',game:true,gen:()=>{const s={titel:'Team-Quiz: Richtig oder falsch?',text:'Die Teams sind abwechselnd dran.',opts:[{k:'1',n:'richtig',emo:'😀'},{k:'0',n:'falsch',emo:'☹️'}]};s.neu=()=>{s.items=[...take(VERH.filter(v=>v[1]),6),...take(VERH.filter(v=>!v[1]),6)].map(([n,o,t])=>({fig:`<div class="tqv">${vb(n,280)}<b>${t}</b></div>`,ok:String(o),why:o?'So ist es sicher.':'Das ist gefährlich.'}));s.items=shuffle(s.items);};s.neu();return [s];}}],
  druck:[DRUCK_FS]}];
-THEMEN.forEach((t,i)=>{t.bild=`bilder/kacheln/verkehr-${i+1}.webp`;});
+THEMEN.forEach((t,i)=>{t.bild=BP['verkehr-'+(i+1)]||'';});
 document.head.insertAdjacentHTML('beforeend',`<style>.vnacht{background:#0b1020;border-radius:26px;padding:20px 60px;gap:80px}.tqv{display:flex;flex-direction:column;align-items:center;gap:10px}.tqv b{font-size:36px}.vw{display:grid;grid-template-columns:repeat(5,auto);gap:14px}</style>`);
 const PR={titel:'Sicher im Verkehr',untertitel:'Sachunterricht · Klasse 1',farbe:'#2f8a5f',key:'verkehr',wahl:[],wahlText:'',mehrHinweis:'„Mehr wissen“: ⭐⭐-Aufgaben.',themen:THEMEN};
 PR.stern={'2:Wo ist …?':'4 Bilder','2:Verkehrs-Memory':'mit Wörtern','4:Findet alle!':'12 Bilder','7:Wo ist das Schild?':'4 Schilder','7:Schilder-Memory':'Schild und Bild','9:Wen rufst du an?':'mit „kein Notruf“'};

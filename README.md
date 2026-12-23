@@ -231,3 +231,6 @@ Bestehende Beiträge kann man kommentieren oder mit 👍 unterstützen. Zum Schr
 - 🎲 Bunt gemischt: 8 Aufgaben aus den Kacheln, die die Klasse schon hatte (Auswahl wird gespeichert). Direkt starten: `…html#u=gemischt`.
 - Die Auswahl landet auch im Tagesstart unter 🔁 Wiederholen: täglich höchstens zwei Themen, die am längsten nicht wiederholt wurden, je 4 Aufgaben.
 - Werkzeugleiste: Stift, Marker und Radierer bleiben an, auch wenn die Leiste zu ist (die Lasche zeigt das Werkzeug). Karos, Formen und Knöpfe lassen sich erst wieder bedienen, wenn der Mauszeiger gewählt ist.
+
+## Bildpakete
+Die Bilder von „Sicher im Verkehr“ liegen zusammen in einer Datei (`bilder/pakete/verkehr.js`), nicht mehr einzeln. Neue oder geänderte Bilder bitte wie gewohnt als einzelne WebP-Datei nach `bilder/verkehr/` legen – sie werden danach ins Paket übernommen und dort wieder entfernt.
