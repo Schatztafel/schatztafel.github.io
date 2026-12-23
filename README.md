@@ -22,7 +22,7 @@ Entstanden ist sie aus dem Schulalltag: Werkzeuge, die man spontan in einer frei
 ## So funktioniert's
 
 1. **[schatztafel.github.io](https://schatztafel.github.io) öffnen.** Es erscheint ein Regal mit fünf Ordnern: **Klasse 1, 2, 3, 4** und **Für alle Klassen**.
-2. **Ordner antippen**, dann das Fach wählen (Mathe, Deutsch, Sachunterricht, Allgemein, Spiele) und das Material öffnen.
+2. **Ordner antippen**, dann das Fach wählen (Mathe, Deutsch, Sachunterricht, Musik, Religion/Ethik, Allgemein, Spiele) und das Material öffnen.
 3. In den Klassenordnern liegt, was zu einem Jahrgang gehört. Im Ordner **Für alle Klassen** liegen Werkzeuge, bei denen man Zahlenraum und Schwierigkeit selbst einstellt.
 4. **☰ Alle Materialien** (oben rechts) zeigt alles in einer Liste mit Suchfeld.
 5. Auf jeder Seite gibt es oben rechts **🏠** (zurück zum Ordner) und **⛶** (Vollbild) – und am linken Rand eine Lasche für die [Werkzeugleiste](#werkzeugleiste-auf-jeder-seite).
@@ -52,6 +52,8 @@ Jede Präsentation startet mit **nummerierten Kacheln** – man wählt, was heut
 | Nomen mit Endungen | Für alle · Deutsch | -chen und -lein mit dem Spiel „Riese und Zwerg“ |
 | Wortbaukasten | Für alle · Deutsch | Zusammengesetzte Nomen, Wörter-Werkstatt mit freiem Baukasten, Quatschwort-Maschine und Wort-Domino, Vorsilben mit Vorsilben-Würfel, Wortfamilien mit Wörterfabrik, Nachsilben -ig, -lich, -bar, Das kann ich – Start für Klasse 2, „Mehr wissen“ für Klasse 3–4 |
 | Deutsch lernen (DaZ) | Für alle · Deutsch | Für Kinder mit Deutsch als Zweitsprache: Hallo, Anweisungen im Unterricht, Schulsachen mit der/die/das, wichtige Sätze, Zahlen und Farben – Deutsch steht im Mittelpunkt, ein Hilfe-Wort in 12 Sprachen erscheint nur auf Antippen 🌍, Wortkarten zum Drucken |
+| Feste im Jahreskreis | Klasse 1–4 · Religion/Ethik | 12 Kacheln: Das Festjahr, zehn Feste aus Christentum, Islam und Judentum, Feste-Quiz · Klasse 1, 2 oder 3/4 wählbar |
+| Miteinander | Klasse 1–4 · Religion/Ethik | 10 Kacheln: Gefühle, Jeder ist einzigartig, Gute Freunde, Helfen und Nächstenliebe, Die Goldene Regel, Streit und Versöhnen, Mut und Nein sagen, Ehrlich sein, Danke!, Das kann ich! · Klasse 1, 2 oder 3/4 wählbar |
 | Mini-Krimis | Klasse 2–4 · Deutsch | 8 Kacheln: Detektivschule, Phantombild, Geheimschrift, Fall 1–4, Krimi-Werkstatt · Klasse 2/3/4 wählbar (12 eigene Fälle) · Fälle zum Drucken |
 | Silbenkönige und Laute | Klasse 2 · Deutsch | 8 Kacheln: Die Silbenkönige, Selbstlaute, Umlaute, Zwielaute, Mitlaute, Welcher König ist das?, Die Könige sind weg!, Das kann ich! |
 | Rechenzüge | Klasse 1–4 · Mathe | 4 Kacheln: So fährt der Rechenzug, Züge füllen, Lücken im Zug, Zugwerkstatt · Zahlenraum 10/20/100/1000 wählbar |

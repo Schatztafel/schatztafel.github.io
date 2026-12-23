@@ -2218,7 +2218,7 @@ showMenu();
 }
 </script>
 <script id="portalnav">(()=>{try{const h=location.hostname;if(!(location.protocol==='file:'||/github\.io$/i.test(h)||h==='localhost'||h==='127.0.0.1'))return;
-const F={mathe:'Mathe',deutsch:'Deutsch',sachunterricht:'Sachunterricht',allgemein:'Allgemein',spiele:'Spiele'};
+const F={mathe:'Mathe',deutsch:'Deutsch',sachunterricht:'Sachunterricht',musik:'Musik',religion:'Religion/Ethik',allgemein:'Allgemein',spiele:'Spiele'};
 let o='';try{o=localStorage.getItem('portal-ordner')||'';}catch(e){}
 const name=x=>{let m=x.match(/^#?klasse-([1-4])(?:-([a-z]+))?$/);if(m)return 'Klasse '+m[1]+(m[2]?' · '+(F[m[2]]||m[2]):'');m=x.match(/^#?alle(?:-([a-z]+))?$/);if(m)return 'Für alle Klassen'+(m[1]?' · '+(F[m[1]]||m[1]):'');if(/liste/.test(x))return 'Alle Materialien';return '';};
 const f=document.getElementById('bFull'),sb=document.querySelector('.sbox'),knoepfe=[];

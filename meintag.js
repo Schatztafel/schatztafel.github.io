@@ -18,8 +18,8 @@ const REITER=[
   {k:'timer',icon:'⏲️',name:'Timer',home:'timer.html'}
 ];
 const STANDARD_REITER=['heute','ts','start','mat','fav','zul','tafel'];
-const FACH_ICON={mathe:'🔢',deutsch:'📖',sachunterricht:'🌍',musik:'🎵',allgemein:'⭐',spiele:'🎲'};
-const FACH_NAME={mathe:'Mathe',deutsch:'Deutsch',sachunterricht:'Sachunterricht',musik:'Musik',allgemein:'Allgemein',spiele:'Spiele'};
+const FACH_ICON={mathe:'🔢',deutsch:'📖',sachunterricht:'🌍',musik:'🎵',religion:'🕊️',allgemein:'⭐',spiele:'🎲'};
+const FACH_NAME={mathe:'Mathe',deutsch:'Deutsch',sachunterricht:'Sachunterricht',musik:'Musik',religion:'Religion/Ethik',allgemein:'Allgemein',spiele:'Spiele'};
 const TAGKEY='schatz2-heute-tag';
 
 function leer(){return {v:2,p:TAGE.map((t,i)=>({id:'t'+(i+1),tag:i+1,name:'',icon:'',url:''})),reiter:STANDARD_REITER.slice(),leiste:'klapp',heute:{1:[],2:[],3:[],4:[],5:[]}}}
