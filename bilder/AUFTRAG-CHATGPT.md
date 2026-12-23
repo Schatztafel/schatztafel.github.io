@@ -1,12 +1,12 @@
-# Gestaltungsauftrag für ChatGPT (Stand 23.12.2026, nachmittags)
+# Gestaltungsauftrag für ChatGPT (Stand 24.12.2026)
 
 Die Bilder zu „Silbenkönige und Laute“ und „Mini-Krimis“ sind eingebaut. Danke, sie passen genau!
 
-## Neu: Bilder für „Miteinander“ und „Feste im Jahreskreis“ (Religion/Ethik)
+## Neu: Bilder für „Miteinander“, „Feste im Jahreskreis“, „Zuhören“ und „Post schreiben“
 
 **Bitte nur Bilder in die genannten Ordner legen** und `bilder/symbole/liste.json` ergänzen. HTML-, JS- und CSS-Dateien bitte nicht verändern. Claude fasst die Bilder danach je Thema zu **einer** Datei zusammen und entfernt die einzelnen Dateien wieder. Das ist so gewollt.
 
-**Bitte in Etappen arbeiten:** erst Teil 1, dann Teil 2 Fest für Fest. Nach jeder Etappe hochladen, dann geht nichts verloren.
+**Bitte in Etappen arbeiten:** erst Teil 1, dann Teil 2 (Zuhören und Post), dann Teil 3 Fest für Fest. Nach jeder Etappe hochladen, dann geht nichts verloren.
 
 ### Regeln für alle Bilder
 
@@ -52,7 +52,39 @@ Die Bilder zu „Silbenkönige und Laute“ und „Mini-Krimis“ sind eingebaut
 
 `miteinander.webp` (zwei Kinder halten zusammen ein Herz) und `feste.webp` (Kalenderblatt ohne Schrift mit Stern, Ei und Laterne). Danach beide Namen in `liste.json` eintragen.
 
-## Teil 2: Bilder zu den Geschichten (55 Bilder), Ordner `bilder/kacheln/`
+## Teil 2: „Zuhören“ und „Post schreiben“ (20 Bilder)
+
+### Zuhören, Ordner `bilder/kacheln/`
+
+1. `zuhoeren-1.webp`: Kind mit der Hand am Ohr, aufmerksamer Blick
+2. `zuhoeren-2.webp`: Trommel, Triangel und Klanghölzer mit kleinen Schallwellen
+3. `zuhoeren-3.webp`: offener Koffer mit Ball, Apfel und Teddy, darüber eine Gedankenblase
+4. `zuhoeren-4.webp`: drei Kinder in Bewegung: klatschen, hüpfen, Arme hoch
+5. `zuhoeren-5.webp`: leeres Raster aus neun Feldern, in drei Feldern Sonne, Baum und Hund
+6. `zuhoeren-6.webp`: Fisch mit Flügeln fliegt über ein Haus, lustig
+7. `zuhoeren-7.webp`: Kinder sitzen mit geschlossenen Augen im Kreis, in der Mitte ein aufgeschlagenes Buch
+8. `zuhoeren-8.webp`: Fragezeichen, hinter dem ein Rüssel und ein Schneckenhaus hervorschauen
+9. `zuhoeren-9.webp`: zwei Kinder sitzen sich gegenüber, eins erzählt, eins hört zu
+
+### Post schreiben, Ordner `bilder/kacheln/`
+
+Briefkasten und Briefträger bitte neutral gestalten, ohne Horn oder andere Firmenzeichen.
+
+1. `post-1.webp`: roter Briefkasten mit Briefen und Päckchen
+2. `post-2.webp`: Postkarte von hinten: Mittelstrich, links Wellenlinien als Schrift, rechts Marke und drei Linien
+3. `post-3.webp`: Reihe bunter Häuser mit Briefkästen
+4. `post-4.webp`: Brief auf Papier, die fünf Teile in fünf Farben hinterlegt, nur Wellenlinien als Schrift
+5. `post-5.webp`: zwei Kinder winken, eins schüttelt einer Erwachsenen die Hand
+6. `post-6.webp`: Kind mit Stift und Glühbirne über dem Kopf, daneben Muschel, Geschenk und Kuchen
+7. `post-7.webp`: links ein Kind mit Kappe, rechts eine Dame mit Hut, dazwischen ein Briefumschlag
+8. `post-8.webp`: Lupe über einem Brief mit einem roten Kringel
+9. `post-9.webp`: Schreibtisch mit Briefpapier, Umschlag, Marke und Buntstiften
+
+### Zwei Symbole für die Startseite, Ordner `bilder/symbole/`, 600 × 330
+
+`zuhoeren.webp` (großes Ohr mit Schallwellen) und `post.webp` (Briefumschlag mit Herzsiegel). Danach beide Namen in `liste.json` eintragen.
+
+## Teil 3: Bilder zu den Geschichten (55 Bilder), Ordner `bilder/kacheln/`
 
 Hier bitte **mit gemaltem Hintergrund** (Szene mit weichem Rand), die Bilder stehen groß neben dem Text.
 
