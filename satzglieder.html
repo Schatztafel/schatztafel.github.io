@@ -702,6 +702,12 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10
 .hebox{background:#fff;border-radius:28px;padding:30px 50px;text-align:center;box-shadow:0 20px 60px #0004;font-size:28px}
 .hesym{font-size:90px;line-height:1}.hebox h2{font-size:52px;margin:10px 0 20px}
 .heknopf,.fknopf{display:flex;gap:16px;justify-content:center;margin-top:12px}.heknopf .btn,.fknopf .btn{min-width:200px;height:72px;font-size:30px}
+/* Lobfenster passt sich dem Bildschirm an (24.12.): --u = 1 Punkt der 1600er-Bühne, am Handy durch die Höhe begrenzt */
+#feier,.hende{--u:max(calc(min(100vw,177.78vh)/1600),min(calc(100vw/800),calc(100vh/720),.8px))}
+#feier .fbox{padding:calc(34*var(--u)) calc(64*var(--u)) calc(30*var(--u));border-radius:calc(34*var(--u));min-width:calc(560*var(--u));max-width:94vw;box-sizing:border-box}
+#feier .fsym{font-size:calc(130*var(--u))}#feier h2{font-size:calc(62*var(--u))}#feier p{font-size:calc(32*var(--u))}#feier small{font-size:max(12px,calc(22*var(--u)));margin-bottom:calc(16*var(--u))}
+.hebox{padding:calc(30*var(--u)) calc(50*var(--u));border-radius:calc(28*var(--u));font-size:calc(28*var(--u));max-width:94vw;box-sizing:border-box}.hesym{font-size:calc(90*var(--u))}.hebox h2{font-size:calc(52*var(--u));margin:calc(10*var(--u)) 0 calc(20*var(--u))}
+#feier .fknopf,.hende .heknopf{gap:calc(16*var(--u));margin-top:calc(12*var(--u));flex-wrap:wrap}#feier .fknopf .btn,.hende .heknopf .btn{min-width:calc(190*var(--u));height:max(40px,calc(76*var(--u)));padding:0 calc(24*var(--u));font-size:max(15px,calc(33*var(--u)));border-radius:calc(16*var(--u));white-space:nowrap}
 /* Überschriften kleiner, Inhalt im Mittelpunkt (19.12.) */
 .prompt{font-size:36px}
 .prompt.paufg{font-size:96px;line-height:1.15}.prompt.paufg.pmittel{font-size:60px}
